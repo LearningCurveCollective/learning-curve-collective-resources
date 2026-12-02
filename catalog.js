@@ -2865,13 +2865,43 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-grammar-3-commas-1-extra-information",
+   "path": "test-prep/sat/SAT-Grammar-3-Commas-1-Extra-Information.html",
+   "title": "SAT Grammar 3: Commas 1, Extra Information",
+   "description": "Teaches the lift-out test for commas, dashes, and parentheses around extra information on the SAT, with tap-to-lift skill practice, a 20-question practice section, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 5,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "grammar",
+    "commas",
+    "punctuation",
+    "dashes",
+    "parentheses",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-grammar-2-sentence-boundaries"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-words-in-context-1-words-1-40",
    "path": "test-prep/sat/SAT-Words-in-Context-1-Words-1-40.html",
    "title": "SAT Words in Context: Set 1 (Words 1–40)",
    "description": "Forty SAT vocabulary words with flashcards you can hide to quiz yourself, strategy tips, and 40 practice questions that test each word in context.",
    "subject": "sat",
    "topic": "Reading & Writing",
-   "order": 5,
+   "order": 8,
    "levels": [
     "High School"
    ],
@@ -2896,7 +2926,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Forty more SAT vocabulary words with hideable flashcards for self-quizzing, strategy tips, and 40 practice questions that test each word in context.",
    "subject": "sat",
    "topic": "Reading & Writing",
-   "order": 6,
+   "order": 9,
    "levels": [
     "High School"
    ],
@@ -2923,7 +2953,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Another forty SAT vocabulary words with hideable flashcards for self-quizzing, strategy tips, and 40 practice questions that test each word in context.",
    "subject": "sat",
    "topic": "Reading & Writing",
-   "order": 7,
+   "order": 10,
    "levels": [
     "High School"
    ],
@@ -2951,7 +2981,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "hidden": true,
    "topic": "Math",
-   "order": 8,
+   "order": 11,
    "levels": [
     "High School"
    ],
@@ -2979,7 +3009,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Desmos",
-   "order": 9,
+   "order": 12,
    "levels": [
     "High School"
    ],
@@ -3009,7 +3039,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Desmos",
-   "order": 10,
+   "order": 13,
    "levels": [
     "High School"
    ],
@@ -3042,7 +3072,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Desmos",
-   "order": 11,
+   "order": 14,
    "levels": [
     "High School"
    ],
@@ -3075,7 +3105,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 12,
+   "order": 15,
    "levels": [
     "High School"
    ],
@@ -3105,7 +3135,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 13,
+   "order": 16,
    "levels": [
     "High School"
    ],
@@ -3139,7 +3169,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 14,
+   "order": 17,
    "levels": [
     "High School"
    ],
@@ -3171,7 +3201,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 15,
+   "order": 18,
    "levels": [
     "High School"
    ],
@@ -3204,7 +3234,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 16,
+   "order": 19,
    "levels": [
     "High School"
    ],
@@ -3238,7 +3268,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 17,
+   "order": 20,
    "levels": [
     "High School"
    ],
@@ -3272,7 +3302,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 18,
+   "order": 21,
    "levels": [
     "High School"
    ],
@@ -3306,7 +3336,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 19,
+   "order": 22,
    "levels": [
     "High School"
    ],
@@ -3337,7 +3367,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 20,
+   "order": 23,
    "levels": [
     "High School"
    ],
@@ -3371,7 +3401,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "topic": "Math",
    "group": "Topic sheets",
-   "order": 21,
+   "order": 24,
    "levels": [
     "High School"
    ],
@@ -3404,7 +3434,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Full-length digital SAT practice test with two Reading & Writing modules and two Math modules, built-in Desmos, and an option to export all sections.",
    "subject": "sat",
    "topic": "Full-length practice",
-   "order": 22,
+   "order": 25,
    "levels": [
     "High School"
    ],
@@ -3432,7 +3462,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "A checklist for the two days before the SAT, PSAT, or ACT, with a clickable timeline: sleep, a final review of your revision bank, what to bring (ID first), test morning, your strategy during the test, and the two personal reminders you'll carry into the room. Pick your test and every section updates.",
    "subject": "sat",
    "topic": "The final 48 hours",
-   "order": 23,
+   "order": 26,
    "levels": [
     "High School"
    ],
@@ -3476,7 +3506,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "hidden": true,
    "topic": "Test day",
-   "order": 23,
+   "order": 26,
    "levels": [
     "High School"
    ],
@@ -3671,7 +3701,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "hidden": true,
    "topic": "For tutors",
-   "order": 25,
+   "order": 28,
    "levels": [
     "High School"
    ],
