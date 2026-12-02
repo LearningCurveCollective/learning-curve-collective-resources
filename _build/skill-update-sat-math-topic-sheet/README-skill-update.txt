@@ -29,7 +29,7 @@ scripts/   Builder files for the SAT Desmos series and the SAT Math topic sheets
            build_triangles.py gained the forward link from SAT Math 4 to SAT Math 5. Run each build_*.py to rebuild its sheet.
 
            build_similar_figures.py and build_circles.py are the SAT Math 4C and SAT Math 8 builders (2026-11-23), with
-           verify_similar_figures.py (508 checks) and verify_circles.py (234); both need sympy. build_exponents.py gained the forward
+           verify_similar_figures.py (508 checks) and verify_circles.py (254); both need sympy. build_exponents.py gained the forward
            link from SAT Math 7 to SAT Math 8, and build_triangles.py two links from SAT Math 4 to SAT Math 4C. The Khan Academy line
            was removed from the SAT Math 5, 6 and 7 builders the same day.
 

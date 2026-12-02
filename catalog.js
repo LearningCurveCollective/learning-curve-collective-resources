@@ -2895,6 +2895,66 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-grammar-4-commas-2-essential-or-extra",
+   "path": "test-prep/sat/SAT-Grammar-4-Commas-2-Essential-or-Extra.html",
+   "title": "SAT Grammar 4: Commas 2, Essential or Extra?",
+   "description": "Teaches when a name, a title, or a part that starts with that, which or who takes commas on the SAT, and how to punctuate however between two sentences, with quick-choice skill practice, a 20-question practice section, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 6,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "grammar",
+    "commas",
+    "punctuation",
+    "transitions",
+    "names and titles",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-grammar-3-commas-1-extra-information"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-grammar-5-commas-3-every-comma-needs-a-job",
+   "path": "test-prep/sat/SAT-Grammar-5-Commas-3-Every-Comma-Needs-a-Job.html",
+   "title": "SAT Grammar 5: Commas 3, Every Comma Needs a Job",
+   "description": "Teaches the commas in lists, between describing words, and after openers on the SAT, the places where a comma does not belong, and a five-job check that reviews the whole comma series, with find-the-extra-comma skill practice, a 20-question practice section, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 7,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "grammar",
+    "commas",
+    "punctuation",
+    "lists",
+    "unnecessary commas",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-grammar-4-commas-2-essential-or-extra"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-words-in-context-1-words-1-40",
    "path": "test-prep/sat/SAT-Words-in-Context-1-Words-1-40.html",
    "title": "SAT Words in Context: Set 1 (Words 1–40)",

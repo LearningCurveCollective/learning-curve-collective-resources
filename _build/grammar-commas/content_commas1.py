@@ -13,6 +13,7 @@ TIME = 900
 SKILL_ORDER = ['Both ends', 'After the closing comma', 'Not every pair', 'Matching marks']
 G2 = SITE + 'test-prep/sat/SAT-Grammar-2-Sentence-Boundaries.html'
 G1 = SITE + 'test-prep/sat/SAT-Grammar-1-Transitions.html'
+C2 = SITE + 'test-prep/sat/SAT-Grammar-4-Commas-2-Essential-or-Extra.html'
 
 TABS = [  # (row label, [(id, label, group)])
     ('Learn', [('gameplan', 'Game Plan', 'core'), ('lift', 'Lift It Out', 'techniques'), ('ends', 'Both Ends', 'techniques'),
@@ -585,7 +586,7 @@ def tab_exit():
              + p('Your answers are saved in this browser, but they are not sent to your tutor automatically. To share them, download the results file and text or email it, or copy a short summary into a message.', 'font-size:14px; color:var(--text-medium); margin-bottom:10px;')
              + '<button class="btn btn-gold" onclick="if (typeof rkgOpen === &quot;function&quot;) rkgOpen();">&#8681; Download results for your tutor</button>', style='border-left-color: var(--green-light);'),
         card('<h3 style="%s">Where to go next</h3>' % h3
-             + p('<strong>Commas 2</strong>, the next sheet in this series, covers the pieces a sentence needs: names, titles, and parts that start with <em>that</em> or <em>who</em>.', 'font-size:14px;')
+             + p('<strong>Commas 2</strong>, the next sheet in this series, covers the pieces a sentence needs: names, titles, and parts that start with <em>that</em> or <em>who</em>. ' + ext(C2, 'Open SAT Grammar 4: Commas 2'), 'font-size:14px;')
              + p('For the comma between two chunks of a sentence, review ' + ext(G2, 'SAT Grammar 2: Sentence Boundaries') + ' For transition words such as <em>however</em>, review ' + ext(G1, 'SAT Grammar 1: Transitions'), 'font-size:14px;')
              + p('<strong>Bluebook</strong> uses the same interface you will see on test day and offers official full-length practice tests. This sheet builds the strategies; Bluebook is where you meet the real questions. ' + ext('https://satsuite.collegeboard.org/digital/digital-practice-preparation', 'Open Bluebook practice'), 'font-size:14px; margin-bottom:0;'), style='border-left-color:#8B5E3C;'),
     ])

@@ -34,6 +34,7 @@ QUAD_URL = SITE + 'test-prep/sat/SAT-Math-2-Quadratics.html'
 TRI_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
 EXP_URL = SITE + 'test-prep/sat/SAT-Math-7-Exponents-and-Exponential-Models.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
+DESMOS2_URL = SITE + 'test-prep/sat/SAT-Desmos-2-Next-Steps.html'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -97,6 +98,30 @@ def mistake(n, name, text):
 def figslot(name):
     return '<div class="fig-slot" data-fig="' + name + '"></div>\n'
 
+
+def side(tag, name, ess, body):
+    """A card that belongs with a rule but has no number of its own, so the rules keep their numbers."""
+    return ('<div class="ref-rule' + (' ess' if ess else '') + '"><div class="ref-rule-line"><span class="rtag">' + (STAR if ess else '') + tag +
+            '</span><span class="rname">' + name + '</span></div>\n' + body.strip('\n') + '\n</div>\n')
+
+
+def dz(rows, cap='Type this in Desmos'):
+    """Mock of the Desmos expression list (the markup of desmos_common.dz, so it matches the Desmos sheets).
+    rows: list of dicts {x: latex, see: text}"""
+    h = '<div class="dz" role="group" aria-label="Lines to type in Desmos and what Desmos shows"><div class="dz-cap">' + cap + '</div>'
+    for i, r in enumerate(rows, 1):
+        h += '<div class="dz-row"><span class="dz-n">' + str(i) + '</span><div class="dz-main"><div class="dz-x">$' + r['x'] + '$</div>'
+        if r.get('see'):
+            h += '<div class="dz-see">' + r['see'] + '</div>'
+        h += '</div></div>'
+    return h + '</div>\n'
+
+
+def load_btn(lines, text):
+    """A Load into Desmos button for the Rules tab (the shell's loadDesmos opens the calculator panel with these lines)."""
+    return ('<div class="dz-try"><button class="btn btn-ghost btn-sm" onclick="loadDesmos([' + ', '.join("'" + l + "'" for l in lines) +
+            '])" title="Load this equation into the calculator">&#128202; Load into Desmos</button><span>' + text + '</span></div>\n')
+
 # ---------------------------------------------------------------- TAB 1: RULES
 LINK_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:600;"'
 
@@ -125,7 +150,20 @@ rule(2, 'Completing the square to reach standard form', True, r'''
 ''' + ex('A', r"$x^2 + y^2 - 6x + 4y = 12$. Group the terms: $(x^2 - 6x) + (y^2 + 4y) = 12$. Half of $-6$ is $-3$, and $(-3)^2 = 9$. Half of $4$ is $2$, and $2^2 = 4$. Add $9$ and $4$ to both sides: $(x - 3)^2 + (y + 2)^2 = 25$. The center is $(3, -2)$ and the radius is $5$.") +
     ex('B', r"$x^2 + 8x + y^2 = 20$. Only the $x$ terms need work. Add $16$ to both sides: $(x + 4)^2 + y^2 = 36$. The center is $(-4, 0)$ and the radius is $6$.") +
     ex('C', r"$2x^2 + 2y^2 - 12x + 4y = 78$. Divide by $2$: $x^2 + y^2 - 6x + 2y = 39$. Add $9$ and $1$ to both sides: $(x - 3)^2 + (y + 1)^2 = 49$. The radius is $7$.") +
-    note(r'Desmos can graph a circle from either form of its equation, so typing the equation as it is written is a good way to check the center and radius you found. Want more practice with completing the square? It is covered in <a href="' + QUAD_URL + r'" ' + LINK_STYLE + r'>SAT Math 2: Quadratics &#8594;</a>')) + \
+    note(r'Desmos offers a second route to the same center and radius: see Rule 2 with Desmos, below. Want more practice with completing the square? It is covered in <a href="' + QUAD_URL + r'" ' + LINK_STYLE + r'>SAT Math 2: Quadratics &#8594;</a>')) + \
+side('Rule 2 with Desmos', 'The center and the radius from the graph', True, r'''
+<p class="ref-lead">There is a second route to the center and the radius, with no completing the square. Desmos can graph a circle from its expanded form: type the equation as it is written, click the circle, and read the gray dots at its top and its bottom.</p>
+''' + dz([{'x': r'x^2 + y^2 - 6x + 4y = 12', 'see': 'click the circle: top dot (3, 3), bottom dot (3, &minus;7)'}]) +
+      load_btn(['x^2+y^2-6x+4y=12'], 'Then click the circle, and click a dot to see its coordinates.') +
+      figslot('r_desmos') + r'''<div class="fbox">
+''' + frow('center', r"halfway between the two dots. They share an $x$-coordinate, and the $y$-coordinate of the center is their average: $\dfrac{3 + (-7)}{2} = -2$. The center is $(3, -2)$") +
+      frow('radius', r"half the distance between the two dots: $\dfrac{3 - (-7)}{2} = 5$. The full distance, $10$, is the diameter") +
+      frow('the other dots', r"Desmos also marks the points where a circle crosses the axes. Use the highest dot and the lowest dot") +
+      frow('a number in front of the squares', r"type the equation as it is written. You do not need to divide first") +
+      frow('then answer the question', r"the dots give the center and $r$. For an area you need $r^2$, and for standard form you write the equation yourself: $(x - 3)^2 + (y + 2)^2 = 25$") + r'''</div>
+''' + ex('A', r"$2x^2 + 2y^2 - 12x + 4y = 78$, typed as it is written. In our check, the top dot read $(3, 6)$ and the bottom dot read $(3, -8)$. The center is $(3, -1)$, and the radius is half of $14$, which is $7$. Example C of Rule 2 reaches the same radius by completing the square.") +
+    ex('B', r"$x^2 + y^2 - 4x + 2y = 16$. In our check, the top dot read about $(2, 3.583)$ and the bottom dot about $(2, -5.583)$. The center is $(2, -1)$ and the radius is about $4.583$. A long decimal like that usually means the radius is a square root, so square it: $4.583^2$ is about $21$. Then $r^2 = 21$, the exact radius is $\sqrt{21}$, and the area is $21\pi$. Completing the square agrees: $(x - 2)^2 + (y + 1)^2 = 21$.") +
+    note(r'In our check, a clicked circle showed dots at its top and bottom and where it crosses the axes, not at its left and right sides. Use Desmos when it helps, and keep practicing the algebra as well: some questions ask for the equation in standard form, or put a constant such as $c$ where a number would be. More practice with this move is in <a href="' + DESMOS2_URL + r'" ' + LINK_STYLE + r'>SAT Desmos 2: Next Steps &#8594;</a>')) + \
 rule(3, 'Area and circumference from the equation', True, r'''
 <p class="ref-lead">Once the equation is in standard form, the right side is $r^2$. The area uses that number as it stands. The circumference and the diameter need $r$, so take the square root first.</p>
 <div class="fbox">
@@ -198,7 +236,7 @@ STEPS = [
   "rule": r"group the $x$ terms and the $y$ terms &nbsp;·&nbsp; add $\left(\dfrac{b}{2}\right)^2$ for each group &nbsp;·&nbsp; add the same numbers to the other side",
   "say": r"Take half of each linear coefficient and square it. Those two numbers go on both sides of the equation.",
   "prob": r"In the $xy$-plane, a circle has the equation $x^2 + y^2 + 4x - 10y = 20$. What is the radius of the circle?",
-  "sol": r"<strong>Given:</strong> $x^2 + y^2 + 4x - 10y = 20$.<br><strong>Step 1: group.</strong> $(x^2 + 4x) + (y^2 - 10y) = 20$<br><strong>Step 2: find the numbers to add.</strong> Half of $4$ is $2$, and $2^2 = 4$. Half of $-10$ is $-5$, and $(-5)^2 = 25$.<br><strong>Step 3: add them to both sides.</strong> $(x + 2)^2 + (y - 5)^2 = 20 + 4 + 25 = 49$<br><strong>Step 4: read the radius.</strong> $r = \sqrt{49} = 7$<br><strong>Check:</strong> the center is $(-2, 5)$, so $(5, 5)$ should be on the circle. In the original equation, $25 + 25 + 20 - 50 = 20$. ✓",
+  "sol": r"<strong>Given:</strong> $x^2 + y^2 + 4x - 10y = 20$.<br><strong>Step 1: group.</strong> $(x^2 + 4x) + (y^2 - 10y) = 20$<br><strong>Step 2: find the numbers to add.</strong> Half of $4$ is $2$, and $2^2 = 4$. Half of $-10$ is $-5$, and $(-5)^2 = 25$.<br><strong>Step 3: add them to both sides.</strong> $(x + 2)^2 + (y - 5)^2 = 20 + 4 + 25 = 49$<br><strong>Step 4: read the radius.</strong> $r = \sqrt{49} = 7$<br><strong>Check:</strong> the center is $(-2, 5)$, so $(5, 5)$ should be on the circle. In the original equation, $25 + 25 + 20 - 50 = 20$. ✓<br><strong>Another route: Desmos.</strong> Type the equation as it is written and click the circle. In our check, the top dot read $(-2, 12)$ and the bottom dot read $(-2, -2)$. They are $14$ apart, and half of that is the radius: $7$.",
   "trap": r"Adding $4$ and $25$ on the left only, which leaves $r^2 = 20$. Whatever you add to complete the squares has to be added to the right side too.",
   "micro": {"q": r"The circle $x^2 + y^2 - 8x = 9$ has radius", "accept": ["5"],
             "exp": r"Add $16$ to both sides: $(x - 4)^2 + y^2 = 25$, so $r = 5$."}},
@@ -412,6 +450,16 @@ FIGS['r_standard'] = G(-3.5, 9.5, -4.5, 8.5, u=18,
     points=[dict(x=3, y=2, label='(h, k)', dx=-44, dy=5), dict(x=7, y=5, label='(x, y)', dx=8, dy=-5)],
     labels=[dict(x=5, y=3.5, text='r', dx=-9, dy=-4), dict(x=5, y=2, text='x ' + MINUS + ' h', dx=-16, dy=16), dict(x=7, y=3.5, text='y ' + MINUS + ' k', dx=7, dy=5)])
 
+# --- Rule 2 with Desmos: the dots on a clicked circle (top, bottom and the four axis crossings), and the center halfway between top and bottom
+FIGS['r_desmos'] = G(-4.5, 11.5, -8.5, 4.5, u=20, grid=dict(step=1, label=2),
+    alt='the circle x squared + y squared minus 6x + 4y = 12 on a grid, with gray dots at its top (3, 3) and its bottom (3, negative 7) and where it crosses the axes; the center (3, negative 2) is halfway between the top and bottom dots, 5 units from each',
+    circles=[dict(x=3, y=-2, r=5)],
+    segs=[dict(x1=3, y1=3, x2=3, y2=-7)],
+    points=[dict(x=3, y=-2, label='center (3, ' + MINUS + '2)', dx=9, dy=5)],
+    gdots=[dict(x=3, y=3, label='top (3, 3)', dx=9, dy=-7), dict(x=3, y=-7, label='bottom (3, ' + MINUS + '7)', dx=9, dy=16),
+           dict(x=0, y=2), dict(x=0, y=-6), dict(x=round(3 - math.sqrt(21), 4), y=0), dict(x=round(3 + math.sqrt(21), 4), y=0)],
+    labels=[dict(x=3, y=0.9, text='radius 5', dx=9, dy=4, cls='sm'), dict(x=3, y=-4.6, text='radius 5', dx=9, dy=4, cls='sm')])
+
 # --- Rule 4: the ends of a diameter and the midpoint
 FIGS['r_diam'] = G(-2.5, 9, -2.5, 8.5, u=20, grid=dict(step=1, label=2),
     alt='a circle on a grid with a diameter drawn from (0, 1) to (6, 5); the center (3, 3) is the midpoint of the diameter',
@@ -550,6 +598,7 @@ FIG_RULES = [
     ".fig .tileB { fill: rgba(52,101,164,0.20); stroke: #21442B; stroke-width: 1.4; }",
     ".fig .fillg { fill: #21442B; stroke: none; }",
     ".fig .grid { stroke: rgba(45,45,45,0.13); stroke-width: 1; }",
+    ".fig .gdot { fill: #8A8A8A; stroke: #fff; stroke-width: 1.2; }",
     ".fig text.sm { font-family: 'Inter', sans-serif; font-size: 11px; font-style: normal; fill: #5A5A5A; }",
     ".fig text.lbl { font-family: 'Inter', sans-serif; font-size: 12.5px; font-style: normal; fill: #2D2D2D; }",
     ".fig text.note { font-family: 'Inter', sans-serif; font-size: 11.5px; font-style: normal; fill: #5A5A5A; }",
@@ -564,7 +613,18 @@ FIG_CSS = '\n'.join(FIG_RULES + PANEL_RULES) + r'''
 .ref-page .fig-row { margin-left: 24px; }
 @media (max-width: 768px) { .ref-page .fig-row { margin-left: 0; } }
 .figcap { text-align: center; }
-.figcap .cap { font-family: 'Inter', sans-serif; font-size: 12.5px; color: #5A5A5A; margin: -2px 0 8px; }'''
+.figcap .cap { font-family: 'Inter', sans-serif; font-size: 12.5px; color: #5A5A5A; margin: -2px 0 8px; }
+.dz { border: 1.5px solid #C9C9C9; border-radius: 8px; overflow: hidden; background: #fff; margin: 10px 0 12px; max-width: 470px; font-size: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.ref-page .dz { margin-left: 24px; }
+.dz-cap { background: #F1F1F1; border-bottom: 1px solid #DCDCDC; padding: 5px 12px; font: 700 10.5px 'Inter', sans-serif; letter-spacing: 0.8px; text-transform: uppercase; color: #5A5A5A; }
+.dz-row { display: flex; align-items: stretch; border-bottom: 1px solid #E4E4E4; }
+.dz-row:last-child { border-bottom: none; }
+.dz-n { flex: 0 0 28px; background: #F1F1F1; border-right: 1px solid #E4E4E4; color: #8A8A8A; font: 600 11px 'Inter', sans-serif; padding: 9px 0 0 7px; }
+.dz-main { flex: 1; padding: 8px 12px; min-width: 0; }
+.dz-x { color: #1E1E1E; overflow-x: auto; }
+.dz-see { margin-top: 5px; font: 500 12.5px 'Inter', sans-serif; color: var(--text-medium); line-height: 1.45; }
+.dz-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px 24px; font: 500 13px 'Inter', sans-serif; color: var(--text-medium); }
+@media (max-width: 768px) { .ref-page .dz, .dz-try { margin-left: 0; } }'''
 # the same figure styles, on one line, for the downloaded results report (which has its own style block)
 REPORT_FIG_CSS = (".fig{display:block;margin:4px 0 10px;max-width:100%;height:auto}.fig .ax{stroke:#2D2D2D;stroke-width:1.4}.fig .ln{stroke:#21442B;stroke-width:2;fill:none}"
                   ".fig .dash{stroke:#8B6914;stroke-width:1.4;stroke-dasharray:5 4;fill:none}.fig .pt{fill:#21442B}.fig .shade{fill:rgba(221,162,94,0.25);stroke:none}"
@@ -644,6 +704,13 @@ def replace_n(src, old, new, n):
 
 
 
+# Gray dots, the points of interest Desmos marks on a clicked curve (the GDOT_JS of desmos_common.py).
+GDOT_JS = r'''    (o.gdots || []).forEach(function(p) {
+        s += '<circle class="gdot" cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="4.4"/>';
+        if (p.label) s += '<text class="sm" x="' + (X(p.x) + (p.dx == null ? 7 : p.dx)) + '" y="' + (Y(p.y) + (p.dy == null ? -7 : p.dy)) + '">' + p.label + '</text>';
+    });
+'''
+
 # Circles on the coordinate graph: {x, y, r} is a full circle; half: true draws only the upper semicircle.
 # The radius is scaled with the x-axis, so a figure needs equal x and y scales (see G above).
 CIRCLES_JS = r'''    (o.circles || []).forEach(function(c) {
@@ -718,6 +785,7 @@ def build(out=OUT):
                         """s += '<text class="it" x="' + (X(0) + (o.ox == null ? -12 : o.ox)) + '" y="' + (Y(0) + (o.oy == null ? 14 : o.oy)) + '">O</text>';""")   # ox, oy: move the O when a curve runs through its usual spot
     html = replace_once(html, "    if (o.poly) {\n", GRID_JS + "    if (o.poly) {\n")
     html = replace_once(html, "    (o.lines || []).forEach(function(l) {\n", CURVES_JS + CIRCLES_JS + "    (o.lines || []).forEach(function(l) {\n")
+    html = replace_once(html, "    (o.labels || []).forEach(function(t) {\n", GDOT_JS + "    (o.labels || []).forEach(function(t) {\n")
     html = replace_once(html, ".fig .sq { fill: none; stroke: #2D2D2D; stroke-width: 1.2; }", FIG_CSS)
 
     # --- Skill Practice items can carry a figure; it sits between the question and the answer row

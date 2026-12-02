@@ -122,7 +122,9 @@ content; sheet 6 owns "the multiplier" and points ahead to sheet 7; sheet 7 call
 Sheets 4C and 8 were built the same way later that day by two agents. `build_similar_figures.py` (a copy of the 4B builder) adds a `regions` key to `geoSVG`
 (a shaded circle with circular holes) and `nested()` and `bowtie()` figure helpers. 4C is a companion to sheet 4: it has no next-topic link, and sheet 4 links to
 it from Rule 7's note and from its exit card. `build_circles.py` (a copy of `build_ratios.py`) adds a `circles` key for coordinate graphs (a full circle or an
-upper semicircle) and a `G()` helper that sizes each figure so both axes share one scale and circles stay round. Still planned: a second circles sheet on arcs,
+upper semicircle) and a `G()` helper that sizes each figure so both axes share one scale and circles stay round. Since 2026-12-02 it also has `side()` (an
+unnumbered card that sits with a rule: "Rule 2 with Desmos", the top and bottom dots of a clicked circle as a second route to the center and radius), a local
+`dz()` and `gdots` copied from `desmos_common.py`, and `load_btn()` (a Load into Desmos button on the Rules tab). Still planned: a second circles sheet on arcs,
 sectors and angles.
 
 ## Content conventions (the audit checklist)
@@ -320,7 +322,7 @@ backup flow), the playbooks (no graded practice set), and the Tutor Evaluation.
 - `scripts/build_triangles.py` - sheet 4 (source of truth), with the geometry figure renderer; `scripts/verify_triangles.py` - 90 answer-key recomputations for it (needs sympy).
 - `scripts/build_special_right_triangles.py` - sheet 4B (source of truth); `scripts/verify_special_right_triangles.py` - 350 checks for it: every answer recomputed, every angle mark against the angle drawn, and the to-scale Skill Practice figures against their answers (needs sympy).
 - `scripts/build_ratios.py`, `scripts/build_percentages.py`, `scripts/build_exponents.py` - sheets 5, 6 and 7 (source of truth); `scripts/verify_ratios.py` (215 checks), `scripts/verify_percentages.py` (344) and `scripts/verify_exponents.py` (217) recompute their answer keys (need sympy; `verify_exponents.py` imports its builder, so keep the two together).
-- `scripts/build_similar_figures.py` and `scripts/build_circles.py` - sheets 4C and 8 (source of truth); `scripts/verify_similar_figures.py` (508 checks, including figure labels against each question) and `scripts/verify_circles.py` (234) recompute their answer keys (need sympy; each imports its builder, so keep the pairs together).
+- `scripts/build_similar_figures.py` and `scripts/build_circles.py` - sheets 4C and 8 (source of truth); `scripts/verify_similar_figures.py` (508 checks, including figure labels against each question) and `scripts/verify_circles.py` (254) recompute their answer keys (need sympy; each imports its builder, so keep the pairs together).
 - `scripts/results_kit.py` - the autosave + tutor-report kit; patches the shell.
 - `scripts/results_kit_generic.py` - the same kit for the verbal, Words in Context and Desmos sheets.
 - `scripts/build_desmos1.py`, `scripts/build_desmos2.py`, `scripts/build_desmos3.py` - content for the three Desmos sheets (source of truth).

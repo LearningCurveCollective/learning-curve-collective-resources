@@ -10,6 +10,7 @@ import html, json, re
 SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-resources/'
 STEM = 'Which choice completes the text so that it conforms to the conventions of Standard English?'
 BLANK = '<span class="blank"></span>'
+SLOT = '<span class="slot" aria-label="possible comma">&#9634;</span>'
 ITEMS = []          # every scored or checkable multiple-choice item, for the key check
 SKILL = []          # Skill Practice items, for the results report
 TINTS = ['background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;',
@@ -28,12 +29,12 @@ def ty(s):
         part = part.replace("'", '&rsquo;')
         out.append(part)
     s = ''.join(out)
-    return s.replace('___', BLANK).replace('{--}', '&mdash;').replace('...', '&hellip;')
+    return s.replace('___', BLANK).replace('{--}', '&mdash;').replace('...', '&hellip;').replace('{?}', SLOT)
 
 
 def plain(s):
     """Plain text for attributes and reports."""
-    s = re.sub(r'<[^>]+>', '', s).replace('{--}', '—').replace('___', '_____')
+    s = re.sub(r'<[^>]+>', '', s).replace('{--}', '—').replace('___', '_____').replace('{?}', '[ ]')
     return html.unescape(s)
 
 
@@ -180,6 +181,40 @@ def jump(sid, stem, options, ans, tpl, notes=None, scored=False):
     return ('<div class="sk jumpq" id="%s" data-ans="%d" data-tpl="%s">'
             '<div class="jump-line">%s</div><div class="jump-actions">%s</div><div class="sk-fb"></div></div>'
             % (sid, ans, attr_html(tpl), ty(stem), btns))
+
+
+def choose(sid, line, options, ans, why, kind, notes=None, scored=False, qtext=None):
+    """Quick choice with a fixed explanation. Same buttons and saved state as the jump item (class jumpq),
+    painted by the override in engine_choose.js. `qtext` is the plain wording for the report when `line` relies on markup."""
+    notes = notes or {}
+    q = line if qtext is None else qtext
+    _sk(sid, kind, scored, q, options[ans])
+    ITEMS.append({'where': 'choose ' + sid, 'text': plain(q), 'choices': [plain(o) for o in options], 'ans': ans, 'tag': kind})
+    btns = ' '.join('<button type="button" class="btn jump-opt" data-note="%s" onclick="jumpPick(this)">%s</button>'
+                    % (attr_html(notes.get(i, '')), ty(o)) for i, o in enumerate(options))
+    return ('<div class="sk jumpq chooseq" id="%s" data-ans="%d" data-why="%s">'
+            '<div class="jump-line">%s</div><div class="jump-actions">%s</div><div class="sk-fb"></div></div>'
+            % (sid, ans, attr_html(why), ty(line), btns))
+
+
+def spot(sid, sentence, ans, why, jobs, scored=False):
+    """Find the comma that has no job. Every comma in `sentence` becomes a button. `ans` is the index (from 0) of the comma
+    with no job; `jobs` names the job of each comma in order, with None at `ans` (shown when a comma that belongs is tapped).
+    Painted by engine_spot.js."""
+    parts = sentence.split(',')
+    assert len(parts) - 1 == len(jobs) and jobs[ans] is None and all(j for i, j in enumerate(jobs) if i != ans), sid
+    full = ''.join(part + (',' if i != ans and i < len(parts) - 1 else '') for i, part in enumerate(parts))
+    _sk(sid, 'Find the extra comma', scored, sentence, full)
+    out, labels = [], []
+    for i, part in enumerate(parts[:-1]):
+        head, sep, last = part.rpartition(' ')
+        labels.append('the comma after "%s"' % last)
+        out.append('%s<span class="pw">%s<button type="button" class="spot-c" data-note="%s" aria-label="comma after %s" onclick="spotTap(this)">,</button></span>'
+                   % (ty(head + sep), ty(last), attr_html(jobs[i] or ''), attr(last)))
+    out.append(ty(parts[-1]))
+    ITEMS.append({'where': 'spot ' + sid, 'text': sentence, 'choices': labels, 'ans': ans, 'tag': 'Find the extra comma'})
+    return ('<div class="sk spotq" id="%s" data-ans="%d" data-full="%s" data-why="%s"><div class="spot-line">%s</div><div class="sk-fb"></div></div>'
+            % (sid, ans, attr_html(full), attr_html(why), ''.join(out)))
 
 
 # ------------------------------------------------------------------ practice section
