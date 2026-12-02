@@ -840,6 +840,32 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "calculus--chain-rule-practice",
+   "path": "calculus/chain-rule-practice.html",
+   "title": "Chain Rule Practice: From u to One Line",
+   "description": "Move from writing u on each chain rule problem to writing the answer in one line: three stages (write u, box the inside, one line), a step-through that shows where each line of u-work goes, a practice set for each stage, a one-line self-check, mixed practice with full solutions, and a bonus tab on how backpropagation in machine learning is the chain rule.",
+   "subject": "calculus",
+   "topic": "Limits & derivatives",
+   "order": 6.5,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "chain rule",
+    "derivative rules",
+    "composite functions",
+    "practice problems",
+    "backpropagation"
+   ],
+   "difficulty": "Core",
+   "content": "theory+practice",
+   "builds_on": [
+    "calculus--differentiation-part-1"
+   ]
+  },
+  {
    "id": "calculus--differentiation-part-2",
    "path": "calculus/differentiation-part-2.html",
    "title": "Derivatives Part 2: Chain Rule & Beyond",
@@ -1585,7 +1611,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "econ--calculus-for-econ-partial-derivatives",
    "path": "econ/calculus-for-econ-partial-derivatives.html",
    "title": "Calculus for Econ: Partial Derivatives",
-   "description": "Partial derivatives for economics, one variable at a time: a four-step method for holding the other variable constant, a nudge tool and a surface picture for the idea, the chain, product, and quotient rules with two variables, second-order partials, and marginal products and utilities, with practice and full solutions.",
+   "description": "Partial derivatives for economics, one variable at a time: a four-step method for holding the other variable constant, a nudge tool and a surface picture for the idea, the chain, product, and quotient rules with two variables, second-order partials with full worked sets, and marginal products and utilities, with practice and full solutions.",
    "subject": "econ",
    "topic": "Reference sheets",
    "order": 2.75,
