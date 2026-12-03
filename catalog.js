@@ -920,6 +920,33 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "calculus--derivatives-of-inverse-functions-study-sheet",
+   "path": "calculus/derivatives-of-inverse-functions-study-sheet.html",
+   "title": "Derivatives of Inverse Functions Study Sheet",
+   "description": "Learn the derivative of an inverse function through speed and pace on one run, with a four-step method, matching points from formulas, tables and graphs, tangent lines to the inverse, interactive graphs, try-it problems with worked solutions, a matching point drill, two quizzes, and a challenge tab that derives the inverse trig derivative rules.",
+   "subject": "calculus",
+   "topic": "Limits & derivatives",
+   "order": 8.5,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "inverse functions",
+    "derivative of an inverse",
+    "inverse trig derivatives",
+    "tangent lines",
+    "chain rule",
+    "AP Calculus"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "calculus--chain-rule-practice",
+    "calculus--implicit-differentiation-study-sheet"
+   ]
+  },
+  {
    "id": "calculus--related-rates-study-sheet",
    "path": "calculus/related-rates-study-sheet.html",
    "title": "Related Rates Study Sheet",
