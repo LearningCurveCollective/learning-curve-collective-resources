@@ -5,7 +5,7 @@ Source pages were used for coverage and structure only (see claude/commas-series
 Fix content here and rebuild. Do not hand-edit the generated HTML.
 """
 from lib import *
-from content_commas1 import ext, rule, tab_score, G1, G2
+from content_commas1 import ext, inl, rule, tab_score, G1, G2
 
 TITLE = 'SAT Grammar 4: Commas 2, Essential or Extra?'
 FILE = 'SAT-Grammar-4-Commas-2-Essential-or-Extra.html'
@@ -244,7 +244,7 @@ def tab_however():
     ])
     return ''.join([
         sec(1, 'A Transition Inside One Sentence'),
-        card(p('Grammar 1 showed that a transition can sit at the start, in the middle, or at the end of a sentence. In the middle or at the end it is extra information: lift it out and the sentence still stands.')
+        card(p(inl(G1, 'SAT Grammar 1: Transitions') + ' showed that a transition can sit at the start, in the middle, or at the end of a sentence. In the middle or at the end it is extra information: lift it out and the sentence still stands.')
              + txt('However<b>,</b> the rye sells out by noon.', 'The rye<b>,</b> however<b>,</b> sells out by noon.', 'The rye sells out by noon<b>,</b> however.')
              + p('Lift <em>however</em> out of any of these and the same sentence is left: <em>The rye sells out by noon.</em> So in the middle it takes a comma on each side, and at the end it takes one comma before it. The same goes for <em>for example</em>, <em>in fact</em>, <em>therefore</em>, <em>indeed</em>, <em>moreover</em>, and <em>though</em> when it means <em>however</em>.', 'margin-bottom:0;')),
         tech('Between Two Sentences, a Transition Does Not Join', label('Concept')
@@ -252,7 +252,7 @@ def tab_however():
              + p('Lift <em>however</em> out: <em>The bakery opens at five the rye is not ready until six.</em> Two sentences are left with nothing between them. The commas treat <em>however</em> as extra information inside one sentence, but there are two sentences here, and a transition cannot join them.')
              + txt('The bakery opens at five<b>; however,</b> the rye is not ready until six. &#10003;', 'The bakery opens at five<b>. However,</b> the rye is not ready until six. &#10003;')
              + hbox(p('<strong>The test:</strong> lift the transition out and count the sentences. One sentence: a comma on each side. Two sentences: a stop before the transition and a comma after it.', 'margin:0;'))
-             + p('Grammar 2 pointed out how often this two-comma version appears among the choices. This is why it does not work. ' + ext(G2, 'Open SAT Grammar 2'), 'font-size:14px;color:var(--text-medium);margin:10px 0 0;'), 0),
+             + p('Grammar 2 pointed out how often this two-comma version appears among the choices. This is why it does not work. ' + ext(G2, 'Open SAT Grammar 2: Sentence Boundaries'), 'font-size:14px;color:var(--text-medium);margin:10px 0 0;'), 0),
         tech('Comments From a Source', label('Concept')
              + p('Phrases such as <em>regulars say</em>, <em>scientists believe</em> and <em>according to the report</em> move around a sentence the same way.') + src, 1),
         tech('Worked example', label('Worked Example') + we + walk(

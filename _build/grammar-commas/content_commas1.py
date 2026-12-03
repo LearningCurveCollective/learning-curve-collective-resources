@@ -30,6 +30,11 @@ def ext(url, label):
     return '<a href="%s" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">%s &#8594;</a>' % (url, label)
 
 
+def inl(url, label):
+    """A link to another sheet inside a sentence: same look as ext(), without the arrow."""
+    return '<a href="%s" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">%s</a>' % (url, label)
+
+
 # ====================================================================== GAME PLAN
 def rule(n, star, name, lead, tab, tablabel):
     return ('<div class="ref-rule%s"><div class="ref-rule-line"><span class="rtag">%sRule %d</span><span class="rname">%s</span></div>'
@@ -73,7 +78,7 @@ def tab_gameplan():
                  "In the middle of a sentence, extra information takes a mark on each side, and the two marks match. Cross out the choices that mark one end only or that mix two kinds of mark.") + '</div></div></div>')
     return ''.join([
         sec(1, 'What a Comma Question Looks Like'),
-        card(p('These questions use the stem you saw in Grammar 2: <em>"%s"</em> The four choices usually repeat the same words and change the marks around them: a comma here, no comma there, sometimes a dash or a parenthesis. Some also change the form of one word.' % STEM)
+        card(p('These questions use the stem you saw in ' + inl(G2, 'SAT Grammar 2: Sentence Boundaries') + '. It reads: <em>"%s"</em> The four choices usually repeat the same words and change the marks around them: a comma here, no comma there, sometimes a dash or a parenthesis. Some also change the form of one word.' % STEM)
              + p('In Grammar 2 the blank sat between two chunks, and you asked whether each chunk was a sentence. This sheet looks inside one sentence. The job is to decide whether a piece of the sentence is <strong>extra information</strong> and, if it is, to mark where it starts and where it ends.', 'margin-bottom:0;')),
         sec(2, 'Extra Information Lifts Out'),
         card(p('Some pieces of a sentence add a description or a comment without holding the sentence up. Lift one of those pieces out and the sentence still stands. That piece is extra information, and it gets a mark on each side so the reader can see where it begins and ends.')
@@ -187,7 +192,7 @@ def tab_ends():
         tech('At the Edge of the Sentence, One Mark', label('Concept')
              + p('When the extra piece starts or ends the sentence, the capital letter or the period is its other end. One comma does the job.')
              + txt('<b>A baker for thirty years,</b> Ines Duarte still weighs each loaf by hand.', 'The shop still uses its first oven<b>, a brick dome built in 1962.</b>')
-             + p('Grammar 2 built these as fences: a fragment, then a sentence, and a sentence, then a fragment. It is the same comma. ' + ext(G2, 'Open SAT Grammar 2'), 'font-size:14px;color:var(--text-medium);margin-bottom:0;'), 1),
+             + p('Grammar 2 built these as fences: a fragment, then a sentence, and a sentence, then a fragment. It is the same comma. ' + ext(G2, 'Open SAT Grammar 2: Sentence Boundaries'), 'font-size:14px;color:var(--text-medium);margin-bottom:0;'), 1),
         tech('Worked example', label('Worked Example') + we + walk(
             p('<strong>Find the piece.</strong> <em>a salamander native to the lakes near Mexico City</em> renames the axolotl.')
             + p('<strong>Lift it out.</strong> <em>The axolotl can regrow an entire lost limb.</em> A complete sentence, so the piece is extra.')
