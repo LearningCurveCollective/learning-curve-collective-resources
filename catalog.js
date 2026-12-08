@@ -1638,7 +1638,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "econ--calculus-for-econ-partial-derivatives",
    "path": "econ/calculus-for-econ-partial-derivatives.html",
    "title": "Calculus for Econ: Partial Derivatives",
-   "description": "Partial derivatives for economics, one variable at a time: a four-step method for holding the other variable constant, a nudge tool and a surface picture for the idea, the chain, product, and quotient rules with two variables, second-order partials with full worked sets, and marginal products and utilities, with practice and full solutions.",
+   "description": "Partial derivatives for economics, one variable at a time: a four-step method for holding the other variable constant, a nudge tool and a surface picture for the idea, the chain, product, and quotient rules with two variables, second-order partials with full worked sets, marginal products and utilities, and MRS and MRTS on indifference curves and isoquants, with practice and full solutions.",
    "subject": "econ",
    "topic": "Reference sheets",
    "order": 2.75,
@@ -1652,7 +1652,11 @@ window.OPEN_LEARNING_CATALOG = {
     "second-order partials",
     "marginal product",
     "marginal utility",
-    "multivariable"
+    "multivariable",
+    "marginal rate of substitution",
+    "MRTS",
+    "indifference curves",
+    "isoquants"
    ],
    "difficulty": "Core",
    "content": "theory+practice",
