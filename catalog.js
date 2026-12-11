@@ -474,7 +474,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "algebra--parent-functions-transformations-worksheet",
    "path": "algebra/parent_functions_transformations_worksheet.html",
    "title": "Parent Functions & Transformations",
-   "description": "Explore a library of parent functions, use sliders to see how a, h and k shift graphs, then drag and practice.",
+   "description": "Name the parent, learn where every number goes (horizontal inside, vertical outside), describe and graph step by step, then flashcards, a transformation drill and 25 practice problems.",
    "subject": "algebra",
    "topic": "Functions",
    "order": 3,
