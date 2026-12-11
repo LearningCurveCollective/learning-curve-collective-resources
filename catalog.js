@@ -3934,13 +3934,232 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": []
   },
   {
+   "id": "test-prep--act--act-math-probability-and-counting",
+   "path": "test-prep/act/ACT-Math-Probability-and-Counting.html",
+   "title": "ACT Math: Probability and Counting",
+   "description": "Reviews the probability of one event, complements, \"and\" and \"or\" probabilities, two-way tables and conditional probability, the counting principle, permutations and combinations, and expected value on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 9,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "probability",
+    "complement",
+    "compound events",
+    "two-way tables",
+    "conditional probability",
+    "Venn diagrams",
+    "counting principle",
+    "permutations",
+    "combinations",
+    "expected value",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
+   "id": "test-prep--act--act-math-statistics-and-data",
+   "path": "test-prep/act/ACT-Math-Statistics-and-Data.html",
+   "title": "ACT Math: Statistics and Data",
+   "description": "Reviews mean, median and mode, the total behind an average, weighted averages, how a new value moves the mean and the median, reading tables and graphs, range and standard deviation, and scatterplots with lines of best fit on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 10,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "statistics",
+    "mean",
+    "median",
+    "mode",
+    "weighted average",
+    "range",
+    "standard deviation",
+    "bar graphs",
+    "dot plots",
+    "circle graphs",
+    "frequency tables",
+    "stem-and-leaf plots",
+    "scatterplots",
+    "line of best fit",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
+   "id": "test-prep--act--act-math-ratios-rates-and-percents",
+   "path": "test-prep/act/ACT-Math-Ratios-Rates-and-Percents.html",
+   "title": "ACT Math: Ratios, Rates and Percents",
+   "description": "Reviews ratios, proportions and unit rates, unit conversion, percent of a number, percent change and the multiplier, distance, rate and time, percent changes in a row, and direct and inverse variation on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 11,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "ratios",
+    "proportions",
+    "unit rates",
+    "unit conversion",
+    "percents",
+    "percent change",
+    "distance rate time",
+    "average speed",
+    "direct variation",
+    "inverse variation",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
+   "id": "test-prep--act--act-math-triangles-and-similar-figures",
+   "path": "test-prep/act/ACT-Math-Triangles-and-Similar-Figures.html",
+   "title": "ACT Math: Triangles and Similar Figures",
+   "description": "Reviews angles on lines and parallel lines, angles in a triangle, the Pythagorean theorem and common triples, special right triangles, similar triangles, the area and perimeter of a triangle, the triangle inequality, and how a scale factor changes perimeter and area on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 12,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "geometry",
+    "triangles",
+    "parallel lines",
+    "angles",
+    "Pythagorean theorem",
+    "Pythagorean triples",
+    "special right triangles",
+    "similar triangles",
+    "triangle area",
+    "triangle inequality",
+    "scale factor",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
+   "id": "test-prep--act--act-math-polygons-circles-and-solids",
+   "path": "test-prep/act/ACT-Math-Polygons-Circles-and-Solids.html",
+   "title": "ACT Math: Polygons, Circles and Solids",
+   "description": "Reviews the area and perimeter of rectangles, parallelograms and trapezoids, composite figures, angles in polygons, the circumference and area of a circle, arcs and sectors, central and inscribed angles, the volume of prisms and cylinders, and surface area and the volume of cones, pyramids and spheres on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 13,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "geometry",
+    "area",
+    "perimeter",
+    "parallelograms",
+    "trapezoids",
+    "composite figures",
+    "polygons",
+    "interior angles",
+    "circles",
+    "circumference",
+    "arcs",
+    "sectors",
+    "inscribed angles",
+    "volume",
+    "surface area",
+    "cylinders",
+    "cones",
+    "spheres",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
+   "id": "test-prep--act--act-math-coordinate-geometry-and-conics",
+   "path": "test-prep/act/ACT-Math-Coordinate-Geometry-and-Conics.html",
+   "title": "ACT Math: Coordinate Geometry and Conics",
+   "description": "Reviews the distance between two points, the midpoint of a segment, the equation of a circle, completing the square for a circle, translations, reflections and rotations of points, parabolas in the plane, and ellipses on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 14,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "coordinate geometry",
+    "distance formula",
+    "midpoint",
+    "circle equation",
+    "completing the square",
+    "translations",
+    "reflections",
+    "rotations",
+    "parabolas",
+    "vertex form",
+    "ellipses",
+    "conic sections",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--act--act-science-1-chart-core-data-skills",
    "path": "test-prep/act/ACT-Science-1-CHART-Core-Data-Skills.html",
    "title": "ACT Science 1: Core Data Skills (CHART)",
    "description": "Teaches the CHART method for reading ACT Science passages, graphs, and tables, with a game plan, strategy tips, a timed practice section, and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 9,
+   "order": 15,
    "levels": [
     "High School"
    ],
@@ -3967,7 +4186,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Covers harder ACT Science question types with the IMPACT method, including missing data, inference, counting, plugging in, and averages, plus timed practice and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 10,
+   "order": 16,
    "levels": [
     "High School"
    ],
