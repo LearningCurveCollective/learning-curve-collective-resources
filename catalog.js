@@ -4153,13 +4153,83 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": []
   },
   {
+   "id": "test-prep--act--act-math-quadratics-and-polynomials",
+   "path": "test-prep/act/ACT-Math-Quadratics-and-Polynomials.html",
+   "title": "ACT Math: Quadratics and Polynomials",
+   "description": "Reviews multiplying polynomials, factoring, solving quadratic equations by factoring, the quadratic formula and the discriminant, zeros, factors and graphs, the maximum and minimum of a quadratic, rational expressions, and absolute value equations and inequalities on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 15,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "quadratics",
+    "polynomials",
+    "factoring",
+    "quadratic formula",
+    "discriminant",
+    "zeros",
+    "vertex",
+    "parabolas",
+    "rational expressions",
+    "absolute value",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
+   "id": "test-prep--act--act-math-functions-and-graphs",
+   "path": "test-prep/act/ACT-Math-Functions-and-Graphs.html",
+   "title": "ACT Math: Functions and Graphs",
+   "description": "Reviews reading the graph of a function, domain and range, shifting, reflecting and stretching a graph, piecewise functions, inverse functions, the end behavior of polynomials, and the asymptotes of rational functions on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 16,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "functions",
+    "graphs",
+    "domain",
+    "range",
+    "transformations",
+    "shifts",
+    "reflections",
+    "piecewise functions",
+    "inverse functions",
+    "end behavior",
+    "asymptotes",
+    "rational functions",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--act--act-science-1-chart-core-data-skills",
    "path": "test-prep/act/ACT-Science-1-CHART-Core-Data-Skills.html",
    "title": "ACT Science 1: Core Data Skills (CHART)",
    "description": "Teaches the CHART method for reading ACT Science passages, graphs, and tables, with a game plan, strategy tips, a timed practice section, and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 15,
+   "order": 17,
    "levels": [
     "High School"
    ],
@@ -4186,7 +4256,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Covers harder ACT Science question types with the IMPACT method, including missing data, inference, counting, plugging in, and averages, plus timed practice and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 16,
+   "order": 18,
    "levels": [
     "High School"
    ],
