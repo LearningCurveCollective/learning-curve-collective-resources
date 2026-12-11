@@ -2144,7 +2144,7 @@ KEYWORD = (r'[xy]-ax[ie]s|[xy]-coordinates?|[xy]-intercepts?|square roots?|less 
            r'adds?|added|adding|subtracts?|subtracted|subtracting|multipl(?:y|ies|ied|ying)|divid(?:e|es|ed|ing)|squared?|swaps?|trades?|replac(?:e|es|ed|ing)|flips?|flipped|flipping|stretch(?:es|ed)?|pressed|'
            r'moved?|moves|moving|shifts?|reflected|simplif(?:y|ied)|cancels?|undoes|undo|reverses|crosses|crossings?|touches|meets?|opens|starts?|stops|reach(?:es)?|contains?|'
            r'same|different|equal|not|no|never|cannot|both|only|each|every|all|one|two|three|four|once|twice|other|another|neither|either|none|except|first|second|third|last|even|odd|'
-           r'open|filled|included|includes?|circles?|dashed|solid|straight|sign|signs|changes?|stays?|keeps?|leaves?|wrong|alone|itself|'
+           r'open|filled|included|includes?|circles?|dashed|solid|straight|sign|signs|changes?|stays?|keeps?|leaves?|wrong|alone|itself|top|bottom|ratios?|products?|sums?|differences?|quotients?|'
            r'and|or|before|after|then|between|from|to|at|'
            r'time|times|seconds|feet|height|heights|hours?|dollars|cost|gigabytes?|month|ground|ball|lands|thrown|rate|price')
 
@@ -2187,7 +2187,7 @@ READ = {
     'rule 2 ex D': 'at least [x+4\\geq0] domain [x\\geq-4] square root never negative range [y\\geq0]',
     'rule 2 ex E': 'domain every real number vertex at and parabola opens upward range [y\\geq2]',
     'rule 2 ex F': 'denominator or domain every real number except and',
-    'rule 2 note': 'domain [x] and range [y] from left to right domain and from to range',
+    'rule 2 note': 'domain [x] and range [y] from left to right domain and from bottom to top range',
     'rule 3': 'adding to moves shape added outside moves up or down and added to [x] inside moves left or right up and down positive [k] moved up [k] and moved down [k] right and left positive [h] moved right [h] and moved left [h] inside opposite added to [x] moves left and subtracted from [x] moves right inside to moving right [h] and up [k] each [(x,y)] to [(x+h,y+k)] vertex form moved right [h] and up [k] vertex [(h,k)] shape corner at [(h,k)]',
     'rule 3 ex A': 'above dashed and solid solid dashed moved right and down corner at',
     'rule 3 ex B': 'moved up vertex',
@@ -2221,7 +2221,7 @@ READ = {
     'rule 6 ex E': '[g^{-1}(28)] then and',
     'rule 6 ex F': 'domain [x\\geq0] inverse domain inputs and output and no inverse',
     'rule 6 note': 'inverse reverses opposite multiplies and then subtracts inverse adds and then divides',
-    'rule 7': 'polynomials end to [y] [x] moves far to right or far to left polynomial term highest power [x] leading term term highest power [x] exponent degree and coefficient leading coefficient even degree both ends same up leading coefficient positive and down negative odd degree ends opposite leading coefficient positive falls to left and rises to right negative rises to left and falls to right to leading term multiply leading terms factors zeros and polynomial degree [n] at most [n] zeros and at most [n-1] turning crossing and crosses x-axis at zero from factor to first power at zero from squared factor touches and',
+    'rule 7': 'polynomials end to [y] [x] moves far to right or far to left polynomial term highest power [x] leading term term highest power [x] exponent degree and coefficient leading coefficient even degree both ends same up leading coefficient positive and down negative odd degree ends opposite leading coefficient positive falls to left and rises to right negative rises to left and falls to right product to leading term product multiply leading terms factors zeros and polynomial degree [n] at most [n] zeros and at most [n-1] turning crossing and crosses x-axis at zero from factor to first power at zero from squared factor touches and',
     'rule 7 ex A': 'above leading term [\\dfrac{1}{4}x^3] degree odd and leading coefficient positive falls to left and rises to right zeros and',
     'rule 7 ex B': 'leading term [-2x^4] degree even and leading coefficient negative both ends down',
     'rule 7 ex C': 'leading term [-x^5] last degree odd and leading coefficient negative rises to left and falls to right',
@@ -2229,7 +2229,7 @@ READ = {
     'rule 7 ex E': 'polynomial zeros and touches x-axis at and factor squared and crosses x-axis at',
     'rule 7 ex F': 'polynomial both ends up and three turning degree even and at least polynomial degree [n] at most [n-1] turning',
     'rule 7 note': 'large [x] leading term every other term at term [x^3] and term [9x] only',
-    'rule 8': 'rational asymptote line closer and closer to rational polynomial and polynomial vertical and horizontal asymptotes vertical simplify first vertical asymptote at each [x] simplified denominator hole factor cancels leaves hole at [x] not asymptote same degree numerator and denominator same degree horizontal asymptote line [c] two leading coefficients degree numerator less than degree denominator horizontal asymptote degree numerator greater than degree denominator no horizontal asymptote vertical asymptote and horizontal asymptote',
+    'rule 8': 'rational asymptote line closer and closer to rational polynomial top and polynomial bottom vertical and horizontal asymptotes vertical simplify first vertical asymptote at each [x] simplified denominator hole factor cancels leaves hole at [x] not asymptote same degree numerator and denominator same degree horizontal asymptote line [c] ratio two leading coefficients top degree numerator less than degree denominator horizontal asymptote top degree numerator greater than degree denominator no horizontal asymptote vertical asymptote and horizontal asymptote',
     'rule 8 ex A': 'above vertical asymptote dashed line denominator and horizontal asymptote dashed line',
     'rule 8 ex B': 'vertical asymptote numerator and denominator both degree horizontal asymptote',
     'rule 8 ex C': 'denominator at and at two vertical asymptotes degree numerator less than degree denominator horizontal asymptote',
@@ -2287,7 +2287,7 @@ READ = {
     'step 6 trap': '[\\dfrac{5}{3x-2}] reciprocal [f(x)] inverse undoes and reciprocal not',
     'step 6 quick check q': '[f^{-1}(19)]',
     'step 6 quick check exp': '',
-    'step 7 rule': 'to leading term multiply leading terms factors',
+    'step 7 rule': 'to leading term product multiply leading terms factors',
     'step 7 say': 'leading term first degree two ends same and sign right end',
     'step 7 prob': 'end zeros',
     'step 7 sol': 'leading term degree and sign degree odd and leading coefficient negative ends rises to left and falls to right zeros each factor at one [x] zeros and',
@@ -2370,7 +2370,7 @@ READ = {
     'practice 9 trap': 'odd degree two ends opposite and sign leading coefficient right end end positive leading coefficient and polynomials even degree',
     'practice 10 stem': 'asymptotes',
     'practice 10 sol': 'vertical asymptote at and numerator not vertical asymptote horizontal asymptote both degrees horizontal asymptote',
-    'practice 10 trap': 'vertical asymptote from denominator and horizontal asymptote leading coefficients wrong sign zero denominator dividing and trades two asymptotes',
+    'practice 10 trap': 'vertical asymptote from denominator and horizontal asymptote ratio leading coefficients wrong sign zero denominator dividing and trades two asymptotes',
     'challenge 1 stem': 'moved left and up',
     'challenge 1 sol': 'moved left and up vertex vertex move vertex',
     'challenge 1 trap': 'shift moves vertex and keeps shape coefficient [x^2] stays moves right moves down and leaves move to left',
@@ -2387,7 +2387,7 @@ READ = {
     'challenge 5 sol': 'output equal to multiply both [x-1] and',
     'challenge 5 trap': '[f^{-1}(4)] input output [f(4)] and reciprocal multiplies only [x]',
     'challenge 6 stem': 'rational vertical asymptote and horizontal asymptote and crosses x-axis at',
-    'challenge 6 sol': 'vertical asymptote horizontal asymptote and x-intercept at vertical asymptote denominator at [x-2] x-intercept numerator at factor [x+1] horizontal asymptote leading coefficients numerator',
+    'challenge 6 sol': 'vertical asymptote horizontal asymptote and x-intercept at vertical asymptote denominator at [x-2] x-intercept numerator at factor [x+1] horizontal asymptote ratio leading coefficients numerator',
     'challenge 6 trap': 'each one vertical asymptote at crosses x-axis at and horizontal asymptote',
     'exit 1 q': '[f(6)]',
     'exit 1 exp': 'condition [x\\leq6] includes from second formula only [x\\gt6] adds both formulas and subtracts wrong',
