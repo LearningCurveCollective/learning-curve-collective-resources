@@ -1,0 +1,323 @@
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="header-logo"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" aria-label="Learning Curve Collective home" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;"><img src="{{LOGO}}" alt="Learning Curve Collective logo"></a></div>
+        <div class="header-text">
+            <h1>Modular Arithmetic</h1>
+            <div class="subtitle">NUMBER THEORY AND CRYPTOGRAPHY &bull; SHEET 1 OF 9</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: white; text-decoration: none;">Learning Curve Collective</a>
+        <div class="subtitle" style="margin-top: 4px;">Congruence &bull; Remainders &bull; Residue classes &bull; Arithmetic mod n</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="tab-buttons">
+        <div class="tab-row"><span class="tab-row-label">Reference</span>
+            <button class="tab-button active" data-group="core" onclick="switchTab('cheat', this)">&#9733; Cheat Sheet</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Study guide</span>
+            <button class="tab-button" data-group="study" onclick="switchTab('t1', this)">1 Congruence</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t2', this)">2 Remainders</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t3', this)">3 Residue Classes</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t4', this)">4 Arithmetic mod n</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t5', this)">5 Worked Examples</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Practice</span>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('flash', this)">&#9998; Flashcards</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('drill', this)">&#9881; Remainder Drill</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('proof', this)">&#9776; Proof Builder</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quiza', this)">Quiz A &middot; Overview</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quizb', this)">Quiz B &middot; Apply It</button>
+            <button class="tab-button" data-group="check" onclick="switchTab('check', this)">&#10003; Mastery Checklist</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+    <div id="tab-cheat" class="tab-content active">
+        <div class="section-header"><div class="section-number">&#9733;</div><h2>One-Page Cheat Sheet</h2></div>
+        <p class="cs-intro">Modular arithmetic is the arithmetic of remainders, and it is the first step toward RSA encryption. This sheet covers four ideas: what it means for two integers to be <strong>congruent modulo $n$</strong>, how the <strong>division algorithm</strong> gives every integer one remainder, how the integers sort into <strong>residue classes</strong>, and why you can <strong>add and multiply</strong> with congruences. Each main result is proved in the study tabs. <span class="beyond-badge">extra depth</span> marks material you can skip on a first pass.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Symbol key: read this first</h3>
+            <div class="tbl-wrap"><table class="cmp key">
+                <tr><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
+                <tr><td>$a,\ b,\ c,\ d$</td><td></td><td>Any integers: positive, negative or zero.</td></tr>
+                <tr><td>$n$</td><td>the modulus</td><td>A positive integer, the number you divide by.</td></tr>
+                <tr><td>$k,\ m$</td><td></td><td>Some integer. It counts how many copies of $n$ are involved, and it may be negative or zero.</td></tr>
+                <tr><td>$q$</td><td>the quotient</td><td>How many whole copies of $n$ sit at or below $a$.</td></tr>
+                <tr><td>$r$</td><td>the remainder</td><td>What is left after taking out $q$ copies of $n$. It satisfies $0 \le r &lt; n$.</td></tr>
+                <tr><td>$n \mid m$</td><td>$n$ divides $m$</td><td>$m = kn$ for some integer $k$. The opposite is written $n \nmid m$.</td></tr>
+                <tr><td>$a \equiv b \pmod n$</td><td>$a$ is congruent to $b$ modulo $n$</td><td>$n \mid (a - b)$. The opposite is written $a \not\equiv b \pmod n$.</td></tr>
+                <tr><td>$a \bmod n$</td><td>$a$ mod $n$</td><td>The remainder $r$ when $a$ is divided by $n$: one number from $0$ to $n - 1$.</td></tr>
+                <tr><td>$[a]$</td><td>the class of $a$</td><td>The set of all integers congruent to $a$ modulo $n$.</td></tr>
+                <tr><td>$\mathbb{Z}$</td><td>the integers</td><td>$\{\ldots, -2, -1, 0, 1, 2, \ldots\}$</td></tr>
+                <tr><td>$\mathbb{Z}/n\mathbb{Z}$</td><td>Z mod $n$ Z</td><td>The set of the $n$ classes $[0], [1], \ldots, [n-1]$.</td></tr>
+                <tr><td>$\in$, $\iff$</td><td>is in; if and only if</td><td>$x \in S$: $x$ is a member of the set $S$. $P \iff Q$: each statement forces the other.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="card">
+            <h3>Where this sheet sits in the series</h3>
+            <div class="roadmap">
+                <span class="rm-chip here"><b>1</b>Modular Arithmetic</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>2</b>GCD and Euclid</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>3</b>B&eacute;zout</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>4</b>Inverses, Prime Moduli</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>5</b>Euler's Totient</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>6</b>Fermat and Euler</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>7</b>Chinese Remainder Theorem</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>8</b>RSA</span>
+                <span class="rm-chip side"><b>9</b>Side branch: Probability in Cryptography</span>
+            </div>
+            <div class="rm-cols">
+                <div>
+                    <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
+                    <ul>
+                        <li>Congruence modulo $n$ is an equivalence relation. (tab 1)</li>
+                        <li>The division algorithm: $q$ and $r$ exist and are unique. (tab 2)</li>
+                        <li>$a \equiv b \pmod n$ exactly when $a$ and $b$ leave the same remainder. (tab 2)</li>
+                        <li>There are exactly $n$ residue classes modulo $n$. (tab 3)</li>
+                        <li>Congruences can be added, subtracted, multiplied and raised to powers. (tab 4)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Coming up in later sheets <span class="status-pill later">not proved yet</span></h4>
+                    <ul>
+                        <li>Sheet 2: $\gcd(a,b) = \gcd(b,\ a \bmod b)$, the Euclidean algorithm.</li>
+                        <li>Sheet 3: B&eacute;zout's identity, $ax + by = \gcd(a,b)$.</li>
+                        <li>Sheet 4: $a$ has an inverse modulo $n$ exactly when $\gcd(a,n) = 1$.</li>
+                        <li>Sheets 5 and 6: Euler's totient $\phi(n)$ and Euler's theorem, $a^{\phi(n)} \equiv 1 \pmod n$.</li>
+                        <li>Sheets 7 and 8: the Chinese remainder theorem, then RSA.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part A</span><h3>Congruence and remainders</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="22" font-size="11" font-weight="700" fill="#21442B" text-anchor="middle">7 &#8739; 14  because  14 = 2&#183;7</text>
+                <text x="110" y="38" font-size="9" fill="#BC6C26" text-anchor="middle">7 &#8740; 12  because  12 = 1&#183;7 + 5</text>
+                <path d="M14,96 Q46.2,62 78.4,96" fill="none" stroke="#21442B" stroke-width="1.4"/><path d="M78.4,96 Q110.6,62 142.8,96" fill="none" stroke="#21442B" stroke-width="1.4"/><path d="M142.8,96 Q175,62 207.2,96" fill="none" stroke="#21442B" stroke-width="1.4"/>
+                <line x1="8" y1="96" x2="214" y2="96" stroke="#8B5E3C" stroke-width="1.2"/>
+                <g stroke="#C9C1B2" stroke-width="1"><line x1="23.2" y1="93" x2="23.2" y2="99"/><line x1="32.4" y1="93" x2="32.4" y2="99"/><line x1="41.6" y1="93" x2="41.6" y2="99"/><line x1="50.8" y1="93" x2="50.8" y2="99"/><line x1="60" y1="93" x2="60" y2="99"/><line x1="69.2" y1="93" x2="69.2" y2="99"/><line x1="87.6" y1="93" x2="87.6" y2="99"/><line x1="96.8" y1="93" x2="96.8" y2="99"/><line x1="106" y1="93" x2="106" y2="99"/><line x1="115.2" y1="93" x2="115.2" y2="99"/><line x1="133.6" y1="93" x2="133.6" y2="99"/><line x1="152" y1="93" x2="152" y2="99"/><line x1="161.2" y1="93" x2="161.2" y2="99"/><line x1="170.4" y1="93" x2="170.4" y2="99"/><line x1="179.6" y1="93" x2="179.6" y2="99"/><line x1="188.8" y1="93" x2="188.8" y2="99"/><line x1="198" y1="93" x2="198" y2="99"/></g>
+                <circle cx="14" cy="96" r="4.5" fill="#21442B"/><circle cx="78.4" cy="96" r="4.5" fill="#21442B"/><circle cx="142.8" cy="96" r="4.5" fill="#21442B"/><circle cx="207.2" cy="96" r="4.5" fill="#21442B"/>
+                <circle cx="124.4" cy="96" r="4" fill="white" stroke="#BC6C26" stroke-width="1.8"/>
+                <text x="14" y="114" font-size="9.5" font-weight="700" fill="#21442B" text-anchor="middle">0</text><text x="78.4" y="114" font-size="9.5" font-weight="700" fill="#21442B" text-anchor="middle">7</text><text x="142.8" y="114" font-size="9.5" font-weight="700" fill="#21442B" text-anchor="middle">14</text><text x="205" y="114" font-size="9.5" font-weight="700" fill="#21442B" text-anchor="middle">21</text>
+                <text x="124.4" y="114" font-size="9.5" font-weight="700" fill="#BC6C26" text-anchor="middle">12</text>
+                <text x="110" y="136" font-size="8" fill="#4A4A4A" text-anchor="middle">multiples of 7 are whole hops from 0</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Divides: $n \mid m$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$n \mid m$ means $m = kn$ for some integer $k$. So $7 \mid 21$, $7 \mid 0$ and $7 \mid -7$, while $7 \nmid 12$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>$m$ is a whole number of copies of $n$, with nothing left over. The divisor goes on the left of the bar.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="24" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">&#8722;2 &#8801; 5 (mod 7)</text>
+                <path d="M52.8,96 Q110.2,38 167.6,96" fill="none" stroke="#DDA25E" stroke-width="2"/>
+                <text x="110.2" y="60" font-size="8.5" font-weight="700" fill="#8B6914" text-anchor="middle">one hop of 7</text>
+                <line x1="12" y1="96" x2="208" y2="96" stroke="#8B5E3C" stroke-width="1.2"/>
+                <g stroke="#C9C1B2" stroke-width="1"><line x1="20" y1="93" x2="20" y2="99"/><line x1="36.4" y1="93" x2="36.4" y2="99"/><line x1="69.2" y1="93" x2="69.2" y2="99"/><line x1="85.6" y1="91" x2="85.6" y2="101" stroke="#8B5E3C"/><line x1="102" y1="93" x2="102" y2="99"/><line x1="118.4" y1="93" x2="118.4" y2="99"/><line x1="134.8" y1="93" x2="134.8" y2="99"/><line x1="151.2" y1="93" x2="151.2" y2="99"/><line x1="184" y1="93" x2="184" y2="99"/><line x1="200.4" y1="93" x2="200.4" y2="99"/></g>
+                <circle cx="52.8" cy="96" r="5" fill="#DDA25E"/><circle cx="167.6" cy="96" r="5" fill="#21442B"/>
+                <text x="52.8" y="114" font-size="10" font-weight="700" fill="#8B6914" text-anchor="middle">&#8722;2</text><text x="85.6" y="114" font-size="9" fill="#4A4A4A" text-anchor="middle">0</text><text x="167.6" y="114" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">5</text>
+                <text x="110" y="136" font-size="8.5" fill="#4A4A4A" text-anchor="middle">&#8722;2 &#8722; 5 = &#8722;7 = 7&#183;(&#8722;1)</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Congruence: $a \equiv b \pmod n$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$a \equiv b \pmod n$ means $n \mid (a - b)$, which is the same as $a = b + kn$ for some integer $k$. Example: $-2 \equiv 5 \pmod 7$ because $-2 - 5 = -7 = 7(-1)$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>You can get from $b$ to $a$ in whole hops of size $n$. On a 12-hour clock, 15 hours and 3 hours land on the same mark.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="30" y="12" width="160" height="30" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="110" y="31" font-size="11" font-weight="700" fill="#21442B" text-anchor="middle">n &#8739; (a &#8722; b)</text>
+                <text x="110" y="56" font-size="12" fill="#8B5E3C" text-anchor="middle">&#8661;</text>
+                <rect x="30" y="60" width="160" height="30" rx="6" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/><text x="110" y="79" font-size="11" font-weight="700" fill="#8B6914" text-anchor="middle">a = b + kn</text>
+                <text x="110" y="104" font-size="12" fill="#8B5E3C" text-anchor="middle">&#8661;</text>
+                <rect x="30" y="108" width="160" height="30" rx="6" fill="#F1E6DC" stroke="#8B5E3C" stroke-width="1.2"/><text x="110" y="127" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">same remainder mod n</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Three tests that agree</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>These say the same thing: (1) $n \mid (a - b)$; (2) $a = b + kn$ for some integer $k$; (3) $a$ and $b$ leave the same remainder when divided by $n$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Use whichever is quickest. Subtract and look for a multiple of $n$, or compare the two remainders.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="24" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">23 = 3&#183;7 + 2</text>
+                <rect x="18" y="52" width="56" height="32" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><rect x="74" y="52" width="56" height="32" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><rect x="130" y="52" width="56" height="32" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><rect x="186" y="52" width="16" height="32" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/>
+                <text x="46" y="73" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">7</text><text x="102" y="73" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">7</text><text x="158" y="73" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">7</text><text x="194" y="73" font-size="11" font-weight="700" fill="#8B6914" text-anchor="middle">2</text>
+                <path d="M18,92 L18,97 L186,97 L186,92" fill="none" stroke="#21442B" stroke-width="1"/><text x="102" y="110" font-size="8.5" fill="#21442B" text-anchor="middle">q = 3 whole copies of n = 7</text>
+                <path d="M194,92 L194,120 L150,120" fill="none" stroke="#DDA25E" stroke-width="1"/><text x="146" y="123" font-size="8.5" fill="#8B6914" text-anchor="end">r = 2 is left over</text>
+                <text x="110" y="141" font-size="8.5" fill="#4A4A4A" text-anchor="middle">check the remainder: 0 &#8804; 2 &lt; 7</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Division algorithm: $a = qn + r$ with $0 \le r &lt; n$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For any integer $a$ and positive integer $n$ there is exactly one pair of integers $q, r$ with $a = qn + r$ and $0 \le r &lt; n$. Example: $23 = 3(7) + 2$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Take out as many whole copies of $n$ as sit at or below $a$. What is left is the remainder. It is never negative and never as large as $n$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="22" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">&#8722;2 = (&#8722;1)&#183;7 + 5</text>
+                <path d="M40,70 L140,70" fill="none" stroke="#DDA25E" stroke-width="2"/><path d="M134,65.5 L141,70 L134,74.5" fill="none" stroke="#DDA25E" stroke-width="2"/>
+                <text x="90" y="62" font-size="9.5" font-weight="700" fill="#8B6914" text-anchor="middle">count up: r = 5</text>
+                <line x1="12" y1="96" x2="208" y2="96" stroke="#8B5E3C" stroke-width="1.2"/>
+                <g stroke="#C9C1B2" stroke-width="1"><line x1="20" y1="93" x2="20" y2="99"/><line x1="60" y1="93" x2="60" y2="99"/><line x1="80" y1="93" x2="80" y2="99"/><line x1="100" y1="93" x2="100" y2="99"/><line x1="120" y1="93" x2="120" y2="99"/><line x1="160" y1="93" x2="160" y2="99"/><line x1="200" y1="93" x2="200" y2="99"/></g>
+                <line x1="40" y1="84" x2="40" y2="104" stroke="#21442B" stroke-width="2.2"/><line x1="180" y1="84" x2="180" y2="104" stroke="#21442B" stroke-width="2.2"/>
+                <circle cx="140" cy="96" r="5" fill="#DDA25E"/>
+                <text x="40" y="118" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">&#8722;7</text><text x="140" y="118" font-size="10" font-weight="700" fill="#8B6914" text-anchor="middle">&#8722;2</text><text x="180" y="118" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">0</text>
+                <text x="110" y="138" font-size="8.5" fill="#4A4A4A" text-anchor="middle">start from the multiple of 7 at or below &#8722;2</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Negative numbers: go down to the multiple below</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$-2 = (-1)(7) + 5$, so $-2 \bmod 7 = 5$. The quotient is $q = \lfloor a/n \rfloor$: round down, not toward zero.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Find the multiple of $n$ at or below $a$, then count up to $a$. Or keep adding $n$ until you land in $0, 1, \ldots, n-1$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="16" y="12" width="188" height="56" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/>
+                <text x="110" y="34" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">17 &#8801; 2 (mod 5)</text>
+                <text x="110" y="54" font-size="8.5" fill="#4A4A4A" text-anchor="middle">a statement about two numbers: true</text>
+                <rect x="16" y="82" width="188" height="56" rx="6" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/>
+                <text x="110" y="104" font-size="12" font-weight="700" fill="#8B6914" text-anchor="middle">17 mod 5 = 2</text>
+                <text x="110" y="124" font-size="8.5" fill="#4A4A4A" text-anchor="middle">an operation: it returns the remainder</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Two uses of the word "mod"</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$a \equiv b \pmod n$ is a statement about two numbers, true or false. $a \bmod n$ is one number, the remainder $r$. The link: $a \equiv b \pmod n \iff a \bmod n = b \bmod n$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>One compares, the other computes. $17 \equiv 2 \pmod 5$ is a true statement. $17 \bmod 5$ is the number 2.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part B</span><h3>Classes and arithmetic</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="40" cy="36" r="5" fill="#21442B"/><path d="M36.500,32 C24,11 56,11 43.500,32" fill="none" stroke="#21442B" stroke-width="1.4"/>
+                <text x="86" y="24" font-size="8.5" font-weight="700" fill="#21442B">REFLEXIVE</text>
+                <text x="86" y="40" font-size="10.5" fill="#2D2D2D">a &#8801; a</text>
+                <circle cx="24" cy="78" r="5" fill="#DDA25E"/><circle cx="58" cy="78" r="5" fill="#DDA25E"/><line x1="32" y1="78" x2="50" y2="78" stroke="#DDA25E" stroke-width="1.6"/><path d="M35.500,74.500 L31.500,78 L35.500,81.500" fill="none" stroke="#DDA25E" stroke-width="1.6"/><path d="M46.500,74.500 L50.500,78 L46.500,81.500" fill="none" stroke="#DDA25E" stroke-width="1.6"/>
+                <text x="86" y="70" font-size="8.5" font-weight="700" fill="#8B6914">SYMMETRIC</text>
+                <text x="86" y="86" font-size="10.5" fill="#2D2D2D">a &#8801; b  &#8658;  b &#8801; a</text>
+                <circle cx="17" cy="124" r="4.500" fill="#8B5E3C"/><circle cx="41" cy="124" r="4.500" fill="#8B5E3C"/><circle cx="65" cy="124" r="4.500" fill="#8B5E3C"/><line x1="21.500" y1="124" x2="36.500" y2="124" stroke="#8B5E3C" stroke-width="1.4"/><line x1="45.500" y1="124" x2="60.500" y2="124" stroke="#8B5E3C" stroke-width="1.4"/>
+                <text x="86" y="116" font-size="8.5" font-weight="700" fill="#42260D">TRANSITIVE</text>
+                <text x="86" y="132" font-size="9.5" fill="#2D2D2D">a &#8801; b, b &#8801; c  &#8658;  a &#8801; c</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Congruence is an equivalence relation</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For a fixed modulus $n$: reflexive, $a \equiv a$; symmetric, $a \equiv b \Rightarrow b \equiv a$; transitive, $a \equiv b$ and $b \equiv c \Rightarrow a \equiv c$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>It behaves like an equals sign for "same mark on the clock." That is what lets it sort the integers into groups with no overlap.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="22" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">[5] modulo 7</text>
+                <g fill="none" stroke="#DDA25E" stroke-width="1.5"><path d="M18.500,92 Q41.250,60 64,92"/><path d="M64,92 Q86.750,60 109.500,92"/><path d="M109.500,92 Q132.250,60 155,92"/><path d="M155,92 Q177.750,60 200.500,92"/></g>
+                <g font-size="8" font-weight="700" fill="#8B6914" text-anchor="middle"><text x="41.250" y="68">+7</text><text x="86.750" y="68">+7</text><text x="132.250" y="68">+7</text><text x="177.750" y="68">+7</text></g>
+                <line x1="6" y1="92" x2="214" y2="92" stroke="#8B5E3C" stroke-width="1.2"/>
+                <g fill="#C9C1B2"><circle cx="12" cy="92" r="1.500"/><circle cx="25" cy="92" r="1.500"/><circle cx="31.500" cy="92" r="1.500"/><circle cx="38" cy="92" r="1.500"/><circle cx="44.500" cy="92" r="1.500"/><circle cx="51" cy="92" r="1.500"/><circle cx="57.500" cy="92" r="1.500"/><circle cx="70.500" cy="92" r="1.500"/><circle cx="77" cy="92" r="1.500"/><circle cx="83.500" cy="92" r="1.500"/><circle cx="90" cy="92" r="1.500"/><circle cx="96.500" cy="92" r="1.500"/><circle cx="103" cy="92" r="1.500"/><circle cx="116" cy="92" r="1.500"/><circle cx="122.500" cy="92" r="1.500"/><circle cx="129" cy="92" r="1.500"/><circle cx="135.500" cy="92" r="1.500"/><circle cx="142" cy="92" r="1.500"/><circle cx="148.500" cy="92" r="1.500"/><circle cx="161.500" cy="92" r="1.500"/><circle cx="168" cy="92" r="1.500"/><circle cx="174.500" cy="92" r="1.500"/><circle cx="181" cy="92" r="1.500"/><circle cx="187.500" cy="92" r="1.500"/><circle cx="194" cy="92" r="1.500"/><circle cx="207" cy="92" r="1.500"/></g>
+                <g fill="#21442B"><circle cx="18.500" cy="92" r="4.500"/><circle cx="64" cy="92" r="4.500"/><circle cx="109.500" cy="92" r="4.500"/><circle cx="155" cy="92" r="4.500"/><circle cx="200.500" cy="92" r="4.500"/></g>
+                <g font-size="10" font-weight="700" fill="#21442B" text-anchor="middle"><text x="18.500" y="110">&#8722;9</text><text x="64" y="110">&#8722;2</text><text x="109.500" y="110">5</text><text x="155" y="110">12</text><text x="200.500" y="110">19</text></g>
+                <text x="110" y="134" font-size="8.500" fill="#4A4A4A" text-anchor="middle">and so on forever, in both directions</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Residue class: $[a] = \{a + kn : k \in \mathbb{Z}\}$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$[a]$ is the set of all integers congruent to $a$ modulo $n$. Modulo 7: $[5] = \{\ldots, -9, -2, 5, 12, 19, \ldots\}$. Any member can name the class: $[5] = [12] = [-2]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Start at $a$ and step by $n$ in both directions, forever. A class is a set of numbers, not a single number.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="110" cy="76" r="50" fill="none" stroke="#C9C1B2" stroke-width="1.5"/>
+                <g stroke="#21442B" stroke-width="1.2" fill="#D9EBDD"><circle cx="110" cy="26" r="12"/><circle cx="149.100" cy="44.800" r="12"/><circle cx="158.700" cy="87.100" r="12"/><circle cx="131.700" cy="121" r="12"/><circle cx="88.300" cy="121" r="12"/><circle cx="61.300" cy="87.100" r="12"/><circle cx="70.900" cy="44.800" r="12"/></g>
+                <g font-size="9.500" font-weight="700" fill="#21442B" text-anchor="middle"><text x="110" y="29.500">[0]</text><text x="149.100" y="48.300">[1]</text><text x="158.700" y="90.600">[2]</text><text x="131.700" y="124.500">[3]</text><text x="88.300" y="124.500">[4]</text><text x="61.300" y="90.600">[5]</text><text x="70.900" y="48.300">[6]</text></g>
+                <text x="110" y="73" font-size="12" font-weight="700" fill="#42260D" text-anchor="middle">&#8484;/7&#8484;</text>
+                <text x="110" y="87" font-size="8.500" fill="#4A4A4A" text-anchor="middle">7 classes</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Exactly $n$ classes: $\mathbb{Z}/n\mathbb{Z} = \{[0], [1], \ldots, [n-1]\}$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Every integer has exactly one remainder $r$ with $0 \le r &lt; n$, so it lies in exactly one of $[0], \ldots, [n-1]$. This is true for every modulus, prime or not.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>$n$ buckets, one for each possible remainder. Each integer drops into one bucket, and no integer is left out.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="22" y="12" width="176" height="34" rx="6" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/>
+                <text x="110" y="27" font-size="8" fill="#8B6914" text-anchor="middle">GIVEN (mod n)</text>
+                <text x="110" y="40" font-size="11" font-weight="700" fill="#42260D" text-anchor="middle">a &#8801; b   and   c &#8801; d</text>
+                <path d="M110,50 L110,62" stroke="#8B5E3C" stroke-width="1.5"/><path d="M105.500,58 L110,64 L114.500,58" fill="none" stroke="#8B5E3C" stroke-width="1.5"/>
+                <rect x="22" y="68" width="176" height="72" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/>
+                <text x="110" y="87" font-size="11" font-weight="700" fill="#21442B" text-anchor="middle">a + c &#8801; b + d</text>
+                <text x="110" y="107" font-size="11" font-weight="700" fill="#21442B" text-anchor="middle">a&#183;c &#8801; b&#183;d</text>
+                <text x="110" y="129" font-size="11" font-weight="700" fill="#21442B" text-anchor="middle">a<tspan dy="-4" font-size="7.500">k</tspan><tspan dy="4"> &#8801; b</tspan><tspan dy="-4" font-size="7.500">k</tspan></text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>You can add and multiply congruences</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $a \equiv b$ and $c \equiv d \pmod n$, then $a + c \equiv b + d$, $a - c \equiv b - d$, $ac \equiv bd$, and $a^k \equiv b^k$ for every integer $k \ge 1$, all modulo $n$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>In a sum or a product you may swap any number for a congruent one, at any moment. The result stays in the same class.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="20" font-size="8.500" fill="#4A4A4A" text-anchor="middle">modulo 7:  38 &#8801; 3,  45 &#8801; 3,  17 &#8801; 3</text>
+                <rect x="40" y="28" width="140" height="26" rx="6" fill="#F1E6DC" stroke="#8B5E3C" stroke-width="1.2"/><text x="110" y="45.500" font-size="11.500" font-weight="700" fill="#42260D" text-anchor="middle">38&#183;45 + 17</text>
+                <path d="M110,56 L110,64" stroke="#8B5E3C" stroke-width="1.5"/><path d="M105.500,61 L110,67 L114.500,61" fill="none" stroke="#8B5E3C" stroke-width="1.5"/>
+                <rect x="40" y="70" width="140" height="26" rx="6" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/><text x="110" y="87.500" font-size="11.500" font-weight="700" fill="#8B6914" text-anchor="middle">3&#183;3 + 3 = 12</text>
+                <path d="M110,98 L110,106" stroke="#8B5E3C" stroke-width="1.5"/><path d="M105.500,103 L110,109 L114.500,103" fill="none" stroke="#8B5E3C" stroke-width="1.5"/>
+                <rect x="40" y="112" width="140" height="26" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="110" y="129.500" font-size="11.500" font-weight="700" fill="#21442B" text-anchor="middle">&#8801; 5 (mod 7)</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Reduce first, then compute</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$(38 \cdot 45 + 17) \bmod 7$: since $38 \equiv 3$, $45 \equiv 3$ and $17 \equiv 3$, this is $3 \cdot 3 + 3 = 12 \equiv 5$. Negative stand-ins help too: $6 \equiv -1 \pmod 7$, so $6^{100} \equiv (-1)^{100} = 1$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Shrink the numbers before you multiply. You may reduce the base of a power, but not the exponent.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="18" y="14" width="184" height="34" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/>
+                <text x="110" y="29" font-size="8" fill="#21442B" text-anchor="middle">TRUE</text>
+                <text x="110" y="42" font-size="11.500" font-weight="700" fill="#21442B" text-anchor="middle">2&#183;3 &#8801; 2&#183;0 (mod 6)</text>
+                <text x="110" y="70" font-size="9.500" fill="#C62828" text-anchor="middle">cancel the 2 on both sides?</text>
+                <path d="M110,76 L110,86" stroke="#C62828" stroke-width="1.5"/><path d="M105.500,83 L110,89 L114.500,83" fill="none" stroke="#C62828" stroke-width="1.5"/>
+                <rect x="18" y="94" width="184" height="34" rx="6" fill="#FFE3E3" stroke="#C62828" stroke-width="1.2"/>
+                <text x="110" y="109" font-size="8" fill="#C62828" text-anchor="middle">FALSE</text>
+                <text x="110" y="122" font-size="11.500" font-weight="700" fill="#B71C1C" text-anchor="middle">3 &#8801; 0 (mod 6)</text>
+                <text x="110" y="143" font-size="8" fill="#4A4A4A" text-anchor="middle">6 does not divide 3 &#8722; 0</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Check before you cancel</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$2 \cdot 3 \equiv 2 \cdot 0 \pmod 6$ is true, yet $3 \not\equiv 0 \pmod 6$. Dividing both sides by a common factor is not one of the rules for congruences.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Adding, subtracting and multiplying are safe. Division needs inverses, and Sheet 4 shows when they exist.</p>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Facts to keep straight</strong></p>
+            <ul style="margin-bottom:0;">
+                <li>The remainder satisfies $0 \le r &lt; n$, so there are <strong>$n$</strong> possible remainders: $0, 1, \ldots, n-1$.</li>
+                <li>$-2 \bmod 7 = 5$, $-17 \bmod 5 = 3$ and $-15 \bmod 5 = 0$: the remainder of a negative number is still from $0$ to $n - 1$.</li>
+                <li>$[n] = [0]$ and $[-1] = [n-1]$. Modulo 7, $[5] = [12] = [-2]$.</li>
+                <li>$n \mid 0$ for every positive integer $n$, because $0 = 0 \cdot n$. That is why $a \equiv a$.</li>
+                <li>Modulo 2 the classes are the even and the odd integers. Modulo 12 is clock time. Modulo 7 is the day of the week.</li>
+                <li>A perfect square is congruent to <strong>0 or 1</strong> modulo 4, and to nothing else.</li>
+            </ul>
+        </div>
+    </div>

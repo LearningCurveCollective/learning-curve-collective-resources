@@ -1,0 +1,250 @@
+
+    <!-- ═══════════════ TAB 1: CONGRUENCE ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Congruence: Same Mark, Different Number</h2></div>
+        <p>Two integers are congruent modulo $n$ when you can get from one to the other in whole hops of size $n$. Try a few pairs in the hop checker, then read the definition it is using.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Hop checker: can you get from $b$ to $a$ in hops of $n$?</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="cg-a">a</label><input type="number" id="cg-a" min="-30" max="30" step="1" value="-2" oninput="cgDraw()"></span>
+                <span class="ctl"><label for="cg-b">b</label><input type="number" id="cg-b" min="-30" max="30" step="1" value="5" oninput="cgDraw()"></span>
+                <span class="ctl grow"><label for="cg-n">modulus n</label><input type="range" id="cg-n" min="2" max="12" step="1" value="7" oninput="cgDraw()"><span id="cg-n-out" style="font-weight:700; min-width:24px;">7</span></span>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="cgSet(-2,5,7)">&minus;2 and 5, mod 7</button>
+                <button class="chip-btn" onclick="cgSet(15,3,12)">15 and 3, mod 12</button>
+                <button class="chip-btn" onclick="cgSet(9,4,3)">9 and 4, mod 3</button>
+                <button class="chip-btn" onclick="cgSet(20,-8,4)">20 and &minus;8, mod 4</button>
+                <button class="chip-btn" onclick="cgSet(-11,11,4)">&minus;11 and 11, mod 4</button>
+            </div>
+            <div class="nl-wrap"><svg id="cg-svg" class="fig-svg" viewBox="0 0 700 150" role="img" aria-label="Number line with hops of size n starting at b and heading toward a"></svg></div>
+            <div class="readout" id="cg-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each arc is one hop of size $n$, starting at $b$. If the hops land on $a$, the two numbers are congruent modulo $n$. Whole numbers from $-30$ to $30$ work here.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>First, the word "divides"</h3>
+            <div class="formula-card"><div class="fc-title">Definition: divides</div>
+                <div class="givens"><span class="gk">Key</span> $m$: any integer. $n$: a positive integer. $k$: an integer.</div>
+                $$n \mid m \iff m = kn$$
+                <p class="fc-vars">Here $k$ is some integer. Read $n \mid m$ as "$n$ divides $m$." It is a statement that is true or false, not a fraction. If no such integer $k$ exists, write $n \nmid m$.</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">True</div>$7 \mid 21$ because $21 = 3 \cdot 7$.<br>$7 \mid -7$ because $-7 = (-1) \cdot 7$.<br>$7 \mid 0$ because $0 = 0 \cdot 7$.</div>
+                <div><div class="rl ex">False</div>$7 \mid 12$ is false. $12 = 1 \cdot 7 + 5$, and the leftover 5 means no integer $k$ gives $12 = 7k$. Write $7 \nmid 12$.</div>
+            </div>
+            <p style="margin-bottom:0;"><strong>One fact about "divides" that later proofs keep using.</strong> If $n \mid x$ and $n \mid y$, then $n$ divides every combination $sx + ty$ with integers $s$ and $t$. Reason: write $x = kn$ and $y = mn$. Then $sx + ty = skn + tmn = (sk + tm)\,n$, and $sk + tm$ is an integer. In particular, $n \mid (x + y)$, $n \mid (x - y)$ and $n \mid sx$.</p>
+        </div>
+
+        <div class="card">
+            <h3>The definition of congruence</h3>
+            <div class="formula-card"><div class="fc-title">Definition: congruence modulo $n$</div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: any integers. $n$: a positive integer, called the modulus. $k$: an integer.</div>
+                $$\boxed{a \equiv b \pmod n \iff n \mid (a - b)}$$
+                <p class="fc-vars">Unpacking "divides" gives a second form of the same definition: $a \equiv b \pmod n \iff a - b = kn$ for some integer $k$, which is the same as $a = b + kn$.</p>
+            </div>
+            <p>Two integers are congruent modulo $n$ when their difference is an integer multiple of $n$. Read $a \equiv b \pmod n$ as "$a$ is congruent to $b$ modulo $n$."</p>
+            <div class="rule-ex">
+                <div><div class="rl">Example</div>$-2 \equiv 5 \pmod 7$ because $-2 - 5 = -7 = 7(-1)$. Here $k = -1$.</div>
+                <div><div class="rl ex">Non-example</div>$9 \not\equiv 4 \pmod 3$ because $9 - 4 = 5$, and 5 is not a multiple of 3.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">The "(mod $n$)" at the end applies to the whole statement, not only to $b$. It says which hop size is being used.</p>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Three tests that agree</h3>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Test</th><th>What you check</th><th>On $53$ and $18$ with $n = 7$</th></tr>
+                <tr><td>Difference</td><td>Is $a - b$ a multiple of $n$?</td><td>$53 - 18 = 35 = 5 \cdot 7$. Yes.</td></tr>
+                <tr><td>Hops</td><td>Is $a = b + kn$ for some integer $k$?</td><td>$53 = 18 + 5 \cdot 7$. Yes, with $k = 5$.</td></tr>
+                <tr><td>Remainders</td><td>Do $a$ and $b$ leave the same remainder when divided by $n$?</td><td>$53 = 7 \cdot 7 + 4$ and $18 = 2 \cdot 7 + 4$. Both leave 4.</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;">The first two tests are the definition written two ways. The remainder test needs the division algorithm, so its proof is in <a href="#" onclick="goTab('t2'); return false;">tab 2</a>.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Congruence behaves like equality: an equivalence relation</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 1 <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$, $c$: any integers. $n$: a fixed positive integer. Every congruence in this theorem is modulo $n$.</div>
+                <p style="margin:8px 0 4px;"><strong>Reflexive:</strong> $a \equiv a$.<br><strong>Symmetric:</strong> if $a \equiv b$, then $b \equiv a$.<br><strong>Transitive:</strong> if $a \equiv b$ and $b \equiv c$, then $a \equiv c$.</p>
+                <p class="fc-vars">A relation with these three properties is called an equivalence relation. Equality has all three, which is why congruence feels like "equal on the clock."</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> All three parts use the same move. Translate each $\equiv$ into "the difference is an integer times $n$" using the definition, do one line of algebra, then translate back.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Reflexive.</strong> The difference is $a - a = 0 = 0 \cdot n$, and $0$ is an integer. So $n \mid (a - a)$, and by the definition $a \equiv a \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Symmetric.</strong> Assume $a \equiv b \pmod n$. By the definition, $a - b = kn$ for some integer $k$. Multiply both sides by $-1$:</p><p>$$b - a = (-k)\,n.$$</p><p>Since $-k$ is an integer, $n \mid (b - a)$, so $b \equiv a \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Transitive.</strong> Assume $a \equiv b \pmod n$ and $b \equiv c \pmod n$. By the definition, $a - b = kn$ and $b - c = mn$ for some integers $k$ and $m$. Add the two equations. The $b$ terms cancel:</p><p>$$\begin{aligned}(a - b) + (b - c) &amp;= kn + mn \\ a - c &amp;= (k + m)\,n.\end{aligned}$$</p><p>Since $k + m$ is an integer, $n \mid (a - c)$, so $a \equiv c \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">In the transitive step the two multiples get different letters, $k$ and $m$. Nothing says they are the same number, so they need separate names.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>What carries over from equations, and what does not</h3>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Move</th><th>With $=$</th><th>With $\equiv \pmod n$</th></tr>
+                <tr><td>Add or subtract the same integer on both sides</td><td>Allowed</td><td>Allowed (proved in tab 4)</td></tr>
+                <tr><td>Multiply both sides by the same integer</td><td>Allowed</td><td>Allowed (proved in tab 4)</td></tr>
+                <tr><td>Swap a number for a congruent one in a sum or product</td><td>Allowed</td><td>Allowed (proved in tab 4)</td></tr>
+                <tr><td>Divide both sides by the same nonzero integer</td><td>Allowed</td><td>Not in general. Sheet 4 shows when it works.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Checking the sum when the definition uses the difference.</strong> For $-11$ and $11$, the sum is $0$, but the difference is $-22$, which is not a multiple of 4. So $-11 \not\equiv 11 \pmod 4$.</li>
+                <li><strong>Reading the bar backwards.</strong> $n \mid (a - b)$ says $n$ divides the difference. "$(a - b) \mid n$" is a different statement.</li>
+                <li><strong>Treating congruent as equal.</strong> $15 \equiv 3 \pmod{12}$ is true, and $15 = 3$ is false.</li>
+                <li><strong>Leaving out the modulus.</strong> "$9 \equiv 4$" is true modulo 5 and false modulo 3, so the modulus has to be stated.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Show that $53 \equiv 18 \pmod 7$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>The difference: $53 - 18 = 35$.</li>
+                <li>The multiple, with $k$ named: $35 = 5 \cdot 7$, and $5$ is an integer.</li>
+                <li>The conclusion, citing the definition: so $7 \mid (53 - 18)$, which means $53 \equiv 18 \pmod 7$.</li>
+            </ol>
+            <p style="margin-bottom:0;">For a "not congruent" answer, show the leftover: $9 - 4 = 5 = 1 \cdot 3 + 2$, so $3 \nmid 5$ and $9 \not\equiv 4 \pmod 3$.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: REMAINDERS ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>Remainders: The Division Algorithm</h2></div>
+        <p>Dividing by $n$ leaves a remainder, and the division algorithm says each integer gets exactly one. Slide $a$ through some negative values and watch which multiple of $n$ the remainder is measured from.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Find $q$ and $r$ on the number line</h3>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="dv-a">a</label><input type="range" id="dv-a" min="-30" max="30" step="1" value="-17" oninput="dvDraw()"><span id="dv-a-out" style="font-weight:700; min-width:34px;">&minus;17</span></span>
+                <span class="ctl grow"><label for="dv-n">modulus n</label><input type="range" id="dv-n" min="2" max="12" step="1" value="5" oninput="dvDraw()"><span id="dv-n-out" style="font-weight:700; min-width:24px;">5</span></span>
+            </div>
+            <div class="nl-wrap"><svg id="dv-svg" class="fig-svg" viewBox="0 0 700 160" role="img" aria-label="Number line showing the multiple of n at or below a and the remainder r"></svg></div>
+            <div class="readout" id="dv-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The tall green marks are multiples of $n$. The gold bracket starts at the multiple at or below $a$, and its length is the remainder $r$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The division algorithm</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 2: the division algorithm <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$: any integer, the number being divided. $n$: a positive integer, the modulus. $q$: the quotient. $r$: the remainder.</div>
+                <p style="margin:8px 0 0;">For any integer $a$ and any positive integer $n$, there exist unique integers $q$ and $r$ such that</p>
+                $$\boxed{a = qn + r, \qquad 0 \le r &lt; n}$$
+                <p class="fc-vars">"Exist" means such a pair can always be found. "Unique" means there is only one such pair. Together they give every integer one nonnegative remainder, even when $a$ is negative.</p>
+            </div>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$a$</th><th>$n$</th><th>The line $a = qn + r$</th><th>$q$</th><th>$r$</th><th>Check $0 \le r &lt; n$</th></tr>
+                <tr><td>$23$</td><td>$7$</td><td>$23 = 3(7) + 2$</td><td>$3$</td><td>$2$</td><td>$0 \le 2 &lt; 7$</td></tr>
+                <tr><td>$14$</td><td>$7$</td><td>$14 = 2(7) + 0$</td><td>$2$</td><td>$0$</td><td>$0 \le 0 &lt; 7$</td></tr>
+                <tr><td>$3$</td><td>$7$</td><td>$3 = 0(7) + 3$</td><td>$0$</td><td>$3$</td><td>$0 \le 3 &lt; 7$</td></tr>
+                <tr><td>$-2$</td><td>$7$</td><td>$-2 = (-1)(7) + 5$</td><td>$-1$</td><td>$5$</td><td>$0 \le 5 &lt; 7$</td></tr>
+                <tr><td>$-17$</td><td>$5$</td><td>$-17 = (-4)(5) + 3$</td><td>$-4$</td><td>$3$</td><td>$0 \le 3 &lt; 5$</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;">The name is traditional. The division algorithm is a theorem about what exists, not a list of steps to carry out.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Negative numbers: three ways to find $r$</h3>
+            <div class="givens"><span class="gk">Given</span> $a = -17$ and $n = 5$. Wanted: $-17 \bmod 5$.</div>
+            <div class="derivation-step"><div class="step-num" style="background:var(--gold); color:var(--brown-dark);">A</div><div class="step-body"><p><strong>Number line.</strong> The multiples of 5 on either side of $-17$ are $-20$ and $-15$. The one at or below $-17$ is $-20 = (-4)(5)$. Count up from $-20$ to $-17$: that is $3$. So $q = -4$ and $r = 3$.</p></div></div>
+            <div class="derivation-step"><div class="step-num" style="background:var(--gold); color:var(--brown-dark);">B</div><div class="step-body"><p><strong>Add $n$ until you are in range.</strong> $-17 + 5 = -12$, then $-7$, then $-2$, then $3$. Stop at $3$ because $0 \le 3 &lt; 5$. It took four additions, which matches $q = -4$.</p></div></div>
+            <div class="derivation-step"><div class="step-num" style="background:var(--gold); color:var(--brown-dark);">C</div><div class="step-body"><p><strong>Flip the positive remainder.</strong> First $17 = 3(5) + 2$, so $17 \bmod 5 = 2$. Then $-17 \bmod 5 = 5 - 2 = 3$. If the positive remainder is $0$, the answer is $0$: for example $-15 \bmod 5 = 0$.</p></div></div>
+            <div class="highlight-box"><p style="margin-bottom:0;">All three agree: $-17 = (-4)(5) + 3$, so <strong>$-17 \bmod 5 = 3$</strong>.</p></div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Why method C works</button>
+            <div class="example-body">
+                <p>Suppose $a$ is positive and $a = qn + s$ with $0 &lt; s &lt; n$. Then</p>
+                <p>$$\begin{aligned} -a &amp;= -qn - s \\ &amp;= (-q - 1)\,n + (n - s). \end{aligned}$$</p>
+                <p style="margin-bottom:0;">Because $0 &lt; s &lt; n$, the new remainder $n - s$ also satisfies $0 &lt; n - s &lt; n$. So this is the division-algorithm line for $-a$, and its remainder is $n - s$.</p>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Two uses of the word "mod"</h3>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th></th><th>The relation</th><th>The operation</th></tr>
+                <tr><td>Written</td><td>$a \equiv b \pmod n$</td><td>$a \bmod n$</td></tr>
+                <tr><td>What it is</td><td>A statement about two integers. It is true or false.</td><td>A single integer: the remainder $r$, somewhere from $0$ to $n - 1$.</td></tr>
+                <tr><td>Example</td><td>$17 \equiv 2 \pmod 5$ is true. So is $17 \equiv 7 \pmod 5$.</td><td>$17 \bmod 5 = 2$, and no other value.</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">The two are linked by Theorem 3 below: $a \equiv b \pmod n$ exactly when $a \bmod n = b \bmod n$. One consequence is that every integer is congruent to its own remainder: $a \equiv (a \bmod n) \pmod n$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Congruent means "same remainder"</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 3 <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: any integers. $n$: a positive integer. $q_1$, $q_2$: quotients. $r$: a remainder with $0 \le r &lt; n$.</div>
+                <p style="margin:8px 0 0;">$a \equiv b \pmod n$ if and only if $a$ and $b$ leave the same remainder when divided by $n$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> "If and only if" means two directions to prove. Each direction uses the division algorithm once.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Same remainder implies congruent.</strong> Suppose $a = q_1 n + r$ and $b = q_2 n + r$ with the same $r$. Subtract the second line from the first:</p><p>$$a - b = (q_1 - q_2)\,n.$$</p><p>Since $q_1 - q_2$ is an integer, $n \mid (a - b)$. By the definition, $a \equiv b \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Congruent implies same remainder: set up.</strong> Suppose $a \equiv b \pmod n$, so $a = b + kn$ for some integer $k$. Divide $b$ by $n$ using the division algorithm: $b = q_2 n + r$ with $0 \le r &lt; n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Substitute.</strong> Replace $b$ in $a = b + kn$:</p><p>$$\begin{aligned} a &amp;= q_2 n + r + kn \\ &amp;= (q_2 + k)\,n + r. \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Use uniqueness.</strong> This line has the form $a = (\text{integer}) \cdot n + r$ with $0 \le r &lt; n$. The division algorithm says there is only one such line for $a$, so $r$ is the remainder of $a$. The remainder of $b$ is also $r$, so the two remainders match.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Why the division algorithm is true <span class="beyond-badge">extra depth</span></h3>
+            <p>The proof rests on one basic property of the integers, taken as a starting point:</p>
+            <div class="formula-card"><div class="fc-title">The well-ordering principle</div>
+                <p style="margin:6px 0 0;">Every nonempty set of nonnegative integers has a smallest element.</p>
+                <p class="fc-vars">For example, the smallest element of $\{12, 5, 40, 9\}$ is $5$. The principle says a smallest element exists even when the set is infinite. The same idea returns in Sheet 3.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 2, step by step</button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $a$: any integer. $n$: a positive integer. $S$: a set of nonnegative integers built from $a$ and $n$. $q_1, q_2, r_1, r_2$: two candidate quotients and remainders.</div>
+                <p><strong>Part 1: a pair $q, r$ exists.</strong></p>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Shift $a$ by multiples of $n$ and keep the results that are not negative. The smallest of those results will be the remainder $r$. Then show that it has to be less than $n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Define the set.</strong> Let $S$ be the set of all integers $x \ge 0$ that can be written as $x = a - kn$ for some integer $k$. These are the numbers you reach from $a$ in hops of $n$ that are not negative.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>$S$ is not empty.</strong> Take $k = -|a|$. Then $a - kn = a + |a|\,n \ge a + |a| \ge 0$, because $n \ge 1$. So this number belongs to $S$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Take the smallest element.</strong> By the well-ordering principle, $S$ has a smallest element. Call it $r$, and let $q$ be the value of $k$ that produces it, so $r = a - qn$. Rearranged, $a = qn + r$, and $r \ge 0$ because $r$ is in $S$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Show $r &lt; n$ by contradiction.</strong> Suppose instead that $r \ge n$. Then $r - n \ge 0$, and</p><p>$$\begin{aligned} r - n &amp;= a - qn - n \\ &amp;= a - (q + 1)\,n, \end{aligned}$$</p><p>so $r - n$ is also in $S$. But $r - n$ is smaller than $r$, which contradicts the choice of $r$ as the smallest element. So $r &lt; n$.</p></div></div>
+                <p><strong>Part 2: the pair is unique.</strong></p>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Suppose there are two lines.</strong> Let $a = q_1 n + r_1$ and $a = q_2 n + r_2$, with $0 \le r_1 &lt; n$ and $0 \le r_2 &lt; n$. Set the right sides equal and rearrange:</p><p>$$r_1 - r_2 = (q_2 - q_1)\,n.$$</p><p>So $r_1 - r_2$ is a multiple of $n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>Bound the difference.</strong> Since both remainders lie from $0$ up to $n - 1$, their difference satisfies $-n &lt; r_1 - r_2 &lt; n$. The only multiple of $n$ strictly between $-n$ and $n$ is $0$. So $r_1 = r_2$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">7</div><div class="step-body"><p><strong>Finish.</strong> Now $(q_2 - q_1)\,n = 0$ and $n \ne 0$, so $q_1 = q_2$. The two lines were the same line.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p class="note-sm" style="margin:12px 0 0;">For computing, there is a shortcut: $q = \lfloor a/n \rfloor$, the greatest integer that is at most $a/n$, and then $r = a - qn$. For $a = -17$ and $n = 5$: $a/n = -3.4$, so $q = -4$ and $r = -17 + 20 = 3$.</p>
+        </div>
+
+        <div class="card">
+            <h3>The % key in programming languages <span class="beyond-badge">extra depth</span></h3>
+            <p>In mathematics, $a \bmod n$ lies from $0$ to $n - 1$. Programming languages do not all follow that convention when $a$ is negative.</p>
+            <div class="rule-ex">
+                <div><div class="rl">Python</div><span class="kbd">-17 % 5</span> returns $3$. The result takes the sign of the divisor, which matches this sheet when $n$ is positive.</div>
+                <div><div class="rl ex">JavaScript, C, Java</div><span class="kbd">-17 % 5</span> returns $-2$. The quotient is rounded toward zero, so the result takes the sign of the first number.</div>
+            </div>
+            <p style="margin-bottom:0;">A common fix in those languages is <span class="kbd">((a % n) + n) % n</span>. Before you rely on a calculator or a language for this, check what it returns for a negative input.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>A negative remainder.</strong> $-17 = (-3)(5) - 2$ is correct arithmetic, but $r = -2$ breaks $0 \le r$. Go one multiple lower: $-17 = (-4)(5) + 3$.</li>
+                <li><strong>A remainder as large as $n$.</strong> $14 = 1(7) + 7$ is correct arithmetic, but $r = 7$ breaks $r &lt; n$. Take out one more copy: $14 = 2(7) + 0$.</li>
+                <li><strong>Dropping the sign.</strong> $-2 \bmod 7$ is $5$. The value $2$ is the remainder of $+2$.</li>
+                <li><strong>Swapping the two roles.</strong> In $a \bmod n$, the modulus $n$ is the divisor. $23 \bmod 7 = 2$, while $7 \bmod 23 = 7$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Compute $-38 \bmod 9$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>The line: $-38 = (-5)(9) + 7$.</li>
+                <li>The check on the remainder: $0 \le 7 &lt; 9$.</li>
+                <li>The conclusion: $-38 \bmod 9 = 7$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Stating the check is what shows the line is the division-algorithm line, and not just one of the many true equations of the form $-38 = (\text{integer})(9) + (\text{integer})$.</p>
+        </div>
+    </div>

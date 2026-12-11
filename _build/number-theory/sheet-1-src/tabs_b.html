@@ -1,0 +1,399 @@
+
+    <!-- ═══════════════ TAB 3: RESIDUE CLASSES ═══════════════ -->
+    <div id="tab-t3" class="tab-content">
+        <div class="section-header"><div class="section-number">3</div><h2>Residue Classes: Sorting the Integers</h2></div>
+        <p>Congruence sorts the integers into groups: all the numbers that share a remainder go together. Change the modulus and pick a column below to see one of these groups, called a residue class.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Write the integers in rows of $n$: each column is a class</h3>
+            <div class="ctl-row"><span class="ctl grow"><label for="rc-n">modulus n</label><input type="range" id="rc-n" min="2" max="12" step="1" value="7" oninput="rcSetN()"><span id="rc-n-out" style="font-weight:700; min-width:24px;">7</span></span></div>
+            <div class="rc-grid" id="rc-grid"></div>
+            <div class="readout" id="rc-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Click any number or any column heading. Moving down one row adds $n$, so everything in a column is the same remainder plus a multiple of $n$. The table shows six rows of a list that continues forever in both directions.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The definition of a residue class</h3>
+            <div class="formula-card"><div class="fc-title">Definition: residue class (equivalence class)</div>
+                <div class="givens"><span class="gk">Key</span> $a$: any integer, called a representative of the class. $n$: the modulus. $k$: runs over all the integers.</div>
+                $$[a] = \{a + kn : k \in \mathbb{Z}\}$$
+                <p class="fc-vars">Read the braces as "the set of all numbers of the form $a + kn$, where $k$ is any integer." By the definition of congruence, this is the set of all integers $x$ with $x \equiv a \pmod n$. When the modulus needs to be visible, write $[a]_n$.</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Example, modulo 7</div>$[5] = \{\ldots, -9, -2, 5, 12, 19, \ldots\}$, using $k = -2, -1, 0, 1, 2$.</div>
+                <div><div class="rl ex">Example, modulo 7</div>$[0] = \{\ldots, -14, -7, 0, 7, 14, \ldots\}$: the multiples of 7.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">Three names, one idea: residue class, congruence class and equivalence class all mean the same set. "Residue" is another word for remainder.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>One class, many names</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 4 <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: any integers. $n$: a positive integer. $[a]$, $[b]$: their classes modulo $n$. $x$: a member of a class.</div>
+                $$[a] = [b] \iff a \equiv b \pmod n$$
+                <p class="fc-vars">So modulo 7, $[5] = [12] = [-2]$: three names for the same set. Any member of a class can serve as its representative.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Two directions. The three properties from tab 1 (reflexive, symmetric, transitive) each get used once.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Equal classes imply congruent.</strong> Suppose $[a] = [b]$. Since $a \equiv a$ (reflexive), $a$ is a member of $[a]$. The two sets are equal, so $a$ is a member of $[b]$, which means $a \equiv b \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Congruent implies $[a]$ sits inside $[b]$.</strong> Suppose $a \equiv b \pmod n$. Take any $x$ in $[a]$, so $x \equiv a$. Together with $a \equiv b$, the transitive property gives $x \equiv b$. So $x$ is in $[b]$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>And $[b]$ sits inside $[a]$.</strong> By the symmetric property, $b \equiv a$. Repeating step 2 with the roles of $a$ and $b$ swapped shows every member of $[b]$ is in $[a]$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Each set contains the other, so they have the same members: $[a] = [b]$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">The standard name for a class uses its smallest nonnegative member, which is $a \bmod n$. That member is called the least nonnegative residue. Modulo 7, the standard name of $[-2]$ is $[5]$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>There are exactly $n$ classes</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 5 <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: any positive integer. $a$: any integer. $r$, $s$: labels from the list $0, 1, \ldots, n - 1$.</div>
+                <p style="margin:8px 0 0;">For every positive integer $n$ there are exactly $n$ distinct residue classes modulo $n$:</p>
+                $$\boxed{\mathbb{Z}/n\mathbb{Z} = \{[0], [1], \ldots, [n-1]\}}$$
+                <p class="fc-vars">$\mathbb{Z}/n\mathbb{Z}$, read "Z mod $n$ Z," is the set whose members are the classes. Some books write $\mathbb{Z}_n$ for the same set.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show two things. (A) Every integer lies in one of the listed classes, so no class is missing from the list. (B) No two listed classes are the same, so the list has no repeats.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>(A) Nothing is missing.</strong> Take any integer $a$. By the division algorithm, $a = qn + r$ with $0 \le r &lt; n$. Then $a - r = qn$, so $a \equiv r \pmod n$, and by Theorem 4, $[a] = [r]$. Since $r$ is one of $0, 1, \ldots, n-1$, the class of $a$ is on the list.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(B) No repeats: set up.</strong> Take two labels $r$ and $s$ from the list, so $0 \le r &lt; n$ and $0 \le s &lt; n$, and suppose $[r] = [s]$. By Theorem 4, $r \equiv s \pmod n$, so $n \mid (r - s)$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B) No repeats: bound the difference.</strong> Because both labels lie from $0$ to $n - 1$, we have $-n &lt; r - s &lt; n$. The only multiple of $n$ in that range is $0$. So $r = s$: two different labels cannot name the same class.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> The list $[0], [1], \ldots, [n-1]$ contains every class and has no repeats, so there are exactly $n$ classes.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="highlight-box"><p style="margin-bottom:0;"><strong>The modulus does not need to be prime for this to hold.</strong> The proof used only the division algorithm, which works for every positive $n$. So $\mathbb{Z}/6\mathbb{Z}$ has 6 classes and $\mathbb{Z}/7\mathbb{Z}$ has 7. Primes start to matter in Sheet 4, where the question becomes which classes have a multiplicative inverse.</p></div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>The classes split the integers with no overlap</h3>
+            <p>Every integer belongs to exactly one class. Two classes are either the same set or share no members at all. A collection of sets like this is called a partition.</p>
+            <div class="figure"><svg id="part-svg" viewBox="0 0 700 120" role="img" aria-label="Number line from negative 6 to 11 with each integer colored by its class modulo 3"></svg>
+                <p class="cap">Modulo 3: every integer is green ($[0]$), gold ($[1]$) or brown ($[2]$), and the colors repeat every three steps. No integer has two colors, and none is left uncolored.</p></div>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Modulus</th><th>Classes</th><th>A familiar reading</th></tr>
+                <tr><td>$2$</td><td>$[0], [1]$</td><td>Even integers and odd integers.</td></tr>
+                <tr><td>$7$</td><td>$[0], \ldots, [6]$</td><td>Day of the week, counting days from a fixed starting day.</td></tr>
+                <tr><td>$10$</td><td>$[0], \ldots, [9]$</td><td>The last digit, for integers that are not negative.</td></tr>
+                <tr><td>$12$</td><td>$[0], \ldots, [11]$</td><td>The hour mark on a 12-hour clock, with $[0]$ at the 12.</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;">The last-digit reading needs care with negative integers. $-3$ is in $[7]$ modulo 10, not $[3]$, because $-3 = (-1)(10) + 7$.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Treating $[a]$ as a number.</strong> It is an infinite set. Modulo 7, $[5]$ contains $5$, $12$, $-2$ and infinitely many more.</li>
+                <li><strong>Counting $n + 1$ classes.</strong> $[n]$ is not a new class: $[n] = [0]$ because $n \equiv 0 \pmod n$. The list stops at $[n-1]$.</li>
+                <li><strong>Assuming different labels mean different classes.</strong> Modulo 7, $[5]$ and $[12]$ are the same set.</li>
+                <li><strong>Leaving out the modulus.</strong> $[5]$ modulo 7 and $[5]$ modulo 6 are different sets.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Explain why there are exactly 4 residue classes modulo 4.</p>
+            <ol style="margin-bottom:0;">
+                <li>Nothing is missing: by the division algorithm, every integer $a$ equals $4q + r$ with $r$ equal to $0$, $1$, $2$ or $3$, so $a$ is in $[r]$.</li>
+                <li>No repeats: two different numbers from $0, 1, 2, 3$ differ by $1$, $2$ or $3$, which is not a multiple of 4, so they are not congruent and their classes are different.</li>
+                <li>The conclusion: the classes are $[0], [1], [2], [3]$, and there are exactly 4.</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 4: ARITHMETIC MOD N ═══════════════ -->
+    <div id="tab-t4" class="tab-content">
+        <div class="section-header"><div class="section-number">4</div><h2>Arithmetic mod n: Adding and Multiplying Congruences</h2></div>
+        <p>Modular arithmetic is useful because congruences can be added and multiplied like equations. Swap in new representatives below and watch what happens to the two remainder columns.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Swap the representatives: does the answer change?</h3>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="ar-n">modulus n</label><input type="range" id="ar-n" min="2" max="12" step="1" value="7" oninput="arReset()"><span id="ar-n-out" style="font-weight:700; min-width:24px;">7</span></span>
+                <span class="ctl"><label for="ar-a">a</label><input type="number" id="ar-a" min="-50" max="50" step="1" value="3" oninput="arReset()"></span>
+                <span class="ctl"><label for="ar-b">b</label><input type="number" id="ar-b" min="-50" max="50" step="1" value="5" oninput="arReset()"></span>
+            </div>
+            <div class="ctl-row"><button class="btn-small" onclick="arAdd()">Swap in new representatives</button><button class="btn-small" style="background:#8B5E3C;" onclick="arReset()">Start over</button></div>
+            <div class="tbl-wrap"><table class="rep" id="ar-table"></table></div>
+            <div class="readout" id="ar-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each row replaces $a$ and $b$ with other members of their classes. The sums and products change from row to row. Their remainders do not.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The rules</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 6: arithmetic with congruences <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$, $c$, $d$: any integers. $n$: a positive integer. $k$: a positive integer used as an exponent. $s$, $t$: integers that appear in the proof.</div>
+                <p style="margin:8px 0 0;">Suppose $a \equiv b \pmod n$ and $c \equiv d \pmod n$. Then, modulo $n$:</p>
+                $$\begin{aligned} (1)\quad &amp; a + c \equiv b + d \\ (2)\quad &amp; a - c \equiv b - d \\ (3)\quad &amp; ac \equiv bd \\ (4)\quad &amp; a^k \equiv b^k \end{aligned}$$
+                <p class="fc-vars">Rule (4) holds for every integer $k \ge 1$. Taking $c = d$ in rules (1) and (3) gives the "same thing to both sides" versions: $a + c \equiv b + c$ and $ac \equiv bc$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of (1), (2) and (3)</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Translate the two given congruences with the definition, combine them with ordinary algebra, and translate back.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Translate the givens.</strong> By the definition, $a - b = sn$ and $c - d = tn$ for some integers $s$ and $t$. Equivalently, $a = b + sn$ and $c = d + tn$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Sum.</strong> Group the difference of the two sums:</p><p>$$\begin{aligned} &amp;(a + c) - (b + d) \\ &amp;\quad= (a - b) + (c - d) \\ &amp;\quad= sn + tn = (s + t)\,n. \end{aligned}$$</p><p>Since $s + t$ is an integer, $n$ divides $(a + c) - (b + d)$, so $a + c \equiv b + d \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Difference.</strong> In the same way,</p><p>$$\begin{aligned} &amp;(a - c) - (b - d) \\ &amp;\quad= (a - b) - (c - d) \\ &amp;\quad= sn - tn = (s - t)\,n, \end{aligned}$$</p><p>so $a - c \equiv b - d \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Product: multiply out.</strong> Use $a = b + sn$ and $c = d + tn$:</p><p>$$\begin{aligned}ac &amp;= (b + sn)(d + tn) \\ &amp;= bd + btn + snd + stn^2.\end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Product: factor out $n$.</strong> Move $bd$ to the left and take $n$ out of the three remaining terms:</p><p>$$ac - bd = (bt + sd + stn)\,n.$$</p><p>The bracket is an integer, so $n \mid (ac - bd)$, which means $ac \equiv bd \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of (4), by induction on $k$</div>
+                <p>Let $P(k)$ be the statement "$a^k \equiv b^k \pmod n$." An induction proof has three parts.</p>
+                <div class="ind-part"><span class="step-label">Base case</span>
+                    <p>Show the first statement, $P(1)$. It says $a^1 \equiv b^1 \pmod n$, which is the given congruence $a \equiv b \pmod n$. So $P(1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Inductive step</span>
+                    <p>Assume $P(k)$ is true for some integer $k \ge 1$. That assumption, $a^k \equiv b^k \pmod n$, is called the inductive hypothesis. The goal is to show $P(k+1)$.</p>
+                    <p>Apply rule (3), the product rule, to the two congruences $a^k \equiv b^k$ and $a \equiv b$:</p>
+                    <p>$$a^k \cdot a \equiv b^k \cdot b \pmod n.$$</p>
+                    <p>The left side is $a^{k+1}$ and the right side is $b^{k+1}$, so $a^{k+1} \equiv b^{k+1} \pmod n$.</p>
+                    <p>So $P(k+1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Conclusion</span>
+                    <p>$P(1)$ is true, and whenever $P(k)$ is true, $P(k+1)$ is true as well. By induction, $P(k)$ is true for every integer $k \ge 1$.</p></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">The same three-part layout (base case, inductive step, conclusion) is used for every induction proof in this series. Sheet 3 uses it for B&eacute;zout's identity.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>What the theorem lets you do: reduce first</h3>
+            <p>In any expression built from addition, subtraction, multiplication and positive whole-number powers, you may replace a number by anything congruent to it, at any stage. Smaller numbers mean less arithmetic.</p>
+            <div class="givens"><span class="gk">Given</span> the expression $38 \cdot 45 + 17$ and the modulus $n = 7$. Wanted: the remainder.</div>
+            <div class="derivation-step"><div class="step-num" style="background:var(--gold); color:var(--brown-dark);">1</div><div class="step-body"><p><strong>Reduce each number.</strong> $38 = 5(7) + 3$, $\ 45 = 6(7) + 3$, $\ 17 = 2(7) + 3$. So $38 \equiv 3$, $45 \equiv 3$ and $17 \equiv 3 \pmod 7$.</p></div></div>
+            <div class="derivation-step"><div class="step-num" style="background:var(--gold); color:var(--brown-dark);">2</div><div class="step-body"><p><strong>Swap them in.</strong> By rules (3) and (1), $38 \cdot 45 + 17 \equiv 3 \cdot 3 + 3 \pmod 7$, and $3 \cdot 3 + 3 = 12$.</p></div></div>
+            <div class="derivation-step"><div class="step-num" style="background:var(--gold); color:var(--brown-dark);">3</div><div class="step-body"><p><strong>Reduce the result.</strong> $12 = 1(7) + 5$, so the remainder is $5$.</p></div></div>
+            <div class="highlight-box"><p style="margin-bottom:0;">$$(38 \cdot 45 + 17) \bmod 7 = 5$$ The long way agrees: $38 \cdot 45 + 17 = 1727 = 246(7) + 5$.</p></div>
+            <p><strong>Negative stand-ins.</strong> A class contains negative numbers too, and sometimes one of them is the easiest to work with. Since $6 \equiv -1 \pmod 7$, rule (4) gives $6^{100} \equiv (-1)^{100} = 1 \pmod 7$. No large power needed.</p>
+            <div class="warning-box" style="margin-bottom:0;"><p style="margin-bottom:0;"><strong>Reduce the base, not the exponent.</strong> Rule (4) lets you replace the base $a$. It says nothing about the exponent $k$. Example with $n = 3$: the exponent $5$ is congruent to $2$ modulo 3, but $2^5 = 32 \equiv 2$ while $2^2 = 4 \equiv 1 \pmod 3$. The correct rule for shrinking exponents is Euler's theorem, in Sheet 6.</p></div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Arithmetic with classes</h3>
+            <p>Theorem 6 is what allows whole classes to be added and multiplied:</p>
+            <div class="formula-card"><div class="fc-title">Definition: adding and multiplying classes</div>
+                <div class="givens"><span class="gk">Key</span> $[a]$, $[b]$: classes modulo $n$. $a$, $b$: any representatives of them.</div>
+                $$[a] + [b] = [a + b] \qquad [a] \cdot [b] = [ab]$$
+                <p class="fc-vars">To combine two classes, pick a representative of each, combine those, and take the class of the result.</p>
+            </div>
+            <p>A definition like this needs a check. The classes have many representatives, and the answer must not depend on which ones you pick. A rule that passes this check is called <strong>well defined</strong>. Theorem 6 is exactly that check: if $a \equiv a'$ and $b \equiv b'$, then $a + b \equiv a' + b'$ and $ab \equiv a'b'$, so the result lands in the same class.</p>
+            <div class="rule-ex">
+                <div><div class="rl">Modulo 7, one choice</div>$[3] + [5] = [8] = [1]$<br>$[3] \cdot [5] = [15] = [1]$</div>
+                <div><div class="rl ex">Modulo 7, other names for the same classes</div>$[10] + [12] = [22] = [1]$<br>$[10] \cdot [12] = [120] = [1]$</div>
+            </div>
+        </div>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>Addition and multiplication tables for $\mathbb{Z}/n\mathbb{Z}$</h3>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="tb-n">modulus n</label><input type="range" id="tb-n" min="2" max="12" step="1" value="6" oninput="tbDraw()"><span id="tb-n-out" style="font-weight:700; min-width:24px;">6</span></span>
+                <button class="chip-btn" id="tb-add" onclick="tbOp('add')">Addition</button>
+                <button class="chip-btn on" id="tb-mul" onclick="tbOp('mul')">Multiplication</button>
+            </div>
+            <div class="tbl-wrap"><table class="op-table" id="tb-table"></table></div>
+            <div class="readout" id="tb-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each cell is the standard name of the class you get from the row label and the column label. Try the multiplication table for $n = 6$ and then for $n = 7$, and compare where the zeros are.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Check before you cancel</h3>
+            <p>With ordinary equations, $2x = 2y$ gives $x = y$. With congruences that step can fail.</p>
+            <div class="rule-ex">
+                <div><div class="rl">True</div>$2 \cdot 3 \equiv 2 \cdot 0 \pmod 6$, because $6 - 0 = 6$ is a multiple of 6.</div>
+                <div><div class="rl ex">False</div>$3 \equiv 0 \pmod 6$, because $3 - 0 = 3$ is not a multiple of 6.</div>
+            </div>
+            <p>Why the step fails: $6$ divides $2 \cdot (3 - 0)$ without dividing $(3 - 0)$. The factor $2$ supplied part of the $6$. A second example with the same modulus: $2 \cdot 4 \equiv 2 \cdot 1 \pmod 6$, yet $4 \not\equiv 1 \pmod 6$.</p>
+            <p style="margin-bottom:0;"><span class="status-pill later" style="margin-left:0;">not proved yet</span> Sheet 4 settles this: cancelling $c$ is safe when $c$ and $n$ share no common factor larger than 1. Until then, treat division as unavailable.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Reducing the exponent.</strong> Replace the base by a congruent number, and leave the exponent as it is.</li>
+                <li><strong>Cancelling a common factor.</strong> $2 \cdot 3 \equiv 2 \cdot 0 \pmod 6$ does not give $3 \equiv 0 \pmod 6$.</li>
+                <li><strong>Mixing moduli.</strong> The rules combine two congruences with the same modulus. $a \equiv b \pmod 5$ and $c \equiv d \pmod 7$ cannot be added directly.</li>
+                <li><strong>Stopping one step early.</strong> $3 \cdot 3 + 3 = 12$ is congruent to the answer. The remainder modulo 7 is $5$, so reduce once more at the end.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find the remainder when $6^{100} + 15$ is divided by 7.</p>
+            <ol style="margin-bottom:0;">
+                <li>Each reduction, with its reason: $6 \equiv -1 \pmod 7$ because $6 - (-1) = 7$, and $15 \equiv 1 \pmod 7$ because $15 - 1 = 14 = 2 \cdot 7$.</li>
+                <li>The rule you are using: congruences can be raised to powers and added (Theorem 6).</li>
+                <li>The computation: $6^{100} + 15 \equiv (-1)^{100} + 1 \pmod 7$, and $(-1)^{100} + 1 = 2$.</li>
+                <li>The conclusion, with the check: the remainder is $2$, and $0 \le 2 &lt; 7$.</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 5: WORKED EXAMPLES ═══════════════ -->
+    <div id="tab-t5" class="tab-content">
+        <div class="section-header"><div class="section-number">5</div><h2>Worked Examples</h2></div>
+        <p>Ten examples, from computing a remainder to short proofs. Try each one before you open its solution. Every solution lists what is given first, then works in numbered steps.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 1: the remainder of a negative number</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Division algorithm</span>
+            <p>Compute $-100 \bmod 7$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = -100$, $n = 7$. Wanted: $q$ and $r$ with $-100 = 7q + r$ and $0 \le r &lt; 7$.</div>
+                <ol>
+                    <li>Start with the positive number: $100 = 14(7) + 2$.</li>
+                    <li>The multiples of 7 on either side of $-100$ are $-105 = (-15)(7)$ and $-98 = (-14)(7)$. The one at or below $-100$ is $-105$.</li>
+                    <li>Count up: $-100 - (-105) = 5$. So $-100 = (-15)(7) + 5$, and $0 \le 5 &lt; 7$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$-100 \bmod 7 = 5$$ This matches the flip method: $7 - 2 = 5$.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 2: the same pair under two moduli</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Testing a congruence</span>
+            <p>Decide whether each statement is true: (a) $1234 \equiv 34 \pmod{100}$, (b) $1234 \equiv 34 \pmod 7$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 1234$, $b = 34$. The difference is $a - b = 1200$ in both parts. Only the modulus changes.</div>
+                <ol>
+                    <li>(a) $1200 = 12 \cdot 100$, so $100 \mid 1200$. The statement is true.</li>
+                    <li>(b) $1200 = 171(7) + 3$. The leftover is $3$, so $7 \nmid 1200$. The statement is false.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">(a) is true and (b) is false. Whether two numbers are congruent depends on the modulus, so the modulus is part of the statement.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Example 3: clock arithmetic</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.12); color:var(--brown-medium);">Modulo 12</span>
+            <p>A 12-hour clock shows 10 o'clock. What will it show 100 hours from now?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> starting hour $10$, elapsed hours $100$, modulus $n = 12$ (the clock repeats every 12 hours).</div>
+                <ol>
+                    <li>Add: $10 + 100 = 110$.</li>
+                    <li>Reduce modulo 12: $110 = 9(12) + 2$, so $110 \equiv 2 \pmod{12}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The clock shows <strong>2 o'clock</strong>. Reducing first gives the same result: $100 \equiv 4 \pmod{12}$, and $10 + 4 = 14 \equiv 2$.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 4: day of the week</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Modulo 7</span>
+            <p>Today is Wednesday. What day of the week is it 100 days from now?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> start day Wednesday, elapsed days $100$, modulus $n = 7$ (the week repeats every 7 days).</div>
+                <ol>
+                    <li>Reduce the number of days: $100 = 14(7) + 2$, so $100 \equiv 2 \pmod 7$.</li>
+                    <li>Fourteen full weeks bring you back to Wednesday. Then move 2 more days: Thursday, Friday.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">It will be a <strong>Friday</strong>.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 5: reduce first</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorem 6</span>
+            <p>Find the remainder when $52 \cdot 31 - 19$ is divided by 9, without computing $52 \cdot 31$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> the expression $52 \cdot 31 - 19$ and $n = 9$.</div>
+                <ol>
+                    <li>Reduce each number: $52 = 5(9) + 7$, $\ 31 = 3(9) + 4$, $\ 19 = 2(9) + 1$.</li>
+                    <li>Swap them in. Modulo 9, $52 \cdot 31 \equiv 7 \cdot 4 = 28$, so $52 \cdot 31 - 19 \equiv 28 - 1 = 27$.</li>
+                    <li>Reduce the result: $27 = 3(9) + 0$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The remainder is <strong>0</strong>, so 9 divides $52 \cdot 31 - 19$. Check the long way: $52 \cdot 31 - 19 = 1593 = 177 \cdot 9$.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Example 6: the last digit of a large power</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.12); color:var(--brown-medium);">Powers, modulo 10</span>
+            <p>What is the last digit of $7^{123}$?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> base $7$, exponent $123$. The last digit of a positive integer is its remainder modulo $n = 10$.</div>
+                <ol>
+                    <li>Compute small powers modulo 10, reducing at each step: $7^1 \equiv 7$, $\ 7^2 = 49 \equiv 9$, $\ 7^3 \equiv 9 \cdot 7 = 63 \equiv 3$, $\ 7^4 \equiv 3 \cdot 7 = 21 \equiv 1$.</li>
+                    <li>Since $7^4 \equiv 1$, split the exponent by fours: $123 = 4(30) + 3$.</li>
+                    <li>Then $7^{123} = (7^4)^{30} \cdot 7^3$. Since $7^4 \equiv 1$ and $7^3 \equiv 3$, this is congruent to $1^{30} \cdot 3 = 3 \pmod{10}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The last digit is <strong>3</strong>. The exponent was divided by 4 here, the length of the repeating pattern, not by the modulus 10.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 7: why the digit-sum test for 9 works</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">A short proof</span>
+            <p>Show that a positive integer and the sum of its digits leave the same remainder when divided by 9. Then decide whether 9 divides $5274$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Key</span> $N$: a positive integer with digits $d_m, \ldots, d_1, d_0$, so $N = d_m 10^m + \cdots + d_1 10 + d_0$. Modulus $n = 9$.</div>
+                <ol>
+                    <li>$10 \equiv 1 \pmod 9$, because $10 - 1 = 9$.</li>
+                    <li>By the power rule, $10^j \equiv 1^j = 1 \pmod 9$ for every $j \ge 1$.</li>
+                    <li>Swap each power of 10 for $1$, using the product and sum rules. Modulo 9: $$\begin{aligned}N &amp;= d_m 10^m + \cdots + d_1 10 + d_0 \\ &amp;\equiv d_m + \cdots + d_1 + d_0.\end{aligned}$$</li>
+                    <li>So $N$ is congruent to its digit sum, and by Theorem 3 they leave the same remainder.</li>
+                    <li>For $5274$: $5 + 2 + 7 + 4 = 18 = 2 \cdot 9$, so the digit sum leaves remainder $0$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">9 divides $5274$. Check: $5274 = 586 \cdot 9$. The same argument works modulo 3, because $10 \equiv 1 \pmod 3$ as well.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 8: squaring a congruence, and why you cannot undo it</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Proof and counterexample</span>
+            <p>(a) Prove directly from the definition: if $a \equiv b \pmod n$, then $a^2 \equiv b^2 \pmod n$. (b) Show that the reverse statement is false.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers. $n$: a positive integer. $k$: the integer with $a - b = kn$.</div>
+                <ol>
+                    <li>(a) Assume $a \equiv b \pmod n$, so $a - b = kn$ for some integer $k$.</li>
+                    <li>Factor the difference of squares, then substitute $a - b = kn$: $$\begin{aligned} a^2 - b^2 &amp;= (a - b)(a + b) \\ &amp;= kn(a + b) \\ &amp;= \big(k(a + b)\big)\,n. \end{aligned}$$</li>
+                    <li>Since $k(a + b)$ is an integer, $n \mid (a^2 - b^2)$, so $a^2 \equiv b^2 \pmod n$.</li>
+                    <li>(b) Take $n = 8$, $a = 1$, $b = 3$. Then $1^2 = 1$ and $3^2 = 9$, and $9 - 1 = 8$, so $1^2 \equiv 3^2 \pmod 8$. But $1 - 3 = -2$ is not a multiple of 8, so $1 \not\equiv 3 \pmod 8$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">Squaring both sides of a congruence is safe. Taking square roots of both sides is not: one counterexample is enough to show a general statement is false.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Example 9: every square is 0 or 1 modulo 4</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.12); color:var(--brown-medium);">Proof by cases on the class</span>
+            <p>Prove that for every integer $x$, $x^2 \equiv 0$ or $1 \pmod 4$. Then explain why $1{,}000{,}003$ is not a perfect square.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Key</span> $x$: any integer. Modulus $n = 4$. By Theorem 5, $x$ is congruent to exactly one of $0, 1, 2, 3$.</div>
+                <ol>
+                    <li>By the power rule, if $x \equiv r \pmod 4$ then $x^2 \equiv r^2 \pmod 4$. So it is enough to square the four representatives.</li>
+                    <li>$0^2 = 0 \equiv 0$, $\ 1^2 = 1 \equiv 1$, $\ 2^2 = 4 \equiv 0$, $\ 3^2 = 9 \equiv 1 \pmod 4$.</li>
+                    <li>In every case $x^2$ is congruent to $0$ or $1$. The classes $[2]$ and $[3]$ contain no squares.</li>
+                    <li>$1{,}000{,}003 = 4(250{,}000) + 3$, so it is in the class $[3]$ modulo 4.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$1{,}000{,}003 \equiv 3 \pmod 4$, and no square is congruent to 3 modulo 4, so it is not a perfect square. Four small cases settled a question about every integer: that is what residue classes are for.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 10: solving congruences, and a warning about dividing</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Solving for x</span>
+            <p>Find all integers $x$ with (a) $x + 9 \equiv 2 \pmod{12}$, and (b) $2x \equiv 4 \pmod 6$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> (a) modulus $12$; (b) modulus $6$. Wanted: every integer $x$ that makes the statement true.</div>
+                <ol>
+                    <li>(a) Subtract 9 from both sides, which is allowed: $x \equiv 2 - 9 = -7 \pmod{12}$.</li>
+                    <li>Give the standard name: $-7 + 12 = 5$, so $x \equiv 5 \pmod{12}$. The solutions are the class $[5]$: $x = 5 + 12k$ for any integer $k$. Check: $5 + 9 = 14 = 12 + 2$.</li>
+                    <li>(b) Dividing by 2 is not one of the rules, so test each class modulo 6 instead: $2 \cdot 0 = 0$, $\ 2 \cdot 1 = 2$, $\ 2 \cdot 2 = 4$, $\ 2 \cdot 3 = 6 \equiv 0$, $\ 2 \cdot 4 = 8 \equiv 2$, $\ 2 \cdot 5 = 10 \equiv 4$.</li>
+                    <li>The products congruent to 4 come from $x \equiv 2$ and from $x \equiv 5 \pmod 6$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">(a) $x \equiv 5 \pmod{12}$. (b) $x \equiv 2$ or $x \equiv 5 \pmod 6$. Dividing (b) by 2 would have given only $x \equiv 2$ and missed the class $[5]$. Sheet 4 explains how to handle a congruence like this one.</p></div>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Identify the modulus first. Then decide which tool fits: the definition (a difference that is a multiple of $n$), the division algorithm (one remainder from $0$ to $n - 1$), or Theorem 6 (swap in congruent numbers). Finish by checking that the answer addresses what the question asks: a remainder, a class, a day, or a proof.</p>
+        </div>
+    </div>

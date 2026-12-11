@@ -44,7 +44,7 @@ window.OPEN_LEARNING_CATALOG = {
    "key": "math",
    "name": "Mathematics",
    "page": "math.html",
-   "blurb": "Algebra through multivariable calculus and statistics, listed in the order you meet it in a course.",
+   "blurb": "Algebra through multivariable calculus, statistics, and number theory, listed in the order you meet it in a course.",
    "layout": "guided",
    "prompt": "Which course are you in?"
   },
@@ -184,6 +184,19 @@ window.OPEN_LEARNING_CATALOG = {
     {
      "name": "Descriptive statistics",
      "blurb": "Variance, standard deviation, standard error, covariance, and correlation, side by side."
+    }
+   ]
+  },
+  {
+   "key": "number-theory",
+   "name": "Number Theory",
+   "area": "math",
+   "blurb": "Integers, remainders, and the mathematics behind cryptography.",
+   "tag": "NT",
+   "steps": [
+    {
+     "name": "Foundations",
+     "blurb": "Congruence, the division algorithm, residue classes, and arithmetic modulo n, with each main result proved step by step."
     }
    ]
   },
@@ -1412,6 +1425,33 @@ window.OPEN_LEARNING_CATALOG = {
     "correlation"
    ],
    "content": "reference",
+   "builds_on": []
+  },
+  {
+   "id": "number-theory--number-theory-1-modular-arithmetic",
+   "path": "number-theory/Number-Theory-1-Modular-Arithmetic.html",
+   "title": "Number Theory 1: Modular Arithmetic",
+   "description": "Congruence, the division algorithm and negative remainders, residue classes, and the rules for adding and multiplying congruences, each proved step by step, with five interactive widgets, ten worked examples, flashcards, a remainder drill, a proof builder and two quizzes.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 1,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "modular arithmetic",
+    "congruence",
+    "division algorithm",
+    "remainders",
+    "residue classes",
+    "equivalence relations",
+    "clock arithmetic",
+    "proof by induction",
+    "number theory"
+   ],
+   "content": "theory+practice",
    "builds_on": []
   },
   {
