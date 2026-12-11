@@ -3828,13 +3828,48 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": []
   },
   {
+   "id": "test-prep--act--act-math-exponents-radicals-and-logarithms",
+   "path": "test-prep/act/ACT-Math-Exponents-Radicals-and-Logarithms.html",
+   "title": "ACT Math: Exponents, Radicals and Logarithms",
+   "description": "Reviews the exponent laws, scientific notation, fractional exponents, simplifying radicals, exponential equations with one base, growth and decay models, the meaning of a logarithm, the log laws, and radical equations on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 8,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "exponents",
+    "exponent laws",
+    "scientific notation",
+    "rational exponents",
+    "radicals",
+    "exponential equations",
+    "exponential growth",
+    "exponential decay",
+    "logarithms",
+    "log laws",
+    "radical equations",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--act--act-science-1-chart-core-data-skills",
    "path": "test-prep/act/ACT-Science-1-CHART-Core-Data-Skills.html",
    "title": "ACT Science 1: Core Data Skills (CHART)",
    "description": "Teaches the CHART method for reading ACT Science passages, graphs, and tables, with a game plan, strategy tips, a timed practice section, and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 8,
+   "order": 9,
    "levels": [
     "High School"
    ],
@@ -3861,7 +3896,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Covers harder ACT Science question types with the IMPACT method, including missing data, inference, counting, plugging in, and averages, plus timed practice and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 9,
+   "order": 10,
    "levels": [
     "High School"
    ],
