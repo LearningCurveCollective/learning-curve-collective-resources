@@ -251,7 +251,7 @@ window.OPEN_LEARNING_CATALOG = {
     },
     {
      "name": "Math",
-     "blurb": "Formula and concept reviews with interactive diagrams and a mixed review."
+     "blurb": "Formula and concept reviews with interactive diagrams and a mixed review, then topic sheets with rules, worked examples, and ACT-style practice."
     },
     {
      "name": "Science",
@@ -3729,13 +3729,45 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": []
   },
   {
+   "id": "test-prep--act--act-math-trigonometry",
+   "path": "test-prep/act/ACT-Math-Trigonometry.html",
+   "title": "ACT Math: Trigonometry",
+   "description": "Reviews sine, cosine and tangent in a right triangle, finding a side or an angle, moving from one ratio to the others, exact values and radians, the unit circle, graphs of sine and cosine, and the law of sines and the law of cosines on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 5,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "trigonometry",
+    "SOH-CAH-TOA",
+    "right triangles",
+    "unit circle",
+    "radians",
+    "sine and cosine graphs",
+    "law of sines",
+    "law of cosines",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--act--act-science-1-chart-core-data-skills",
    "path": "test-prep/act/ACT-Science-1-CHART-Core-Data-Skills.html",
    "title": "ACT Science 1: Core Data Skills (CHART)",
    "description": "Teaches the CHART method for reading ACT Science passages, graphs, and tables, with a game plan, strategy tips, a timed practice section, and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 5,
+   "order": 6,
    "levels": [
     "High School"
    ],
@@ -3762,7 +3794,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Covers harder ACT Science question types with the IMPACT method, including missing data, inference, counting, plugging in, and averages, plus timed practice and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 6,
+   "order": 7,
    "levels": [
     "High School"
    ],
