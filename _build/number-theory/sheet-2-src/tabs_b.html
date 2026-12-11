@@ -1,0 +1,487 @@
+    <!-- ═══════════════ TAB 3: EUCLID'S ALGORITHM ═══════════════ -->
+    <div id="tab-t3" class="tab-content">
+        <div class="section-header"><div class="section-number">3</div><h2>Euclid's Algorithm: The GCD Without Factoring</h2></div>
+        <p>Euclid's algorithm finds a GCD without factoring anything. It repeats one move: replace the pair $(a, b)$ by the pair $(b,\ a \bmod b)$. The numbers shrink, the GCD does not change, and the last nonzero remainder is the answer. Step through the picture first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Euclid's algorithm, one line at a time</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="eu-a">a</label><input type="number" id="eu-a" min="1" max="999" step="1" value="252" oninput="euReset()"></span>
+                <span class="ctl"><label for="eu-b">b</label><input type="number" id="eu-b" min="1" max="999" step="1" value="105" oninput="euReset()"></span>
+                <button class="quiz-btn" id="eu-next" onclick="euNext()">Next line</button>
+                <button class="quiz-btn" style="background:#E2E2E2;" onclick="euAll()">Show all lines</button>
+                <button class="quiz-btn" style="background:#E2E2E2;" onclick="euReset()">Start over</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="euSet(252,105)">252 and 105</button>
+                <button class="chip-btn" onclick="euSet(48,18)">48 and 18</button>
+                <button class="chip-btn" onclick="euSet(105,252)">105 and 252</button>
+                <button class="chip-btn" onclick="euSet(89,55)">89 and 55</button>
+                <button class="chip-btn" onclick="euSet(924,630)">924 and 630</button>
+            </div>
+            <div class="nl-wrap"><svg id="eu-svg" class="fig-svg" viewBox="0 0 700 300" role="img" aria-label="A rectangle with sides a and b, cut into squares one line of the algorithm at a time"></svg></div>
+            <div class="tbl-wrap"><table class="rep" id="eu-table"></table></div>
+            <div class="readout" id="eu-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The rectangle has sides $a$ and $b$. Each line of the algorithm cuts off as many of the largest possible squares as fit, and then works on the strip that is left. Whole numbers from $1$ to $999$ work here.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>The one identity behind the algorithm</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 3: Euclid's step <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$: any integer. $b$: a positive integer. $q$, $r$: the quotient and remainder, so $a = qb + r$ and $r = a \bmod b$. $d$: a positive integer.</div>
+                <p style="margin:8px 0 0;">The pairs $(a, b)$ and $(b, r)$ have exactly the same common divisors. So</p>
+                $$\boxed{\gcd(a, b) = \gcd(b,\ a \bmod b)}$$
+                <p class="fc-vars">This lets you compute a GCD without factoring either integer. When $r = 0$ the right side is $\gcd(b, 0) = b$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that every common divisor of $a$ and $b$ is a common divisor of $b$ and $r$, and then the reverse. Two lists with the same members have the same largest member.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Write the division line two ways.</strong> By the division algorithm,</p><p>$$a = qb + r, \qquad\text{so}\qquad r = a - qb.$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>From $(a, b)$ to $(b, r)$.</strong> Suppose $d \mid a$ and $d \mid b$. Then $d$ divides the combination $a - qb$, by the combination fact from Sheet 1. Since $r = a - qb$, this says $d \mid r$. So $d$ divides both $b$ and $r$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>From $(b, r)$ back to $(a, b)$.</strong> Conversely, suppose $d \mid b$ and $d \mid r$. Then $d$ divides the combination $qb + r$. Since $a = qb + r$, this says $d \mid a$. So $d$ divides both $a$ and $b$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> The pairs $(a, b)$ and $(b, r)$ have exactly the same common divisors. So they have the same greatest common divisor: $\gcd(a, b) = \gcd(b, r)$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Check on numbers</div>$252 = 2 \cdot 105 + 42$. The common divisors of $252$ and $105$ are $1, 3, 7, 21$.</div>
+                <div><div class="rl ex">After one step</div>The common divisors of $105$ and $42$ are also $1, 3, 7, 21$. The pair is smaller and the list is the same.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">The proof never used $0 \le r &lt; b$. It works for any true equation $a = qb + r$. The size of the remainder matters for a different reason: it is what makes the algorithm stop.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Method 3: the Euclidean algorithm</h3>
+            <div class="givens"><span class="gk">Given</span> Integers $a$ and $b$ with $b &gt; 0$. Wanted: $\gcd(a, b)$.</div>
+            <ol>
+                <li>Divide $a$ by $b$ and write the line $a = qb + r$ with $0 \le r &lt; b$.</li>
+                <li>If $r = 0$, stop. The GCD is $b$, the divisor in this line.</li>
+                <li>Otherwise replace the pair $(a, b)$ by $(b, r)$ and go back to step 1.</li>
+            </ol>
+            <p>Each new line divides the previous <em>divisor</em> by the previous <em>remainder</em>. The answer is the <strong>last nonzero remainder</strong>.</p>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 252$ and $b = 105$. Wanted: $\gcd(252, 105)$.</div>
+                $$\begin{aligned} 252 &amp;= 2(105) + 42 \\ 105 &amp;= 2(42) + 21 \\ 42 &amp;= 2(21) + 0 \end{aligned}$$
+                <p>The remainder in the third line is $0$, so the algorithm stops. The last nonzero remainder is $21$.</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(252, 105) = 21$$ Three division lines, and no prime was ever named. Listing divisors (tab 1) and factoring (tab 2) gave the same answer with more work.</p></div>
+            </div>
+            <p><strong>Names for the numbers.</strong> Write $r_0 = a$ and $r_1 = b$, and let each later $r$ be the next remainder. In the example the remainder sequence is $252, 105, 42, 21, 0$. That is, $r_0 = 252$, $r_1 = 105$, $r_2 = 42$, $r_3 = 21$ and $r_4 = 0$.</p>
+            <p>Line $k$ of the algorithm reads $r_{k-1} = q_k\, r_k + r_{k+1}$.</p>
+            <div class="rule-ex">
+                <div><div class="rl">If the smaller number comes first</div>The first line just swaps the pair: $105 = 0(252) + 105$. After that the algorithm runs as usual.</div>
+                <div><div class="rl ex">Signs and zero</div>For negative inputs, use the absolute values (Theorem 1). If $b = 0$, no division is needed: $\gcd(a, 0) = |a|$.</div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Why the algorithm stops, and why its answer is right</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 4 <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$: an integer. $b$: a positive integer. $r_0 = a$, $r_1 = b$, $r_2, r_3, \ldots$: the remainder sequence. $r_m$: the last nonzero remainder.</div>
+                <p style="margin:8px 0 4px;"><strong>(A)</strong> The Euclidean algorithm stops after at most $b$ lines.<br><strong>(B)</strong> When it stops, the last nonzero remainder $r_m$ equals $\gcd(a, b)$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of (A): the algorithm stops</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that the remainders keep getting smaller. They are nonnegative integers, so they cannot keep getting smaller forever.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Each remainder is smaller than the one before.</strong> Line $k$ divides by $r_k$, which is positive. By the division algorithm, its remainder satisfies $0 \le r_{k+1} &lt; r_k$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Line the remainders up.</strong> So the remainders form a strictly decreasing sequence of nonnegative integers:</p><p>$$r_1 &gt; r_2 &gt; r_3 &gt; \cdots \ge 0.$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Count the room.</strong> There are only $b$ nonnegative integers below $r_1 = b$, namely $0, 1, \ldots, b - 1$. A strictly decreasing sequence cannot use a value twice, so after at most $b$ lines a remainder equals $0$, and the algorithm stops.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of (B): the answer is the GCD</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Apply Theorem 3 to every line. Each line changes the pair and keeps the GCD, so the GCD of the first pair equals the GCD of the last pair.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>One line at a time.</strong> Line $k$ is the division line $r_{k-1} = q_k\, r_k + r_{k+1}$. By Theorem 3, $\gcd(r_{k-1}, r_k) = \gcd(r_k, r_{k+1})$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Chain the lines together.</strong> The final line has remainder $r_{m+1} = 0$. So</p><p>$$\begin{aligned} \gcd(a, b) &amp;= \gcd(r_0, r_1) \\ &amp;= \gcd(r_1, r_2) \\ &amp;= \cdots \\ &amp;= \gcd(r_m, 0). \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read off the last pair.</strong> By Theorem 1, fact (3), $\gcd(r_m, 0) = r_m$, because $r_m$ is positive. So $\gcd(a, b) = r_m$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show (B) as a formal induction: base case, inductive step, conclusion</button>
+            <div class="example-body">
+                <p>The chain in step 2 hides a "$\cdots$". An induction proof replaces it with an argument that covers any number of lines. Call the divisor in the final line the <em>output</em> of the algorithm. Let $P(m)$ be the statement:</p>
+                <p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which the algorithm takes exactly $m$ lines, the output equals $\gcd(a, b)$."</em></p>
+                <div class="ind-part"><span class="step-label">Base case</span>
+                    <p>Show $P(1)$. If the algorithm takes one line, that line is $a = qb + 0$. So $b \mid a$, and by Theorem 1, fact (4), $\gcd(a, b) = b$. The output is the divisor in that line, which is $b$. So $P(1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Inductive step</span>
+                    <p>Assume $P(m)$ is true for some integer $m \ge 1$. This is the inductive hypothesis. The goal is to show $P(m + 1)$.</p>
+                    <p>Take any pair $(a, b)$ on which the algorithm takes $m + 1$ lines. Its first line is $a = qb + r$ with $r &gt; 0$, because a remainder of $0$ would have stopped it after one line.</p>
+                    <p>Lines $2$ to $m + 1$ are exactly the algorithm run on the pair $(b, r)$. That run takes $m$ lines and has the same output. By the inductive hypothesis, the output equals $\gcd(b, r)$.</p>
+                    <p>By Theorem 3, $\gcd(b, r) = \gcd(a, b)$. So the output equals $\gcd(a, b)$, and $P(m + 1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Conclusion</span>
+                    <p>$P(1)$ is true, and whenever $P(m)$ is true, $P(m + 1)$ is true as well. By induction, $P(m)$ is true for every integer $m \ge 1$. By part (A) the algorithm always stops after some number of lines, so its output is always $\gcd(a, b)$.</p></div>
+                <p class="qed">End of proof &#9632;</p>
+                <p class="note-sm" style="margin:8px 0 0;">Sheet 3 uses this same three-part layout for B&eacute;zout's identity, so it is worth reading once here, where the statement is simple.</p>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>A bonus from the proof: every common divisor divides the GCD</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 5 <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers, not both zero. $g = \gcd(a, b)$. $d$: a positive integer.</div>
+                <p style="margin:8px 0 4px;">The common divisors of $a$ and $b$ are exactly the positive divisors of $g$. In particular,</p>
+                $$\text{if } d \mid a \text{ and } d \mid b, \text{ then } d \mid g.$$
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Theorem 3 says more than "same GCD." It says each line keeps the whole list of common divisors. Follow that list to the end of the algorithm.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Reduce to the standard case.</strong> By Theorem 1, swapping the two numbers or dropping minus signs changes neither the common divisors nor $g$. So assume $a \ge 0$ and $b &gt; 0$. (If one number is $0$, the common divisors are the divisors of the other number, and $g$ is that number's absolute value, so the claim holds.)</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Follow the list.</strong> By Theorem 3, the pairs $(r_0, r_1)$, $(r_1, r_2)$, and so on, down to $(r_m, 0)$, all have the same common divisors.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read the last pair.</strong> Every positive integer divides $0$, so the common divisors of $r_m$ and $0$ are the positive divisors of $r_m$. By Theorem 4, $r_m = g$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">This is what tab 1 pointed out: the common divisors of $252$ and $105$ are $1, 3, 7, 21$, the divisors of $21$. So the GCD is "greatest" in two senses. It is the largest common divisor, and every other common divisor divides it.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Reporting $0$, or the last quotient.</strong> The answer is the last nonzero remainder. In $42 = 2(21) + 0$ that is $21$, the divisor in the final line.</li>
+                <li><strong>Choosing the pair for the next line.</strong> After $252 = 2(105) + 42$, the next line divides $105$ by $42$: the old divisor by the old remainder. The number $252$ is finished.</li>
+                <li><strong>A remainder that is too large.</strong> $105 = 1(42) + 63$ is true arithmetic, but $63$ is not less than $42$. Take out another copy: $105 = 2(42) + 21$.</li>
+                <li><strong>Stopping one line early.</strong> You know a remainder is the last nonzero one only after the next line gives $0$. Write that line.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find $\gcd(414, 162)$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>Every division line, each with a remainder smaller than its divisor:<br>$414 = 2(162) + 90$<br>$162 = 1(90) + 72$<br>$90 = 1(72) + 18$<br>$72 = 4(18) + 0$</li>
+                <li>The conclusion: the last nonzero remainder is $18$, so $\gcd(414, 162) = 18$.</li>
+                <li>A check: $414 = 18 \cdot 23$ and $162 = 18 \cdot 9$.</li>
+            </ol>
+            <p style="margin-bottom:0;">The line with remainder $0$ is part of the answer. It is the evidence that $18$ is the last nonzero remainder.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 4: SCALING UP ═══════════════ -->
+    <div id="tab-t4" class="tab-content">
+        <div class="section-header"><div class="section-number">4</div><h2>Scaling Up: Factoring Compared with Euclid</h2></div>
+        <p>Both methods give the same GCD. They do not cost the same. This tab counts the work for each method on the same pair, and then makes the numbers larger. Run the comparison a few times first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Same pair, two methods: count the work</h3>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="race-d">digits in each number</label><input type="range" id="race-d" min="2" max="14" step="1" value="6" oninput="raceLabel()" onchange="raceNew()"><span id="race-d-out" style="font-weight:700; min-width:24px;">6</span></span>
+                <button class="quiz-btn" onclick="raceNew()">New pair</button>
+            </div>
+            <div class="preset-row"><span class="pl">Pair type</span>
+                <button class="chip-btn on" id="race-m-rand" onclick="raceMode('rand')">Random numbers</button>
+                <button class="chip-btn" id="race-m-hard" onclick="raceMode('hard')">Products of two primes</button>
+            </div>
+            <div class="fa-lines" id="race-pair"></div>
+            <div class="tbl-wrap"><table class="rep" id="race-table"></table></div>
+            <div class="readout" id="race-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">"Trial divisions" counts every candidate tested while factoring both numbers: $2$, then the odd numbers, up to the square root of what is left. "Division lines" counts the lines of Euclid's algorithm. Move the slider toward 14 digits with "Products of two primes" selected and watch one count grow much faster than the other.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The same pair, both ways</h3>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Pair</th><th>Factoring by trial division</th><th>Euclid's algorithm</th><th>GCD</th></tr>
+                <tr><td>$252$ and $105$</td><td>$5 + 4 = 9$ trial divisions, then match exponents</td><td>$3$ division lines</td><td>$21$</td></tr>
+                <tr><td>$8633$ and $7387$</td><td>$45 + 42 = 87$ trial divisions, then match exponents</td><td>$4$ division lines</td><td>$89$</td></tr>
+            </table></div>
+            <p>For the second pair, Euclid's four lines are:</p>
+            <p>$$\begin{aligned} 8633 &amp;= 1(7387) + 1246 \\ 7387 &amp;= 5(1246) + 1157 \\ 1246 &amp;= 1(1157) + 89 \\ 1157 &amp;= 13(89) + 0 \end{aligned}$$</p>
+            <p style="margin-bottom:0;">The numbers doubled in length, from three digits to four. The factoring work went from $9$ trial divisions to $87$. Euclid's work went from $3$ lines to $4$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Make the numbers larger</h3>
+            <div class="givens"><span class="gk">Given</span> $a = 1{,}000{,}000{,}016{,}000{,}000{,}063$ (19 digits) and $b = 998{,}244{,}359{,}987{,}710{,}471$ (18 digits). Wanted: $\gcd(a, b)$.</div>
+            <p><strong>By factoring.</strong> Neither number has a small prime factor. In fact $a = 1{,}000{,}000{,}007 \cdot 1{,}000{,}000{,}009$ and $b = 998{,}244{,}353 \cdot 1{,}000{,}000{,}007$, and all three of those factors are prime. Trial division would have to test odd candidates up to about one billion for each number before finding a factor: roughly a billion trial divisions in total. By hand, at one per minute, that is about 1,900 years.</p>
+            <p><strong>By Euclid.</strong> The algorithm takes $16$ division lines. The first line is $a = 1 \cdot b + 1{,}755{,}656{,}012{,}289{,}592$, and the last nonzero remainder is $1{,}000{,}000{,}007$.</p>
+            <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(a, b) = 1{,}000{,}000{,}007$$ Sixteen long divisions are a slow afternoon by hand. A billion trial divisions are not possible by hand at all.</p></div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show all the remainders</button>
+            <div class="example-body">
+                <p>The remainder sequence, starting from $r_2$. Each number is the remainder when the two before it are divided.</p>
+                <ol class="rem-list" start="2">
+                    <li>1,755,656,012,289,592</li>
+                    <li>1,031,745,007,222,215</li>
+                    <li>723,911,005,067,377</li>
+                    <li>307,834,002,154,838</li>
+                    <li>108,243,000,757,701</li>
+                    <li>91,348,000,639,436</li>
+                    <li>16,895,000,118,265</li>
+                    <li>6,873,000,048,111</li>
+                    <li>3,149,000,022,043</li>
+                    <li>575,000,004,025</li>
+                    <li>274,000,001,918</li>
+                    <li>27,000,000,189</li>
+                    <li>4,000,000,028</li>
+                    <li>3,000,000,021</li>
+                    <li>1,000,000,007 (the last nonzero remainder: the GCD)</li>
+                    <li>0</li>
+                </ol>
+                <p class="note-sm" style="margin:0;">The list is numbered so that item $k$ is $r_k$. Sixteen lines produce the sixteen remainders $r_2$ to $r_{17}$.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>How the work grows with the number of digits</h3>
+            <p>Suppose both numbers have $d$ digits. Two facts set the pattern.</p>
+            <ul>
+                <li><strong>Euclid:</strong> at most $5d$ division lines. This is Lam&eacute;'s theorem, stated below.</li>
+                <li><strong>Trial division:</strong> the candidates run up to $\sqrt{n}$, and for a $d$-digit number that is about $10^{d/2}$. The worst case is a number whose smallest prime factor is close to $\sqrt{n}$, such as a product of two primes of about the same size.</li>
+            </ul>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Digits in each number</th><th>Euclid: division lines, at most</th><th>Trial division: candidates, up to about</th><th>Time for the trial divisions at one billion per second</th></tr>
+                <tr><td>$4$</td><td>$20$</td><td>$10^{2}$</td><td>far less than a second</td></tr>
+                <tr><td>$10$</td><td>$50$</td><td>$10^{5}$</td><td>a ten-thousandth of a second</td></tr>
+                <tr><td>$20$</td><td>$100$</td><td>$10^{10}$</td><td>10 seconds</td></tr>
+                <tr><td>$30$</td><td>$150$</td><td>$10^{15}$</td><td>about 12 days</td></tr>
+                <tr><td>$40$</td><td>$200$</td><td>$10^{20}$</td><td>about 3,200 years</td></tr>
+                <tr><td>$60$</td><td>$300$</td><td>$10^{30}$</td><td>about $3 \times 10^{13}$ years, over 2,000 times the age of the universe</td></tr>
+                <tr><td>$617$</td><td>$3085$</td><td>$10^{308}$</td><td>no meaningful figure</td></tr>
+            </table></div>
+            <p class="note-sm">The last column assumes a computer that does one billion trial divisions every second, which is generous for numbers this long. The age of the universe is about $1.4 \times 10^{10}$ years. A 617-digit number is the size of a 2048-bit RSA modulus.</p>
+            <p style="margin-bottom:0;"><strong>The pattern.</strong> Adding two digits to each number adds at most $10$ lines to Euclid's algorithm. It multiplies the trial-division work by about $10$. Testing only primes instead of all odd numbers saves a modest factor and leaves the pattern unchanged.</p>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Better factoring methods exist, and the gap remains</h3>
+            <p>Trial division is the simplest way to factor, not the best one. Much faster methods are known, and they have factored numbers far beyond the reach of trial division. RSA-250, a 250-digit RSA challenge number, was factored in February 2020 after a large computing effort. In September 2026 two larger challenge numbers were factored in public, each with a large computing effort of its own: RSA-260, which has 260 digits, and RSA-896, which has 270 digits. As of late 2026, about 270 digits is the largest size of RSA challenge number factored in public.</p>
+            <p>No fast factoring method for ordinary computers is publicly known, and a 617-digit number is far longer than any of those. Meanwhile the GCD of two 617-digit numbers takes at most $3085$ division lines, which a computer finishes in a small fraction of a second.</p>
+            <p style="margin-bottom:0;">So the two problems behave very differently at large sizes: a GCD stays cheap, and a factorization does not. RSA is built on that difference, and Sheet 8 returns to it.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>A GCD can expose a shared prime <span class="beyond-badge">extra depth</span></h3>
+            <p>In RSA, a public key contains a number $n$ that is the product of two secret primes. The system is safe only while nobody can factor $n$. Now suppose two people's numbers happen to share one prime.</p>
+            <div class="givens"><span class="gk">Given</span> Two toy keys, $n_1 = 8633$ and $n_2 = 7387$. Each is a product of two primes. Wanted: the primes.</div>
+            <p>Factoring either number alone took more than forty trial divisions. But Euclid's four lines above give $\gcd(8633, 7387) = 89$. One division each then finishes the job: $8633 = 89 \cdot 97$ and $7387 = 89 \cdot 83$. Both keys are broken, and nothing was factored by search.</p>
+            <p class="note-sm" style="margin-bottom:0;">This has happened with real keys. In 2012, researchers collected millions of RSA public keys from the internet and computed GCDs among them. Some keys had been generated with poor randomness and shared a prime with another key, and a GCD exposed it. (Heninger, Durumeric, Wustrow and Halderman, "Mining Your Ps and Qs," USENIX Security Symposium, 2012.)</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Why Euclid is fast: the remainders halve <span class="beyond-badge">extra depth</span></h3>
+            <p>Theorem 4 only promised that the algorithm stops within $b$ lines. The real count is far smaller, because the remainders do not creep down. They drop by at least half every two lines.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 6: two lines halve the remainder <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a \ge b &gt; 0$: integers. $r_0 = a$, $r_1 = b$, $r_2, \ldots$: the remainder sequence. $k \ge 0$: an index with $r_{k+1} &gt; 0$.</div>
+                $$\boxed{r_{k+2} &lt; \tfrac{1}{2}\, r_k}$$
+                <p class="fc-vars">Consequence: the algorithm takes fewer than $2 \log_2 b + 2$ division lines.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 6, step by step</button>
+            <div class="example-body">
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Look at one line, $r_k = q\, r_{k+1} + r_{k+2}$. Split into two cases, depending on whether the divisor $r_{k+1}$ is at most half of $r_k$ or more than half.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>What is known.</strong> The line is a division line, so $0 \le r_{k+2} &lt; r_{k+1}$. Also $r_{k+1} \le r_k$: for $k \ge 1$ the remainders decrease, and for $k = 0$ it is the assumption $b \le a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Case 1: $r_{k+1} \le \tfrac12 r_k$.</strong> The remainder is smaller than the divisor, so</p><p>$$r_{k+2} &lt; r_{k+1} \le \tfrac12\, r_k.$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Case 2: $r_{k+1} &gt; \tfrac12 r_k$.</strong> Then $2\, r_{k+1} &gt; r_k$, so two copies of the divisor do not fit. One copy does fit, because $r_{k+1} \le r_k$. So the quotient is $q = 1$, and</p><p>$$\begin{aligned} r_{k+2} &amp;= r_k - r_{k+1} \\ &amp;&lt; r_k - \tfrac12\, r_k = \tfrac12\, r_k. \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> In both cases $r_{k+2} &lt; \tfrac12 r_k$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+                <p><strong>From halving to a count.</strong> Starting from $r_1 = b$ and applying the theorem again and again,</p>
+                <p>$$r_3 &lt; \frac{b}{2}, \quad r_5 &lt; \frac{b}{4}, \quad r_7 &lt; \frac{b}{8}, \quad \ldots$$</p>
+                <p>A nonzero remainder is at least $1$. A number $b$ can be halved fewer than $\log_2 b$ times before it drops below $1$, and each halving costs two lines. Counting carefully gives fewer than $2 \log_2 b + 2$ lines in total.</p>
+                <p class="note-sm" style="margin:0;">Example: for $b = 105$, $\log_2 105 \approx 6.7$, so the bound is $15$ lines. The actual count for $252$ and $105$ is $3$. For a 20-digit $b$, $\log_2 b$ is below $66.5$, so the bound is $134$ lines.</p>
+            </div>
+            <div class="formula-card" style="margin-top:14px;"><div class="fc-title">Lam&eacute;'s theorem <span class="status-pill later">stated, not proved here</span></div>
+                <p style="margin:6px 0 0;">For $a \ge b &gt; 0$, the number of division lines in the Euclidean algorithm is at most $5$ times the number of decimal digits of $b$.</p>
+                <p class="fc-vars">Gabriel Lam&eacute; proved this in 1844. It is sharper than the bound from Theorem 6, and it is the source of the "at most" column in the table above. The slowest inputs are consecutive Fibonacci numbers, where every quotient except the last is $1$: Example 10 in <a href="#" onclick="goTab('t5'); return false;">tab 5</a> works one out.</p>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Thinking a GCD requires factoring.</strong> Euclid's algorithm never finds a prime factor of either number. It only divides.</li>
+                <li><strong>Judging the methods on small numbers.</strong> For $252$ and $105$ both are quick. The comparison is about how the work grows as the numbers get longer.</li>
+                <li><strong>Reading "20 digits" as "twice as hard as 10 digits."</strong> For trial division it is about $10^{10} / 10^{5} = 100{,}000$ times the work. For Euclid it is at most twice the lines.</li>
+                <li><strong>Saying factoring is impossible.</strong> Every integer greater than $1$ has a prime factorization, and small numbers factor quickly. The claim is about cost: for very large numbers, no publicly known method finishes in a practical amount of time.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: how to compare two methods</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Explain why Euclid's algorithm is preferred to factoring for the GCD of two large numbers.</p>
+            <ol style="margin-bottom:6px;">
+                <li>Say what each method counts: division lines for Euclid, trial divisions for factoring.</li>
+                <li>Give the growth for $d$-digit numbers: at most $5d$ lines, against about $10^{d/2}$ candidates in the worst case.</li>
+                <li>Give one concrete size: at $40$ digits, at most $200$ lines against about $10^{20}$ candidates.</li>
+                <li>State the limit of the claim: faster factoring methods than trial division exist, and none that is publicly known keeps pace with Euclid.</li>
+            </ol>
+            <p style="margin-bottom:0;">A comparison is stronger with the counts in it than with the words "fast" and "slow" alone.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 5: WORKED EXAMPLES ═══════════════ -->
+    <div id="tab-t5" class="tab-content">
+        <div class="section-header"><div class="section-number">5</div><h2>Worked Examples</h2></div>
+        <p>Ten examples, from listing divisors to short proofs. Try each one before you open its solution. Every solution lists what is given first, then works in numbered steps.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 1: list the divisors</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Definition</span>
+            <p>Find $\gcd(30, 42)$ by listing divisors.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 30$, $b = 42$. Wanted: the largest positive integer that divides both.</div>
+                <ol>
+                    <li>Divisors of $30$: $1, 2, 3, 5, 6, 10, 15, 30$.</li>
+                    <li>Divisors of $42$: $1, 2, 3, 6, 7, 14, 21, 42$.</li>
+                    <li>On both lists: $1, 2, 3, 6$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(30, 42) = 6$$ The common divisors $1, 2, 3, 6$ are the divisors of $6$, as Theorem 5 says.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 2: factor, then take exponents</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Factoring</span>
+            <p>Find $\gcd(180, 168)$ and $\operatorname{lcm}(180, 168)$ from prime factorizations.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 180$, $b = 168$. Wanted: the GCD (smaller exponents) and the LCM (larger exponents).</div>
+                <ol>
+                    <li>Factor: $180 = 2^2 \cdot 3^2 \cdot 5$ and $168 = 2^3 \cdot 3 \cdot 7$.</li>
+                    <li>Smaller exponents: $2^2$, $3^1$, $5^0$, $7^0$. So the GCD is $2^2 \cdot 3 = 12$.</li>
+                    <li>Larger exponents: $2^3$, $3^2$, $5^1$, $7^1$. So the LCM is $2^3 \cdot 3^2 \cdot 5 \cdot 7 = 2520$.</li>
+                    <li>Check with the product rule: $12 \cdot 2520 = 30240$ and $180 \cdot 168 = 30240$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\begin{aligned} \gcd(180, 168) &amp;= 12 \\ \operatorname{lcm}(180, 168) &amp;= 2520 \end{aligned}$$</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Example 3: the Euclidean algorithm</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.10); color:var(--brown-dark);">Euclid</span>
+            <p>Find $\gcd(1001, 357)$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 1001$, $b = 357$. Wanted: the last nonzero remainder.</div>
+                <ol>
+                    <li>$1001 = 2(357) + 287$</li>
+                    <li>$357 = 1(287) + 70$</li>
+                    <li>$287 = 4(70) + 7$</li>
+                    <li>$70 = 10(7) + 0$</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(1001, 357) = 7$$ Check: $1001 = 7 \cdot 143$ and $357 = 7 \cdot 51$.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 4: the smaller number first</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Euclid</span>
+            <p>Find $\gcd(391, 943)$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 391$, $b = 943$, with $a &lt; b$. Wanted: the last nonzero remainder.</div>
+                <ol>
+                    <li>$391 = 0(943) + 391$. The first line only swaps the pair. You can skip it by starting with the larger number.</li>
+                    <li>$943 = 2(391) + 161$</li>
+                    <li>$391 = 2(161) + 69$</li>
+                    <li>$161 = 2(69) + 23$</li>
+                    <li>$69 = 3(23) + 0$</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(391, 943) = 23$$ Check: $391 = 23 \cdot 17$ and $943 = 23 \cdot 41$.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 5: are they coprime?</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Coprime</span>
+            <p>Decide whether $91$ and $60$ are coprime.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 91$, $b = 60$. Wanted: whether $\gcd(91, 60) = 1$.</div>
+                <ol>
+                    <li>$91 = 1(60) + 31$</li>
+                    <li>$60 = 1(31) + 29$</li>
+                    <li>$31 = 1(29) + 2$</li>
+                    <li>$29 = 14(2) + 1$</li>
+                    <li>$2 = 2(1) + 0$</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The last nonzero remainder is $1$, so $\gcd(91, 60) = 1$ and the numbers are coprime. Neither is prime: $91 = 7 \cdot 13$ and $60 = 2^2 \cdot 3 \cdot 5$. They share no prime factor.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Example 6: reduce a fraction to lowest terms</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.10); color:var(--brown-dark);">Application</span>
+            <p>Write $\dfrac{1989}{3003}$ in lowest terms.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> Numerator $1989$, denominator $3003$. Wanted: both divided by their GCD.</div>
+                <ol>
+                    <li>$3003 = 1(1989) + 1014$</li>
+                    <li>$1989 = 1(1014) + 975$</li>
+                    <li>$1014 = 1(975) + 39$</li>
+                    <li>$975 = 25(39) + 0$. So the GCD is $39$.</li>
+                    <li>Divide both parts by $39$: $1989 = 39 \cdot 51$ and $3003 = 39 \cdot 77$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\frac{1989}{3003} = \frac{51}{77}$$ Dividing by the GCD removes every common factor in one step, so $51$ and $77$ are coprime and the fraction cannot be reduced further.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 7: an LCM from a GCD</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Application</span>
+            <p>One light flashes every $96$ seconds and another every $180$ seconds. They flash together now. After how many seconds do they next flash together?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> Periods $96$ and $180$ seconds. Wanted: the smallest positive time that is a multiple of both, which is $\operatorname{lcm}(96, 180)$.</div>
+                <ol>
+                    <li>Find the GCD first: $180 = 1(96) + 84$, then $96 = 1(84) + 12$, then $84 = 7(12) + 0$. So $\gcd(96, 180) = 12$.</li>
+                    <li>Use the product rule: $\operatorname{lcm}(96, 180) = \dfrac{96 \cdot 180}{12}$.</li>
+                    <li>Divide before multiplying to keep the numbers small: $96 / 12 = 8$, and $8 \cdot 180 = 1440$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The lights next flash together after $1440$ seconds, which is $24$ minutes.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 8: the largest square tile</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Application</span>
+            <p>A rectangular floor measures $924$ cm by $630$ cm. What is the side of the largest square tile that covers it exactly using whole tiles, and how many tiles are needed?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> Sides $924$ and $630$. Wanted: the largest length that divides both sides, which is $\gcd(924, 630)$, and the number of tiles.</div>
+                <ol>
+                    <li>$924 = 1(630) + 294$</li>
+                    <li>$630 = 2(294) + 42$</li>
+                    <li>$294 = 7(42) + 0$. So the tile side is $42$ cm.</li>
+                    <li>Tiles along each side: $924 = 22 \cdot 42$ and $630 = 15 \cdot 42$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The largest tile has side $42$ cm, and the floor takes $22 \cdot 15 = 330$ tiles. This is the rectangle picture from tab 3 at full scale.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Example 9: two short proofs</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.10); color:var(--brown-dark);">Proof</span>
+            <p>Let $n$ be a positive integer. Prove that (a) $\gcd(n, n + 1) = 1$, and (b) $\gcd(2n + 1, n) = 1$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n$: a positive integer. $d$: any common divisor of the two numbers in question. Wanted: $d = 1$.</div>
+                <ol>
+                    <li>(a) Suppose $d \mid n$ and $d \mid (n + 1)$. Then $d$ divides the difference $(n + 1) - n = 1$.</li>
+                    <li>The only positive divisor of $1$ is $1$, so $d = 1$. The only common divisor is $1$, so $\gcd(n, n + 1) = 1$.</li>
+                    <li>(b) Suppose $d \mid (2n + 1)$ and $d \mid n$. Then $d$ divides the combination $(2n + 1) - 2 \cdot n = 1$, so again $d = 1$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">Consecutive integers are coprime, and so are $2n + 1$ and $n$. Part (b) is Euclid's step in disguise: $2n + 1 = 2(n) + 1$, so $\gcd(2n + 1, n) = \gcd(n, 1) = 1$.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 10: the slowest case <span class="beyond-badge">extra depth</span></h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Counting lines</span>
+            <p>The Fibonacci numbers are $1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, \ldots$, each the sum of the two before it. Run the Euclidean algorithm on $89$ and $55$, count the lines, and compare with Lam&eacute;'s bound.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 89$, $b = 55$, consecutive Fibonacci numbers. Wanted: the GCD, the number of division lines, and the bound $5 \times (\text{digits of } b)$.</div>
+                <ol>
+                    <li>$89 = 1(55) + 34$</li>
+                    <li>$55 = 1(34) + 21$</li>
+                    <li>$34 = 1(21) + 13$</li>
+                    <li>$21 = 1(13) + 8$</li>
+                    <li>$13 = 1(8) + 5$</li>
+                    <li>$8 = 1(5) + 3$</li>
+                    <li>$5 = 1(3) + 2$</li>
+                    <li>$3 = 1(2) + 1$</li>
+                    <li>$2 = 2(1) + 0$</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\gcd(89, 55) = 1$, after $9$ lines. Lam&eacute;'s bound for a two-digit $b$ is $5 \cdot 2 = 10$ lines, so this pair comes close to the limit. Every quotient before the last is $1$, which means each remainder shrinks as slowly as it can, and the remainders walk back down the Fibonacci list.</p></div>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Decide first what the question is asking for: a GCD, an LCM, a yes or no about coprime, or a proof. For a computation with numbers of any size, Euclid's algorithm is usually the quickest route: write each division line, keep every remainder smaller than its divisor, and stop at remainder $0$. For a proof, take a common divisor $d$ and show what else it has to divide. Finish by checking that your answer addresses what the question asks.</p>
+        </div>
+    </div>
+

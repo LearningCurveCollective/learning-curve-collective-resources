@@ -1,0 +1,256 @@
+    <!-- ═══════════════ TAB 1: DIVISORS AND THE GCD ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Divisors and the GCD</h2></div>
+        <p>A common divisor of two integers is a positive integer that divides both of them. The largest one is the greatest common divisor. Try a few pairs in the divisor finder, then read the definitions it is using.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Divisor finder: which numbers divide both?</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="dg-a">a</label><input type="number" id="dg-a" min="1" max="999" step="1" value="252" oninput="dgDraw()"></span>
+                <span class="ctl"><label for="dg-b">b</label><input type="number" id="dg-b" min="1" max="999" step="1" value="105" oninput="dgDraw()"></span>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="dgSet(252,105)">252 and 105</button>
+                <button class="chip-btn" onclick="dgSet(12,18)">12 and 18</button>
+                <button class="chip-btn" onclick="dgSet(8,15)">8 and 15</button>
+                <button class="chip-btn" onclick="dgSet(17,51)">17 and 51</button>
+                <button class="chip-btn" onclick="dgSet(360,84)">360 and 84</button>
+            </div>
+            <div class="dg-lab" id="dg-la"></div><div class="dg-chips" id="dg-ca"></div>
+            <div class="dg-lab" id="dg-lb"></div><div class="dg-chips" id="dg-cb"></div>
+            <div class="readout" id="dg-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Green chips divide both numbers. The gold chip is the largest of them, the GCD. Whole numbers from $1$ to $999$ work here.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Divisors: a reminder from Sheet 1</h3>
+            <div class="formula-card"><div class="fc-title">Definition: divisor</div>
+                <div class="givens"><span class="gk">Key</span> $a$: any integer. $d$: a positive integer. $k$: an integer.</div>
+                $$d \mid a \iff a = kd$$
+                <p class="fc-vars">Here $k$ is some integer. When $d \mid a$, call $d$ a <strong>divisor</strong> of $a$. This is the definition of "divides" from Sheet 1, with the divisor named $d$.</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Example</div>The divisors of $12$ are $1, 2, 3, 4, 6$ and $12$. For instance $4 \mid 12$ because $12 = 3 \cdot 4$.</div>
+                <div><div class="rl ex">Non-example</div>$5 \nmid 12$, because $12 = 2 \cdot 5 + 2$ leaves a remainder of $2$.</div>
+            </div>
+            <p>Three facts about divisors are used throughout this sheet.</p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Every positive integer divides $0$,</strong> because $0 = 0 \cdot d$.</li>
+                <li><strong>A divisor of a nonzero integer $a$ is at most $|a|$.</strong> If $a = kd$ and $a \ne 0$, then $k \ne 0$, so $|k| \ge 1$ and $|a| = |k| \cdot d \ge d$.</li>
+                <li><strong>Combinations (from Sheet 1).</strong> If $d \mid x$ and $d \mid y$, then $d$ divides $sx + ty$ for all integers $s$ and $t$. In particular $d \mid (x + y)$ and $d \mid (x - y)$.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>The definition of the GCD</h3>
+            <div class="formula-card"><div class="fc-title">Definition: greatest common divisor</div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers, not both zero. $d$: a positive integer.</div>
+                <p style="margin:8px 0 4px;">A <strong>common divisor</strong> of $a$ and $b$ is a positive integer $d$ with $d \mid a$ and $d \mid b$.</p>
+                <p style="margin:4px 0 4px;">The <strong>greatest common divisor</strong>, written $\gcd(a, b)$, is the largest of the common divisors.</p>
+                <p class="fc-vars">A largest one exists. The list of common divisors is not empty, because $1$ divides every integer. And the list is finite, because at least one of $a$, $b$ is not zero, and no divisor of a nonzero integer is larger than that integer's absolute value.</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Example</div>For $12$ and $18$ the common divisors are $1, 2, 3$ and $6$, so $\gcd(12, 18) = 6$.</div>
+                <div><div class="rl ex">Not the GCD</div>$3$ divides both $12$ and $18$, but it is not the greatest common divisor, because $6$ also divides both.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">Why "not both zero"? Every positive integer divides $0$, so $0$ and $0$ have no largest common divisor. This sheet leaves $\gcd(0, 0)$ undefined.</p>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Coprime integers</h3>
+            <div class="formula-card"><div class="fc-title">Definition: coprime</div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers, not both zero.</div>
+                <p style="margin:8px 0 0;">The integers $a$ and $b$ are <strong>coprime</strong> when</p>
+                $$\boxed{\gcd(a, b) = 1}$$
+                <p class="fc-vars">Another name for the same idea is <strong>relatively prime</strong>. It describes a pair of numbers, not a single number.</p>
+            </div>
+            <p>Coprime numbers do not individually need to be prime. For example, $\gcd(8, 15) = 1$ even though $8 = 2 \cdot 2 \cdot 2$ and $15 = 3 \cdot 5$ are both composite. They are coprime because they have no prime factor in common.</p>
+            <div class="rule-ex">
+                <div><div class="rl">Coprime</div>$8$ and $15$. Also $9$ and $28$, and $1$ and any integer.</div>
+                <div><div class="rl ex">Not coprime</div>$9$ and $15$: both are divisible by $3$, so $\gcd(9, 15) = 3$.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">Coprime pairs matter later in the series. Sheet 4 shows that $a$ has a multiplicative inverse modulo $n$ exactly when $a$ and $n$ are coprime.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Four quick facts: order, signs and zero</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 1 <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers, not both zero. $|a|$: the absolute value of $a$.</div>
+                $$\begin{aligned} (1)\quad &amp; \gcd(a, b) = \gcd(b, a) \\ (2)\quad &amp; \gcd(a, b) = \gcd(|a|, |b|) \\ (3)\quad &amp; \gcd(a, 0) = |a| \ \text{ if } a \ne 0 \\ (4)\quad &amp; \gcd(a, b) = b \ \text{ if } b &gt; 0,\ b \mid a \end{aligned}$$
+                <p class="fc-vars">Examples: $\gcd(18, 12) = \gcd(12, 18) = 6$. $\gcd(-48, 18) = \gcd(48, 18) = 6$. $\gcd(9, 0) = 9$. $\gcd(51, 17) = 17$ because $51 = 3 \cdot 17$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> The GCD is the largest member of the list of common divisors. For each fact, show that the two lists of common divisors are the same list, or find the largest member directly.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Order.</strong> "$d \mid a$ and $d \mid b$" is the same condition as "$d \mid b$ and $d \mid a$." So the pairs $(a, b)$ and $(b, a)$ have the same common divisors, and the same greatest one.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Signs.</strong> If $a = kd$, then $-a = (-k)\,d$, and $-k$ is an integer. So $d \mid a$ exactly when $d \mid -a$: an integer and its negative have the same divisors. Replacing $a$ by $|a|$ and $b$ by $|b|$ therefore leaves the list of common divisors unchanged.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Zero.</strong> Every positive integer divides $0$, so the common divisors of $a$ and $0$ are just the divisors of $a$. The number $|a|$ is one of them, because $a = (\pm 1) \cdot |a|$. No divisor of $a$ is larger than $|a|$. So the greatest is $|a|$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>When $b$ divides $a$.</strong> Since $b \mid a$ and $b \mid b$, the number $b$ is a common divisor. Every common divisor divides $b$, so none is larger than $b$. So the greatest is $b$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">Because of facts (1) and (2), the rest of this sheet can work with two numbers that are not negative, and it can put them in either order.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Method 1: list the divisors</h3>
+            <p>The definition gives a first method. It is slow, but it shows what the answer means.</p>
+            <ol>
+                <li>List the divisors of each number. Divisors come in pairs: if $d$ divides $n$, so does $n / d$.</li>
+                <li>Mark the numbers that are on both lists.</li>
+                <li>Take the largest marked number.</li>
+            </ol>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 252$ and $b = 105$. Wanted: $\gcd(252, 105)$.</div>
+                <p><strong>Divisors of 252</strong> (18 of them): $1, 2, 3, 4, 6, 7, 9, 12, 14,$ $18, 21, 28, 36, 42, 63, 84, 126, 252$.</p>
+                <p><strong>Divisors of 105</strong> (8 of them): $1, 3, 5, 7, 15, 21, 35, 105$.</p>
+                <p><strong>On both lists:</strong> $1, 3, 7, 21$.</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(252, 105) = 21$$</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">Look at the common divisors: $1, 3, 7, 21$. They are exactly the divisors of $21$. That is true for every pair, and <a href="#" onclick="goTab('t3'); return false;">tab 3</a> proves it. This sheet uses the pair $252$ and $105$ again for the two faster methods, so you can compare the work.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Reading "coprime" as "prime."</strong> $8$ and $15$ are coprime, and neither is prime. Check the pair for a shared factor.</li>
+                <li><strong>Writing $\gcd(a, 0) = 0$.</strong> Every positive integer divides $0$, so $\gcd(9, 0) = 9$.</li>
+                <li><strong>A negative GCD.</strong> The GCD is the largest common divisor, so it is positive: $\gcd(-48, 18) = 6$.</li>
+                <li><strong>Stopping at a common divisor that is not the greatest.</strong> $3$ divides $12$ and $18$, and so does $6$.</li>
+                <li><strong>Mixing up GCD and LCM.</strong> $\gcd(4, 6) = 2$ and $\operatorname{lcm}(4, 6) = 12$. A GCD is never larger than either positive number, and an LCM is never smaller.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Show that $8$ and $15$ are coprime.</p>
+            <ol style="margin-bottom:6px;">
+                <li>The divisors of $8$: $1, 2, 4, 8$.</li>
+                <li>The divisors of $15$: $1, 3, 5, 15$.</li>
+                <li>The only number on both lists is $1$, so $\gcd(8, 15) = 1$.</li>
+                <li>The conclusion, citing the definition: $8$ and $15$ are coprime.</li>
+            </ol>
+            <p style="margin-bottom:0;">For larger numbers the lists get long. The next two tabs replace them with a faster method each.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: GCD BY FACTORING ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>GCD by Factoring</h2></div>
+        <p>Every integer greater than $1$ is built from primes. Line up the prime factorizations of two numbers, and the GCD is the part they share. Try the factor table, then read why the rule works and where the method starts to cost too much.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Factor table: line up the primes</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="fa-a">a</label><input type="number" id="fa-a" min="2" max="9999" step="1" value="252" oninput="faDraw()"></span>
+                <span class="ctl"><label for="fa-b">b</label><input type="number" id="fa-b" min="2" max="9999" step="1" value="105" oninput="faDraw()"></span>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="faSet(252,105)">252 and 105</button>
+                <button class="chip-btn" onclick="faSet(360,84)">360 and 84</button>
+                <button class="chip-btn" onclick="faSet(36,24)">36 and 24</button>
+                <button class="chip-btn" onclick="faSet(64,81)">64 and 81</button>
+                <button class="chip-btn" onclick="faSet(8633,7387)">8633 and 7387</button>
+            </div>
+            <div class="fa-lines" id="fa-lines"></div>
+            <div class="tbl-wrap"><table class="rep" id="fa-table"></table></div>
+            <div class="readout" id="fa-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each row is one prime. The smaller exponent goes into the GCD and the larger one into the LCM. Whole numbers from $2$ to $9999$ work here. Try $8633$ and $7387$, and look at how many trial divisions the factoring takes.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Primes and prime factorizations</h3>
+            <p>A <strong>prime</strong> is an integer greater than $1$ whose only positive divisors are $1$ and itself: $2, 3, 5, 7, 11, 13, \ldots$ An integer greater than $1$ that is not prime is <strong>composite</strong>. The number $1$ is neither.</p>
+            <div class="formula-card"><div class="fc-title">The fundamental theorem of arithmetic <span class="status-pill later">used here, not proved yet</span></div>
+                <p style="margin:6px 0 0;">Every integer greater than $1$ can be written as a product of primes, and apart from the order of the factors there is only one way to do it.</p>
+                <p class="fc-vars">Example: $252 = 2 \cdot 2 \cdot 3 \cdot 3 \cdot 7 = 2^2 \cdot 3^2 \cdot 7$. Any correct factoring of $252$ into primes ends with two $2$s, two $3$s and one $7$. The "only one way" part needs a tool from Sheet 3, so this tab uses the theorem and says where.</p>
+            </div>
+            <p><strong>How to factor by trial division.</strong> Test the candidates $2, 3, 5, 7, 9, 11, \ldots$ in order: first $2$, then the odd numbers. Each time a candidate divides what is left, divide it out and test the same candidate again.</p>
+            <div class="rule-ex">
+                <div><div class="rl">Factoring 252</div>$252 = 2 \cdot 126$<br>$126 = 2 \cdot 63$<br>$63 = 3 \cdot 21$<br>$21 = 3 \cdot 7$, and $7$ is prime.<br>So $252 = 2^2 \cdot 3^2 \cdot 7$.</div>
+                <div><div class="rl ex">Factoring 105</div>$105$ is odd, so $2$ is not a factor.<br>$105 = 3 \cdot 35$<br>$35 = 5 \cdot 7$, and $7$ is prime.<br>So $105 = 3 \cdot 5 \cdot 7$.</div>
+            </div>
+            <p style="margin-bottom:0;"><strong>When to stop.</strong> If the number left over is $n$ and no candidate $d$ with $d^2 \le n$ divides it, then $n$ is prime. Reason: if $n = xy$ with $1 &lt; x \le y$, then $x^2 \le xy = n$, so a composite $n$ always has a divisor $x$ with $x^2 \le n$. In other words, you only need to test candidates up to $\sqrt{n}$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Method 2: the smaller exponent of each prime</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 2: the GCD from prime factorizations <span class="status-pill later">uses unique factorization</span></div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: positive integers. $p_1, \ldots, p_k$: the primes that divide $a$ or $b$. $e_i$: the exponent of $p_i$ in $a$. $f_i$: the exponent of $p_i$ in $b$. An exponent is $0$ when the prime is missing. $m_i = \min(e_i, f_i)$.</div>
+                $$\begin{aligned} a &amp;= p_1^{e_1}\, p_2^{e_2} \cdots p_k^{e_k} \\ b &amp;= p_1^{f_1}\, p_2^{f_2} \cdots p_k^{f_k} \\ \gcd(a, b) &amp;= p_1^{m_1}\, p_2^{m_2} \cdots p_k^{m_k} \end{aligned}$$
+                <p class="fc-vars">In words: for each prime, take the smaller of its two exponents.</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $252 = 2^2 \cdot 3^2 \cdot 7$ and $105 = 3 \cdot 5 \cdot 7$. Wanted: $\gcd(252, 105)$.</div>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Prime</th><th>Exponent in $252$</th><th>Exponent in $105$</th><th>Smaller exponent</th></tr>
+                    <tr><td>$2$</td><td>$2$</td><td>$0$</td><td>$0$</td></tr>
+                    <tr><td>$3$</td><td>$2$</td><td>$1$</td><td>$1$</td></tr>
+                    <tr><td>$5$</td><td>$0$</td><td>$1$</td><td>$0$</td></tr>
+                    <tr><td>$7$</td><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+                </table></div>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(252, 105) = 2^0 \cdot 3^1 \cdot 5^0 \cdot 7^1 = 21$$ This matches the answer from listing divisors in tab 1.</p></div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show why the rule works</button>
+            <div class="example-body">
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Describe every divisor of $a$ in terms of exponents. Then a common divisor is a number whose exponents fit under both $a$ and $b$, and the largest such number uses the largest exponents allowed.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Divisors, in terms of exponents.</strong> Suppose $d \mid a$, so $a = kd$. Factor $k$ and $d$ into primes and multiply them together. The result is a prime factorization of $a$. By unique factorization it is <em>the</em> factorization of $a$, so for each prime, the exponent in $d$ plus the exponent in $k$ equals the exponent in $a$. So each exponent in $d$ is at most the matching exponent in $a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The reverse.</strong> If every exponent in $d$ is at most the matching exponent in $a$, then $a / d$ is a product of primes with exponents that are not negative, so it is an integer, and $d \mid a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Common divisors.</strong> So $d$ divides both $a$ and $b$ exactly when, for each prime $p_i$, the exponent of $p_i$ in $d$ is at most $e_i$ and at most $f_i$. That is the same as being at most $m_i = \min(e_i, f_i)$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The greatest one.</strong> Raising an exponent makes a number larger. So the largest common divisor uses the largest exponent allowed for every prime, which is $m_i$.</p></div></div>
+                <p class="note-sm" style="margin:0;">Step 1 is where unique factorization is used. Without it, $d$ might contain a prime that is missing from the factorization of $a$ you happened to write down.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>The same table gives the LCM</h3>
+            <p>The <strong>least common multiple</strong>, $\operatorname{lcm}(a, b)$, is the smallest positive integer that both $a$ and $b$ divide. In the exponent table, take the <em>larger</em> exponent of each prime.</p>
+            <div class="rule-ex">
+                <div><div class="rl">GCD: smaller exponents</div>$\gcd(252, 105) = 3 \cdot 7 = 21$</div>
+                <div><div class="rl ex">LCM: larger exponents</div>$\operatorname{lcm}(252, 105) = 2^2 \cdot 3^2 \cdot 5 \cdot 7 = 1260$</div>
+            </div>
+            <div class="formula-card"><div class="fc-title">GCD times LCM</div>
+                <div class="givens"><span class="gk">Key</span> $a$, $b$: positive integers.</div>
+                $$\boxed{\gcd(a, b) \cdot \operatorname{lcm}(a, b) = a \cdot b}$$
+                <p class="fc-vars">Reason: for each prime, the smaller exponent plus the larger exponent equals the sum of the two exponents, $\min(e, f) + \max(e, f) = e + f$. Check: $21 \cdot 1260 = 26460$ and $252 \cdot 105 = 26460$.</p>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">So once you know a GCD, the LCM costs one multiplication and one division: $\operatorname{lcm}(a, b) = ab / \gcd(a, b)$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Where factoring starts to cost too much</h3>
+            <p>The exponent table is quick. The work is in finding the primes. For $252$ and $105$ the factors were small, so a few trial divisions were enough. Now take a pair with no small factors.</p>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 8633$ and $b = 7387$. Wanted: $\gcd(8633, 7387)$ by factoring.</div>
+                <p><strong>Factor 8633.</strong> It is odd. It is not divisible by $3, 5, 7, 9, 11, 13, \ldots$ Testing $2$ and then every odd number, the first candidate that divides it is $89$, on the 45th trial division: $8633 = 89 \cdot 97$. Since $89^2 = 7921$ is more than $97$, the factor $97$ is prime.</p>
+                <p><strong>Factor 7387.</strong> The first candidate that divides it is $83$, on the 42nd trial division: $7387 = 83 \cdot 89$.</p>
+                <p><strong>Match.</strong> $8633 = 89 \cdot 97$ and $7387 = 83 \cdot 89$ share the prime $89$ once.</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(8633, 7387) = 89$$ That took $45 + 42 = 87$ trial divisions, each one a division of a four-digit number.</p></div>
+            </div>
+            <p style="margin-bottom:0;">Two four-digit numbers already take real effort by hand. <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> finds the same GCD in four lines, and <a href="#" onclick="goTab('t4'); return false;">tab 4</a> shows what happens to both methods as the numbers keep growing.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Taking the larger exponent.</strong> Larger exponents give the LCM. For the GCD, a prime power has to fit inside both numbers, so take the smaller exponent.</li>
+                <li><strong>Keeping a prime that only one number has.</strong> A missing prime has exponent $0$, and the smaller exponent is then $0$. The $5$ in $105$ is not part of $\gcd(252, 105)$.</li>
+                <li><strong>Counting a shared prime only once.</strong> $36 = 2^2 \cdot 3^2$ and $24 = 2^3 \cdot 3$ share $2^2 \cdot 3$, so $\gcd(36, 24) = 12$. The product $2 \cdot 3 = 6$ is a common divisor that is too small.</li>
+                <li><strong>Stopping before the factors are prime.</strong> $252 = 2^2 \cdot 3 \cdot 21$ is true, but $21 = 3 \cdot 7$ is not prime, so the factorization is not finished.</li>
+                <li><strong>Treating $1$ as a prime.</strong> It is not. If it were, factorizations would not be unique: $6 = 2 \cdot 3 = 1 \cdot 2 \cdot 3$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find $\gcd(360, 84)$ by factoring.</p>
+            <ol style="margin-bottom:6px;">
+                <li>Both factorizations: $360 = 2^3 \cdot 3^2 \cdot 5$ and $84 = 2^2 \cdot 3 \cdot 7$.</li>
+                <li>The smaller exponent of each prime: $2^2$, $3^1$, $5^0$, $7^0$.</li>
+                <li>The product: $\gcd(360, 84) = 2^2 \cdot 3 = 12$.</li>
+                <li>A check: $360 = 12 \cdot 30$ and $84 = 12 \cdot 7$, and $30$ and $7$ share no prime.</li>
+            </ol>
+            <p style="margin-bottom:0;">The check in step 4 works for any answer $g$: after dividing both numbers by $g$, the two quotients should be coprime.</p>
+        </div>
+    </div>
+

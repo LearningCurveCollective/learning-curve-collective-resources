@@ -196,7 +196,7 @@ window.OPEN_LEARNING_CATALOG = {
    "steps": [
     {
      "name": "Foundations",
-     "blurb": "Congruence, the division algorithm, residue classes, and arithmetic modulo n, with each main result proved step by step."
+     "blurb": "Congruence and arithmetic modulo n, then the greatest common divisor and the Euclidean algorithm, with each main result proved step by step."
     }
    ]
   },
@@ -1453,6 +1453,37 @@ window.OPEN_LEARNING_CATALOG = {
    ],
    "content": "theory+practice",
    "builds_on": []
+  },
+  {
+   "id": "number-theory--number-theory-2-gcd-and-the-euclidean-algorithm",
+   "path": "number-theory/Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html",
+   "title": "Number Theory 2: GCD and the Euclidean Algorithm",
+   "description": "The greatest common divisor by listing divisors, by prime factorization and by the Euclidean algorithm, with proofs that the algorithm stops and returns the GCD, a comparison of how each method scales as the numbers grow, four interactive widgets, ten worked examples, flashcards, a GCD drill, a proof builder and two quizzes.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 2,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "greatest common divisor",
+    "gcd",
+    "Euclidean algorithm",
+    "coprime",
+    "relatively prime",
+    "prime factorization",
+    "least common multiple",
+    "trial division",
+    "Lame's theorem",
+    "proof by induction",
+    "number theory"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "number-theory--number-theory-1-modular-arithmetic"
+   ]
   },
   {
    "id": "physics--electric-fields-interactive",

@@ -1,0 +1,187 @@
+
+/* ───────── Number theory series additions ───────── */
+/* proof steps (same pattern as the calculus derivations) */
+.derivation-step { display:flex; gap:14px; margin-bottom:12px; }
+.step-num { width:30px; height:30px; border-radius:50%; margin-top:2px; background:var(--green-dark); color:white; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.step-body { flex:1; min-width:0; }
+.step-body p { margin-bottom:8px; }
+.step-body p:last-child { margin-bottom:0; }
+.proof { background:rgba(255,255,255,0.75); border:1px solid rgba(33,68,43,0.18); border-radius:8px; padding:16px 18px 10px; margin:12px 0; }
+.proof-head { font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--green-dark); margin-bottom:10px; }
+.qed { text-align:right; font-size:13px; color:var(--text-medium); margin:0; }
+.ind-part { border-left:4px solid var(--gold); background:#FBF7F0; border-radius:6px; padding:10px 14px; margin:10px 0; }
+.ind-part .step-label { background:rgba(221,162,94,0.25); color:#8B6914; }
+.ind-part p:last-child { margin-bottom:0; }
+.formula-card .givens { margin:6px 0 2px; }
+.formula-card.thm { border-color:var(--copper); }
+.formula-card.thm .fc-title { color:var(--copper); }
+.status-pill { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:2px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; }
+.status-pill.proved { background:#E8F5E9; color:var(--green-dark); }
+.status-pill.later { background:#F4F1EA; color:var(--text-medium); }
+
+/* symbol key */
+table.cmp.key td:first-child { white-space:nowrap; font-weight:400; }
+table.cmp.key td:nth-child(2) { color:var(--text-medium); font-style:italic; white-space:nowrap; }
+@media (max-width:620px) { table.cmp.key td:nth-child(2) { white-space:normal; } }
+
+/* series roadmap */
+.roadmap { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0 6px; }
+.rm-chip { display:inline-flex; align-items:center; gap:7px; background:#F4F1EA; border:1.5px solid var(--cream-dark); border-radius:20px; padding:5px 12px 5px 6px; font-size:13px; font-weight:600; color:var(--text-medium); }
+.rm-chip b { display:inline-flex; width:22px; height:22px; border-radius:50%; background:#D9D4C8; color:var(--brown-dark); align-items:center; justify-content:center; font-size:12px; }
+.rm-chip.here { background:var(--green-dark); border-color:var(--green-dark); color:white; }
+.rm-chip.here b { background:var(--gold); color:var(--brown-dark); }
+.rm-chip.side { border-style:dashed; }
+.rm-arrow { color:var(--text-medium); font-size:13px; }
+.rm-cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
+.rm-cols > div { background:#FBF7F0; border:1px solid var(--cream-dark); border-radius:8px; padding:12px 14px; font-size:14px; }
+.rm-cols h4 { font-family:'Switzer','Space Grotesk',sans-serif; font-size:14px; color:var(--brown-dark); margin-bottom:6px; }
+.rm-cols ul { margin:0 0 0 18px; }
+.rm-cols li { margin-bottom:4px; line-height:1.55; }
+@media (max-width:620px) { .rm-cols { grid-template-columns:1fr; } }
+
+/* widget presets and number lines */
+.preset-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 10px; }
+.preset-row .pl { font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-medium); margin-right:4px; }
+.nl-wrap { background:#FBF7F0; border:1px solid var(--cream-dark); border-radius:8px; padding:6px 4px; margin-bottom:10px; overflow:hidden; }
+.readout .ok { color:var(--green-dark); font-weight:700; }
+.readout .no { color:#C62828; font-weight:700; }
+
+/* residue class grid */
+.rc-grid { display:grid; gap:3px; margin:8px 0 10px; }
+.rc-cell { text-align:center; font-size:13px; font-weight:600; padding:6px 0; border-radius:4px; background:#F4F1EA; color:var(--text-medium); cursor:pointer; border:none; font-family:'Inter',sans-serif; transition:background 0.15s, color 0.15s; }
+.rc-cell:hover { background:var(--gold-pale); }
+.rc-cell.on { background:var(--green-dark); color:white; }
+.rc-cell.head { background:var(--gold-pale); color:var(--brown-dark); font-weight:700; }
+.rc-cell.head.on { background:var(--gold); color:var(--brown-dark); }
+.rc-cell.klab { background:transparent; color:var(--text-medium); font-size:11px; font-weight:600; cursor:default; }
+@media (max-width:620px) { .rc-cell { font-size:11px; padding:5px 0; } .rc-cell.klab { font-size:9.5px; } }
+
+/* representative swap table and operation tables */
+table.rep { border-collapse:collapse; width:100%; font-size:14px; background:white; margin:8px 0 10px; }
+table.rep th { background:var(--green-dark); color:white; padding:7px 10px; font-weight:600; text-align:center; font-size:13px; }
+table.rep td { padding:7px 10px; text-align:center; border-bottom:1px solid var(--cream-dark); }
+table.rep td.same { background:#E8F5E9; color:var(--green-dark); font-weight:700; }
+.op-table { border-collapse:collapse; margin:8px 0 10px; font-size:13px; }
+.op-table th, .op-table td { width:34px; height:30px; text-align:center; border:1px solid var(--cream-dark); padding:0; }
+.op-table th { background:var(--gold-pale); color:var(--brown-dark); font-weight:700; }
+.op-table th.corner { background:var(--green-dark); color:white; }
+.op-table td { background:white; }
+.op-table td.zero { background:#FFE3E3; color:#B71C1C; font-weight:700; }
+.op-table td.one { background:#FCEFD8; color:#8B6914; font-weight:700; }
+@media (max-width:620px) { .op-table th, .op-table td { width:25px; height:25px; font-size:11px; } }
+
+/* proof builder */
+.pb-card { background:white; border-radius:8px; padding:18px 20px; margin-bottom:18px; border-left:5px solid var(--copper); box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.pb-card h3 { font-family:'Switzer','Space Grotesk',sans-serif; color:var(--green-dark); font-size:17px; margin-bottom:6px; }
+.pb-list { list-style:none; margin:12px 0 10px; padding:0; counter-reset:pb; }
+.pb-step { display:flex; gap:10px; align-items:center; background:#FBF7F0; border:1.5px solid var(--cream-dark); border-radius:8px; padding:8px 10px; margin-bottom:7px; font-size:14px; line-height:1.55; counter-increment:pb; }
+.pb-step::before { content:counter(pb); width:24px; height:24px; border-radius:50%; background:#D9D4C8; color:var(--brown-dark); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pb-step .pb-txt { flex:1; min-width:0; }
+.pb-step .pb-why { display:none; font-size:12.5px; color:var(--green-dark); font-weight:600; margin-top:3px; }
+.pb-list.solved .pb-why { display:block; }
+.pb-move { display:flex; flex-direction:column; gap:3px; flex-shrink:0; }
+.pb-move button { border:none; background:var(--green-dark); color:white; border-radius:5px; width:30px; height:22px; font-size:11px; cursor:pointer; line-height:1; }
+.pb-move button:hover { background:var(--green-medium); }
+.pb-move button:disabled { background:#D9D4C8; cursor:default; }
+.pb-step.ok { border-color:var(--green-light); background:#F3F9F4; }
+.pb-step.ok::before { background:var(--green-light); color:white; }
+.pb-step.bad { border-color:#E57373; background:#FFF3F3; }
+.pb-list.solved .pb-move { visibility:hidden; }
+
+/* quick practice */
+.qp-box { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.qp-q { font-family:'Switzer','Space Grotesk',sans-serif; font-size:20px; font-weight:700; color:var(--brown-dark); min-width:210px; }
+.qp-box input[type=text] { font-family:'Inter',sans-serif; font-size:15px; padding:7px 10px; border:1.5px solid var(--cream-dark); border-radius:6px; width:90px; }
+
+/* mastery checklist */
+.mc-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+.mc-bar { height:10px; background:#E2E2E2; border-radius:6px; overflow:hidden; margin-bottom:16px; }
+.mc-bar > div { height:100%; width:0; background:var(--green-light); transition:width 0.25s; }
+.mc-item { display:flex; gap:12px; align-items:flex-start; background:white; border:1.5px solid var(--cream-dark); border-radius:8px; padding:10px 14px; margin-bottom:8px; cursor:pointer; font-size:14.5px; line-height:1.55; }
+.mc-item input { margin-top:4px; width:17px; height:17px; accent-color:var(--green-dark); flex-shrink:0; }
+.mc-item.done { background:#F3F9F4; border-color:var(--green-light); }
+.mc-item .mc-go { margin-left:auto; }
+.mc-go { flex-shrink:0; border:none; background:rgba(33,68,43,0.10); color:var(--green-dark); border-radius:10px; padding:3px 10px; font-family:'Inter',sans-serif; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.mc-go:hover { background:rgba(33,68,43,0.2); }
+.dr-row .yn { border:1.5px solid var(--cream-dark); background:var(--cream); border-radius:8px; padding:7px 16px; font-family:'Inter',sans-serif; font-size:14px; font-weight:600; cursor:pointer; color:var(--text-dark); }
+.dr-row .yn:hover { border-color:var(--gold); }
+.dr-row .yn.sel { background:var(--green-dark); border-color:var(--green-dark); color:white; }
+.tab-button[data-group="check"] { border-color:#39864E; }
+.tab-button[data-group="check"].active { background:linear-gradient(135deg, #39864E, #5E9E6E); }
+.tab-button[data-group="check"]:hover { border-color:#39864E; background:rgba(57,134,78,0.12); }
+.tab-button[data-group="check"].active:hover { background:linear-gradient(135deg, #39864E, #5E9E6E); }
+
+/* ---- fixes from the browser pass ---- */
+/* a formula stays on the same line as the punctuation that follows it */
+.nw { white-space:nowrap; }
+/* links that jump to another tab */
+.tab-content a[onclick^="goTab"] { color:var(--green-dark); font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+/* display math never widens the page: if it is too wide it scrolls inside its own box */
+mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidden; padding:2px 0; }
+/* phones: give proof steps the full width of the box */
+@media (max-width:620px) {
+    .proof { padding:14px 12px 8px; }
+    .derivation-step { display:block; }
+    .derivation-step > .step-num { float:left; width:24px; height:24px; font-size:12px; margin:1px 9px 0 0; }
+    .ind-part { padding-left:12px; padding-right:10px; }
+    .card { padding:16px 14px; }
+    .technique-section { padding:18px 14px; }
+    .example-body, .solution-body { padding:12px 10px; }
+    .formula-card { padding:12px; }
+}
+/* small phones: display math a little smaller so the key formulas fit without scrolling */
+@media (max-width:380px) { mjx-container[display="true"] { font-size:90%; } }
+
+/* phones: comparison tables stack, each cell labelled with its column heading */
+.th-m { display:none; }
+@media (max-width:620px) {
+    table.cmp, table.cmp tbody { display:block; }
+    table.cmp tr.hrow { display:none; }
+    table.cmp tr { display:block; padding:9px 12px 7px; border-bottom:1px solid var(--cream-dark); }
+    table.cmp tr:nth-child(even) { background:rgba(221,162,94,0.06); }
+    table.cmp td, table.cmp tr:nth-child(even) td { display:inline-block; vertical-align:top; padding:2px 16px 3px 0; border:none; background:none; max-width:100%; white-space:normal; }
+    table.cmp td:last-child { padding-right:0; }
+    table.cmp td.empty { display:none; }
+    table.cmp.key td:first-child, table.cmp.key td:nth-child(2) { white-space:normal; }
+    .th-m { display:block; font-family:'Inter',sans-serif; font-style:normal; font-size:10px; font-weight:700; letter-spacing:0.9px; text-transform:uppercase; color:#8B6914; line-height:1.5; }
+}
+
+/* a control stays next to its label when the row wraps */
+.ctl { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+.ctl.grow { flex:1 1 240px; min-width:0; }
+.ctl.grow input[type=range] { flex:1; min-width:120px; }
+@media (max-width:620px) { .readout .big { font-size:17px; } .readout { padding:10px 12px; } }
+
+/* ───────── Sheet 2 additions ───────── */
+/* divisor finder */
+.dg-lab { font-size:11.5px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:var(--text-medium); margin:10px 0 5px; }
+.dg-chips { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+.dg-chip { display:inline-block; min-width:32px; text-align:center; padding:4px 8px; border-radius:14px; background:#F4F1EA; border:1.5px solid var(--cream-dark); font-size:13px; font-weight:600; color:var(--text-medium); }
+.dg-chip.com { background:#E8F5E9; border-color:var(--green-light); color:var(--green-dark); }
+.dg-chip.g { background:var(--gold); border-color:var(--copper); color:var(--brown-dark); }
+/* factor lines and the pair in the comparison widget */
+.fa-lines { background:#FBF7F0; border:1px solid var(--cream-dark); border-radius:8px; padding:10px 14px; margin-bottom:10px; font-size:15.5px; line-height:1.8; font-weight:600; color:var(--brown-dark); overflow-wrap:anywhere; }
+.fa-lines .muted { font-weight:400; font-size:13px; color:var(--text-medium); }
+.fa-lines sup, table.rep sup { font-size:0.72em; }
+table.rep td.l { text-align:left; }
+/* the long remainder list in tab 4 */
+.rem-list { margin:8px 0 10px 30px; font-variant-numeric:tabular-nums; }
+.rem-list li { margin-bottom:2px; padding-left:4px; }
+/* widget buttons sit in the control row */
+.ctl-row .quiz-btn:disabled { cursor:default; }
+@media (max-width:620px) {
+    table.rep th, table.rep td { padding:6px 6px; font-size:12.5px; }
+    .fa-lines { font-size:14px; padding:9px 11px; }
+    .rem-list { margin-left:26px; font-size:13.5px; }
+}
+/* phones: the Review button of a checklist line moves under the text, so a long line cannot push it off the screen */
+@media (max-width:620px) {
+    .mc-item { flex-wrap:wrap; }
+    .mc-item > span { flex:1 1 calc(100% - 40px); min-width:0; }
+    .mc-item .mc-go { margin-left:29px; }
+}
+/* phones: a slider's label sits on its own line above the slider, so the value and the button beside it stay visible */
+@media (max-width:620px) {
+    .ctl.grow { flex-wrap:wrap; white-space:normal; row-gap:4px; }
+    .ctl.grow label { flex:1 1 100%; }
+}

@@ -1,0 +1,227 @@
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="header-logo"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" aria-label="Learning Curve Collective home" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;"><img src="{{LOGO}}" alt="Learning Curve Collective logo"></a></div>
+        <div class="header-text">
+            <h1>GCD and the Euclidean Algorithm</h1>
+            <div class="subtitle">NUMBER THEORY AND CRYPTOGRAPHY &bull; SHEET 2 OF 9</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: white; text-decoration: none;">Learning Curve Collective</a>
+        <div class="subtitle" style="margin-top: 4px;">Divisors &bull; Factoring &bull; Euclid's algorithm &bull; Why it is fast</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="tab-buttons">
+        <div class="tab-row"><span class="tab-row-label">Reference</span>
+            <button class="tab-button active" data-group="core" onclick="switchTab('cheat', this)">&#9733; Cheat Sheet</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Study guide</span>
+            <button class="tab-button" data-group="study" onclick="switchTab('t1', this)">1 Divisors and the GCD</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t2', this)">2 GCD by Factoring</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t3', this)">3 Euclid's Algorithm</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t4', this)">4 Scaling Up</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t5', this)">5 Worked Examples</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Practice</span>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('flash', this)">&#9998; Flashcards</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('drill', this)">&#9881; GCD Drill</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('proof', this)">&#9776; Proof Builder</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quiza', this)">Quiz A &middot; Overview</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quizb', this)">Quiz B &middot; Apply It</button>
+            <button class="tab-button" data-group="check" onclick="switchTab('check', this)">&#10003; Mastery Checklist</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+    <div id="tab-cheat" class="tab-content active">
+        <div class="section-header"><div class="section-number">&#9733;</div><h2>One-Page Cheat Sheet</h2></div>
+        <p class="cs-intro">The <strong>greatest common divisor</strong> of two integers is the largest whole number that divides both. This sheet finds it three ways: by listing divisors, by <strong>factoring</strong> both numbers into primes, and by the <strong>Euclidean algorithm</strong>, which repeats one step, $\gcd(a, b) = \gcd(b,\ a \bmod b)$, until the remainder is $0$. It then makes the numbers larger and counts the work: factoring slows down very quickly, and Euclid's algorithm does not. Each main result is proved in the study tabs. <span class="beyond-badge">extra depth</span> marks material you can skip on a first pass.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Symbol key: read this first</h3>
+            <div class="tbl-wrap"><table class="cmp key">
+                <tr><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
+                <tr><td>$a,\ b$</td><td></td><td>Integers. Whenever $\gcd(a, b)$ is written, they are not both zero.</td></tr>
+                <tr><td>$d$</td><td>a divisor</td><td>A positive integer that divides the number being discussed.</td></tr>
+                <tr><td>$d \mid a$</td><td>$d$ divides $a$</td><td>$a = kd$ for some integer $k$ (Sheet 1). The opposite is written $d \nmid a$.</td></tr>
+                <tr><td>$\gcd(a, b)$</td><td>the greatest common divisor of $a$ and $b$</td><td>The largest positive integer that divides both $a$ and $b$.</td></tr>
+                <tr><td>coprime</td><td>also called relatively prime</td><td>$\gcd(a, b) = 1$: the only positive integer that divides both is $1$.</td></tr>
+                <tr><td>$\operatorname{lcm}(a, b)$</td><td>the least common multiple</td><td>The smallest positive integer that is a multiple of both $a$ and $b$.</td></tr>
+                <tr><td>$q,\ r$</td><td>quotient, remainder</td><td>From the division algorithm (Sheet 1): $a = qb + r$ with $0 \le r &lt; b$.</td></tr>
+                <tr><td>$a \bmod b$</td><td>$a$ mod $b$</td><td>The remainder $r$ when $a$ is divided by $b$.</td></tr>
+                <tr><td>$r_0, r_1, r_2, \ldots$</td><td>the remainder sequence</td><td>$r_0 = a$, $r_1 = b$, and each later term is the remainder when the two terms before it are divided.</td></tr>
+                <tr><td>$p$</td><td>a prime</td><td>An integer greater than $1$ whose only positive divisors are $1$ and itself.</td></tr>
+                <tr><td>$p^e$</td><td>$p$ to the power $e$</td><td>$e$ copies of $p$ multiplied together. The number $e$ is the exponent, and $p^0 = 1$.</td></tr>
+                <tr><td>$\min$, $\max$</td><td>the smaller, the larger</td><td>$\min(2, 1) = 1$ and $\max(2, 1) = 2$.</td></tr>
+                <tr><td>$|a|$</td><td>the absolute value of $a$</td><td>The size of $a$ without its sign: $|-48| = 48$.</td></tr>
+                <tr><td>$\log_2 b$</td><td>log base 2 of $b$</td><td>The power of $2$ that gives $b$: $\log_2 8 = 3$. It counts how many halvings take $b$ down to $1$. Used only in tab 4.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="card">
+            <h3>Where this sheet sits in the series</h3>
+            <div class="roadmap">
+                <span class="rm-chip"><b>1</b>Modular Arithmetic</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip here"><b>2</b>GCD and Euclid</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>3</b>B&eacute;zout</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>4</b>Inverses, Prime Moduli</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>5</b>Euler's Totient</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>6</b>Fermat and Euler</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>7</b>Chinese Remainder Theorem</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>8</b>RSA</span>
+                <span class="rm-chip side"><b>9</b>Side branch: Probability in Cryptography</span>
+            </div>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> the definition of "divides," the division algorithm $a = qb + r$ with $0 \le r &lt; b$, and the fact that a number dividing $x$ and $y$ also divides every combination $sx + ty$.</p>
+            <div class="rm-cols">
+                <div>
+                    <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
+                    <ul>
+                        <li>Four quick facts: order and signs do not change a GCD, $\gcd(a, 0) = |a|$, and $\gcd(a, b) = b$ when $b$ divides $a$. (tab 1)</li>
+                        <li>The pairs $(a, b)$ and $(b,\ a \bmod b)$ have the same common divisors, so $\gcd(a, b) = \gcd(b,\ a \bmod b)$. (tab 3)</li>
+                        <li>The Euclidean algorithm stops, and its last nonzero remainder is $\gcd(a, b)$. (tab 3)</li>
+                        <li>Every common divisor of $a$ and $b$ divides $\gcd(a, b)$. (tab 3)</li>
+                        <li>Every two lines of the algorithm cut the remainder to less than half. (tab 4)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Used or coming up <span class="status-pill later">not proved yet</span></h4>
+                    <ul>
+                        <li>Tab 2 uses unique factorization into primes. Its proof needs a tool from Sheet 3.</li>
+                        <li>Tab 4 quotes Lam&eacute;'s theorem (at most 5 division lines per digit) without proof.</li>
+                        <li>Sheet 3: B&eacute;zout's identity, $ax + by = \gcd(a,b)$.</li>
+                        <li>Sheet 4: $a$ has an inverse modulo $n$ exactly when $\gcd(a,n) = 1$.</li>
+                        <li>Sheets 5 to 8: Euler's totient, Euler's theorem, the Chinese remainder theorem, then RSA.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part A</span><h3>Divisors and the GCD</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:divisors]]</svg></div>
+            <div class="cs-body">
+                <h4>Common divisors</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>A common divisor of $a$ and $b$ is a positive integer $d$ with $d \mid a$ and $d \mid b$. For $12$ and $18$ the common divisors are $1, 2, 3$ and $6$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A number that goes into both with nothing left over. The number $1$ is always on the list.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:gcdbars]]</svg></div>
+            <div class="cs-body">
+                <h4>The greatest common divisor: $\gcd(a, b)$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For integers $a$ and $b$, not both zero, $\gcd(a, b)$ is the largest positive integer that divides both. Example: $\gcd(12, 18) = 6$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The longest measuring stick that fits a whole number of times into both lengths.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:coprime]]</svg></div>
+            <div class="cs-body">
+                <h4>Coprime integers</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$a$ and $b$ are coprime when $\gcd(a, b) = 1$. Example: $\gcd(8, 15) = 1$, although $8 = 2 \cdot 2 \cdot 2$ and $15 = 3 \cdot 5$ are both composite.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The two numbers share no factor larger than $1$. Neither number has to be prime.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:special]]</svg></div>
+            <div class="cs-body">
+                <h4>Order, signs and zero</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$\gcd(a, b) = \gcd(b, a) = \gcd(|a|, |b|)$. If $a \ne 0$, then $\gcd(a, 0) = |a|$. If $b &gt; 0$ and $b \mid a$, then $\gcd(a, b) = b$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Swapping the numbers or dropping minus signs changes nothing. Every positive integer divides $0$, so pairing a number with $0$ gives back that number's size.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part B</span><h3>Two ways to compute it</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:factor]]</svg></div>
+            <div class="cs-body">
+                <h4>By factoring: take the smaller exponent</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Write both numbers as products of prime powers. For each prime, keep the smaller of its two exponents. $252 = 2^2 \cdot 3^2 \cdot 7$ and $105 = 3 \cdot 5 \cdot 7$ give $\gcd = 3 \cdot 7 = 21$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The GCD is the part of the prime factorizations that the two numbers share. A prime missing from one number has exponent $0$ there.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:step]]</svg></div>
+            <div class="cs-body">
+                <h4>Euclid's step: $\gcd(a, b) = \gcd(b,\ a \bmod b)$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $a = qb + r$, the pairs $(a, b)$ and $(b, r)$ have exactly the same common divisors, so they have the same GCD.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Swap the larger number for the remainder. The numbers get smaller and the GCD does not change. No factoring is needed.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:algo]]</svg></div>
+            <div class="cs-body">
+                <h4>The Euclidean algorithm</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Divide, then divide the old divisor by the remainder, and repeat until the remainder is $0$. The last nonzero remainder is $\gcd(a, b)$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Each line reuses two numbers from the line above: the divisor moves left, and the remainder becomes the new divisor.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:rect]]</svg></div>
+            <div class="cs-body">
+                <h4>The same algorithm as a picture</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Start with an $a$ by $b$ rectangle. Cut off as many $b$ by $b$ squares as fit; a $b$ by $r$ strip is left. Repeat on the strip. The side of the last square is $\gcd(a, b)$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The GCD is the side of the largest square tile that covers the whole rectangle with no gaps and no cutting.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part C</span><h3>Why Euclid works, and why it is fast</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:stops]]</svg></div>
+            <div class="cs-body">
+                <h4>Why it stops</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Each remainder satisfies $0 \le r_{k+1} &lt; r_k$, so $r_1 &gt; r_2 &gt; r_3 &gt; \cdots \ge 0$. A strictly decreasing list of nonnegative integers cannot go on forever.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The remainders keep dropping and cannot go below $0$, so one of them has to be $0$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:chain]]</svg></div>
+            <div class="cs-body">
+                <h4>Why the answer is right</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Euclid's step keeps the GCD the same on every line, and the final pair is $(g, 0)$ with $\gcd(g, 0) = g$. So $g = \gcd(a, b)$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The set of common divisors never changes from line to line. At the end it is the set of divisors of one number, and the largest of those is the number itself.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:speed]]</svg></div>
+            <div class="cs-body">
+                <h4>Euclid compared with factoring</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Euclid needs at most $5$ division lines per decimal digit of the smaller number. Trial division on a number $n$ may need about $\sqrt{n}$ trial divisors, which is about $10^{d/2}$ for a $d$-digit number.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Make the numbers longer and Euclid's work grows a little, while the factoring work is multiplied. At 40 digits the gap is a moment against thousands of years.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:venn]]</svg></div>
+            <div class="cs-body">
+                <h4>GCD and LCM together</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For positive integers, $\gcd(a, b) \cdot \operatorname{lcm}(a, b) = a \cdot b$. Check: $21 \cdot 1260 = 26460 = 252 \cdot 105$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The GCD keeps the shared prime factors once. The LCM keeps everything once. To get an LCM, find the GCD first, then divide: $\operatorname{lcm}(a, b) = ab / \gcd(a, b)$.</p>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Facts to keep straight</strong></p>
+            <ul style="margin-bottom:0;">
+                <li>$\gcd(a, b)$ is a positive integer, so it is at least $1$. It is never negative and never $0$.</li>
+                <li>Coprime does not mean prime. $\gcd(8, 15) = 1$, and both numbers are composite.</li>
+                <li>$\gcd(a, 0) = |a|$ when $a \ne 0$. For example, $\gcd(9, 0) = 9$.</li>
+                <li>The common divisors of $a$ and $b$ are exactly the divisors of $\gcd(a, b)$. For $252$ and $105$ they are $1, 3, 7$ and $21$.</li>
+                <li>In the Euclidean algorithm the answer is the last <strong>nonzero</strong> remainder, which is the divisor in the final line.</li>
+                <li>Consecutive integers are coprime: $\gcd(n, n + 1) = 1$.</li>
+            </ul>
+        </div>
+    </div>
