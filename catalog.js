@@ -3795,13 +3795,46 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": []
   },
   {
+   "id": "test-prep--act--act-math-complex-numbers-matrices-and-vectors",
+   "path": "test-prep/act/ACT-Math-Complex-Numbers-Matrices-and-Vectors.html",
+   "title": "ACT Math: Complex Numbers, Matrices and Vectors",
+   "description": "Reviews powers of i, adding, multiplying and dividing complex numbers, the complex plane and absolute value, adding and multiplying matrices, the determinant of a 2 by 2 matrix, and vector components, sums and length on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 7,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "complex numbers",
+    "imaginary unit",
+    "conjugates",
+    "complex plane",
+    "matrices",
+    "matrix multiplication",
+    "determinant",
+    "vectors",
+    "magnitude",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--act--act-science-1-chart-core-data-skills",
    "path": "test-prep/act/ACT-Science-1-CHART-Core-Data-Skills.html",
    "title": "ACT Science 1: Core Data Skills (CHART)",
    "description": "Teaches the CHART method for reading ACT Science passages, graphs, and tables, with a game plan, strategy tips, a timed practice section, and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 7,
+   "order": 8,
    "levels": [
     "High School"
    ],
@@ -3828,7 +3861,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Covers harder ACT Science question types with the IMPACT method, including missing data, inference, counting, plugging in, and averages, plus timed practice and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 8,
+   "order": 9,
    "levels": [
     "High School"
    ],
