@@ -3729,13 +3729,47 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": []
   },
   {
+   "id": "test-prep--act--act-math-algebra-and-functions",
+   "path": "test-prep/act/ACT-Math-Algebra-and-Functions.html",
+   "title": "ACT Math: Algebra and Functions",
+   "description": "Reviews linear equations and inequalities, slope and the equation of a line, systems of equations, quadratic equations, function notation and composition, exponent rules, and arithmetic and geometric sequences on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 5,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "algebra",
+    "functions",
+    "linear equations",
+    "inequalities",
+    "slope",
+    "systems of equations",
+    "quadratics",
+    "function notation",
+    "exponents",
+    "sequences",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--act--act-math-trigonometry",
    "path": "test-prep/act/ACT-Math-Trigonometry.html",
    "title": "ACT Math: Trigonometry",
    "description": "Reviews sine, cosine and tangent in a right triangle, finding a side or an angle, moving from one ratio to the others, exact values and radians, the unit circle, graphs of sine and cosine, and the law of sines and the law of cosines on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
    "subject": "act",
    "topic": "Math",
-   "order": 5,
+   "order": 6,
    "levels": [
     "High School"
    ],
@@ -3767,7 +3801,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches the CHART method for reading ACT Science passages, graphs, and tables, with a game plan, strategy tips, a timed practice section, and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 6,
+   "order": 7,
    "levels": [
     "High School"
    ],
@@ -3794,7 +3828,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Covers harder ACT Science question types with the IMPACT method, including missing data, inference, counting, plugging in, and averages, plus timed practice and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 7,
+   "order": 8,
    "levels": [
     "High School"
    ],
