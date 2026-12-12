@@ -192,6 +192,30 @@ A(divmod(-38, 9) == (-5, 7), '-38 mod 9')
 A(min({12, 5, 40, 9}) == 5, 'well-ordering example')
 import math
 A(int(math.fmod(-17, 5)) == -2, 'truncating remainder (JavaScript, C, Java) is -2')
+# proof of Theorem 2 (floor version) and the drop-down on why the floor exists
+A(math.floor(3.4) == 3 and math.floor(5) == 5 and math.floor(-3.4) == -4, 'floor examples')
+A(-17 / 5 == -3.4 and math.floor(-3.4) == -4 and -4 <= -3.4 < -3 and -20 <= -17 < -15 and 0 <= 3 < 5 and -17 == -4 * 5 + 3,
+  'floor proof followed with a = -17 and n = 5')
+RNG = [(a, n) for a in range(-60, 61) for n in range(1, 13)]
+A(all(math.floor(a / n) == a // n for a, n in RNG), 'floor of a/n is integer floor division')
+A(all((a // n) <= a / n < (a // n) + 1 and (a // n) * n <= a < (a // n) * n + n and 0 <= a - (a // n) * n < n for a, n in RNG),
+  'floor proof steps 1 to 4 for a from -60 to 60 and n from 1 to 12')
+A(all(a + abs(a) * n >= a + abs(a) >= 0 for a, n in RNG), 'S is not empty: k = -|a|')
+A(all(max(k for k in range(-80, 81) if a - k * n >= 0) == a // n
+      and min(a - k * n for k in range(-80, 81) if a - k * n >= 0) == a - (a // n) * n for a, n in RNG),
+  'smallest element of S comes from the largest k, which is the floor')
+# the printed numbers of the floor proof, rebuilt from the computation and matched against the page source
+_t2 = open(os.path.join(HERE, 'tabs_a.html'), encoding='utf-8').read()
+_a, _n = -17, 5; _x = _a / _n; _q = math.floor(_x); _r = _a - _q * _n
+for _s in ['$a = %d$ and $n = %d$, so $a/n = %s$ and $q = \\lfloor %s \\rfloor = %d$' % (_a, _n, _x, _x, _q),
+           'Step 1 reads $%d \\le %s &lt; %d$' % (_q, _x, _q + 1),
+           'Step 2 reads $%d \\le %d &lt; %d$' % (_q * _n, _a, _q * _n + _n),
+           'Step 3 reads $0 \\le %d &lt; %d$' % (_r, _n),
+           'So $r = %d$, and the line is $%d = (%d)(%d) + %d$' % (_r, _a, _q, _n, _r),
+           '$\\lfloor 3.4 \\rfloor = %d$, $\\lfloor 5 \\rfloor = %d$ and $\\lfloor -3.4 \\rfloor = %d$' % (math.floor(3.4), math.floor(5), math.floor(-3.4)),
+           'For $%s$ you can see that it is $%d$' % (_x, _q),
+           'For $a = %d$ and $n = %d$: $a/n = %s$, so $q = %d$ and $r = %d + %d = %d$' % (_a, _n, _x, _q, _a, -_q * _n, _r)]:
+    A(_t2.count(_s) == 1, 'printed line matches the computation: ' + _s)
 A(-17 % 5 == 3 and ((int(math.fmod(-17, 5)) + 5) % 5) == 3, 'Python result and the fix')
 # tab 3
 A([k * 7 for k in range(-2, 3)] == [-14, -7, 0, 7, 14], '[0] mod 7')

@@ -21,8 +21,12 @@ PI = math.pi
 
 
 def nw(s):
-    """Keep a formula together with the punctuation that follows it."""
-    return re.sub(r'(?<![\\$])(\$[^$]{1,28}\$)([.,;:?])', r'<span class="nw">\1\2</span>', s)   # long formulas may wrap on a phone
+    """Keep a formula together with the punctuation that follows it, or with the rest of a hyphenated word such as x-axis."""
+    def keep(m_):                                              # every formula is matched whole, so a match never starts at a closing dollar sign
+        if not m_.group(2) or len(m_.group(1)) > 30:           # long formulas (more than 28 characters between the dollar signs) may wrap on a phone
+            return m_.group(0)
+        return '<span class="nw">%s%s</span>' % m_.groups()
+    return re.sub(r'(?<![\\$])(\$(?:\\.|[^$\\])+\$)(-[a-z]+[.,;:?]?|[.,;:?]|)', keep, s)
 
 
 def ex(tag, body):
@@ -734,6 +738,11 @@ def build(shell):
     # on a phone, tighter cells let the five-column tables of exact values and signs fit the screen
     swap('.tbl-wrap { overflow-x: auto; margin: 6px 0 14px; }',
          '.tbl-wrap { overflow-x: auto; margin: 6px 0 14px; }\n@media (max-width: 480px) { .tbl-wrap table.cases th { padding: 8px 5px; letter-spacing: 0.2px; font-size: 10.5px; } .tbl-wrap table.cases td { padding: 9px 5px; font-size: 14px; } }')
+
+    # keeps two stacked fractions on neighbouring lines from touching, in the page and in the tutor report
+    # (a margin below a formula would lift it off the line of text)
+    swap('.nw { white-space: nowrap; }', '.nw { white-space: nowrap; }\nmjx-container[jax="SVG"] > svg { margin-top: 4px; }')
+    swap('.nw{white-space:nowrap}', '.nw{white-space:nowrap}mjx-container[jax="SVG"] > svg{margin-top:4px}')
 
     # tab 1
     sub(r'<div class="ref-page">\n.*?\n</div>\n    </div>\n\n    <!-- ============ TAB 2',

@@ -26,7 +26,7 @@ Each sheet in `number-theory/` is one self-contained HTML file built from the so
 
 Give `assemble.py` the output path as shown. Without it, the sheet is written into the source folder, and the publish step would upload that second copy. Keep `-B` as well, so Python leaves no `__pycache__` folder to publish.
 
-`assemble.py` prints "lint ok" when the page has no em dash, balanced tags, every tab pane, well-formed flashcard rows and four options per quiz question. `verify.py` recomputes each drill answer, scans the numeric statements printed on the page, and checks the accepted proof orders; it prints "all checks passed" (431 checks for Sheet 1). Neither script needs a package beyond Python 3.
+`assemble.py` prints "lint ok" when the page has no em dash, balanced tags, every tab pane, well-formed flashcard rows and four options per quiz question. `verify.py` recomputes each drill answer, scans the numeric statements printed on the page, and checks the accepted proof orders; it prints "all checks passed" (446 checks for Sheet 1). Neither script needs a package beyond Python 3.
 
 Sheet 2's `verify.py` checks more (1,419 checks). Besides the above, it rebuilds from the numbers every printed division line and the line after it, every list of numbers, every cheat-sheet figure label, the quiz options, and the sentences that state a fact about specific numbers. It also counts the references to tabs, sheets, theorems and examples (`XREF`): after changing one, read it against its target and update the count.
 
