@@ -196,7 +196,7 @@ window.OPEN_LEARNING_CATALOG = {
    "steps": [
     {
      "name": "Foundations",
-     "blurb": "Congruence and arithmetic modulo n, then the greatest common divisor and the Euclidean algorithm, with each main result proved step by step."
+     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, then Bézout's identity and the extended Euclidean algorithm, with each main result proved step by step."
     }
    ]
   },
@@ -1483,6 +1483,39 @@ window.OPEN_LEARNING_CATALOG = {
    "content": "theory+practice",
    "builds_on": [
     "number-theory--number-theory-1-modular-arithmetic"
+   ]
+  },
+  {
+   "id": "number-theory--number-theory-3-bezouts-identity-and-the-extended-euclidean-algorithm",
+   "path": "number-theory/Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html",
+   "title": "Number Theory 3: Bézout's Identity and the Extended Euclidean Algorithm",
+   "description": "Linear combinations and Bézout's identity, proved by induction (base case, inductive step, conclusion) and again with the well-ordering principle, the extended Euclidean algorithm by back-substitution and by table, the test for when ax + by = c has integer solutions and the formula for all of them, Euclid's lemma and unique factorization, with four interactive widgets, ten worked examples, flashcards, a Bézout drill, a proof builder and two quizzes.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 3,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "Bezout's identity",
+    "Bézout",
+    "extended Euclidean algorithm",
+    "linear combination",
+    "Bezout coefficients",
+    "linear Diophantine equation",
+    "Euclid's lemma",
+    "fundamental theorem of arithmetic",
+    "unique factorization",
+    "well-ordering principle",
+    "coprime",
+    "proof by induction",
+    "number theory"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "number-theory--number-theory-2-gcd-and-the-euclidean-algorithm"
    ]
   },
   {

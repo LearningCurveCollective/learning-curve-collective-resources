@@ -135,7 +135,7 @@ RULES = (
            + frow('perfect squares', r'$4$, $9$, $16$, $25$, $36$, $49$, $64$, $81$, $100$, $121$, $144$')
            + '</div>\n'
            + ex('A', r'$\sqrt{48} = \sqrt{16} \cdot \sqrt{3} = 4\sqrt{3}$.')
-           + ex('B', r'$\sqrt{20} + \sqrt{45} = 2\sqrt{5} + 3\sqrt{5} = 5\sqrt{5}$. Simplify each radical first, then combine.')
+           + ex('B', r'$\sqrt{20} + \sqrt{45} = 2\sqrt{5} + 3\sqrt{5}$ $= 5\sqrt{5}$. Simplify each radical first, then combine.')
            + ex('C', r'$\left(2\sqrt{6}\right)\left(5\sqrt{3}\right) = 10\sqrt{18}$ $= 10 \cdot 3\sqrt{2} = 30\sqrt{2}$.')
            + ex('D', r'$\dfrac{6}{\sqrt{3}} = \dfrac{6\sqrt{3}}{3} = 2\sqrt{3}$. Multiplying the top and the bottom by $\sqrt{3}$ clears the radical from the bottom.')
            + ex('E', r'For $x \geq 0$, $\sqrt{18x^5} = \sqrt{9x^4} \cdot \sqrt{2x} = 3x^2\sqrt{2x}$.')
@@ -297,7 +297,7 @@ STEPS = [
          sol=r'<strong>Given:</strong> $\log_b 2 = p$ and $\log_b 5 = q$.<br><strong>Step 1: factor $50$ using only $2$ and $5$.</strong> $50 = 2 \cdot 5^2$.<br><strong>Step 2: use the product law.</strong> $\log_b \left(2 \cdot 5^2\right) = \log_b 2 + \log_b 5^2$.<br><strong>Step 3: use the power law.</strong> $\log_b 5^2 = 2\log_b 5$.<br><strong>Step 4: substitute.</strong> $\log_b 50 = p + 2q$.<br><strong>Check with base $10$:</strong> $\log 2$ is about $0.301$ and $\log 5$ is about $0.699$, so $p + 2q$ is about $1.699$, which matches $\log 50$. ✓',
          trap=r'Writing $\log_b 50$ as $p \cdot q^2$. A product inside a logarithm becomes a sum of logarithms, and an exponent becomes a multiplier, so the result is $p + 2q$.',
          micro=dict(q=r'$\log 250 + \log 4 =$', accept=['3'],
-                    exp=r'$\log 250 + \log 4 = \log (250 \cdot 4) = \log 1{,}000$. No base is written, so the base is $10$, and $10^3 = 1{,}000$. The value is $3$.')),
+                    exp=r'$\log 250 + \log 4 = \log (250 \cdot 4)$ $= \log 1{,}000$. No base is written, so the base is $10$, and $10^3 = 1{,}000$. The value is $3$.')),
     dict(ess=False, name='Rule 8: Radical equations',
          rule='get the radical alone &nbsp;·&nbsp; square both sides &nbsp;·&nbsp; check each result',
          say='Squaring both sides removes the radical, but it can also add a result that does not work. Checking is part of the solution, so plan time for it.',

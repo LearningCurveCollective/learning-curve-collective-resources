@@ -1,0 +1,227 @@
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="header-logo"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" aria-label="Learning Curve Collective home" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;"><img src="{{LOGO}}" alt="Learning Curve Collective logo"></a></div>
+        <div class="header-text">
+            <h1>B&eacute;zout's Identity and the Extended Euclidean Algorithm</h1>
+            <div class="subtitle">NUMBER THEORY AND CRYPTOGRAPHY &bull; SHEET 3 OF 9</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: white; text-decoration: none;">Learning Curve Collective</a>
+        <div class="subtitle" style="margin-top: 4px;">B&eacute;zout &bull; Extended Euclid &bull; Euclid's lemma</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="tab-buttons">
+        <div class="tab-row"><span class="tab-row-label">Reference</span>
+            <button class="tab-button active" data-group="core" onclick="switchTab('cheat', this)">&#9733; Cheat Sheet</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Study guide</span>
+            <button class="tab-button" data-group="study" onclick="switchTab('t1', this)">1 Linear Combinations</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t2', this)">2 B&eacute;zout's Identity</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t3', this)">3 Extended Euclid</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t4', this)">4 What It Gives You</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t5', this)">5 Worked Examples</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Practice</span>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('flash', this)">&#9998; Flashcards</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('drill', this)">&#9881; B&eacute;zout Drill</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('proof', this)">&#9776; Proof Builder</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quiza', this)">Quiz A &middot; Overview</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quizb', this)">Quiz B &middot; Apply It</button>
+            <button class="tab-button" data-group="check" onclick="switchTab('check', this)">&#10003; Mastery Checklist</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+    <div id="tab-cheat" class="tab-content active">
+        <div class="section-header"><div class="section-number">&#9733;</div><h2>One-Page Cheat Sheet</h2></div>
+        <p class="cs-intro">Sheet 2 found $\gcd(a, b)$. This sheet shows that the GCD can be written as $ax + by$ with integers $x$ and $y$. That fact is <strong>B&eacute;zout's identity</strong>. The sheet proves it two ways, one of them an induction laid out as base case, inductive step and conclusion. It then shows how to find $x$ and $y$ with the <strong>extended Euclidean algorithm</strong>, and what the identity gives you: a test for which equations $ax + by = c$ have whole-number solutions, <strong>Euclid's lemma</strong>, and the reason a prime factorization is unique. <span class="beyond-badge">extra depth</span> marks material you can skip on a first pass.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Symbol key: read this first</h3>
+            <div class="tbl-wrap"><table class="cmp key">
+                <tr><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
+                <tr><td>$a,\ b$</td><td></td><td>Integers. They are not both zero, unless a statement says otherwise.</td></tr>
+                <tr><td>$x,\ y$</td><td>the coefficients</td><td>Integers that multiply $a$ and $b$. They may be negative or zero.</td></tr>
+                <tr><td>$ax + by$</td><td>a linear combination of $a$ and $b$</td><td>An integer times $a$ plus an integer times $b$. Example: $6(-2) + 15(1) = 3$.</td></tr>
+                <tr><td>$g$</td><td>the GCD</td><td>$g = \gcd(a, b)$, the greatest common divisor of $a$ and $b$ (Sheet 2).</td></tr>
+                <tr><td>$d \mid c$</td><td>$d$ divides $c$</td><td>$c = kd$ for some integer $k$, where $d$ is a positive integer (Sheet 1). The opposite is written $d \nmid c$.</td></tr>
+                <tr><td>coprime</td><td>also called relatively prime</td><td>$\gcd(a, b) = 1$ (Sheet 2).</td></tr>
+                <tr><td>$q_k,\ r_k$</td><td>the quotient and remainder of line $k$</td><td>From Euclid's algorithm (Sheet 2): $r_0 = a$, $r_1 = b$, and line $k$ reads $r_{k-1} = q_k\, r_k + r_{k+1}$.</td></tr>
+                <tr><td>$r_m$</td><td>the last nonzero remainder</td><td>The remainder in the line before the remainder $0$. Sheet 2 proved $r_m = \gcd(a, b)$.</td></tr>
+                <tr><td>$x_k,\ y_k$</td><td>the coefficients in row $k$</td><td>The two extra columns of the extended algorithm. They are built so that $a\,x_k + b\,y_k = r_k$.</td></tr>
+                <tr><td>$(X, Y)$</td><td>one known solution</td><td>A single pair of integers that solves $ax + by = c$, written in capitals to keep it apart from the general solution $(x, y)$.</td></tr>
+                <tr><td>$t$</td><td>the parameter</td><td>Any integer. Each value of $t$ gives one more solution of $ax + by = c$.</td></tr>
+                <tr><td>$p$</td><td>a prime</td><td>An integer greater than $1$ whose only positive divisors are $1$ and itself.</td></tr>
+                <tr><td>$P(m)$</td><td>the statement for the number $m$</td><td>A statement with a whole number $m$ in it. An induction proof shows that $P(m)$ is true for every $m \ge 1$.</td></tr>
+                <tr><td>$a \equiv b \pmod n$</td><td>$a$ is congruent to $b$ modulo $n$</td><td>$n \mid (a - b)$ (Sheet 1). Used only in the preview of Sheet 4.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="card">
+            <h3>Where this sheet sits in the series</h3>
+            <div class="roadmap">
+                <span class="rm-chip"><b>1</b>Modular Arithmetic</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>2</b>GCD and Euclid</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip here"><b>3</b>B&eacute;zout</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>4</b>Inverses, Prime Moduli</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>5</b>Euler's Totient</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>6</b>Fermat and Euler</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>7</b>Chinese Remainder Theorem</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>8</b>RSA</span>
+                <span class="rm-chip side"><b>9</b>Side branch: Probability in Cryptography</span>
+            </div>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> the definition of "divides," the division algorithm $a = qb + r$ with $0 \le r &lt; b$, and the well-ordering principle. <strong>Used from Sheet 2:</strong> Euclid's algorithm with its remainder sequence, Euclid's step $\gcd(a, b) = \gcd(b, r)$, and the fact that the last nonzero remainder is $\gcd(a, b)$.</p>
+            <div class="rm-cols">
+                <div>
+                    <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
+                    <ul>
+                        <li>Every combination $ax + by$ is a multiple of $\gcd(a, b)$. (tab 1)</li>
+                        <li>B&eacute;zout's identity: some combination equals $\gcd(a, b)$. Two proofs. (tab 2)</li>
+                        <li>Every row of the extended Euclidean table is a true equation $a\,x_k + b\,y_k = r_k$. (tab 3)</li>
+                        <li>$ax + by = c$ has an integer solution exactly when $\gcd(a, b)$ divides $c$, and all of its solutions follow from one. (tab 4)</li>
+                        <li>Euclid's lemma, and from it the uniqueness of prime factorization that Sheet 2 used. (tab 4)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Used or coming up <span class="status-pill later">not proved yet</span></h4>
+                    <ul>
+                        <li>Tab 3 quotes a bound on the size of the coefficients without proof.</li>
+                        <li>Tab 3 reuses Lam&eacute;'s theorem from Sheet 2 (at most 5 division lines per digit), which was stated there without proof.</li>
+                        <li>Sheet 4: $a$ has an inverse modulo $n$ exactly when $\gcd(a,n) = 1$. Tab 4 previews it.</li>
+                        <li>Sheets 5 to 8: Euler's totient, Euler's theorem, the Chinese remainder theorem, then RSA.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part A</span><h3>Combinations and B&eacute;zout's identity</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:combo]]</svg></div>
+            <div class="cs-body">
+                <h4>Linear combinations: $ax + by$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>A linear combination of $a$ and $b$ is a number $ax + by$, where $x$ and $y$ are integers. With $a = 6$ and $b = 15$: $6(1) + 15(1) = 21$ and $6(-2) + 15(1) = 3$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Add some copies of $a$ and some copies of $b$. A negative coefficient takes copies away.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:multiples]]</svg></div>
+            <div class="cs-body">
+                <h4>Every combination is a multiple of the GCD</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Let $g = \gcd(a, b)$. For all integers $x$ and $y$, $g \mid (ax + by)$. So $6x + 15y$ is always a multiple of $3$, and $6x + 15y = 4$ has no integer solution.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Both numbers are built from blocks of size $g$, so anything you build from them is too.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:bezout]]</svg></div>
+            <div class="cs-body">
+                <h4>B&eacute;zout's identity</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For integers $a$ and $b$, not both zero, there are integers $x$ and $y$ with $ax + by = \gcd(a, b)$. Example: $252(-2) + 105(5) = 21$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The GCD is not only a divisor of $a$ and $b$. You can also build it out of $a$ and $b$. It is the smallest positive number you can build.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:exactly]]</svg></div>
+            <div class="cs-body">
+                <h4>Exactly the multiples of the GCD</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>The numbers of the form $ax + by$ are exactly the multiples of $g = \gcd(a, b)$. So $ax + by = c$ has an integer solution exactly when $g \mid c$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>To see whether a target $c$ can be reached, find the GCD and test whether it divides $c$.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part B</span><h3>Finding $x$ and $y$</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:backsub]]</svg></div>
+            <div class="cs-body">
+                <h4>Method 1: back-substitution</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Run Euclid's algorithm. Solve each line for its remainder. Start from the line that produces the GCD and replace one remainder at a time, working upward, until only $a$ and $b$ are left.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Read the division lines backwards. Collect like terms after each replacement, and do not multiply the numbers out.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:table]]</svg></div>
+            <div class="cs-body">
+                <h4>Method 2: the extended Euclidean table</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Carry two extra columns. Start with the rows $(r, x, y) = (a, 1, 0)$ and $(b, 0, 1)$. The row above the remainder $0$ gives $\gcd(a, b)$ with its $x$ and $y$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The same divisions as Euclid's algorithm, run forwards, with bookkeeping that records how each remainder was built from $a$ and $b$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:rowrule]]</svg></div>
+            <div class="cs-body">
+                <h4>The row rule</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>New row $=$ (row two above) $- \, q \, \cdot$ (row above), used on all three columns: $r_{k+1} = r_{k-1} - q_k\, r_k$, $x_{k+1} = x_{k-1} - q_k\, x_k$ and $y_{k+1} = y_{k-1} - q_k\, y_k$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Whatever you do to the remainders, do the same to the $x$ column and the $y$ column. Then every row stays a true equation $a\,x_k + b\,y_k = r_k$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:check]]</svg></div>
+            <div class="cs-body">
+                <h4>Check the answer, and count the cost</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Substitute: $252(-2) + 105(5) = -504 + 525 = 21$. The extended algorithm uses the same division lines as Euclid's algorithm, so it also needs at most $5$ lines per decimal digit of the smaller number.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A B&eacute;zout pair takes one line of arithmetic to check. Finding one stays quick for very large numbers, which is what RSA needs in Sheet 8.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part C</span><h3>What the identity gives you</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:solvable]]</svg></div>
+            <div class="cs-body">
+                <h4>Solving $ax + by = c$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $g \mid c$, write $c = kg$ and multiply a B&eacute;zout pair by $k$. Since $63 = 3 \cdot 21$, the pair $(-2, 5)$ becomes $(-6, 15)$: $252(-6) + 105(15) = 63$. If $g \nmid c$, there is no solution.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Solve for the GCD first, then scale up to the target.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:family]]</svg></div>
+            <div class="cs-body">
+                <h4>All the solutions</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $(X, Y)$ is one solution of $ax + by = c$, then every solution is $x = X + \dfrac{b}{g}\,t$, $y = Y - \dfrac{a}{g}\,t$ for an integer $t$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>One solution gives all of them. Step $x$ up by $b/g$ and $y$ down by $a/g$, and the two changes cancel.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:lemma]]</svg></div>
+            <div class="cs-body">
+                <h4>Euclid's lemma</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $a \mid bc$ and $\gcd(a, b) = 1$, then $a \mid c$. In particular, if a prime $p$ divides $bc$, then $p \mid b$ or $p \mid c$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A number that shares no factor with $b$ cannot get any help from $b$, so it has to divide $c$. This is the tool behind unique prime factorization.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:inverse]]</svg></div>
+            <div class="cs-body">
+                <h4>Preview: inverses modulo $n$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $\gcd(a, n) = 1$, B&eacute;zout gives $ax + ny = 1$, so $ax \equiv 1 \pmod n$. Example: $17(-7) + 60(2) = 1$, so $17 \cdot 53 \equiv 1 \pmod{60}$, because $-7 \equiv 53 \pmod{60}$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The coefficient of $a$ is a number that "undoes" multiplying by $a$ modulo $n$. Sheet 4 starts here.</p>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Facts to keep straight</strong></p>
+            <ul style="margin-bottom:0;">
+                <li>The coefficients $x$ and $y$ are integers, and one of them is usually negative or zero.</li>
+                <li>A B&eacute;zout pair is not unique. For $252$ and $105$, both $(-2, 5)$ and $(3, -7)$ give $21$.</li>
+                <li>$ax + by = 1$ for some integers $x, y$ means $\gcd(a, b) = 1$. For a value other than $1$ the same conclusion fails: $3(4) + 5(-2) = 2$, yet $\gcd(3, 5) = 1$.</li>
+                <li>$\gcd(a, b)$ is the smallest positive value of $ax + by$.</li>
+                <li>Euclid's lemma needs $\gcd(a, b) = 1$. Without it: $6 \mid 4 \cdot 9$, but $6 \nmid 4$ and $6 \nmid 9$.</li>
+                <li>Check a pair by substituting it: the check is one line.</li>
+            </ul>
+        </div>
+    </div>
+

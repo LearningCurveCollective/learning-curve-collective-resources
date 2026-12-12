@@ -105,7 +105,7 @@ RULES = (
            + ex('A', r'$i^{23}$: since $23 = 4(5) + 3$, the remainder is $3$, so $i^{23} = i^3 = -i$.')
            + ex('B', r'$\sqrt{-49} = \sqrt{49} \cdot \sqrt{-1} = 7i$, and $\sqrt{-12} = i\sqrt{12} = 2i\sqrt{3}$.')
            + ex('C', r'$i^{10} + i^{12}$: the remainders are $2$ and $0$, so the sum is $-1 + 1 = 0$.')
-           + ex('D', r'$\sqrt{-4} \cdot \sqrt{-9} = (2i)(3i) = 6i^2 = -6$. Write each root with $i$ before you multiply.')
+           + ex('D', r'$\sqrt{-4} \cdot \sqrt{-9} = (2i)(3i)$ $= 6i^2 = -6$. Write each root with $i$ before you multiply.')
            + note(r'A shortcut for the remainder: only the last two digits of the exponent matter, because $100$ is a multiple of $4$. For $i^{326}$, use $26$. Its remainder is $2$, so $i^{326} = -1$.'))
     + rule(2, 'Adding, subtracting and multiplying complex numbers',
            r'A complex number has the form $a + bi$, where $a$ and $b$ are real numbers: $a$ is the real part and $b$ is the '
@@ -119,7 +119,7 @@ RULES = (
            + '</div>\n'
            + ex('A', r'$(5 + 2i) + (3 - 7i)$ $= (5 + 3) + (2 - 7)i = 8 - 5i$.')
            + ex('B', r'$(4 - 3i) - (6 - 8i)$ $= 4 - 3i - 6 + 8i = -2 + 5i$.')
-           + ex('C', r'$(2 + 3i)(4 - i) = 8 - 2i + 12i - 3i^2$. Since $-3i^2 = 3$, the product is $11 + 10i$.')
+           + ex('C', r'$(2 + 3i)(4 - i)$ $= 8 - 2i + 12i - 3i^2$. Since $-3i^2 = 3$, the product is $11 + 10i$.')
            + ex('D', r'$(1 + 4i)^2 = (1 + 4i)(1 + 4i)$ $= 1 + 8i + 16i^2 = -15 + 8i$.')
            + note(r'Write an answer with the real part first, in the form $a + bi$. A real number is a complex number too: $7$ is $7 + 0i$, and $-2i$ is $0 - 2i$.'))
     + rule(3, 'Adding matrices and multiplying by a number',
@@ -246,7 +246,7 @@ STEPS = [
          rule=r'FOIL &nbsp;·&nbsp; replace $i^2$ with $-1$ &nbsp;·&nbsp; combine like terms',
          say=r'Multiply two complex numbers the way you multiply two binomials. The new step is the last one: every $i^2$ becomes $-1$, which turns that term into a real number.',
          prob=r'Which complex number is equal to $(3 - 2i)(5 + 4i)$?',
-         sol=r'<strong>Given:</strong> two complex numbers to multiply, with $i^2 = -1$.<br><strong>Step 1: FOIL.</strong> $(3 - 2i)(5 + 4i) = 15 + 12i - 10i - 8i^2$.<br><strong>Step 2: replace $i^2$.</strong> $-8i^2 = -8(-1) = 8$.<br><strong>Step 3: combine like terms.</strong> $(15 + 8) + (12 - 10)i = 23 + 2i$.',
+         sol=r'<strong>Given:</strong> two complex numbers to multiply, with $i^2 = -1$.<br><strong>Step 1: FOIL.</strong> $(3 - 2i)(5 + 4i)$ $= 15 + 12i - 10i - 8i^2$.<br><strong>Step 2: replace $i^2$.</strong> $-8i^2 = -8(-1) = 8$.<br><strong>Step 3: combine like terms.</strong> $(15 + 8) + (12 - 10)i = 23 + 2i$.',
          trap=r'Writing $-8i^2$ as $-8$, which gives $7 + 2i$. The term with $i^2$ changes sign when $i^2$ becomes $-1$, so $-8i^2$ adds $8$ to the real part.',
          micro=dict(q=r'$(6 + i)(2 - 3i) =$', accept=['15 ' + MINUS + ' 16i'],
                     exp=r'$12 - 18i + 2i - 3i^2$ $= 12 - 16i + 3 = 15 - 16i$.')),
@@ -322,7 +322,7 @@ FLUENCY = [
         dict(q=r'$(1 + 5i) - (7 - 2i) =$', accept=[MINUS + '6 + 7i'],
              exp=r'Distribute the minus sign: $1 + 5i - 7 + 2i = -6 + 7i$.'),
         dict(q=r'$(2 + i)(3 + 5i) =$', accept=['1 + 13i'],
-             exp=r'$6 + 10i + 3i + 5i^2 = 6 + 13i - 5 = 1 + 13i$.'),
+             exp=r'$6 + 10i + 3i + 5i^2$ $= 6 + 13i - 5 = 1 + 13i$.'),
         dict(q=r'$(5 - 2i)^2 =$', accept=['21 ' + MINUS + ' 20i'],
              exp=r'$(5 - 2i)(5 - 2i)$ $= 25 - 10i - 10i + 4i^2$ $= 25 - 20i - 4 = 21 - 20i$.'),
     ]),
@@ -332,7 +332,7 @@ FLUENCY = [
         dict(q=r'$\dfrac{26}{2 + 3i} =$', accept=['4 ' + MINUS + ' 6i'],
              exp=r'Multiply the top and the bottom by $2 - 3i$. The bottom is $4 + 9 = 13$, so the quotient is $\dfrac{26(2 - 3i)}{13} = 2(2 - 3i) = 4 - 6i$.'),
         dict(q=r'$|20 - 21i| =$', accept=['29'],
-             exp=r'$\sqrt{20^2 + (-21)^2} = \sqrt{400 + 441} = \sqrt{841} = 29$.'),
+             exp=r'$\sqrt{20^2 + (-21)^2} = \sqrt{400 + 441}$ $= \sqrt{841} = 29$.'),
         dict(q=r'In the complex plane shown, point $P$ represents the complex number', fig='fc4', accept=[MINUS + '4 + 3i'],
              exp=r'$P$ is $4$ units to the left of the origin and $3$ units up, at the point $(-4, 3)$. The real part is $-4$ and the imaginary part is $3$, so $P$ represents $-4 + 3i$.'),
     ]),
@@ -423,7 +423,7 @@ CHALLENGE = [
     dict(ess=True, type='mc', diff='Medium-hard',
          stem=r'For the imaginary unit $i$, where $i^2 = -1$, what is the value of the sum $i + i^2 + i^3 + \cdots + i^{50}$?',
          options=['$0$', '$-1$', '$i$', '$-1 + i$'], correct=3,
-         sol=r'<strong>Given:</strong> the first $50$ powers of $i$, added together.<br><br><strong>Step 1: add one full cycle.</strong> $i + i^2 + i^3 + i^4 = i - 1 - i + 1 = 0$.<br><strong>Step 2: count the full cycles.</strong> $50 = 4(12) + 2$, so the first $48$ terms make $12$ full cycles and add to $0$.<br><strong>Step 3: add the two terms that are left.</strong> $i^{49} + i^{50} = i + (-1) = -1 + i$.',
+         sol=r'<strong>Given:</strong> the first $50$ powers of $i$, added together.<br><br><strong>Step 1: add one full cycle.</strong> $i + i^2 + i^3 + i^4$ $= i - 1 - i + 1 = 0$.<br><strong>Step 2: count the full cycles.</strong> $50 = 4(12) + 2$, so the first $48$ terms make $12$ full cycles and add to $0$.<br><strong>Step 3: add the two terms that are left.</strong> $i^{49} + i^{50} = i + (-1) = -1 + i$.',
          trap=r'Before you compute a long sum, look for a pattern that repeats. Choice A assumes the whole sum cancels, but $50$ is not a multiple of $4$, so two terms are left over. Choice B keeps only the last term, $i^{50}$.'),
     dict(ess=True, type='mc', diff='Medium-hard',
          stem=r'If $' + M((2, 'a'), ('b', 5)) + M((3,), (-1,)) + ' = ' + M((4,), (7,)) + '$, what is the value of $a + b$?',
@@ -457,7 +457,7 @@ EXIT = [
          exp=r'A $2 \times 2$ matrix times a $2 \times 1$ matrix is $2 \times 1$. Row 1 gives $3(4) + (-2)(3) = 6$, and row 2 gives $1(4) + 5(3) = 19$.'),
     dict(q=r'What is the magnitude of the vector $\langle 10, -24\rangle$?',
          opts=['$14$', '$26$', '$34$', r'$\sqrt{476}$'], correct=1,
-         exp=r'$\sqrt{10^2 + (-24)^2} = \sqrt{100 + 576} = \sqrt{676} = 26$. Squaring $-24$ gives $+576$, so the squares are added.'),
+         exp=r'$\sqrt{10^2 + (-24)^2} = \sqrt{100 + 576}$ $= \sqrt{676} = 26$. Squaring $-24$ gives $+576$, so the squares are added.'),
 ]
 
 

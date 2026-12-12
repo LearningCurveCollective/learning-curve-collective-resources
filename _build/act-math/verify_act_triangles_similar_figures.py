@@ -1097,7 +1097,7 @@ ok('step 3: the figure is a rectangle with its diagonal', len(rc_) == 4 and all(
 ok('step 3: the drawn diagonal is 170 feet at the scale of the sides', near(drawn('s3', rc_[0], rc_[2], sc_), dg_), drawn('s3', rc_[0], rc_[2], sc_))
 ok('step 3 trap: 28,900 is the sum of the squares', nums(s['trap']) == [n_[0] ** 2 + n_[1] ** 2], nums(s['trap']))
 m_ = s['micro']; n_ = nums(m_['q'])
-ok('step 3 quick check: legs 20 and 21', n_ == [20, 21], n_); typed('step 3 quick check', m_['accept'], hyp(*n_), ['29', '29.0'], ['41', '841', '6.4']); printed('step 3 quick check', m_['exp'], hyp(*n_)); has('step 3 quick check', m_['exp'], r'$\sqrt{20^2 + 21^2} = \sqrt{400 + 441} = \sqrt{841} = 29$')
+ok('step 3 quick check: legs 20 and 21', n_ == [20, 21], n_); typed('step 3 quick check', m_['accept'], hyp(*n_), ['29', '29.0'], ['41', '841', '6.4']); printed('step 3 quick check', m_['exp'], hyp(*n_)); has('step 3 quick check', m_['exp'], r'$\sqrt{20^2 + 21^2} = \sqrt{400 + 441}$ $= \sqrt{841} = 29$')
 
 # step 4: a 30-60-90 triangle
 s = S[3]; n_ = nums(s['prob']); d_ = degs(s['prob'])

@@ -1,0 +1,251 @@
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="header-logo"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" aria-label="Learning Curve Collective home" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;"><img src="{{LOGO}}" alt="Learning Curve Collective logo"></a></div>
+        <div class="header-text">
+            <h1>B&eacute;zout's Identity and the Extended Euclidean Algorithm</h1>
+            <div class="subtitle">NUMBER THEORY AND CRYPTOGRAPHY &bull; SHEET 3 OF 9</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: white; text-decoration: none;">Learning Curve Collective</a>
+        <div class="subtitle" style="margin-top: 4px;">B&eacute;zout &bull; Extended Euclid &bull; Euclid's lemma</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="tab-buttons">
+        <div class="tab-row"><span class="tab-row-label">Reference</span>
+            <button class="tab-button active" data-group="core" onclick="switchTab('cheat', this)">&#9733; Cheat Sheet</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Study guide</span>
+            <button class="tab-button" data-group="study" onclick="switchTab('t1', this)">1 Linear Combinations</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t2', this)">2 B&eacute;zout's Identity</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t3', this)">3 Extended Euclid</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t4', this)">4 What It Gives You</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t5', this)">5 Worked Examples</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Practice</span>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('flash', this)">&#9998; Flashcards</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('drill', this)">&#9881; B&eacute;zout Drill</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('proof', this)">&#9776; Proof Builder</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quiza', this)">Quiz A &middot; Overview</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quizb', this)">Quiz B &middot; Apply It</button>
+            <button class="tab-button" data-group="check" onclick="switchTab('check', this)">&#10003; Mastery Checklist</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+    <div id="tab-cheat" class="tab-content active">
+        <div class="section-header"><div class="section-number">&#9733;</div><h2>One-Page Cheat Sheet</h2></div>
+        <p class="cs-intro">Sheet 2 found $\gcd(a, b)$. This sheet shows that the GCD can be written as $ax + by$ with integers $x$ and $y$. That fact is <strong>B&eacute;zout's identity</strong>. The sheet proves it two ways, one of them an induction laid out as base case, inductive step and conclusion. It then shows how to find $x$ and $y$ with the <strong>extended Euclidean algorithm</strong>, and what the identity gives you: a test for which equations $ax + by = c$ have whole-number solutions, <strong>Euclid's lemma</strong>, and the reason a prime factorization is unique. <span class="beyond-badge">extra depth</span> marks material you can skip on a first pass.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Symbol key: read this first</h3>
+            <div class="tbl-wrap"><table class="cmp key">
+                <tr><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
+                <tr><td>$a,\ b$</td><td></td><td>Integers. They are not both zero, unless a statement says otherwise.</td></tr>
+                <tr><td>$x,\ y$</td><td>the coefficients</td><td>Integers that multiply $a$ and $b$. They may be negative or zero.</td></tr>
+                <tr><td>$ax + by$</td><td>a linear combination of $a$ and $b$</td><td>An integer times $a$ plus an integer times $b$. Example: $6(-2) + 15(1) = 3$.</td></tr>
+                <tr><td>$g$</td><td>the GCD</td><td>$g = \gcd(a, b)$, the greatest common divisor of $a$ and $b$ (Sheet 2).</td></tr>
+                <tr><td>$d \mid c$</td><td>$d$ divides $c$</td><td>$c = kd$ for some integer $k$, where $d$ is a positive integer (Sheet 1). The opposite is written $d \nmid c$.</td></tr>
+                <tr><td>coprime</td><td>also called relatively prime</td><td>$\gcd(a, b) = 1$ (Sheet 2).</td></tr>
+                <tr><td>$q_k,\ r_k$</td><td>the quotient and remainder of line $k$</td><td>From Euclid's algorithm (Sheet 2): $r_0 = a$, $r_1 = b$, and line $k$ reads $r_{k-1} = q_k\, r_k + r_{k+1}$.</td></tr>
+                <tr><td>$r_m$</td><td>the last nonzero remainder</td><td>The remainder in the line before the remainder $0$. Sheet 2 proved $r_m = \gcd(a, b)$.</td></tr>
+                <tr><td>$x_k,\ y_k$</td><td>the coefficients in row $k$</td><td>The two extra columns of the extended algorithm. They are built so that $a\,x_k + b\,y_k = r_k$.</td></tr>
+                <tr><td>$(X, Y)$</td><td>one known solution</td><td>A single pair of integers that solves $ax + by = c$, written in capitals to keep it apart from the general solution $(x, y)$.</td></tr>
+                <tr><td>$t$</td><td>the parameter</td><td>Any integer. Each value of $t$ gives one more solution of $ax + by = c$.</td></tr>
+                <tr><td>$p$</td><td>a prime</td><td>An integer greater than $1$ whose only positive divisors are $1$ and itself.</td></tr>
+                <tr><td>$P(m)$</td><td>the statement for the number $m$</td><td>A statement with a whole number $m$ in it. An induction proof shows that $P(m)$ is true for every $m \ge 1$.</td></tr>
+                <tr><td>$a \equiv b \pmod n$</td><td>$a$ is congruent to $b$ modulo $n$</td><td>$n \mid (a - b)$ (Sheet 1). Used only in the preview of Sheet 4.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="card">
+            <h3>Where this sheet sits in the series</h3>
+            <div class="roadmap">
+                <span class="rm-chip"><b>1</b>Modular Arithmetic</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>2</b>GCD and Euclid</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip here"><b>3</b>B&eacute;zout</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>4</b>Inverses, Prime Moduli</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>5</b>Euler's Totient</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>6</b>Fermat and Euler</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>7</b>Chinese Remainder Theorem</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>8</b>RSA</span>
+                <span class="rm-chip side"><b>9</b>Side branch: Probability in Cryptography</span>
+            </div>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> the definition of "divides," the division algorithm $a = qb + r$ with $0 \le r &lt; b$, and the well-ordering principle. <strong>Used from Sheet 2:</strong> Euclid's algorithm with its remainder sequence, Euclid's step $\gcd(a, b) = \gcd(b, r)$, and the fact that the last nonzero remainder is $\gcd(a, b)$.</p>
+            <div class="rm-cols">
+                <div>
+                    <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
+                    <ul>
+                        <li>Every combination $ax + by$ is a multiple of $\gcd(a, b)$. (tab 1)</li>
+                        <li>B&eacute;zout's identity: some combination equals $\gcd(a, b)$. Two proofs. (tab 2)</li>
+                        <li>Every row of the extended Euclidean table is a true equation $a\,x_k + b\,y_k = r_k$. (tab 3)</li>
+                        <li>$ax + by = c$ has an integer solution exactly when $\gcd(a, b)$ divides $c$, and all of its solutions follow from one. (tab 4)</li>
+                        <li>Euclid's lemma, and from it the uniqueness of prime factorization that Sheet 2 used. (tab 4)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Used or coming up <span class="status-pill later">not proved yet</span></h4>
+                    <ul>
+                        <li>Tab 3 quotes a bound on the size of the coefficients without proof.</li>
+                        <li>Tab 3 reuses Lam&eacute;'s theorem from Sheet 2 (at most 5 division lines per digit), which was stated there without proof.</li>
+                        <li>Sheet 4: $a$ has an inverse modulo $n$ exactly when $\gcd(a,n) = 1$. Tab 4 previews it.</li>
+                        <li>Sheets 5 to 8: Euler's totient, Euler's theorem, the Chinese remainder theorem, then RSA.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part A</span><h3>Combinations and B&eacute;zout's identity</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="20" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">6(&#8722;2) + 15(1) = 3</text><rect x="20" y="34" width="180" height="24" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="110" y="50" font-size="11" font-weight="700" fill="#21442B" text-anchor="middle">15</text><rect x="20" y="64" width="72" height="24" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/><text x="56" y="80" font-size="11" font-weight="700" fill="#8B6914" text-anchor="middle">6</text><rect x="92" y="64" width="72" height="24" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/><text x="128" y="80" font-size="11" font-weight="700" fill="#8B6914" text-anchor="middle">6</text><rect x="164" y="64" width="36" height="24" fill="#DDA25E" stroke="#8B5E3C" stroke-width="1.4"/><text x="182" y="80" font-size="11" font-weight="700" fill="#42260D" text-anchor="middle">3</text><text x="110" y="110" font-size="8.5" fill="#4A4A4A" text-anchor="middle">one 15, take away two 6s:</text><text x="110" y="124" font-size="9.5" font-weight="700" fill="#42260D" text-anchor="middle">3 is left</text><text x="110" y="140" font-size="8" fill="#8B6914" text-anchor="middle">a coefficient can be negative</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Linear combinations: $ax + by$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>A linear combination of $a$ and $b$ is a number $ax + by$, where $x$ and $y$ are integers. With $a = 6$ and $b = 15$: $6(1) + 15(1) = 21$ and $6(-2) + 15(1) = 3$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Add some copies of $a$ and some copies of $b$. A negative coefficient takes copies away.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="18" font-size="10.5" font-weight="700" fill="#21442B" text-anchor="middle">values of 6x + 15y</text><rect x="7" y="28" width="14" height="20" rx="4" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="14" y="42" font-size="8.5" font-weight="700" fill="#21442B" text-anchor="middle">0</text><rect x="23" y="28" width="14" height="20" rx="4" fill="white" stroke="#C9C1B2" stroke-width="1.1"/><text x="30" y="42" font-size="8.5" fill="#4A4A4A" text-anchor="middle">1</text><rect x="39" y="28" width="14" height="20" rx="4" fill="white" stroke="#C9C1B2" stroke-width="1.1"/><text x="46" y="42" font-size="8.5" fill="#4A4A4A" text-anchor="middle">2</text><rect x="55" y="28" width="14" height="20" rx="4" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="62" y="42" font-size="8.5" font-weight="700" fill="#21442B" text-anchor="middle">3</text><rect x="71" y="28" width="14" height="20" rx="4" fill="white" stroke="#C9C1B2" stroke-width="1.1"/><text x="78" y="42" font-size="8.5" fill="#4A4A4A" text-anchor="middle">4</text><rect x="87" y="28" width="14" height="20" rx="4" fill="white" stroke="#C9C1B2" stroke-width="1.1"/><text x="94" y="42" font-size="8.5" fill="#4A4A4A" text-anchor="middle">5</text><rect x="103" y="28" width="14" height="20" rx="4" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="110" y="42" font-size="8.5" font-weight="700" fill="#21442B" text-anchor="middle">6</text><rect x="119" y="28" width="14" height="20" rx="4" fill="white" stroke="#C9C1B2" stroke-width="1.1"/><text x="126" y="42" font-size="8.5" fill="#4A4A4A" text-anchor="middle">7</text><rect x="135" y="28" width="14" height="20" rx="4" fill="white" stroke="#C9C1B2" stroke-width="1.1"/><text x="142" y="42" font-size="8.5" fill="#4A4A4A" text-anchor="middle">8</text><rect x="151" y="28" width="14" height="20" rx="4" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="158" y="42" font-size="8.5" font-weight="700" fill="#21442B" text-anchor="middle">9</text><rect x="167" y="28" width="14" height="20" rx="4" fill="white" stroke="#C9C1B2" stroke-width="1.1"/><text x="174" y="42" font-size="8.5" fill="#4A4A4A" text-anchor="middle">10</text><rect x="183" y="28" width="14" height="20" rx="4" fill="white" stroke="#C9C1B2" stroke-width="1.1"/><text x="190" y="42" font-size="8.5" fill="#4A4A4A" text-anchor="middle">11</text><rect x="199" y="28" width="14" height="20" rx="4" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="206" y="42" font-size="8.5" font-weight="700" fill="#21442B" text-anchor="middle">12</text><text x="110" y="66" font-size="9" font-weight="700" fill="#21442B" text-anchor="middle">only multiples of 3 = gcd(6, 15)</text><rect x="30" y="78" width="160" height="40" rx="6" fill="#FFE3E3" stroke="#C62828" stroke-width="1.2"/><text x="110" y="95" font-size="10.5" font-weight="700" fill="#B71C1C" text-anchor="middle">6x + 15y = 4</text><text x="110" y="110" font-size="8.5" fill="#B71C1C" text-anchor="middle">no integer solution</text><text x="110" y="136" font-size="8.5" fill="#4A4A4A" text-anchor="middle">3 does not divide 4</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Every combination is a multiple of the GCD</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Let $g = \gcd(a, b)$. For all integers $x$ and $y$, $g \mid (ax + by)$. So $6x + 15y$ is always a multiple of $3$, and $6x + 15y = 4$ has no integer solution.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Both numbers are built from blocks of size $g$, so anything you build from them is too.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="22" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">ax + by = gcd(a, b)</text><rect x="14" y="36" width="192" height="46" rx="8" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/><text x="110" y="56" font-size="12.5" font-weight="700" fill="#42260D" text-anchor="middle">252(&#8722;2) + 105(5) = 21</text><text x="110" y="73" font-size="9" fill="#8B6914" text-anchor="middle">&#8722;504 + 525 = 21</text><text x="110" y="104" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">gcd(252, 105) = 21</text><text x="110" y="124" font-size="8.5" fill="#4A4A4A" text-anchor="middle">the GCD is built from a and b</text><text x="110" y="138" font-size="8.5" fill="#4A4A4A" text-anchor="middle">x and y are integers</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>B&eacute;zout's identity</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For integers $a$ and $b$, not both zero, there are integers $x$ and $y$ with $ax + by = \gcd(a, b)$. Example: $252(-2) + 105(5) = 21$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The GCD is not only a divisor of $a$ and $b$. You can also build it out of $a$ and $b$. It is the smallest positive number you can build.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="17" font-size="9.5" fill="#4A4A4A" text-anchor="middle">252x + 105y reaches</text><rect x="11" y="25" width="30" height="22" rx="5" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="26" y="40" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">&#8722;21</text><rect x="44" y="25" width="30" height="22" rx="5" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="59" y="40" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">0</text><rect x="77" y="25" width="30" height="22" rx="5" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="92" y="40" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">21</text><rect x="110" y="25" width="30" height="22" rx="5" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="125" y="40" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">42</text><rect x="143" y="25" width="30" height="22" rx="5" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="158" y="40" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">63</text><rect x="176" y="25" width="30" height="22" rx="5" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="191" y="40" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">84</text><text x="110" y="64" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">exactly the multiples of 21</text><rect x="14" y="76" width="92" height="44" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="60" y="93" font-size="10.5" font-weight="700" fill="#21442B" text-anchor="middle">c = 63</text><text x="60" y="109" font-size="8.5" fill="#21442B" text-anchor="middle">yes: 63 = 3&#183;21</text><rect x="114" y="76" width="92" height="44" rx="6" fill="#FFE3E3" stroke="#C62828" stroke-width="1.2"/><text x="160" y="93" font-size="10.5" font-weight="700" fill="#B71C1C" text-anchor="middle">c = 50</text><text x="160" y="109" font-size="8.5" fill="#B71C1C" text-anchor="middle">no: 21 &#8740; 50</text><text x="110" y="139" font-size="8.5" fill="#4A4A4A" text-anchor="middle">the test: does gcd(a, b) divide c?</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Exactly the multiples of the GCD</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>The numbers of the form $ax + by$ are exactly the multiples of $g = \gcd(a, b)$. So $ax + by = c$ has an integer solution exactly when $g \mid c$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>To see whether a target $c$ can be reached, find the GCD and test whether it divides $c$.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part B</span><h3>Finding $x$ and $y$</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="18" y="24" font-size="11.5" font-weight="700" fill="#21442B" text-anchor="start">21 = 105 &#8722; 2&#183;42</text><text x="204" y="40" font-size="8" fill="#8B6914" text-anchor="end">replace 42</text><text x="30" y="56" font-size="11.5" font-weight="700" fill="#4A4A4A" text-anchor="start">= 105 &#8722; 2&#183;(252 &#8722; 2&#183;105)</text><text x="204" y="72" font-size="8" fill="#8B6914" text-anchor="end">collect</text><text x="30" y="88" font-size="11.5" font-weight="700" fill="#21442B" text-anchor="start">= 5&#183;105 &#8722; 2&#183;252</text><rect x="50" y="100" width="120" height="26" rx="7" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/><text x="110" y="117" font-size="11.5" font-weight="700" fill="#42260D" text-anchor="middle">x = &#8722;2,  y = 5</text><text x="110" y="142" font-size="8.5" fill="#4A4A4A" text-anchor="middle">read the division lines backwards</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Method 1: back-substitution</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Run Euclid's algorithm. Solve each line for its remainder. Start from the line that produces the GCD and replace one remainder at a time, working upward, until only $a$ and $b$ are left.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Read the division lines backwards. Collect like terms after each replacement, and do not multiply the numbers out.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="17" y="5" width="180" height="18" fill="#21442B" stroke="#21442B" stroke-width="1"/><text x="40" y="18" font-size="10" font-weight="700" fill="white" text-anchor="middle">q</text><text x="85" y="18" font-size="10" font-weight="700" fill="white" text-anchor="middle">r</text><text x="130" y="18" font-size="10" font-weight="700" fill="white" text-anchor="middle">x</text><text x="175" y="18" font-size="10" font-weight="700" fill="white" text-anchor="middle">y</text><rect x="17" y="23" width="180" height="18" fill="white" stroke="#C9C1B2" stroke-width="0.8"/><text x="85" y="36" font-size="10" font-weight="700" fill="#4A4A4A" text-anchor="middle">252</text><text x="130" y="36" font-size="10" fill="#4A4A4A" text-anchor="middle">1</text><text x="175" y="36" font-size="10" fill="#4A4A4A" text-anchor="middle">0</text><rect x="17" y="41" width="180" height="18" fill="white" stroke="#C9C1B2" stroke-width="0.8"/><text x="40" y="54" font-size="10" fill="#4A4A4A" text-anchor="middle">2</text><text x="85" y="54" font-size="10" font-weight="700" fill="#4A4A4A" text-anchor="middle">105</text><text x="130" y="54" font-size="10" fill="#4A4A4A" text-anchor="middle">0</text><text x="175" y="54" font-size="10" fill="#4A4A4A" text-anchor="middle">1</text><rect x="17" y="59" width="180" height="18" fill="white" stroke="#C9C1B2" stroke-width="0.8"/><text x="40" y="72" font-size="10" fill="#4A4A4A" text-anchor="middle">2</text><text x="85" y="72" font-size="10" font-weight="700" fill="#4A4A4A" text-anchor="middle">42</text><text x="130" y="72" font-size="10" fill="#4A4A4A" text-anchor="middle">1</text><text x="175" y="72" font-size="10" fill="#4A4A4A" text-anchor="middle">&#8722;2</text><rect x="17" y="77" width="180" height="18" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/><text x="40" y="90" font-size="10" font-weight="700" fill="#42260D" text-anchor="middle">2</text><text x="85" y="90" font-size="10" font-weight="700" fill="#42260D" text-anchor="middle">21</text><text x="130" y="90" font-size="10" font-weight="700" fill="#42260D" text-anchor="middle">&#8722;2</text><text x="175" y="90" font-size="10" font-weight="700" fill="#42260D" text-anchor="middle">5</text><rect x="17" y="95" width="180" height="18" fill="#F4F1EA" stroke="#C9C1B2" stroke-width="0.8"/><text x="85" y="108" font-size="10" font-weight="700" fill="#8A8A8A" text-anchor="middle">0</text><text x="130" y="108" font-size="10" fill="#8A8A8A" text-anchor="middle">5</text><text x="175" y="108" font-size="10" fill="#8A8A8A" text-anchor="middle">&#8722;12</text><text x="110" y="128" font-size="8.5" fill="#4A4A4A" text-anchor="middle">the row above the 0:</text><text x="110" y="142" font-size="9.5" font-weight="700" fill="#42260D" text-anchor="middle">252(&#8722;2) + 105(5) = 21</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Method 2: the extended Euclidean table</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Carry two extra columns. Start with the rows $(r, x, y) = (a, 1, 0)$ and $(b, 0, 1)$. The row above the remainder $0$ gives $\gcd(a, b)$ with its $x$ and $y$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The same divisions as Euclid's algorithm, run forwards, with bookkeeping that records how each remainder was built from $a$ and $b$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="15" font-size="9.5" font-weight="700" fill="#21442B" text-anchor="middle">new row = row two above</text><text x="110" y="28" font-size="9.5" font-weight="700" fill="#21442B" text-anchor="middle">&#8722; q &#183; (row above)</text><rect x="36" y="36" width="56" height="20" fill="white" stroke="#C9C1B2" stroke-width="0.9"/><text x="64" y="50" font-size="10.5" font-weight="700" fill="#4A4A4A" text-anchor="middle">252</text><rect x="92" y="36" width="42" height="20" fill="white" stroke="#C9C1B2" stroke-width="0.9"/><text x="113" y="50" font-size="10.5" font-weight="700" fill="#4A4A4A" text-anchor="middle">1</text><rect x="134" y="36" width="42" height="20" fill="white" stroke="#C9C1B2" stroke-width="0.9"/><text x="155" y="50" font-size="10.5" font-weight="700" fill="#4A4A4A" text-anchor="middle">0</text><rect x="36" y="58" width="56" height="20" fill="white" stroke="#C9C1B2" stroke-width="0.9"/><text x="64" y="72" font-size="10.5" font-weight="700" fill="#4A4A4A" text-anchor="middle">105</text><rect x="92" y="58" width="42" height="20" fill="white" stroke="#C9C1B2" stroke-width="0.9"/><text x="113" y="72" font-size="10.5" font-weight="700" fill="#4A4A4A" text-anchor="middle">0</text><rect x="134" y="58" width="42" height="20" fill="white" stroke="#C9C1B2" stroke-width="0.9"/><text x="155" y="72" font-size="10.5" font-weight="700" fill="#4A4A4A" text-anchor="middle">1</text><rect x="36" y="84" width="56" height="20" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.3"/><text x="64" y="98" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">42</text><rect x="92" y="84" width="42" height="20" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.3"/><text x="113" y="98" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">1</text><rect x="134" y="84" width="42" height="20" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.3"/><text x="155" y="98" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">&#8722;2</text><text x="182" y="72" font-size="9" font-weight="700" fill="#8B6914" text-anchor="start">q = 2</text><text x="110" y="122" font-size="8.5" fill="#4A4A4A" text-anchor="middle">42 = 252 &#8722; 2&#183;105</text><text x="110" y="136" font-size="8.5" fill="#4A4A4A" text-anchor="middle">1 = 1 &#8722; 2&#183;0,   &#8722;2 = 0 &#8722; 2&#183;1</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>The row rule</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>New row $=$ (row two above) $- \, q \, \cdot$ (row above), used on all three columns: $r_{k+1} = r_{k-1} - q_k\, r_k$, $x_{k+1} = x_{k-1} - q_k\, x_k$ and $y_{k+1} = y_{k-1} - q_k\, y_k$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Whatever you do to the remainders, do the same to the $x$ column and the $y$ column. Then every row stays a true equation $a\,x_k + b\,y_k = r_k$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="19" font-size="10" font-weight="700" fill="#21442B" text-anchor="middle">check by substituting</text><text x="110" y="42" font-size="12" font-weight="700" fill="#42260D" text-anchor="middle">252(&#8722;2) + 105(5)</text><text x="110" y="60" font-size="11" fill="#4A4A4A" text-anchor="middle">= &#8722;504 + 525</text><rect x="72" y="68" width="76" height="24" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="110" y="85" font-size="12" font-weight="700" fill="#21442B" text-anchor="middle">= 21 &#10003;</text><text x="110" y="116" font-size="8.5" fill="#4A4A4A" text-anchor="middle">same division lines as Euclid:</text><text x="110" y="131" font-size="9" font-weight="700" fill="#8B6914" text-anchor="middle">at most 5 lines per digit</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Check the answer, and count the cost</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Substitute: $252(-2) + 105(5) = -504 + 525 = 21$. The extended algorithm uses the same division lines as Euclid's algorithm, so it also needs at most $5$ lines per decimal digit of the smaller number.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A B&eacute;zout pair takes one line of arithmetic to check. Finding one stays quick for very large numbers, which is what RSA needs in Sheet 8.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part C</span><h3>What the identity gives you</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="18" font-size="11.5" font-weight="700" fill="#21442B" text-anchor="middle">252x + 105y = 63</text><text x="110" y="36" font-size="8.5" fill="#4A4A4A" text-anchor="middle">63 = 3&#183;21 and 21 = gcd(252, 105)</text><rect x="18" y="46" width="70" height="24" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="53" y="62" font-size="10.5" font-weight="700" fill="#21442B" text-anchor="middle">(&#8722;2, 5)</text><text x="110" y="62" font-size="10" font-weight="700" fill="#8B6914" text-anchor="middle">&#215; 3</text><rect x="132" y="46" width="70" height="24" rx="6" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/><text x="167" y="62" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">(&#8722;6, 15)</text><rect x="14" y="84" width="192" height="28" rx="8" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/><text x="110" y="102" font-size="11" font-weight="700" fill="#42260D" text-anchor="middle">252(&#8722;6) + 105(15) = 63</text><text x="110" y="132" font-size="8.5" fill="#4A4A4A" text-anchor="middle">solve for the GCD first, then scale</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Solving $ax + by = c$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $g \mid c$, write $c = kg$ and multiply a B&eacute;zout pair by $k$. Since $63 = 3 \cdot 21$, the pair $(-2, 5)$ becomes $(-6, 15)$: $252(-6) + 105(15) = 63$. If $g \nmid c$, there is no solution.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Solve for the GCD first, then scale up to the target.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="16" font-size="11" font-weight="700" fill="#21442B" text-anchor="middle">252x + 105y = 21</text><rect x="8" y="26" width="48" height="22" rx="5" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="32" y="41" font-size="9" font-weight="700" fill="#21442B" text-anchor="middle">(&#8722;7, 17)</text><rect x="60" y="26" width="48" height="22" rx="5" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.3"/><text x="84" y="41" font-size="9" font-weight="700" fill="#42260D" text-anchor="middle">(&#8722;2, 5)</text><rect x="112" y="26" width="48" height="22" rx="5" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="136" y="41" font-size="9" font-weight="700" fill="#21442B" text-anchor="middle">(3, &#8722;7)</text><rect x="164" y="26" width="48" height="22" rx="5" fill="#D9EBDD" stroke="#21442B" stroke-width="1.1"/><text x="188" y="41" font-size="9" font-weight="700" fill="#21442B" text-anchor="middle">(8, &#8722;19)</text><text x="110" y="66" font-size="9.5" font-weight="700" fill="#8B6914" text-anchor="middle">each step: x + 5,  y &#8722; 12</text><text x="110" y="84" font-size="8.5" fill="#4A4A4A" text-anchor="middle">5 = 105 &#247; 21 and 12 = 252 &#247; 21</text><text x="110" y="108" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">x = &#8722;2 + 5t</text><text x="110" y="124" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">y = 5 &#8722; 12t</text><text x="110" y="141" font-size="8" fill="#4A4A4A" text-anchor="middle">t is any integer</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>All the solutions</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $(X, Y)$ is one solution of $ax + by = c$, then every solution is $x = X + \dfrac{b}{g}\,t$, $y = Y - \dfrac{a}{g}\,t$ for an integer $t$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>One solution gives all of them. Step $x$ up by $b/g$ and $y$ down by $a/g$, and the two changes cancel.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="17" font-size="10.5" font-weight="700" fill="#21442B" text-anchor="middle">a | bc  and  gcd(a, b) = 1</text><text x="110" y="32" font-size="10.5" font-weight="700" fill="#21442B" text-anchor="middle">then  a | c</text><rect x="14" y="42" width="192" height="40" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="110" y="58" font-size="9.5" font-weight="700" fill="#21442B" text-anchor="middle">5 | 3&#183;10 and gcd(5, 3) = 1</text><text x="110" y="73" font-size="9.5" fill="#21442B" text-anchor="middle">so 5 | 10</text><rect x="14" y="90" width="192" height="50" rx="6" fill="#FFE3E3" stroke="#C62828" stroke-width="1.2"/><text x="110" y="106" font-size="9.5" font-weight="700" fill="#B71C1C" text-anchor="middle">6 | 4&#183;9, but 6 &#8740; 4 and 6 &#8740; 9</text><text x="110" y="121" font-size="8.5" fill="#B71C1C" text-anchor="middle">gcd(6, 4) = 2, so the lemma</text><text x="110" y="133" font-size="8.5" fill="#B71C1C" text-anchor="middle">does not apply</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Euclid's lemma</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $a \mid bc$ and $\gcd(a, b) = 1$, then $a \mid c$. In particular, if a prime $p$ divides $bc$, then $p \mid b$ or $p \mid c$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A number that shares no factor with $b$ cannot get any help from $b$, so it has to divide $c$. This is the tool behind unique prime factorization.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
+                <text x="110" y="18" font-size="11.5" font-weight="700" fill="#21442B" text-anchor="middle">17(&#8722;7) + 60(2) = 1</text><text x="110" y="38" font-size="8.5" fill="#4A4A4A" text-anchor="middle">so 17&#183;(&#8722;7) leaves remainder 1</text><text x="110" y="50" font-size="8.5" fill="#4A4A4A" text-anchor="middle">when it is divided by 60</text><text x="110" y="72" font-size="10.5" font-weight="700" fill="#8B6914" text-anchor="middle">&#8722;7 + 60 = 53</text><rect x="14" y="84" width="192" height="30" rx="8" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/><text x="110" y="103" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">17&#183;53 = 901 = 15&#183;60 + 1</text><text x="110" y="134" font-size="8.5" fill="#4A4A4A" text-anchor="middle">53 undoes multiplying by 17, modulo 60</text>
+            </svg></div>
+            <div class="cs-body">
+                <h4>Preview: inverses modulo $n$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $\gcd(a, n) = 1$, B&eacute;zout gives $ax + ny = 1$, so $ax \equiv 1 \pmod n$. Example: $17(-7) + 60(2) = 1$, so $17 \cdot 53 \equiv 1 \pmod{60}$, because $-7 \equiv 53 \pmod{60}$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The coefficient of $a$ is a number that "undoes" multiplying by $a$ modulo $n$. Sheet 4 starts here.</p>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Facts to keep straight</strong></p>
+            <ul style="margin-bottom:0;">
+                <li>The coefficients $x$ and $y$ are integers, and one of them is usually negative or zero.</li>
+                <li>A B&eacute;zout pair is not unique. For $252$ and $105$, both $(-2, 5)$ and $(3, -7)$ give $21$.</li>
+                <li>$ax + by = 1$ for some integers $x, y$ means $\gcd(a, b) = 1$. For a value other than $1$ the same conclusion fails: $3(4) + 5(-2) = 2$, yet $\gcd(3, 5) = 1$.</li>
+                <li>$\gcd(a, b)$ is the smallest positive value of $ax + by$.</li>
+                <li>Euclid's lemma needs $\gcd(a, b) = 1$. Without it: $6 \mid 4 \cdot 9$, but $6 \nmid 4$ and $6 \nmid 9$.</li>
+                <li>Check a pair by substituting it: the check is one line.</li>
+            </ul>
+        </div>
+    </div>
+

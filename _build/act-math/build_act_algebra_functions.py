@@ -128,7 +128,7 @@ RULES = (
            + ex('A', 'For $f(x) = 3x^2 - 2x + 1$: $f(-2) = 3(4) - 2(-2) + 1$, which is $12 + 4 + 1 = 17$.')
            + ex('B', 'For $f(x) = 2x + 5$ and $g(x) = x^2 - 1$: $g(3) = 8$, so $f(g(3)) = f(8) = 21$. In the other order, $f(3) = 11$, so $g(f(3)) = g(11) = 120$.')
            + ex('C', 'For $f(x) = 4x - 7$, if $f(a) = 21$ then $4a - 7 = 21$, so $a = 7$.')
-           + ex('D', 'For $f(x) = x^2 + 3$: $f(x + 1) = (x + 1)^2 + 3 = x^2 + 2x + 4$.')
+           + ex('D', 'For $f(x) = x^2 + 3$: $f(x + 1) = (x + 1)^2 + 3$ $= x^2 + 2x + 4$.')
            + '<div class="ref-note">Parentheses matter most with negative inputs: $(-2)^2 = 4$, while $-2^2 = -4$ on most calculators.</div>\n')
     + rule(6, 'Exponent rules',
            'Each exponent rule comes from counting factors. When the bases match, the rules let you combine exponents. When '
@@ -216,7 +216,7 @@ STEPS = [
          rule='$(x^a)^b = x^{ab}$ &nbsp;·&nbsp; $\\dfrac{x^a}{x^b} = x^{a - b}$',
          say='Simplify in a fixed order: apply the outside power to every factor in the parentheses, then combine like bases by subtracting exponents.',
          prob='Which expression is equivalent to $\\dfrac{(3a^2b)^3}{9a^4b^5}$ for nonzero $a$ and $b$?',
-         sol='<strong>Given:</strong> a power of a product over a single term.<br><strong>Step 1: apply the power.</strong> $(3a^2b)^3 = 27a^6b^3$.<br><strong>Step 2: divide.</strong> $\\dfrac{27a^6b^3}{9a^4b^5} = 3a^{6 - 4}b^{3 - 5} = 3a^2b^{-2} = \\dfrac{3a^2}{b^2}$.',
+         sol='<strong>Given:</strong> a power of a product over a single term.<br><strong>Step 1: apply the power.</strong> $(3a^2b)^3 = 27a^6b^3$.<br><strong>Step 2: divide.</strong> $\\dfrac{27a^6b^3}{9a^4b^5} = 3a^{6 - 4}b^{3 - 5}$ $= 3a^2b^{-2} = \\dfrac{3a^2}{b^2}$.',
          trap='Leaving the coefficient as $3$ in Step 1, or writing $a^5$ for $(a^2)^3$. The power applies to the $3$ as well, and a power of a power multiplies the exponents.',
          micro=dict(q='If $9^x = 27^4$, then $x =$', accept=['6'],
                     exp='Write both sides with base $3$: $3^{2x} = 3^{12}$, so $2x = 12$ and $x = 6$.')),
@@ -274,7 +274,7 @@ GAUNTLET = [
     dict(ess=True, type='mc', diff='Easy to medium',
          stem='For the function $f(x) = 2x^2 - 5x + 3$, what is $f(-3)$?',
          options=['$-30$', '$6$', '$36$', '$54$'], correct=2,
-         sol='<strong>Given:</strong> $f(x) = 2x^2 - 5x + 3$ and the input $-3$.<br><br>$f(-3) = 2(-3)^2 - 5(-3) + 3 = 2(9) + 15 + 3 = 36$.',
+         sol='<strong>Given:</strong> $f(x) = 2x^2 - 5x + 3$ and the input $-3$.<br><br>$f(-3) = 2(-3)^2 - 5(-3) + 3$ $= 2(9) + 15 + 3 = 36$.',
          trap='Choice B comes from $-5(-3) = -15$. Choice A also treats $(-3)^2$ as $-9$. Put the input in parentheses each time it appears.'),
     dict(ess=True, type='mc', diff='Medium', fig='p4',
          stem='The line shown in the standard $(x, y)$ coordinate plane above passes through $(0, -2)$ and $(4, 1)$. Which of the following is an equation of the line?',
@@ -285,7 +285,7 @@ GAUNTLET = [
     dict(ess=True, type='mc', diff='Medium',
          stem='A theater sold $120$ tickets to a show. Balcony tickets cost $12$ dollars each and floor tickets cost $20$ dollars each. Ticket sales totaled $2{,}040$ dollars. How many floor tickets were sold?',
          options=['$45$', '$60$', '$75$', '$102$'], correct=2,
-         sol='<strong>Given:</strong> $120$ tickets and $2{,}040$ dollars. Let $b$ be the number of balcony tickets and $f$ the number of floor tickets.<br><br>$b + f = 120$ and $12b + 20f = 2{,}040$. Substitute $b = 120 - f$: $12(120 - f) + 20f = 2{,}040$, so $1{,}440 + 8f = 2{,}040$ and $f = 75$.<br>Check: $b = 45$, and $12(45) + 20(75) = 540 + 1{,}500 = 2{,}040$. ✓',
+         sol='<strong>Given:</strong> $120$ tickets and $2{,}040$ dollars. Let $b$ be the number of balcony tickets and $f$ the number of floor tickets.<br><br>$b + f = 120$ and $12b + 20f = 2{,}040$. Substitute $b = 120 - f$: $12(120 - f) + 20f = 2{,}040$, so $1{,}440 + 8f = 2{,}040$ and $f = 75$.<br>Check: $b = 45$, and $12(45) + 20(75)$ $= 540 + 1{,}500 = 2{,}040$. ✓',
          trap='Choice A is the number of balcony tickets. Label each variable when you set up the system, so you can report the one the question asks for.'),
     dict(ess=True, type='mc', diff='Medium',
          stem='What is the sum of the solutions of the equation $2x^2 - 3x - 20 = 0$?',
@@ -301,12 +301,12 @@ GAUNTLET = [
     dict(ess=False, type='mc', diff='Medium',
          stem='Which of the following expressions is equivalent to $\\dfrac{(2x^3y)^4}{8x^5y^6}$ for all nonzero $x$ and $y$?',
          options=['$\\dfrac{x^7}{y^2}$', '$\\dfrac{2x^2}{y^2}$', '$2x^7y^2$', '$\\dfrac{2x^7}{y^2}$'], correct=3,
-         sol='<strong>Given:</strong> a power of a product, divided by a single term.<br><br>$(2x^3y)^4 = 16x^{12}y^4$. Then $\\dfrac{16x^{12}y^4}{8x^5y^6} = 2x^{12 - 5}y^{4 - 6} = 2x^7y^{-2} = \\dfrac{2x^7}{y^2}$.',
+         sol='<strong>Given:</strong> a power of a product, divided by a single term.<br><br>$(2x^3y)^4 = 16x^{12}y^4$. Then $\\dfrac{16x^{12}y^4}{8x^5y^6} = 2x^{12 - 5}y^{4 - 6}$ $= 2x^7y^{-2} = \\dfrac{2x^7}{y^2}$.',
          trap='Choice A uses $2 \\cdot 4 = 8$ for the coefficient in place of $2^4 = 16$. Choice B adds the exponents $3$ and $4$ where they should be multiplied.'),
     dict(ess=True, type='mc', diff='Medium-hard',
          stem='Let $f(x) = x^2 - 3$ and $g(x) = 2x + 1$. Which of the following expressions is equal to $f(g(x))$?',
          options=['$2x^2 - 5$', '$4x^2 - 2$', '$4x^2 + 4x - 2$', '$2x^3 + x^2 - 6x - 3$'], correct=2,
-         sol='<strong>Given:</strong> $f(x) = x^2 - 3$ and $g(x) = 2x + 1$.<br><br>Put $g(x)$ in place of $x$ in $f$: $f(g(x)) = (2x + 1)^2 - 3 = 4x^2 + 4x + 1 - 3 = 4x^2 + 4x - 2$.',
+         sol='<strong>Given:</strong> $f(x) = x^2 - 3$ and $g(x) = 2x + 1$.<br><br>Put $g(x)$ in place of $x$ in $f$: $f(g(x)) = (2x + 1)^2 - 3$ $= 4x^2 + 4x + 1 - 3$ $= 4x^2 + 4x - 2$.',
          trap='Choice A is $g(f(x))$, the other order. Choice B squares $2x + 1$ term by term and loses the $4x$. Choice D is the product $f(x) \\cdot g(x)$.'),
     dict(ess=False, type='mc', diff='Medium-hard',
          stem='In an arithmetic sequence, the $3$rd term is $17$ and the $8$th term is $52$. What is the $20$th term?',
@@ -444,6 +444,13 @@ def build(shell):
     # (a margin below a formula would lift it off the line of text)
     swap('.nw { white-space: nowrap; }', '.nw { white-space: nowrap; }\nmjx-container[jax="SVG"] > svg { margin-top: 4px; }')
     swap('.nw{white-space:nowrap}', '.nw{white-space:nowrap}mjx-container[jax="SVG"] > svg{margin-top:4px}')
+
+    # on a phone, tighter cells and smaller math let the two tables of tab 1 fit the screen, and a long rule name may take two lines
+    swap('.tbl-wrap { overflow-x: auto; margin: 6px 0 14px; }',
+         '.tbl-wrap { overflow-x: auto; margin: 6px 0 14px; }\n@media (max-width: 480px) { .tbl-wrap table.cases th, .tbl-wrap table.forms th { padding: 8px 5px; letter-spacing: 0.2px; font-size: 10.5px; } '
+         '.tbl-wrap table.cases td, .tbl-wrap table.forms td { padding: 9px 5px; font-size: 14px; } .tbl-wrap table.forms td.fname { white-space: normal; } '
+         '.tbl-wrap table.forms td.fmath { font-size: 16px; } .tbl-wrap table.forms td.fex { font-size: 14px; } }'
+         '\n@media (max-width: 380px) { .tbl-wrap table.forms td.fmath { font-size: 15px; } .tbl-wrap table.forms td.fex { font-size: 13px; } }')
 
     # tab 1
     sub(r'<div class="ref-page">\n.*?\n</div>\n    </div>\n\n    <!-- ============ TAB 2',

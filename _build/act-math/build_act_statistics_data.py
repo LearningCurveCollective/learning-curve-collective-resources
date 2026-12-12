@@ -218,7 +218,7 @@ RULES = (
            + ex('B', r'From the same graph, Thursday’s sales were $11 - 4 = 7$ more than Wednesday’s. Friday’s sales were $\dfrac{10}{40} = \dfrac{1}{4}$ of the week’s total, which is $25\%$.')
            + figslot('r_dot')
            + ex('C', r'The dot plot shows the number of pets in each of $15$ households: $3 + 5 + 4 + 2 + 1 = 15$ dots. The median is the $8$th value. Counting from the left, the first $3$ values are $0$ and the next $5$ values are $1$, so the median is $1$. The mode is also $1$, the tallest column.')
-           + ex('D', r'For the mean of the same data, multiply each value by its number of dots: $0(3) + 1(5) + 2(4) + 3(2) + 5(1) = 24$ pets. The mean is $\dfrac{24}{15} = 1.6$ pets.')
+           + ex('D', r'For the mean of the same data, multiply each value by its number of dots: $0(3) + 1(5) + 2(4)$ ${} + 3(2) + 5(1) = 24$ pets. The mean is $\dfrac{24}{15} = 1.6$ pets.')
            + figslot('r_circle')
            + ex('E', r'The circle graph shows how the $240$ students at a school get there. The number who walk is $0.20 \cdot 240 = 48$. The bus sector is $40 - 25 = 15$ percentage points larger than the car sector, which is $0.15 \cdot 240 = 36$ more students.')
            + note(r'The stem-and-leaf plot shows $10$ test scores, from $64$ to $93$. Example F uses it.')
@@ -282,12 +282,12 @@ STEPS = [
          rule=r'mean: add, then divide by the count &nbsp;·&nbsp; median: order, then find the middle &nbsp;·&nbsp; mode: most common',
          say='Write the values in order before anything else. The ordered list gives you the median and the mode at a glance, and it makes the sum easier to check.',
          prob=r'The weights, in pounds, of $7$ packages are $14$, $9$, $21$, $9$, $12$, $17$ and $23$. What are the mean, the median and the mode of the weights?',
-         sol=r'<strong>Given:</strong> $7$ weights, listed in no particular order.<br><strong>Step 1: put the values in order.</strong> $9$, $9$, $12$, $14$, $17$, $21$, $23$.<br><strong>Step 2: find the mean.</strong> The sum is $9 + 9 + 12 + 14 + 17 + 21 + 23 = 105$, so the mean is $\dfrac{105}{7} = 15$ pounds.<br><strong>Step 3: find the median.</strong> With $7$ values, the median is the $4$th value in order, which is $14$ pounds.<br><strong>Step 4: find the mode.</strong> The value $9$ appears twice and every other value appears once, so the mode is $9$ pounds.',
+         sol=r'<strong>Given:</strong> $7$ weights, listed in no particular order.<br><strong>Step 1: put the values in order.</strong> $9$, $9$, $12$, $14$, $17$, $21$, $23$.<br><strong>Step 2: find the mean.</strong> The sum is $9 + 9 + 12 + 14$ ${} + 17 + 21 + 23 = 105$, so the mean is $\dfrac{105}{7} = 15$ pounds.<br><strong>Step 3: find the median.</strong> With $7$ values, the median is the $4$th value in order, which is $14$ pounds.<br><strong>Step 4: find the mode.</strong> The value $9$ appears twice and every other value appears once, so the mode is $9$ pounds.',
          trap=r'Taking the $4$th number in the list as written, which is $9$, as the median. The list in the question is not in order. After ordering, the $4$th value is $14$.',
          micro=dict(q=r'The median of $8$, $3$, $10$, $5$, $12$ and $6$ is', accept=['7'],
                     exp=r'In order the values are $3$, $5$, $6$, $8$, $10$, $12$. The median is the mean of the two middle values: $\dfrac{6 + 8}{2} = 7$.')),
     dict(ess=True, name='Rule 2: The total behind an average',
-         rule=r'$\text{sum} = \text{mean} \cdot \text{number of values}$ &nbsp;·&nbsp; needed score = target total − total so far',
+         rule=r'$\text{sum}$ $= \text{mean} \cdot \text{number of values}$ &nbsp;·&nbsp; needed score = target total − total so far',
          say='Turn each mean into a total as soon as you see it. Then the question becomes a subtraction.',
          prob=r'After $4$ games, a bowler’s mean score is $132$. What score does she need in her fifth game to raise her mean score to $136$?',
          sol=r'<strong>Given:</strong> a mean of $132$ for $4$ games, and a target mean of $136$ for $5$ games.<br><strong>Step 1: find the total so far.</strong> $4 \cdot 132 = 528$.<br><strong>Step 2: find the total she needs.</strong> $5 \cdot 136 = 680$.<br><strong>Step 3: subtract.</strong> $680 - 528 = 152$.<br><strong>Check with balance:</strong> each of the first $4$ games is $4$ points below the target, which is $16$ points in all. The fifth game must be $16$ above the target: $136 + 16 = 152$. ✓',
@@ -295,7 +295,7 @@ STEPS = [
          micro=dict(q=r'The mean of $6$ numbers is $9$. Five of the numbers are $4$, $7$, $9$, $12$ and $14$. The sixth number is', accept=['8'],
                     exp=r'The sum must be $6 \cdot 9 = 54$. The five known numbers add to $46$, so the sixth is $54 - 46 = 8$.')),
     dict(ess=True, name='Rule 3: Weighted averages',
-         rule=r'$\text{mean} = \dfrac{\text{sum of the group totals}}{\text{total number of values}}$',
+         rule=r'$\text{mean}$ $= \dfrac{\text{sum of the group totals}}{\text{total number of values}}$',
          say='Find a total for each group, then add the totals. Divide by the number of items in all the groups together.',
          prob=r'A store sold $40$ shirts at a mean price of $\$18$ and $10$ jackets at a mean price of $\$48$. What was the mean price of the $50$ items?',
          sol=r'<strong>Given:</strong> $40$ items with a mean of $18$ dollars and $10$ items with a mean of $48$ dollars.<br><strong>Step 1: find each total.</strong> Shirts: $40 \cdot 18 = 720$ dollars. Jackets: $10 \cdot 48 = 480$ dollars.<br><strong>Step 2: add the totals.</strong> $720 + 480 = 1{,}200$ dollars.<br><strong>Step 3: divide by the total count.</strong> $\dfrac{1{,}200}{50} = 24$ dollars.<br><strong>Check:</strong> $24$ is between $18$ and $48$, and closer to $18$, the mean of the larger group. ✓',
@@ -427,7 +427,7 @@ GAUNTLET = [
     dict(ess=True, type='mc', diff='Medium', fig='p6',
          stem=r'The bar graph above shows the number of customers at a bakery on each of $5$ days. On how many of the $5$ days was the number of customers greater than the mean for the $5$ days?',
          options=['$1$', '$2$', '$3$', '$4$'], correct=2,
-         sol=r'<strong>Given:</strong> the bars show $40$, $55$, $30$, $65$ and $60$ customers.<br><br><strong>Find the mean:</strong> $\dfrac{40 + 55 + 30 + 65 + 60}{5} = \dfrac{250}{5} = 50$.<br><strong>Compare each day with $50$:</strong> Tuesday ($55$), Thursday ($65$) and Friday ($60$) are greater.<br><strong>Count:</strong> $3$ days.',
+         sol=r'<strong>Given:</strong> the bars show $40$, $55$, $30$, $65$ and $60$ customers.<br><br><strong>Find the mean:</strong> $\dfrac{40 + 55 + 30 + 65 + 60}{5}$ $= \dfrac{250}{5} = 50$.<br><strong>Compare each day with $50$:</strong> Tuesday ($55$), Thursday ($65$) and Friday ($60$) are greater.<br><strong>Count:</strong> $3$ days.',
          trap=r'The grid lines are $10$ customers apart, so a bar that ends halfway between two lines stands for a number that ends in $5$. Choice B compares each day with the median, $55$, in place of the mean: only Thursday and Friday are greater than $55$. Choice A counts only the tallest bar, and choice D counts every day except the lowest.'),
     dict(ess=True, type='mc', diff='Medium',
          stem=r'The mean of $6$ numbers is $14$. When a seventh number is added, the mean of the $7$ numbers is $16$. What is the seventh number?',

@@ -163,9 +163,9 @@ RULES = (
            + frow('words to watch', 'NOT, at least, at most, none: each one can point to a complement')
            + '</div>\n'
            + ex('A', r'The probability of rain tomorrow is $0.28$. The probability of no rain is $1 - 0.28 = 0.72$.')
-           + ex('B', r'A bag holds $5$ red, $4$ blue and $3$ green marbles. $P(\text{not green}) = 1 - \dfrac{3}{12} = \dfrac{9}{12} = \dfrac{3}{4}$. Counting the $9$ marbles that are not green gives the same result.')
+           + ex('B', r'A bag holds $5$ red, $4$ blue and $3$ green marbles. $P(\text{not green}) = 1 - \dfrac{3}{12}$ $= \dfrac{9}{12} = \dfrac{3}{4}$. Counting the $9$ marbles that are not green gives the same result.')
            + ex('C', r'A spinner lands on red with probability $\dfrac{1}{2}$, on blue with probability $\dfrac{1}{3}$, and on yellow the rest of the time. $P(\text{yellow}) = 1 - \dfrac{1}{2} - \dfrac{1}{3} = \dfrac{1}{6}$.')
-           + ex('D', r'A fair coin is tossed $3$ times. The only way to get no heads is three tails, and $P(\text{no heads}) = \dfrac{1}{2} \cdot \dfrac{1}{2} \cdot \dfrac{1}{2} = \dfrac{1}{8}$. So $P(\text{at least one head}) = 1 - \dfrac{1}{8} = \dfrac{7}{8}$. Rule 3 explains why the three probabilities multiply.')
+           + ex('D', r'A fair coin is tossed $3$ times. The only way to get no heads is three tails, and $P(\text{no heads}) = \dfrac{1}{2} \cdot \dfrac{1}{2} \cdot \dfrac{1}{2} = \dfrac{1}{8}$. So $P(\text{at least one head})$ $= 1 - \dfrac{1}{8} = \dfrac{7}{8}$. Rule 3 explains why the three probabilities multiply.')
            + note(r'The opposite of “at least one” is “none”, not “all”.'))
     + rule(3, '“And” means multiply',
            r'The probability that two events both happen is a product. If the first event does not change the second, the events are '
@@ -179,7 +179,7 @@ RULES = (
            + '</div>\n'
            + ex('A', r'A fair coin is tossed and a number cube is rolled. $P(\text{heads and a } 6) = \dfrac{1}{2} \cdot \dfrac{1}{6} = \dfrac{1}{12}$.')
            + ex('B', r'A bag holds $5$ red and $3$ blue marbles. Two marbles are drawn <strong>with</strong> replacement. $P(\text{both red}) = \dfrac{5}{8} \cdot \dfrac{5}{8} = \dfrac{25}{64}$.')
-           + ex('C', r'From the same bag, two marbles are drawn <strong>without</strong> replacement. After one red marble is out, $4$ of the $7$ marbles left are red. $P(\text{both red}) = \dfrac{5}{8} \cdot \dfrac{4}{7} = \dfrac{20}{56} = \dfrac{5}{14}$.')
+           + ex('C', r'From the same bag, two marbles are drawn <strong>without</strong> replacement. After one red marble is out, $4$ of the $7$ marbles left are red. $P(\text{both red}) = \dfrac{5}{8} \cdot \dfrac{4}{7}$ $= \dfrac{20}{56} = \dfrac{5}{14}$.')
            + figslot('r_tree')
            + note(r'The tree shows the two draws in Example C, with R for red and B for blue. Multiply along a path to get the probability of that path. The four paths cover every possibility, so their probabilities add to $1$: $\dfrac{20}{56} + \dfrac{15}{56} + \dfrac{15}{56} + \dfrac{6}{56} = \dfrac{56}{56}$.')
            + ex('D', r'From the tree, $P(\text{red, then blue}) = \dfrac{5}{8} \cdot \dfrac{3}{7} = \dfrac{15}{56}$.')
@@ -197,7 +197,7 @@ RULES = (
            + ex('A', r'A number cube is rolled. One roll cannot be both a $2$ and a $5$, so $P(2 \text{ or } 5) = \dfrac{1}{6} + \dfrac{1}{6} = \dfrac{1}{3}$.')
            + ex('B', r'An integer from $1$ through $20$ is chosen at random. There are $10$ multiples of $2$ and $4$ multiples of $5$, and two numbers, $10$ and $20$, are on both lists. The count is $10 + 4 - 2 = 12$, so the probability of a multiple of $2$ or $5$ is $\dfrac{12}{20} = \dfrac{3}{5}$.')
            + figslot('r_venn')
-           + ex('C', r'The diagram shows a class of $36$ students: $20$ play a sport, $15$ play an instrument, and $8$ do both. The number who do at least one is $20 + 15 - 8 = 27$, so $P(\text{sport or instrument}) = \dfrac{27}{36} = \dfrac{3}{4}$.')
+           + ex('C', r'The diagram shows a class of $36$ students: $20$ play a sport, $15$ play an instrument, and $8$ do both. The number who do at least one is $20 + 15 - 8 = 27$, so $P(\text{sport or instrument})$ $= \dfrac{27}{36} = \dfrac{3}{4}$.')
            + ex('D', r'In the same class, $36 - 27 = 9$ students do neither, so $P(\text{neither}) = \dfrac{9}{36} = \dfrac{1}{4}$.')
            + note(r'In probability, “or” includes the case where both events happen. The diagram also shows the “only” groups: $20 - 8 = 12$ students play only a sport, and $15 - 8 = 7$ play only an instrument.'))
     + rule(5, 'Two-way tables and “given”',
@@ -259,7 +259,7 @@ RULES = (
            + frow('fair game', r'a game is called fair when the expected net gain is $0$: the expected payout equals the cost to play')
            + '</div>\n'
            + table(*dist(POINTS))
-           + ex('A', r'For the table above, $E = 0(0.4) + 1(0.3) + 2(0.2) + 5(0.1)$ $= 0 + 0.3 + 0.4 + 0.5 = 1.2$ points.')
+           + ex('A', r'For the table above, $E = 0(0.4) + 1(0.3)$ ${} + 2(0.2) + 5(0.1)$ $= 0 + 0.3 + 0.4 + 0.5 = 1.2$ points.')
            + ex('B', r'For one roll of a number cube, each face has probability $\dfrac{1}{6}$, so $E = \dfrac{1 + 2 + 3 + 4 + 5 + 6}{6}$ $= \dfrac{21}{6} = 3.5$. No roll gives $3.5$. It is the average over many rolls.')
            + ex('C', r'A raffle sells $200$ tickets, and one ticket wins a $\$150$ prize. The expected prize for one ticket is $150 \cdot \dfrac{1}{200} = 0.75$ dollars. If a ticket costs $\$2$, the expected net gain is $0.75 - 2 = -1.25$ dollars.')
            + ex('D', r'A quantity takes the values $10$, $20$ and $30$ with probabilities $0.5$, $0.3$ and $p$. The probabilities add to $1$, so $p = 0.2$. Then $E = 10(0.5) + 20(0.3) + 30(0.2)$ $= 5 + 6 + 6 = 17$.')
@@ -316,7 +316,7 @@ STEPS = [
          micro=dict(q=r'$P(A) = 0.5$, $P(B) = 0.3$ and $P(A \text{ and } B) = 0.1$. Then $P(A \text{ or } B) =$', accept=['0.7', '7/10', '70%'],
                     exp=r'$0.5 + 0.3 - 0.1 = 0.7$.')),
     dict(ess=True, name='Rule 5: Two-way tables and “given”',
-         rule=r'$P(A \text{ given } B) = \dfrac{\text{number in both}}{\text{number in } B}$ &nbsp;·&nbsp; name the group first',
+         rule=r'$P(A \text{ given } B)$ $= \dfrac{\text{number in both}}{\text{number in } B}$ &nbsp;·&nbsp; name the group first',
          say='Before you divide, say which group the person is chosen from. The total for that group is the denominator. It may be the grand total, a row total or a column total.',
          prob=r'The table shows the results of a survey of $150$ readers.' + vtab(*two_way(READERS))
               + r'One reader is chosen at random. What is the probability that the reader prefers e-books? Given that the reader is under $30$, what is the probability that the reader prefers e-books? Of the readers who prefer paper books, what fraction are $30$ or over?',
@@ -364,7 +364,7 @@ FLUENCY = [
              exp=r'The prime numbers are $2$, $3$, $5$, $7$ and $11$, which is $5$ sections: $\dfrac{5}{12}$.'),
     ]),
     dict(sec='B. “And” and “or”', items=[
-        dict(q=r'A fair coin is tossed and a number cube is rolled. $P(\text{tails and a number greater than } 4) =$', accept=prob(1, 6),
+        dict(q=r'A fair coin is tossed and a number cube is rolled. <span class="tight">$P(\text{tails and a number greater than } 4) =$</span>', accept=prob(1, 6),
              exp=r'$\dfrac{1}{2} \cdot \dfrac{2}{6} = \dfrac{2}{12} = \dfrac{1}{6}$.'),
         dict(q=r'A bag holds $4$ green and $6$ orange tiles. Two tiles are drawn with replacement. $P(\text{both green}) =$', accept=prob(16, 100),
              exp=r'$\dfrac{4}{10} \cdot \dfrac{4}{10} = \dfrac{16}{100} = \dfrac{4}{25}$.'),
@@ -670,6 +670,7 @@ PAGE = dict(
 # keeps two stacked fractions on neighbouring lines from touching (a margin below a formula would lift it off the line of text)
 PAGE['page_css'] = PAGE.get('page_css', '') + '\nmjx-container[jax="SVG"] > svg { margin-top: 4px; }'
 PAGE['report_css'] = PAGE.get('report_css', '') + 'mjx-container[jax="SVG"] > svg{margin-top:4px}'
+PAGE['page_css'] = PAGE.get('page_css', '') + '\n@media (max-width: 380px) { .tight { font-size: 0.9em; } }'      # one long label is set a little smaller on a narrow phone
 
 
 def js_data(obj):

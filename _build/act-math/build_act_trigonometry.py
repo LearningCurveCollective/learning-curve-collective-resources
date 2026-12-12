@@ -244,7 +244,7 @@ STEPS = [
          say=r'When a triangle has a $30^\circ$, $45^\circ$ or $60^\circ$ angle, the answer choices usually keep the square roots. Use the exact value of the ratio in place of a decimal.',
          fig='s4',
          prob=r'In the right triangle shown above, one acute angle measures $60^\circ$ and the hypotenuse is $18$ centimeters long. What is the exact value of $x$, the length of the side opposite the $60^\circ$ angle? What is the length of the third side?',
-         sol=r'<strong>Given:</strong> a hypotenuse of $18$ and a $60^\circ$ angle.<br><strong>Step 1: opposite side.</strong> $x = 18\sin 60^\circ = 18 \cdot \dfrac{\sqrt{3}}{2} = 9\sqrt{3}$.<br><strong>Step 2: adjacent side.</strong> $18\cos 60^\circ = 18 \cdot \dfrac{1}{2} = 9$.<br><strong>Step 3: check.</strong> $(9\sqrt{3})^2 + 9^2 = 243 + 81 = 324 = 18^2$. ✓',
+         sol=r'<strong>Given:</strong> a hypotenuse of $18$ and a $60^\circ$ angle.<br><strong>Step 1: opposite side.</strong> $x = 18\sin 60^\circ = 18 \cdot \dfrac{\sqrt{3}}{2} = 9\sqrt{3}$.<br><strong>Step 2: adjacent side.</strong> $18\cos 60^\circ = 18 \cdot \dfrac{1}{2} = 9$.<br><strong>Step 3: check.</strong> $(9\sqrt{3})^2 + 9^2 = 243 + 81$ $= 324 = 18^2$. ✓',
          trap=r'Using $\sin 60^\circ = \dfrac{1}{2}$. The larger acute angle is across from the longer leg, so $\sin 60^\circ$ is the larger value, $\dfrac{\sqrt{3}}{2}$, which is about $0.87$. The value $\dfrac{1}{2}$ belongs to $\sin 30^\circ$.',
          micro=dict(q=r'In degrees, $\dfrac{5\pi}{12}$ radians $=$', accept=['75'],
                     exp=r'$\dfrac{5\pi}{12} \cdot \dfrac{180^\circ}{\pi} = 5(15^\circ) = 75^\circ$.')),
@@ -355,7 +355,7 @@ GAUNTLET = [
     dict(ess=True, type='mc', diff='Medium', fig='p4',
          stem=r'A surveyor stands $200$ feet from the base of a vertical cliff, as shown above. The angle of elevation from the surveyor’s position to the top of the cliff is $42^\circ$. Which of the following is closest to the height of the cliff, in feet?<br><br>(Note: $\sin 42^\circ \approx 0.669$, $\cos 42^\circ \approx 0.743$, $\tan 42^\circ \approx 0.900$)',
          options=['$134$', '$149$', '$180$', '$222$'], correct=2,
-         sol=r'<strong>Given:</strong> the adjacent side is $200$ feet and the angle is $42^\circ$. The height $h$ is the opposite side.<br><br>$\tan 42^\circ = \dfrac{h}{200}$, so $h = 200\tan 42^\circ \approx 200(0.900) = 180$.',
+         sol=r'<strong>Given:</strong> the adjacent side is $200$ feet and the angle is $42^\circ$. The height $h$ is the opposite side.<br><br>$\tan 42^\circ = \dfrac{h}{200}$, so $h = 200\tan 42^\circ$ $\approx 200(0.900) = 180$.',
          trap=r'Choices A and B come from $200\sin 42^\circ$ and $200\cos 42^\circ$, which would fit a hypotenuse of $200$. Here $200$ feet is a leg. Choice D divides by the tangent where it should multiply.'),
     dict(ess=True, type='mc', diff='Medium',
          stem=r'For an acute angle $\theta$, $\sin\theta = \dfrac{2}{3}$. What is the value of $\cos\theta$?',
@@ -380,12 +380,12 @@ GAUNTLET = [
     dict(ess=False, type='mc', diff='Medium-hard', fig='p9',
          stem=r'In triangle $PQR$ shown above, $PQ = 9$, $PR = 14$, and the measure of angle $P$ is $50^\circ$. Which of the following expressions gives the length of $\overline{QR}$?<br><br>' + LAW_COS,
          options=[r'$\sqrt{9^2 + 14^2}$', r'$\sqrt{9^2 + 14^2 - 2(9)(14)\cos 50^\circ}$', r'$\sqrt{9^2 + 14^2 + 2(9)(14)\cos 50^\circ}$', r'$9^2 + 14^2 - 2(9)(14)\cos 50^\circ$'], correct=1,
-         sol=r'<strong>Given:</strong> two sides, $9$ and $14$, and the angle between them, $50^\circ$. The side $\overline{QR}$ is across from that angle.<br><br>Match the note to the triangle: $C$ is the known angle, $50^\circ$, and $c$ is the side across from it, $QR$. Then $QR^2 = 9^2 + 14^2 - 2(9)(14)\cos 50^\circ$, and $QR$ is the square root of that expression. Its value is about $10.7$.',
+         sol=r'<strong>Given:</strong> two sides, $9$ and $14$, and the angle between them, $50^\circ$. The side $\overline{QR}$ is across from that angle.<br><br>Match the note to the triangle: $C$ is the known angle, $50^\circ$, and $c$ is the side across from it, $QR$. Then $QR^2 = 9^2 + 14^2$ ${} - 2(9)(14)\cos 50^\circ$, and $QR$ is the square root of that expression. Its value is about $10.7$.',
          trap=r'Choice D is $QR^2$, not $QR$: the law gives the square of the side, so one more step is needed. Choice A is the Pythagorean theorem, which would fit only a right angle at $P$.'),
     dict(ess=True, type='mc', diff='Medium-hard', fig='p10',
          stem=r'In triangle $ABC$ shown above, $\overline{BD}$ is perpendicular to $\overline{AC}$. The measure of angle $A$ is $30^\circ$, $AB = 12$ and $DC = 8$. What is the length of $\overline{BC}$?',
          options=[r'$2\sqrt{7}$', '$6$', '$10$', r'$6\sqrt{3}$'], correct=2,
-         sol=r'<strong>Given:</strong> right triangle $ABD$ with a $30^\circ$ angle at $A$ and hypotenuse $AB = 12$, and right triangle $BDC$ with $DC = 8$.<br><br><strong>Step 1: find the shared side.</strong> $\overline{BD}$ is opposite the $30^\circ$ angle: $BD = 12\sin 30^\circ = 6$.<br><strong>Step 2: use the second triangle.</strong> $\overline{BC}$ is its hypotenuse: $BC = \sqrt{BD^2 + DC^2} = \sqrt{36 + 64} = 10$.',
+         sol=r'<strong>Given:</strong> right triangle $ABD$ with a $30^\circ$ angle at $A$ and hypotenuse $AB = 12$, and right triangle $BDC$ with $DC = 8$.<br><br><strong>Step 1: find the shared side.</strong> $\overline{BD}$ is opposite the $30^\circ$ angle: $BD = 12\sin 30^\circ = 6$.<br><strong>Step 2: use the second triangle.</strong> $\overline{BC}$ is its hypotenuse: $BC = \sqrt{BD^2 + DC^2}$ $= \sqrt{36 + 64} = 10$.',
          trap=r'Choice B is $BD$, which is one step short of the answer. Choice D is $AD$, the side adjacent to the $30^\circ$ angle. The two right triangles share only $\overline{BD}$, so find $BD$ first and carry it into the second triangle.'),
 ]
 
@@ -414,7 +414,7 @@ CHALLENGE = [
     dict(ess=False, type='mc', diff='Hard', fig='c5',
          stem=r'In triangle $ABC$ shown above, the measure of angle $A$ is $45^\circ$, the measure of angle $B$ is $60^\circ$, and $BC = 8$. What is the length of $\overline{AC}$?<br><br>' + LAW_SIN,
          options=[r'$\dfrac{8\sqrt{6}}{3}$', r'$4\sqrt{3}$', r'$4\sqrt{6}$', r'$8\sqrt{3}$'], correct=2,
-         sol=r'<strong>Given:</strong> $A = 45^\circ$, $B = 60^\circ$ and $a = BC = 8$, the side across from angle $A$. The side $\overline{AC}$ is across from angle $B$, so it is $b$.<br><br><strong>Step 1: write the law with the two pairs.</strong> $\dfrac{b}{\sin 60^\circ} = \dfrac{8}{\sin 45^\circ}$.<br><strong>Step 2: solve with exact values.</strong> $b = \dfrac{8\sin 60^\circ}{\sin 45^\circ} = 8 \cdot \dfrac{\sqrt{3}}{2} \cdot \dfrac{2}{\sqrt{2}} = \dfrac{8\sqrt{3}}{\sqrt{2}}$.<br><strong>Step 3: simplify.</strong> $\dfrac{8\sqrt{3}}{\sqrt{2}} = \dfrac{8\sqrt{6}}{2} = 4\sqrt{6}$.',
+         sol=r'<strong>Given:</strong> $A = 45^\circ$, $B = 60^\circ$ and $a = BC = 8$, the side across from angle $A$. The side $\overline{AC}$ is across from angle $B$, so it is $b$.<br><br><strong>Step 1: write the law with the two pairs.</strong> $\dfrac{b}{\sin 60^\circ} = \dfrac{8}{\sin 45^\circ}$.<br><strong>Step 2: solve with exact values.</strong> $b = \dfrac{8\sin 60^\circ}{\sin 45^\circ}$ $= 8 \cdot \dfrac{\sqrt{3}}{2} \cdot \dfrac{2}{\sqrt{2}} = \dfrac{8\sqrt{3}}{\sqrt{2}}$.<br><strong>Step 3: simplify.</strong> $\dfrac{8\sqrt{3}}{\sqrt{2}} = \dfrac{8\sqrt{6}}{2} = 4\sqrt{6}$.',
          trap=r'Choice A pairs each side with the other angle, which turns the fraction upside down. Choice B is $8\sin 60^\circ$, which leaves out the division by $\sin 45^\circ$. A size check helps: the larger angle is across from the longer side, so $AC$, across from $60^\circ$, is longer than $BC = 8$.'),
     dict(ess=True, type='mc', diff='Hard',
          stem=r'For an acute angle $x$, $\tan x = \dfrac{a}{b}$, where $a$ and $b$ are positive numbers. Which of the following expressions is equal to $\sin x$?',
@@ -735,9 +735,10 @@ def build(shell):
     swap('.fig .circ{fill:none;stroke:#21442B;stroke-width:2}',
          '.fig .circ{fill:none;stroke:#21442B;stroke-width:2}.fig .ax{stroke:#2D2D2D;stroke-width:1.4}.fig .ln2{stroke:#BC6C26;stroke-width:2;fill:none}')
 
-    # on a phone, tighter cells let the five-column tables of exact values and signs fit the screen
+    # on a phone, tighter cells let the five-column tables of exact values and signs fit the screen (tighter still under 380 px)
     swap('.tbl-wrap { overflow-x: auto; margin: 6px 0 14px; }',
-         '.tbl-wrap { overflow-x: auto; margin: 6px 0 14px; }\n@media (max-width: 480px) { .tbl-wrap table.cases th { padding: 8px 5px; letter-spacing: 0.2px; font-size: 10.5px; } .tbl-wrap table.cases td { padding: 9px 5px; font-size: 14px; } }')
+         '.tbl-wrap { overflow-x: auto; margin: 6px 0 14px; }\n@media (max-width: 480px) { .tbl-wrap table.cases th { padding: 8px 5px; letter-spacing: 0.2px; font-size: 10.5px; } .tbl-wrap table.cases td { padding: 9px 5px; font-size: 14px; } }'
+         '\n@media (max-width: 380px) { .tbl-wrap table.cases th { padding: 8px 3px; letter-spacing: 0; font-size: 10px; } .tbl-wrap table.cases td { padding: 9px 3px; font-size: 13px; } }')
 
     # keeps two stacked fractions on neighbouring lines from touching, in the page and in the tutor report
     # (a margin below a formula would lift it off the line of text)

@@ -8,5 +8,6 @@ Sheets in this folder:
 
 - `Number-Theory-1-Modular-Arithmetic.html`: congruence, the division algorithm, residue classes, and arithmetic modulo n.
 - `Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html`: the greatest common divisor by listing divisors, by prime factorization and by the Euclidean algorithm, with a comparison of how the methods scale as the numbers grow.
+- `Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html`: linear combinations, Bézout's identity (proved by induction and by well-ordering), the extended Euclidean algorithm, when ax + by = c has integer solutions and all of them, Euclid's lemma and unique factorization.
 
 Each sheet is generated from the source parts in `_build/number-theory/`. Fix content there and rebuild; do not hand-edit the HTML.

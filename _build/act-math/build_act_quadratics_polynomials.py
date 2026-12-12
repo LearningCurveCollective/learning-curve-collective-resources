@@ -233,7 +233,7 @@ RULES = (
            + ex('D', r'A rectangle has a perimeter of $40$ feet. If one side is $x$ feet long, the side next to it is $20 - x$ feet long, and the area is $x(20 - x)$ square feet. '
                      r'The area is $0$ when $x$ is $0$ or $20$, so it is greatest halfway between, at $x = 10$. The greatest area is $10 \cdot 10 = 100$ square feet.')
            + ex('E', r'A shop models its daily profit, in dollars, as $y = -2x^2 + 120x - 1{,}000$, where $x$ is the price of one item in dollars. '
-                     r'The profit is greatest at $x = -\dfrac{120}{2(-2)} = 30$, where $y = -2 \cdot 30^2 + 120 \cdot 30 - 1{,}000 = 800$. A price of $\$30$ gives the greatest profit, $\$800$.')
+                     r'The profit is greatest at $x = -\dfrac{120}{2(-2)} = 30$, where $y = -2 \cdot 30^2 + 120 \cdot 30$ ${} - 1{,}000 = 800$. A price of $\$30$ gives the greatest profit, $\$800$.')
            + ex('F', r'The quadratic $y = 3(x + 2)^2 - 7$ is in vertex form. The squared part is never negative, so the least value of $y$ is $-7$, and it happens at $x = -2$.')
            + note(r'A question about a maximum or a minimum has two numbers in it: where the vertex is, and how high or low it is. Reread the question to see which one it asks for.'))
     + rule(7, 'Rational expressions',
@@ -424,7 +424,7 @@ GAUNTLET = [
     dict(ess=True, type='mc', diff='Easy',
          stem=r'Which of the following is a factored form of $x^2 - 5x - 36$?',
          options=[r'$(x - 9)(x + 4)$', r'$(x - 6)(x + 6)$', r'$(x + 9)(x - 4)$', r'$(x - 12)(x + 3)$'], correct=0,
-         sol=r'<strong>Given:</strong> $x^2 - 5x - 36$.<br><br><strong>Find the two numbers:</strong> two numbers that multiply to $-36$ and add to $-5$ are $-9$ and $4$.<br><strong>Write the factors:</strong> $(x - 9)(x + 4)$.<br><strong>Check:</strong> $(x - 9)(x + 4) = x^2 + 4x - 9x - 36$, which is $x^2 - 5x - 36$.',
+         sol=r'<strong>Given:</strong> $x^2 - 5x - 36$.<br><br><strong>Find the two numbers:</strong> two numbers that multiply to $-36$ and add to $-5$ are $-9$ and $4$.<br><strong>Write the factors:</strong> $(x - 9)(x + 4)$.<br><strong>Check:</strong> $(x - 9)(x + 4)$ $= x^2 + 4x - 9x - 36$, which is $x^2 - 5x - 36$.',
          trap=r'The two numbers must multiply to $-36$ and add to $-5$. Choice C has the signs reversed, so its middle term is $5x$. Choice D uses $-12$ and $3$, which add to $-9$. Choice B is $x^2 - 36$, which has no middle term.'),
     dict(ess=True, type='mc', diff='Easy to medium',
          stem=r'What are the solutions of the equation $x^2 - 11x + 24 = 0$?',
@@ -449,7 +449,7 @@ GAUNTLET = [
     dict(ess=True, type='mc', diff='Medium',
          stem=r'Which of the following expressions is equivalent to $(x + 4)^2 - (x - 4)^2$?',
          options=['$0$', '$16x$', '$32$', r'$2x^2 + 32$'], correct=1,
-         sol=r'<strong>Given:</strong> $(x + 4)^2 - (x - 4)^2$.<br><br><strong>Square each binomial:</strong> $(x + 4)^2 = x^2 + 8x + 16$ and $(x - 4)^2 = x^2 - 8x + 16$.<br><strong>Subtract:</strong> $x^2 + 8x + 16 - x^2 + 8x - 16 = 16x$.',
+         sol=r'<strong>Given:</strong> $(x + 4)^2 - (x - 4)^2$.<br><br><strong>Square each binomial:</strong> $(x + 4)^2 = x^2 + 8x + 16$ and $(x - 4)^2 = x^2 - 8x + 16$.<br><strong>Subtract:</strong> $x^2 + 8x + 16$ ${} - x^2 + 8x - 16 = 16x$.',
          trap=r'Each square has a middle term, and the minus sign changes every sign of the second square. Choice C squares term by term, which gives $x^2 + 16 - (x^2 - 16) = 32$. Choice D adds the two squares in place of subtracting them. Choice A treats the two squares as equal.'),
     dict(ess=True, type='mc', diff='Medium-hard',
          stem=r'The length of a rectangle is $5$ inches more than its width, and the area of the rectangle is $84$ square inches. What is the perimeter of the rectangle, in inches?',

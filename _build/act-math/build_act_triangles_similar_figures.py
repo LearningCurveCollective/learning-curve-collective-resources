@@ -305,7 +305,7 @@ STEPS = [
          sol=r'<strong>Given:</strong> a rectangle that is $150$ feet by $80$ feet.<br><strong>Step 1: see the right triangle.</strong> The diagonal is the hypotenuse, and two sides of the lot are the legs.<br><strong>Step 2: use the theorem.</strong> $\sqrt{80^2 + 150^2}$ $= \sqrt{6{,}400 + 22{,}500}$ $= \sqrt{28{,}900} = 170$ feet.<br><strong>Step 3: compare.</strong> Two sides are $80 + 150 = 230$ feet, and $230 - 170 = 60$ feet.<br><strong>A shortcut:</strong> $80$ and $150$ are $10 \cdot 8$ and $10 \cdot 15$, so this is the $8\text{-}15\text{-}17$ triple times $10$.',
          trap=r'Stopping at $28{,}900$, or adding the sides without squaring them. The theorem relates the squares of the sides, so the last step is a square root.',
          micro=dict(q=r'A right triangle has legs of $20$ and $21$. The length of its hypotenuse is', accept=['29'],
-                    exp=r'$\sqrt{20^2 + 21^2} = \sqrt{400 + 441} = \sqrt{841} = 29$.')),
+                    exp=r'$\sqrt{20^2 + 21^2} = \sqrt{400 + 441}$ $= \sqrt{841} = 29$.')),
     dict(ess=True, name='Rule 4: Special right triangles',
          rule=r'$45^\circ\text{-}45^\circ\text{-}90^\circ\text{:}$ $x$, $x$, $x\sqrt{2}$ &nbsp;·&nbsp; $30^\circ\text{-}60^\circ\text{-}90^\circ\text{:}$ $x$, $x\sqrt{3}$, $2x$',
          say='Name the pattern, find x from the side you know, then write the other two sides.',

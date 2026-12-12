@@ -718,7 +718,7 @@ named('rule 7 ex E', P('both seniors'), P_(pairs_, lambda o: group[o[0]] == grou
 ok('rule 7 ex E: Rule 3 gives the same value', P_(draws(group), lambda o: o == ('senior', 'senior')) == F(5, 18))
 has('rule 7 ex E', t, '$4$ juniors and $5$ seniors', r'$\dfrac{9 \cdot 8}{2} = 36$', r'$\dfrac{5 \cdot 4}{2} = 10$', r'$\dfrac{5}{9} \cdot \dfrac{4}{8} = \dfrac{20}{72} = \dfrac{5}{18}$')
 t = rule_text(8); check_dist('rule 8', t, B.POINTS)
-named('rule 8 ex A', 'E', expected(B.POINTS['values'], B.POINTS['probs'])); has('rule 8 ex A', example(8, 'A'), '$E = 0(0.4) + 1(0.3) + 2(0.2) + 5(0.1)$', '= 1.2$ points')
+named('rule 8 ex A', 'E', expected(B.POINTS['values'], B.POINTS['probs'])); has('rule 8 ex A', example(8, 'A'), '$E = 0(0.4) + 1(0.3)$ ${} + 2(0.2) + 5(0.1)$', '= 1.2$ points')
 named('rule 8 ex B', 'E', expected(DIE, [F(1, 6)] * 6))
 t = example(8, 'C'); ok('rule 8 ex C: the expected prize is 0.75 and the expected net gain is -1.25', expected([150, 0], [F(1, 200), F(199, 200)]) == F(3, 4) and F(3, 4) - 2 == F(-5, 4))
 has('rule 8 ex C', t, '$200$ tickets', r'$\$150$ prize', r'costs $\$2$', '$0.75 - 2 = -1.25$')
