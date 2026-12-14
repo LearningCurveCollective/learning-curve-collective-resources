@@ -62,7 +62,7 @@ QUIZ = {
            r"Yes. A composite modulus such as 6 has fewer classes, because some of them merge",
            r"Yes. The division algorithm applies only when the modulus is a prime number",
            r"No. But a composite modulus such as 6 has more classes, one for each divisor"],
-  "exp": r"Theorem 5 uses only the division algorithm, so every modulus $n$ gives exactly $n$ classes: 6 classes modulo 6 and 7 classes modulo 7. No classes merge and none are added for a composite modulus. Primes matter later, for inverses (Sheet 4).",
+  "exp": r"Theorem 5 uses only the division algorithm, so every modulus $n$ gives exactly $n$ classes: 6 classes modulo 6 and 7 classes modulo 7. No classes merge and none are added for a composite modulus. Primes matter later, for inverses (Sheet 5).",
   "ref": "tab 3"},
  {"q": r"When you compute a power $a^k$ modulo $n$, which replacement is safe?",
   "opts": [r"Replace the base $a$ by any integer congruent to it modulo $n$",

@@ -16,6 +16,7 @@ Each sheet in `number-theory/` is one self-contained HTML file built from the so
 - `sheet-2-src/`: Number Theory 2: GCD and the Euclidean Algorithm. The same parts, plus two more:
   - `body_top.tpl.html` and `cheat_figures.py`: the twelve cheat-sheet figures are generated. Edit cheat-sheet text in the template and a figure in `cheat_figures.py`, then run `python3 -B _build/number-theory/sheet-2-src/cheat_figures.py`, which rewrites `body_top.html`.
 - `sheet-3-src/`: Number Theory 3: Bézout's Identity and the Extended Euclidean Algorithm. Three parts are generated: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every Euclid run, back-substitution chain and extended table, computed by `nt3.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints of reviewed numbers that `verify.py` reads.
+- `sheet-4-src/`: Number Theory 4: Primes and Unique Factorization. Built the same way as Sheet 3: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every prime-power form, list of primes or divisors, trial-division run and table, computed by `nt4.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
 
 ## Rebuild and check, from the repo root
 
@@ -28,13 +29,22 @@ Each sheet in `number-theory/` is one self-contained HTML file built from the so
     python3 -B _build/number-theory/sheet-3-src/assemble.py number-theory/Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html
     python3 -B _build/number-theory/sheet-3-src/verify.py
 
+    python3 -B _build/number-theory/sheet-4-src/assemble.py number-theory/Number-Theory-4-Primes-and-Unique-Factorization.html
+    python3 -B _build/number-theory/sheet-4-src/verify.py
+
 Give `assemble.py` the output path as shown. Without it, the sheet is written into the source folder, and the publish step would upload that second copy. Keep `-B` as well, so Python leaves no `__pycache__` folder to publish.
 
 `assemble.py` prints "lint ok" when the page has no em dash, balanced tags, every tab pane, well-formed flashcard rows and four options per quiz question. `verify.py` recomputes each drill answer, scans the numeric statements printed on the page, and checks the accepted proof orders; it prints "all checks passed" (446 checks for Sheet 1). Neither script needs a package beyond Python 3.
 
-Sheet 2's `verify.py` checks more (1,419 checks). Besides the above, it rebuilds from the numbers every printed division line and the line after it, every list of numbers, every cheat-sheet figure label, the quiz options, and the sentences that state a fact about specific numbers. It also counts the references to tabs, sheets, theorems and examples (`XREF`): after changing one, read it against its target and update the count.
+Sheet 2's `verify.py` checks more (1,421 checks). Besides the above, it rebuilds from the numbers every printed division line and the line after it, every list of numbers, every cheat-sheet figure label, the quiz options, and the sentences that state a fact about specific numbers. It also counts the references to tabs, sheets, theorems and examples (`XREF`): after changing one, read it against its target and update the count.
 
-Sheet 3's `verify.py` runs 1,470 checks. On top of the Sheet 2 pattern it checks chains with letters and numbers, congruences and divisibility statements, every printed pair, general solution and extended-table row against the equation in its own text unit, and the reviewed-number fingerprints in `reviewed_numbers.txt`. After a content change, reread the changed text and run `python3 -B verify.py --pin` from the source folder. `assemble.py` also cuts a long inline chain of equalities into side-by-side formulas so it can wrap on a phone.
+Sheet 3's `verify.py` runs 1,475 checks. On top of the Sheet 2 pattern it checks chains with letters and numbers, congruences and divisibility statements, every printed pair, general solution and extended-table row against the equation in its own text unit, and the reviewed-number fingerprints in `reviewed_numbers.txt`. After a content change, reread the changed text and run `python3 -B verify.py --pin` from the source folder. `assemble.py` also cuts a long inline chain of equalities into side-by-side formulas so it can wrap on a phone.
+
+Sheet 4's `verify.py` runs 1,943 checks. On top of the Sheet 3 pattern it classifies and checks every list of numbers (primes, divisors, evenly spaced runs), every sentence that calls a number prime or composite, and every quiz key (the option marked correct is right and each other option is wrong); it tests the nine theorems by brute force; and it rebuilds about 150 sentences from computed values. It also keeps a reference list: each "Theorem N", "Sheet N" and "tab N" on the page is listed with the title it has to point at, so a renumbered theorem, tab or series makes every stale reference fail, and a reference that is not on the list fails too. Five of its checks read the titles of Sheets 1 to 3 from the folders beside it.
+
+The series has ten sheets (a sheet on primes was added as Sheet 4 on 2026-12-12). The headers, roadmaps and forward references of Sheets 1 to 3 were moved to that numbering on 2026-12-14.
+
+The "Back to the library" links in the header and footer are part of the sources of all four sheets, so a rebuilt page matches the published one and `_build/add_library_links.py` finds nothing to add.
 
 ## What assemble.py does beyond joining the parts
 
@@ -43,4 +53,4 @@ Sheet 3's `verify.py` runs 1,470 checks. On top of the Sheet 2 pattern it checks
 
 ## Starting the next sheet
 
-Copy the newest source folder (now `sheet-3-src/`) to `sheet-N-src/`, replace the content parts, and update the title and output name at the top of `assemble.py` and the checks in `verify.py`. The newest folder has the fullest checker.
+Copy the newest source folder (now `sheet-4-src/`) to `sheet-N-src/`, replace the content parts, and update the title and output name at the top of `assemble.py` and the checks in `verify.py`. The newest folder has the fullest checker.

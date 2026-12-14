@@ -849,13 +849,16 @@ for name, s in allsrc:
     for mm in re.finditer(r'\b[Tt]abs? (\d+)', plain_):
         A(1 <= int(mm.group(1)) <= 5, '%s: reference to tab %s' % (name, mm.group(1)))
     for mm in re.finditer(r'\bSheets? (\d+)', plain_):
-        A(1 <= int(mm.group(1)) <= 9, '%s: reference to Sheet %s' % (name, mm.group(1)))
+        A(1 <= int(mm.group(1)) <= 10, '%s: reference to Sheet %s' % (name, mm.group(1)))
     for mm in re.finditer(r'(Sheet 2, )?Theorems? (\d+)', plain_):
         A(1 <= int(mm.group(2)) <= (6 if mm.group(1) else 7), '%s: reference to %sTheorem %s' % (name, mm.group(1) or '', mm.group(2)))
     for mm in re.finditer(r'\bfact (\d+)', plain_):
         A(1 <= int(mm.group(1)) <= 4, '%s: reference to fact %s' % (name, mm.group(1)))
     for mm in re.finditer(r'\bExamples? (\d+)', plain_):
         A(1 <= int(mm.group(1)) <= 10, '%s: reference to Example %s' % (name, mm.group(1)))
+A('SHEET 3 OF 10</div>' in body_top and [int(x) for x in re.findall(r'<span class="rm-chip[^"]*"><b>(\d+)</b>', body_top)] == list(range(1, 11))
+  and '<span class="rm-chip here"><b>3</b>B&eacute;zout' in body_top and '<b>4</b>Primes</span>' in body_top, 'the header says Sheet 3 of 10 and the roadmap has chips 1 to 10, with Sheet 3 marked')
+A('<strong>Sheet 4: Primes and Unique Factorization.</strong>' in practice and '<strong>Sheet 5: Modular Inverses and Prime Moduli.</strong>' in practice, 'the next two sheets are named in "What comes next"')
 thm = [(int(n_), title.strip()) for n_, title in re.findall(r'Theorem (\d): ([^<(]+)', tabs_a + tabs_b) ]
 A([n_ for n_, _ in thm if True][:0] == [] and sorted(set(n_ for n_, _ in thm)) == list(range(1, 8)), 'Theorems 1 to 7 each have a heading: %s' % thm)
 

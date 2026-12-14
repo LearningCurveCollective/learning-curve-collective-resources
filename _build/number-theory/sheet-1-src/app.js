@@ -185,8 +185,8 @@ function tbDraw(){
     document.getElementById('tb-table').innerHTML = html;
     var out = document.getElementById('tb-out');
     if (!mul) out.innerHTML = '<span class="big">Addition modulo ' + n + '</span><br>Each row is the row above it shifted one place to the left, so every class appears once in every row and once in every column.';
-    else if (zd) out.innerHTML = '<span class="big">Multiplication modulo ' + n + '</span><br>The red cells are products of two nonzero classes that come out to 0. For example ' + zd[0] + ' · ' + zd[1] + ' = ' + (zd[0] * zd[1]) + ' ≡ 0 (mod ' + n + '), although neither factor is 0. When that can happen, cancelling a common factor can fail.<br><span class="muted">Gold cells are products equal to 1. Sheet 4 explains which rows contain one.</span>';
-    else out.innerHTML = '<span class="big">Multiplication modulo ' + n + '</span><br>No product of two nonzero classes is 0 here, and every nonzero row contains a 1 (gold).<br><span class="muted">Compare with n = 6. Sheet 4 connects this difference to whether the modulus is prime.</span>';
+    else if (zd) out.innerHTML = '<span class="big">Multiplication modulo ' + n + '</span><br>The red cells are products of two nonzero classes that come out to 0. For example ' + zd[0] + ' · ' + zd[1] + ' = ' + (zd[0] * zd[1]) + ' ≡ 0 (mod ' + n + '), although neither factor is 0. When that can happen, cancelling a common factor can fail.<br><span class="muted">Gold cells are products equal to 1. Sheet 5 explains which rows contain one.</span>';
+    else out.innerHTML = '<span class="big">Multiplication modulo ' + n + '</span><br>No product of two nonzero classes is 0 here, and every nonzero row contains a 1 (gold).<br><span class="muted">Compare with n = 6. Sheet 5 connects this difference to whether the modulus is prime.</span>';
 }
 
 /* ───────── Remainder Drill ───────── */

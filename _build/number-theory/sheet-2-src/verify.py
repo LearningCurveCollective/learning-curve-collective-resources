@@ -814,7 +814,7 @@ STUDY = ['1 Divisors and the GCD', '2 GCD by Factoring', "3 Euclid's Algorithm",
 A(re.findall(r'data-group="study" onclick="switchTab\(\'t(\d)\', this\)">([^<]+)</button>', body_top) == [(t_[0], t_) for t_ in STUDY], 'study tab buttons are numbered 1 to 5 in order')
 heads = re.findall(r'<div class="section-number">(\d+)</div><h2>([^<]+)</h2>', tabs_a + tabs_b)
 A([h_[0] for h_ in heads] == list('12345') and all(h_[1].startswith(t_[2:]) for h_, t_ in zip(heads, STUDY)), 'section numbers 1 to 5 match the tab names')
-A([int(x) for x in re.findall(r'<span class="rm-chip[^"]*"><b>(\d+)</b>', body_top)] == list(range(1, 10)) and '<span class="rm-chip here"><b>2</b>GCD and Euclid' in body_top, 'roadmap chips 1 to 9, with Sheet 2 marked')
+A([int(x) for x in re.findall(r'<span class="rm-chip[^"]*"><b>(\d+)</b>', body_top)] == list(range(1, 11)) and '<span class="rm-chip here"><b>2</b>GCD and Euclid' in body_top and '<b>4</b>Primes</span>' in body_top, 'roadmap chips 1 to 10, with Sheet 2 marked')
 A(re.findall(r'<h3>Method (\d): ([^<]+)</h3>', tabs_a + tabs_b) == [('1', 'list the divisors'), ('2', 'the smaller exponent of each prime'), ('3', 'the Euclidean algorithm')], 'methods 1 to 3 in order')
 STRUCT = [
     (practice, 'Correct: 0 of 0</span>'), (practice, 'id="dr-score">Correct: 0 / %d</span>' % len(C.DRILL)),
@@ -835,7 +835,7 @@ STRUCT = [
     (tabs_b, '(Heninger, Durumeric, Wustrow and Halderman, "Mining Your Ps and Qs," USENIX Security Symposium, 2012.)'),
     (fc, 'How large are the RSA challenge numbers factored in public? ||| <strong>About 270 digits, as of late 2026.</strong> RSA-250 (250 digits) was factored in February 2020. RSA-260 (260 digits) and RSA-896 (270 digits) were factored in September 2026.'),
     (fc, 'Method 1: find a GCD by listing'),
-    (body_top, 'SHEET 2 OF 9</div>'), (body_top, 'log base 2 of $b$'), (body_top, '(at most 5 division lines per digit)'),
+    (body_top, 'SHEET 2 OF 10</div>'), (body_top, 'log base 2 of $b$'), (body_top, '(at most 5 division lines per digit)'),
     (practice, 'Quiz A &middot; Overview (%d questions)' % len(QA)), (practice, 'Quiz B &middot; Apply It (%d questions)' % len(QB)),
     (practice, 'Number Theory 2, GCD and the Euclidean Algorithm.'),
 ]
@@ -850,7 +850,7 @@ A(re.findall(r'<strong>(Order|Signs|Zero|When \$b\$ divides \$a\$)\.</strong>', 
 A('By Theorem 1, fact (3), $\\gcd(r_m, 0) = r_m$' in tabs_b and 'by Theorem 1, fact (4), $\\gcd(a, b) = b$' in tabs_b, 'the two uses of Theorem 1 name the right fact')
 # The counts below were recorded after each reference was read against its target. If one changes,
 # read the new reference, then update the count.
-XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1, 'sheet 8': 1, 'tab 1': 1, 'tab 2': 1, 'tab 3': 3, 'tab 4': 3},
+XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1, 'sheet 6': 1, 'sheet 9': 1, 'tab 1': 1, 'tab 2': 1, 'tab 3': 3, 'tab 4': 3},
  'content_data.py': {'fact 3': 1,
                      'fact 4': 1,
                      'sheet 1': 3,
@@ -864,11 +864,11 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1
                      'theorem 1': 2,
                      'theorem 3': 3,
                      'theorem 5': 1},
- 'fc_data.txt': {'sheet 1': 1, 'sheet 3': 1, 'sheet 8': 1, 'tab 4': 1, 'theorem 3': 1, 'theorem 4': 1, 'theorem 5': 1, 'theorem 6': 1},
- 'practice.html': {'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1, 'sheet 6': 1, 'sheet 7': 1, 'sheet 8': 1},
+ 'fc_data.txt': {'sheet 1': 1, 'sheet 3': 1, 'sheet 9': 1, 'tab 4': 1, 'theorem 3': 1, 'theorem 4': 1, 'theorem 5': 1, 'theorem 6': 1},
+ 'practice.html': {'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1, 'sheet 6': 1, 'sheet 7': 1, 'sheet 8': 1, 'sheet 9': 1},
  'tabs_a.html': {'sheet 1': 3,
                  'sheet 3': 1,
-                 'sheet 4': 1,
+                 'sheet 5': 1,
                  'step 1': 1,
                  'step 4': 1,
                  'tab 1': 1,
@@ -890,7 +890,7 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1
                  'fact 4': 1,
                  'sheet 1': 1,
                  'sheet 3': 1,
-                 'sheet 8': 1,
+                 'sheet 9': 1,
                  'step 1': 1,
                  'step 2': 1,
                  'tab 1': 2,
@@ -903,7 +903,7 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1
                  'theorem 5': 3,
                  'theorem 6': 3}}
 XREF_RE = re.compile(r'\b(tab|Tab|Sheets?|Theorems?|Examples?|fact|step|Step) \(?(\d+)\)?(?: (?:and|to) (\d+))?')
-LIMIT = {'tab': 5, 'sheet': 9, 'theorem': 6, 'example': 10, 'fact': 4, 'step': 4}
+LIMIT = {'tab': 5, 'sheet': 10, 'theorem': 6, 'example': 10, 'fact': 4, 'step': 4}
 for f_, want in XREF.items():
     t_ = re.sub(r'<[^>]*>', ' ', re.sub(r'<svg.*?</svg>', ' ', rd(f_), flags=re.S))
     got = {}

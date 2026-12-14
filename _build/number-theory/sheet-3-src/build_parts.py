@@ -148,7 +148,7 @@ F['lemma'] = (t(110, 17, 'a | bc  and  gcd(a, b) = 1', 10.5, G, bold=True) + t(1
     + rect(14, 90, 192, 50, RL, RS, 1.2, 6) + t(110, 106, '6 | 4%s9, but 6 %s 4 and 6 %s 9' % (DOT, NMID, NMID), 9.5, RD, bold=True)
     + t(110, 121, 'gcd(6, 4) = 2, so the lemma', 8.5, RD) + t(110, 133, 'does not apply', 8.5, RD))
 
-# 12. preview of Sheet 4: an inverse from a Bezout pair
+# 12. preview of Sheet 5: an inverse from a Bezout pair
 gi, yi, xi = bezout(60, 17)                 # 60(2) + 17(-7) = 1
 inv = xi % 60
 F['inverse'] = (t(110, 18, '%s = %d' % (comb(17, xi, 60, yi), gi), 11.5, G, bold=True)

@@ -196,7 +196,7 @@ window.OPEN_LEARNING_CATALOG = {
    "steps": [
     {
      "name": "Foundations",
-     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, then Bézout's identity and the extended Euclidean algorithm, with each main result proved step by step."
+     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, then primes and unique factorization, with each main result proved step by step."
     }
    ]
   },
@@ -1516,6 +1516,43 @@ window.OPEN_LEARNING_CATALOG = {
    "content": "theory+practice",
    "builds_on": [
     "number-theory--number-theory-2-gcd-and-the-euclidean-algorithm"
+   ]
+  },
+  {
+   "id": "number-theory--number-theory-4-primes-and-unique-factorization",
+   "path": "number-theory/Number-Theory-4-Primes-and-Unique-Factorization.html",
+   "title": "Number Theory 4: Primes and Unique Factorization",
+   "description": "Primes and composites, the square-root test and the sieve of Eratosthenes, Euclid's proof that there are infinitely many primes, Euclid's lemma, and the fundamental theorem of arithmetic proved in full (existence by strong induction, uniqueness by matching and cancelling), then what the exponents give you: the divisor test, the number of divisors, the GCD and LCM, and a proof that the square root of 2 is irrational, with five interactive widgets, ten worked examples, flashcards, a primes drill, a proof builder and two quizzes.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 4,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "prime numbers",
+    "primes",
+    "composite numbers",
+    "sieve of Eratosthenes",
+    "trial division",
+    "Euclid's theorem",
+    "infinitely many primes",
+    "Euclid's lemma",
+    "fundamental theorem of arithmetic",
+    "unique factorization",
+    "prime factorization",
+    "strong induction",
+    "number of divisors",
+    "GCD and LCM",
+    "square root of 2 is irrational",
+    "prime number theorem",
+    "number theory"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "number-theory--number-theory-3-bezouts-identity-and-the-extended-euclidean-algorithm"
    ]
   },
   {

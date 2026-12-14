@@ -1,0 +1,272 @@
+    <!-- ═══════════════ TAB 1: PRIMES ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Primes</h2></div>
+        <p>A prime is an integer greater than $1$ that cannot be split into two smaller factors. This tab sets out the definitions, proves that every integer greater than $1$ has a prime divisor, and turns that fact into a test for primes and a way to list them. Run the sieve first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>The sieve of Eratosthenes, one prime at a time</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="sv-n">Numbers up to</label><select id="sv-n" onchange="svReset()"><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option></select></span>
+                <button class="quiz-btn" id="sv-next" onclick="svNext()">Next prime</button>
+                <button class="quiz-btn" style="background:#E2E2E2;" onclick="svAll()">Finish the sieve</button>
+                <button class="quiz-btn" style="background:#E2E2E2;" onclick="svReset()">Start over</button>
+            </div>
+            <div class="sv-grid" id="sv-grid"></div>
+            <div class="sv-key"><span class="sv-k pr">prime</span><span class="sv-k c2">multiple of 2</span><span class="sv-k c3">of 3</span><span class="sv-k c5">of 5</span><span class="sv-k c7">of 7</span><span class="sv-k c11">of 11 or 13</span></div>
+            <div class="readout" id="sv-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each press of Next prime takes the smallest number that is not crossed out, marks it as a prime, and crosses out its multiples. A crossed-out number keeps the colour of the first prime that removed it. Select any number in the grid to see why it is prime or how it factors.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Prime, composite, and the number $1$</h3>
+            <div class="formula-card"><div class="fc-title">Definition: prime and composite</div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer greater than $1$. $a$, $b$: positive integers.</div>
+                <p style="margin:6px 0 0;">$n$ is <strong>prime</strong> if its only positive divisors are $1$ and $n$.</p>
+                <p style="margin:6px 0 0;">$n$ is <strong>composite</strong> if it is not prime. Then $n = ab$ for some integers $a$ and $b$ with $1 &lt; a &lt; n$ and $1 &lt; b &lt; n$.</p>
+                <p class="fc-vars">Why the second sentence follows: a composite $n$ has a positive divisor $a$ other than $1$ and $n$. Write $n = ab$. Since $1 &lt; a &lt; n$, the other factor $b = n / a$ also lies strictly between $1$ and $n$.</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Primes</div>$2, 3, 5, 7, 11, 13, 17, 19, 23, 29$ are the primes up to $30$. The only even prime is $2$: an even number greater than $2$ has $2$ as a divisor besides $1$ and itself.</div>
+                <div><div class="rl ex">Composites</div>$4 = 2 \cdot 2$, $6 = 2 \cdot 3$, $9 = 3 \cdot 3$, $51 = 3 \cdot 17$ and $91 = 7 \cdot 13$. A composite number does not have to look composite.</div>
+            </div>
+            <p style="margin-bottom:0;"><strong>The number $1$ is neither prime nor composite.</strong> The definition leaves it out on purpose. If $1$ counted as a prime, then $6 = 2 \cdot 3 = 1 \cdot 2 \cdot 3 = 1 \cdot 1 \cdot 2 \cdot 3$ would be different prime factorizations of $6$, and the main theorem of this sheet would need an exception in every sentence.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Every integer greater than $1$ has a prime divisor</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 1: a prime divisor exists <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer greater than $1$. $d$: the smallest divisor of $n$ that is greater than $1$.</div>
+                <p style="margin:8px 0 0;">Every integer $n &gt; 1$ has at least one prime divisor. In fact,</p>
+                <p class="thm-say">The smallest divisor of $n$ that is greater than $1$ is prime.</p>
+                <p class="fc-vars">Example: the divisors of $91$ are $1, 7, 13, 91$. The smallest one above $1$ is $7$, and $7$ is prime.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
+                <div class="givens"><span class="gk">Key</span> $c$: any positive divisor of $d$. $j$, $k$: the integers with $d = cj$ and $n = dk$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Among the divisors of $n$ that are greater than $1$, take the smallest and call it $d$. Anything that divides $d$ also divides $n$. So $d$ cannot have a divisor strictly between $1$ and $d$, and that is what "prime" means.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A smallest divisor exists.</strong> The number $n$ divides itself, and $n &gt; 1$. So the set of divisors of $n$ that are greater than $1$ is not empty. By the well-ordering principle (Sheet 1), it has a smallest element. Call it $d$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A divisor of $d$ is a divisor of $n$.</strong> Let $c$ be a positive divisor of $d$. Write $d = cj$ and $n = dk$ with integers $j$ and $k$. Then $n = c\,(jk)$, so $c \mid n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>So $d$ has no divisor between $1$ and $d$.</strong> Suppose $c$ divides $d$ and $c &gt; 1$. By step 2, $c$ is a divisor of $n$ that is greater than $1$. But $d$ is the smallest such divisor, so $c \ge d$. A divisor of $d$ is also at most $d$. So $c = d$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> The only positive divisors of $d$ are $1$ and $d$, and $d &gt; 1$. So $d$ is prime, and it divides $n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">A composite number</div>$n = 221$ has the divisors $1, 13, 17, 221$. The smallest one above $1$ is $13$, a prime.</div>
+                <div><div class="rl ex">A prime number</div>$n = 97$ has the divisors $1$ and $97$. The smallest one above $1$ is $97$ itself. A prime is its own prime divisor.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">Step 2 is a fact worth keeping: if $c \mid d$ and $d \mid n$, then $c \mid n$. "Divides" passes along a chain.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>A test for primes: stop at the square root</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 2: the square-root bound <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: a composite integer. $p$: the smallest divisor of $n$ that is greater than $1$, which is prime by Theorem 1. $m$: the other factor, $m = n / p$.</div>
+                <p style="margin:8px 0 0;">If $n$ is composite, then $n$ has a prime divisor $p$ with</p>
+                $$\boxed{p^2 \le n}$$
+                <p class="fc-vars"><strong>Turned around, this is a test.</strong> If $n &gt; 1$ and no prime $p$ with $p^2 \le n$ divides $n$, then $n$ is prime.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write $n = pm$, where $p$ is the smallest divisor above $1$. The other factor $m$ is also a divisor above $1$, so it is at least $p$. Then $n = pm$ is at least $p \cdot p$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Name the factors.</strong> Let $p$ be the smallest divisor of $n$ that is greater than $1$. By Theorem 1 it is prime. Write $n = pm$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The other factor is greater than $1$.</strong> Since $n$ is composite and $p$ is prime, $p \ne n$. A divisor of $n$ is at most $n$, so $p &lt; n$. Therefore $m = n / p &gt; 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Compare $m$ with $p$.</strong> The number $m$ is a divisor of $n$ that is greater than $1$, and $p$ is the smallest such divisor. So $m \ge p$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Multiply.</strong> $n = pm \ge p \cdot p = p^2$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p><strong>The test, step by step.</strong></p>
+            <ol>
+                <li>Find the largest whole number $s$ with $s^2 \le n$. Comparing squares avoids computing a square root.</li>
+                <li>List the primes up to $s$.</li>
+                <li>Divide $n$ by each of them. If one divides $n$, then $n$ is composite, and you have a factor.</li>
+                <li>If none divides $n$, then $n$ is prime, by Theorem 2.</li>
+            </ol>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 97$ and $n = 91$. Wanted: for each, prime or composite, with a reason.</div>
+                <p><strong>The bound.</strong> $9^2 = 81$ and $10^2 = 100$, so for both numbers $s = 9$. The primes up to $9$ are $2, 3, 5, 7$.</p>
+                <p><strong>Test $97$.</strong> $97 = 48(2) + 1$, $97 = 32(3) + 1$, $97 = 19(5) + 2$, $97 = 13(7) + 6$. No remainder is $0$, so none of the four primes divides $97$. By Theorem 2, $97$ is prime.</p>
+                <p style="margin-bottom:0;"><strong>Test $91$.</strong> $91 = 45(2) + 1$, $91 = 30(3) + 1$, $91 = 18(5) + 1$, $91 = 13(7) + 0$. The remainder $0$ shows that $7 \mid 91$. So $91 = 7 \cdot 13$ is composite.</p>
+            </div>
+            <p class="note-sm"><strong>Why primes are enough.</strong> If a composite candidate such as $6$ divided $n$, then $2$ and $3$ would divide $n$ too (step 2 of Theorem 1), and you would have found them first.</p>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Where the test stops being practical.</strong> For a number with hundreds of digits there are far too many primes below the square root. Sheet 2 (tab 4) counted that cost. Faster tests exist. They start from Fermat's little theorem, which is the subject of Sheet 7.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Listing primes: the sieve of Eratosthenes</h3>
+            <p>The test handles one number at a time. To list all the primes up to a limit $M$, it is quicker to remove the composites in bulk.</p>
+            <ol>
+                <li>Write the integers from $2$ to $M$.</li>
+                <li>The smallest number that is not crossed out and not yet marked is prime. Call it $p$ and mark it.</li>
+                <li>Cross out the multiples of $p$, starting at $p^2$: the numbers $p^2$, $p^2 + p$, $p^2 + 2p$, and so on.</li>
+                <li>Repeat steps 2 and 3 for as long as $p^2 \le M$.</li>
+                <li>Every number that is left is prime.</li>
+            </ol>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $M = 30$. Wanted: the primes up to $30$.</div>
+                <p><strong>$p = 2$.</strong> Cross out $4, 6, 8, \ldots, 30$, the even numbers from $2^2 = 4$ on.</p>
+                <p><strong>$p = 3$.</strong> Start at $3^2 = 9$. The multiples of $3$ still standing are $9, 15, 21, 27$. Cross them out.</p>
+                <p><strong>$p = 5$.</strong> Start at $5^2 = 25$. Only $25$ is still standing, because $30$ is already crossed out.</p>
+                <p><strong>Stop.</strong> The next prime is $7$, and $7^2 = 49$ is more than $30$.</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">The numbers left are $2, 3, 5, 7, 11, 13, 17, 19, 23, 29$: the $10$ primes up to $30$.</p></div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show why the sieve works</button>
+            <div class="example-body">
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Every composite number up to $M$ is crossed out.</strong> Let $c$ be a composite number with $c \le M$. By Theorem 2 it has a prime divisor $p$ with $p^2 \le c$, so $p^2 \le M$ and the sieve uses $p$. Since $c$ is a multiple of $p$ and $c \ge p^2$, step 3 crosses it out.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>No prime is crossed out.</strong> Step 3 only removes numbers $pk$ with $k \ge p \ge 2$. Such a number has the divisor $p$ with $1 &lt; p &lt; pk$, so it is composite.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Why it is safe to start at $p^2$.</strong> A multiple of $p$ that lies between $p$ and $p^2$ is $pk$ with $1 &lt; k &lt; p$. By Theorem 1, $k$ has a prime divisor, and that prime is smaller than $p$. So $pk$ was crossed out in an earlier round.</p></div></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">The method is named after Eratosthenes of Cyrene, a Greek scholar of the third century BC.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Counting $1$ as a prime.</strong> The primes start at $2$.</li>
+                <li><strong>Judging by appearance.</strong> $51 = 3 \cdot 17$, $57 = 3 \cdot 19$, $87 = 3 \cdot 29$, $91 = 7 \cdot 13$ and $119 = 7 \cdot 17$ are all composite. Run the test.</li>
+                <li><strong>Stopping too early.</strong> For $221$ the bound is $14$, because $14^2 = 196$ and $15^2 = 225$. Stopping at $11$ misses $221 = 13 \cdot 17$.</li>
+                <li><strong>Going on for too long.</strong> For $97$, dividing by $11$ or $13$ adds nothing: $11^2 = 121$ is already more than $97$.</li>
+                <li><strong>Testing composite candidates.</strong> If $2$ and $3$ do not divide $n$, then $4$, $6$, $8$ and $9$ do not either.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Is $223$ prime?</p>
+            <ol style="margin-bottom:6px;">
+                <li>The bound: $14^2 = 196$ and $15^2 = 225$, so only primes up to $14$ need testing.</li>
+                <li>Those primes are $2, 3, 5, 7, 11, 13$.</li>
+                <li>The divisions: $223 = 111(2) + 1$, $223 = 74(3) + 1$, $223 = 44(5) + 3$, $223 = 31(7) + 6$, $223 = 20(11) + 3$, $223 = 17(13) + 2$.</li>
+                <li>No remainder is $0$. By Theorem 2, $223$ is prime.</li>
+            </ol>
+            <p style="margin-bottom:0;">Show the bound and name the theorem. "I tried some numbers and none worked" does not say why you were allowed to stop.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: INFINITELY MANY PRIMES ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>Infinitely Many Primes</h2></div>
+        <p>The sieve keeps finding primes. Do they ever stop? Euclid proved that they do not, with an argument of four short steps. This tab gives the proof, the mistakes people most often make when they retell it, and a short look at how thinly the primes are spread. Try the construction first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Euclid's construction: every list of primes misses one</h3>
+            <div class="preset-row"><span class="pl">Your list</span><span id="eu-chips"></span></div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="euSet([2,3,5])">2, 3, 5</button>
+                <button class="chip-btn" onclick="euSet([2,3,5,7,11,13])">the first six primes</button>
+                <button class="chip-btn" onclick="euSet([3,5])">3, 5</button>
+                <button class="chip-btn" onclick="euSet([2,7])">2, 7</button>
+                <button class="chip-btn" onclick="euSet([2])">2 alone</button>
+            </div>
+            <div class="readout" id="eu-out"></div>
+            <div class="ctl-row" style="margin:10px 0 0;">
+                <button class="quiz-btn" id="eu-add" onclick="euAdd()">Add the smallest new prime to the list</button>
+            </div>
+            <p class="note-sm" style="margin:10px 0 0;">Select a prime to put it on the list or take it off. The page multiplies the list, adds $1$, and factors the result. Start from $2$ alone and keep adding the smallest new prime: the list grows in an order you might not expect. The page works with products up to $10^{12}$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Euclid's theorem</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 3: there are infinitely many primes <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p_1, \ldots, p_k$: any finite list of primes, with $k \ge 1$. $N = p_1 p_2 \cdots p_k + 1$. $q$: a prime divisor of $N$.</div>
+                <p style="margin:8px 0 0;">For every finite list of primes there is a prime that is not on the list. So</p>
+                <p class="thm-say">There are infinitely many primes.</p>
+                <p class="fc-vars">Example: for the list $2, 3, 5$ the number $N = 2 \cdot 3 \cdot 5 + 1 = 31$ is a prime that is not on the list.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Take any finite list of primes. Build a number $N$ that leaves remainder $1$ when it is divided by each prime on the list. By Theorem 1, $N$ has a prime divisor. That prime cannot be on the list.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Build $N$.</strong> Multiply the primes on the list and add $1$:</p><p>$$N = p_1 p_2 \cdots p_k + 1.$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>$N$ has a prime divisor.</strong> The product is at least $2$, so $N &gt; 1$. By Theorem 1, some prime $q$ divides $N$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>$q$ is not on the list.</strong> Suppose $q$ were one of $p_1, \ldots, p_k$. Then $q$ divides the product $p_1 p_2 \cdots p_k$. It also divides $N$. A difference of two multiples of $q$ is a multiple of $q$, so $q$ divides the difference:</p><p>$$N - p_1 p_2 \cdots p_k = 1.$$</p><p>But $q &gt; 1$, and the only positive divisor of $1$ is $1$. So $q$ is not on the list.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Every finite list of primes misses at least one prime. So no finite list contains all of the primes, which means there are infinitely many.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="idea-box" style="margin-top:14px;">
+                <p style="margin-bottom:8px;"><strong>Follow the proof with numbers</strong></p>
+                <ul style="margin-bottom:0;">
+                    <li><strong>The list $2, 3, 5$.</strong> $N = 31$. The remainders: $31 = 15(2) + 1$, $31 = 10(3) + 1$, $31 = 6(5) + 1$. The prime divisor of $31$ is $31$ itself, and it is new.</li>
+                    <li><strong>The list $3, 5$.</strong> $N = 3 \cdot 5 + 1 = 16 = 2^4$. The new prime is $2$. It is smaller than the primes on the list.</li>
+                    <li><strong>The list $2, 7$.</strong> $N = 2 \cdot 7 + 1 = 15 = 3 \cdot 5$. This time there are two new primes, $3$ and $5$.</li>
+                </ul>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Where this comes from.</strong> The argument is Proposition 20 in Book IX of Euclid's <em>Elements</em>, written around 300 BC. It is often retold as a proof by contradiction that starts "suppose there were only finitely many primes." That version is also correct. The direct version above says a little more: it works for any finite list, and it shows where to look for the missing prime.</p>
+        </div>
+
+        <div class="card">
+            <h3>Euclid's number $N$ is not always prime</h3>
+            <p>Take the list to be the first few primes, and compute $N$ each time.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>The list</th><th>$N$ = product $+\ 1$</th><th>$N$ in primes</th><th>A prime not on the list</th></tr>
+                <tr><td>$2$</td><td>$3$</td><td>$3$ is prime</td><td>$3$</td></tr>
+                <tr><td>$2, 3$</td><td>$7$</td><td>$7$ is prime</td><td>$7$</td></tr>
+                <tr><td>$2, 3, 5$</td><td>$31$</td><td>$31$ is prime</td><td>$31$</td></tr>
+                <tr><td>$2, 3, 5, 7$</td><td>$211$</td><td>$211$ is prime</td><td>$211$</td></tr>
+                <tr><td>$2, 3, 5, \ldots, 11$</td><td>$2311$</td><td>$2311$ is prime</td><td>$2311$</td></tr>
+                <tr><td>$2, 3, 5, \ldots, 13$</td><td>$30{,}031$</td><td>$30{,}031 = 59 \cdot 509$</td><td>$59$</td></tr>
+                <tr><td>$2, 3, 5, \ldots, 17$</td><td>$510{,}511$</td><td>$510{,}511 = 19 \cdot 97 \cdot 277$</td><td>$19$</td></tr>
+                <tr><td>$2, 3, 5, \ldots, 19$</td><td>$9{,}699{,}691$</td><td>$9{,}699{,}691 = 347 \cdot 27{,}953$</td><td>$347$</td></tr>
+            </table></div>
+            <p>The first five values of $N$ are prime. The sixth is not: $30{,}031 = 59 \cdot 509$. The proof never claimed that $N$ is prime. It claims that $N$ has a prime divisor outside the list, and that is true in every row of the table.</p>
+            <p class="note-sm" style="margin-bottom:0;">When the list is all the primes up to some point, as in this table, every new prime is larger than the whole list. For other lists the new prime can be smaller, as with the list $3, 5$ above.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Saying that $N$ is prime.</strong> It may be composite: $30{,}031 = 59 \cdot 509$. What the proof gives is a prime divisor of $N$.</li>
+                <li><strong>Saying that the new prime is the next prime.</strong> For the list $2, 3, 5$ the new prime is $31$, and $7$, $11$ and many others were skipped.</li>
+                <li><strong>Thinking the list has to be the first $k$ primes.</strong> Any finite list of primes works, in any order.</li>
+                <li><strong>Leaving out the reason $q$ is new.</strong> The key line is that a prime dividing both $N$ and $N - 1$ would divide $1$.</li>
+                <li><strong>Treating the construction as a formula for primes.</strong> It shows a new prime exists. Finding it means factoring $N$, and for a large $N$ that is slow.</li>
+            </ul>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>How many primes are there up to $x$?</h3>
+            <p>Infinitely many primes does not mean they are evenly spread. Write $\pi(x)$ for the number of primes that are at most $x$. The sieve gives $\pi(30) = 10$ and $\pi(100) = 25$.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$x$</th><th>$\pi(x)$, the primes up to $x$</th><th>$x \div \pi(x)$: one number in &hellip; is prime</th><th>$\ln x$</th></tr>
+                <tr><td>$10$</td><td>$4$</td><td>$2.5$</td><td>$2.3$</td></tr>
+                <tr><td>$100$</td><td>$25$</td><td>$4.0$</td><td>$4.6$</td></tr>
+                <tr><td>$1000$</td><td>$168$</td><td>$6.0$</td><td>$6.9$</td></tr>
+                <tr><td>$10{,}000$</td><td>$1229$</td><td>$8.1$</td><td>$9.2$</td></tr>
+                <tr><td>$100{,}000$</td><td>$9592$</td><td>$10.4$</td><td>$11.5$</td></tr>
+                <tr><td>$1{,}000{,}000$</td><td>$78{,}498$</td><td>$12.7$</td><td>$13.8$</td></tr>
+            </table></div>
+            <p>The third column grows: primes become rarer. But it grows slowly, and it stays close to the last column, the natural logarithm of $x$.</p>
+            <div class="formula-card"><div class="fc-title">The prime number theorem <span class="status-pill later">stated, not proved here</span></div>
+                <div class="givens"><span class="gk">Key</span> $x$: a large positive number. $\pi(x)$: the number of primes that are at most $x$. $\ln x$: the natural logarithm of $x$.</div>
+                $$\pi(x) \ \text{ is approximately } \ \frac{x}{\ln x}$$
+                <p class="fc-vars">Precisely: the ratio of $\pi(x)$ to $\frac{x}{\ln x}$ gets as close to $1$ as you like when $x$ is large enough. Jacques Hadamard and Charles Jean de la Vall&eacute;e Poussin proved it in 1896, independently. The proof uses tools far beyond this series.</p>
+            </div>
+            <p><strong>In plain terms:</strong> near a large number $x$, roughly one number in $\ln x$ is prime.</p>
+            <div class="step-example"><span class="step-label">Why cryptography cares</span>
+                <p style="margin-top:8px;">RSA (Sheet 9) needs two large primes. A common key size uses primes of $1024$ bits, which are numbers near $2^{1024}$ with $309$ digits. Now $\ln\left(2^{1024}\right) = 1024 \ln 2$, which is about $710$.</p>
+                <p style="margin-bottom:0;">So about one number in $710$ of that size is prime, and about one odd number in $355$. A computer can pick odd numbers of that size at random and test each one. On average it takes a few hundred tries. Primes of any size exist by Theorem 3, and they are common enough to find by the prime number theorem.</p>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Long gaps, close pairs and record primes <span class="beyond-badge">extra depth</span></h3>
+            <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $n!$: the product $1 \cdot 2 \cdot 3 \cdots n$. $k$: an integer from $2$ to $n$.</div>
+            <p><strong>Gaps as long as you like.</strong> The $n - 1$ consecutive numbers $n! + 2,\ n! + 3,\ \ldots,\ n! + n$ are all composite. Reason: for each $k$ from $2$ to $n$, the number $k$ divides $n!$ and divides $k$, so it divides $n! + k$, and $1 &lt; k &lt; n! + k$.</p>
+            <div class="rule-ex">
+                <div><div class="rl">With $n = 5$</div>$5! = 120$. The numbers $122 = 2 \cdot 61$, $123 = 3 \cdot 41$, $124 = 4 \cdot 31$ and $125 = 5 \cdot 25$ are four composites in a row.</div>
+                <div><div class="rl ex">Not the first such run</div>The formula proves that long runs exist. Shorter numbers often do the job sooner: $24, 25, 26, 27, 28$ are already five composites in a row.</div>
+            </div>
+            <p><strong>Close pairs.</strong> Twin primes are pairs of primes that differ by $2$, such as $3$ and $5$, $11$ and $13$, $17$ and $19$, $29$ and $31$. Whether there are infinitely many twin primes is not known (as of late 2026).</p>
+            <p style="margin-bottom:0;"><strong>Record primes.</strong> As of late 2026, the largest known prime is $2^{136{,}279{,}841} - 1$, a number with more than $41$ million digits, found in October 2024. Theorem 3 says it is not the largest prime, because there is no largest prime.</p>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Use Euclid's construction to show that $2, 3, 5, 7$ are not all of the primes.</p>
+            <ol style="margin-bottom:6px;">
+                <li>Build the number: $N = 2 \cdot 3 \cdot 5 \cdot 7 + 1 = 211$.</li>
+                <li>$N &gt; 1$, so by Theorem 1 some prime $q$ divides $211$.</li>
+                <li>If $q$ were $2$, $3$, $5$ or $7$, then $q$ would divide $210$ and $211$, so it would divide $211 - 210 = 1$. That is impossible.</li>
+                <li>So $q$ is a prime other than $2, 3, 5, 7$.</li>
+            </ol>
+            <p style="margin-bottom:0;">The answer does not need to know what $q$ is. Here $q = 211$, because $211$ happens to be prime, but the argument is the same when $N$ is composite.</p>
+        </div>
+    </div>
+

@@ -1,0 +1,230 @@
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="header-logo"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" aria-label="Learning Curve Collective home" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;"><img src="{{LOGO}}" alt="Learning Curve Collective logo"></a></div>
+        <div class="header-text">
+            <h1>Primes and Unique Factorization</h1>
+            <div class="subtitle">NUMBER THEORY AND CRYPTOGRAPHY &bull; SHEET 4 OF 10</div><a href="../index.html" class="lib-back" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--gold, #DDA25E);text-decoration:none;">&larr; Back to the library</a>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: white; text-decoration: none;">Learning Curve Collective</a>
+        <div class="subtitle" style="margin-top: 4px;">Primes &bull; Euclid's lemma &bull; Unique factorization</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="tab-buttons">
+        <div class="tab-row"><span class="tab-row-label">Reference</span>
+            <button class="tab-button active" data-group="core" onclick="switchTab('cheat', this)">&#9733; Cheat Sheet</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Study guide</span>
+            <button class="tab-button" data-group="study" onclick="switchTab('t1', this)">1 Primes</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t2', this)">2 Infinitely Many Primes</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t3', this)">3 Euclid's Lemma</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t4', this)">4 Unique Factorization</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t5', this)">5 Worked Examples</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Practice</span>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('flash', this)">&#9998; Flashcards</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('drill', this)">&#9881; Primes Drill</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('proof', this)">&#9776; Proof Builder</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quiza', this)">Quiz A &middot; Overview</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quizb', this)">Quiz B &middot; Apply It</button>
+            <button class="tab-button" data-group="check" onclick="switchTab('check', this)">&#10003; Mastery Checklist</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+    <div id="tab-cheat" class="tab-content active">
+        <div class="section-header"><div class="section-number">&#9733;</div><h2>One-Page Cheat Sheet</h2></div>
+        <p class="cs-intro">Sheets 2 and 3 used primes as a tool. This sheet studies them directly. It shows that every integer greater than $1$ has a prime divisor, gives a test for whether a number is prime, and proves <strong>Euclid's theorem</strong>: the primes never run out. It then returns to <strong>Euclid's lemma</strong> from Sheet 3 and uses it to prove the <strong>fundamental theorem of arithmetic</strong> in full: every integer greater than $1$ is a product of primes, in only one way. The last part shows what unique factorization gives you: a test for divisibility, a count of divisors, and a proof that $\sqrt{2}$ is not a fraction. <span class="beyond-badge">extra depth</span> marks material you can skip on a first pass.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Symbol key: read this first</h3>
+            <div class="tbl-wrap"><table class="cmp key">
+                <tr><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
+                <tr><td>$n$</td><td></td><td>An integer greater than $1$, unless a statement says otherwise.</td></tr>
+                <tr><td>$p,\ q$</td><td>primes</td><td>A prime is an integer greater than $1$ whose only positive divisors are $1$ and itself. In this sheet $q$ is a prime, not a quotient.</td></tr>
+                <tr><td>composite</td><td></td><td>An integer greater than $1$ that is not prime. The number $1$ is neither prime nor composite.</td></tr>
+                <tr><td>$d \mid n$</td><td>$d$ divides $n$</td><td>$n = kd$ for some integer $k$, where $d$ is a positive integer (Sheet 1). The opposite is written $d \nmid n$.</td></tr>
+                <tr><td>$p_1, \ldots, p_k$</td><td>a list of primes</td><td>$k$ primes with labels $1$ to $k$. They do not have to be the first $k$ primes.</td></tr>
+                <tr><td>$N$</td><td>Euclid's number</td><td>$N = p_1 p_2 \cdots p_k + 1$: multiply the primes on a list and add $1$.</td></tr>
+                <tr><td>$\pi(x)$</td><td>pi of $x$</td><td>The number of primes that are at most $x$. Here $\pi$ is the name of a function, not the number $3.14\ldots$ Example: $\pi(10) = 4$.</td></tr>
+                <tr><td>$\ln x$</td><td>the natural logarithm of $x$</td><td>The power of $e = 2.718\ldots$ that gives $x$. It grows very slowly: $\ln 1000$ is about $6.9$.</td></tr>
+                <tr><td>$p_1^{e_1} \cdots p_k^{e_k}$</td><td>prime-power form</td><td>A prime factorization with equal primes collected, written with $p_1 &lt; p_2 &lt; \cdots &lt; p_k$. Example: $360 = 2^3 \cdot 3^2 \cdot 5$.</td></tr>
+                <tr><td>$v_p(n)$</td><td>the exponent of $p$ in $n$</td><td>How many times the prime $p$ appears in the prime factorization of $n$. It is $0$ when $p \nmid n$. Example: $v_2(360) = 3$.</td></tr>
+                <tr><td>$\tau(n)$</td><td>tau of $n$</td><td>The number of positive divisors of $n$. Example: $\tau(6) = 4$, because the divisors of $6$ are $1, 2, 3, 6$.</td></tr>
+                <tr><td>$\gcd,\ \operatorname{lcm}$</td><td></td><td>The greatest common divisor and the least common multiple (Sheet 2).</td></tr>
+                <tr><td>$P(n)$</td><td>the statement for the number $n$</td><td>A statement with a whole number $n$ in it. An induction proof shows that $P(n)$ is true for every $n$ from some starting value on.</td></tr>
+                <tr><td>$n!$</td><td>$n$ factorial</td><td>The product $1 \cdot 2 \cdot 3 \cdots n$. Example: $5! = 120$.</td></tr>
+                <tr><td>$a \equiv b \pmod n$</td><td>$a$ is congruent to $b$ modulo $n$</td><td>$n \mid (a - b)$ (Sheet 1). Used in the preview of Sheet 5 and in Example 10.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="card">
+            <h3>Where this sheet sits in the series</h3>
+            <div class="roadmap">
+                <span class="rm-chip"><b>1</b>Modular Arithmetic</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>2</b>GCD and Euclid</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>3</b>B&eacute;zout</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip here"><b>4</b>Primes</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>5</b>Inverses, Prime Moduli</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>6</b>Euler's Totient</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>7</b>Fermat and Euler</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>8</b>Chinese Remainder Theorem</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>9</b>RSA</span>
+                <span class="rm-chip side"><b>10</b>Side branch: Probability in Cryptography</span>
+            </div>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> the definition of "divides," the fact that a number dividing $x$ and $y$ divides $x - y$, and the well-ordering principle. <strong>Used from Sheet 2:</strong> the words prime and composite, factoring by trial division, and the GCD. <strong>Used from Sheet 3:</strong> B&eacute;zout's identity. Sheet 3 also proved Euclid's lemma and, as extra depth, gave a compact proof of unique factorization. This sheet proves both again, more slowly, and builds on them.</p>
+            <div class="rm-cols">
+                <div>
+                    <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
+                    <ul>
+                        <li>Every integer greater than $1$ has a prime divisor, and a composite $n$ has one with $p^2 \le n$. (tab 1)</li>
+                        <li>Euclid's theorem: there are infinitely many primes. (tab 2)</li>
+                        <li>Euclid's lemma for primes, for two factors and for any number of factors. (tab 3)</li>
+                        <li>The fundamental theorem of arithmetic: a prime factorization exists, and it is unique. (tab 4)</li>
+                        <li>The divisor test by exponents, the formula for the number of divisors, and that $\sqrt{2}$ is irrational. (tab 4)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Used or coming up <span class="status-pill later">not proved yet</span></h4>
+                    <ul>
+                        <li>Tab 2 states the prime number theorem without proof, and mentions a question about twin primes that is still open.</li>
+                        <li>Sheet 5: modulo a prime, a product is $0$ only when one of its factors is $0$. Tab 3 previews it.</li>
+                        <li>Sheets 6 to 8: Euler's totient, the theorems of Fermat and Euler, and the Chinese remainder theorem.</li>
+                        <li>Sheet 9: RSA, which is built from two large primes. Tab 4 says which facts from this sheet it rests on.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part A</span><h3>Primes</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:prime]]</svg></div>
+            <div class="cs-body">
+                <h4>Prime, composite, and the number $1$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>An integer $n &gt; 1$ is prime if its only positive divisors are $1$ and $n$. It is composite if $n = ab$ with $1 &lt; a &lt; n$ and $1 &lt; b &lt; n$. The number $1$ is neither.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A prime cannot be split into two smaller factors. A composite can.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:pdiv]]</svg></div>
+            <div class="cs-body">
+                <h4>Every integer greater than $1$ has a prime divisor</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>The smallest divisor of $n$ that is greater than $1$ is prime. Example: the divisors of $91$ are $1, 7, 13, 91$, and $7$ is prime.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Take the smallest factor above $1$. Anything that divided it would be a smaller factor of $n$, and there is none.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:sqrt]]</svg></div>
+            <div class="cs-body">
+                <h4>The square-root test</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>A composite $n$ has a prime divisor $p$ with $p^2 \le n$. So if no prime $p$ with $p^2 \le n$ divides $n$, then $n$ is prime. For $97$, test $2, 3, 5, 7$ and stop, because $11^2 = 121$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>To test a number, divide by the primes up to its square root. If none divides it, it is prime.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:sieve]]</svg></div>
+            <div class="cs-body">
+                <h4>The sieve of Eratosthenes</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>To list the primes up to $M$: for each prime $p$ with $p^2 \le M$, cross out the multiples of $p$ from $p^2$ on. The numbers left are the primes. Up to $100$ the primes $2, 3, 5, 7$ do all the crossing out, and $25$ primes are left.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Remove the composites in bulk. The primes are what remains.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part B</span><h3>How many primes there are</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:euclid]]</svg></div>
+            <div class="cs-body">
+                <h4>Euclid's theorem: infinitely many primes</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Take any finite list of primes $p_1, \ldots, p_k$ and let $N = p_1 p_2 \cdots p_k + 1$. Then $N$ has a prime divisor, and that prime is not on the list. Example: $2 \cdot 3 \cdot 5 + 1 = 31$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Every list of primes can be made longer, so no list holds them all.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:notprime]]</svg></div>
+            <div class="cs-body">
+                <h4>Euclid's number is not always prime</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 = 30{,}031 = 59 \cdot 509$. The proof says that $N$ has a prime divisor outside the list. It does not say that $N$ is prime.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The new prime may be a factor of $N$ and not $N$ itself.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:thin]]</svg></div>
+            <div class="cs-body">
+                <h4>Primes thin out, slowly</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$\pi(100) = 25$, $\pi(1000) = 168$ and $\pi(1{,}000{,}000) = 78{,}498$. The prime number theorem, stated here without proof, says that $\pi(x)$ is approximately $\dfrac{x}{\ln x}$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Near a large number $x$, roughly one number in $\ln x$ is prime. Large primes are rare but not hard to find, which RSA needs in Sheet 9.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part C</span><h3>Unique factorization</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:lemma]]</svg></div>
+            <div class="cs-body">
+                <h4>Euclid's lemma</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If a prime $p$ divides $ab$, then $p \mid a$ or $p \mid b$. The same holds for a product of any number of factors. It fails for composites: $6 \mid 4 \cdot 9$, but $6 \nmid 4$ and $6 \nmid 9$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A prime cannot be shared out between two factors. It has to sit inside one of them.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:fta]]</svg></div>
+            <div class="cs-body">
+                <h4>The fundamental theorem of arithmetic</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Every integer $n &gt; 1$ is a product of primes, and apart from the order of the factors there is only one way to write it. Example: $360 = 2 \cdot 2 \cdot 2 \cdot 3 \cdot 3 \cdot 5$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Primes are the building blocks, and each number has one parts list. However you split $360$, you end with three $2$s, two $3$s and one $5$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:divtest]]</svg></div>
+            <div class="cs-body">
+                <h4>Prime-power form and the divisor test</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Write $n = p_1^{e_1} \cdots p_k^{e_k}$. Then $d \mid n$ exactly when $v_p(d) \le v_p(n)$ for every prime $p$. Since $360 = 2^3 \cdot 3^2 \cdot 5$: $45 = 3^2 \cdot 5$ divides $360$, and $48 = 2^4 \cdot 3$ does not.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Compare the parts lists. A divisor cannot use more copies of a prime than the number has.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:tau]]</svg></div>
+            <div class="cs-body">
+                <h4>Counting divisors</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $n = p_1^{e_1} \cdots p_k^{e_k}$, then $\tau(n) = (e_1 + 1)(e_2 + 1) \cdots (e_k + 1)$. For $360$: $(3 + 1)(2 + 1)(1 + 1) = 24$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>To build a divisor, choose how many copies of each prime to use, from none up to all of them. Multiply the numbers of choices.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:sqrt2]]</svg></div>
+            <div class="cs-body">
+                <h4>$\sqrt{2}$ is not a fraction</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $a^2 = 2b^2$ for positive integers $a$ and $b$, then $v_2(a^2) = 2\,v_2(a)$ is even, while $v_2(2b^2) = 1 + 2\,v_2(b)$ is odd. One number cannot have both.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Unique factorization fixes how many $2$s a number contains. The two sides of $a^2 = 2b^2$ would disagree about that count.</p>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Facts to keep straight</strong></p>
+            <ul style="margin-bottom:0;">
+                <li>$1$ is not prime, and $2$ is the only even prime.</li>
+                <li>To test $n$, divide by the primes $p$ with $p^2 \le n$. Composite candidates such as $4$, $6$ and $9$ are not needed.</li>
+                <li>Euclid's number $N$ can be composite: $30{,}031 = 59 \cdot 509$.</li>
+                <li>Euclid's lemma is a statement about primes. For a composite it can fail: $6 \mid 4 \cdot 9$.</li>
+                <li>A prime that is missing from a factorization has exponent $0$, and $1$ is the divisor with every exponent $0$.</li>
+                <li>Exponents add when numbers are multiplied: $v_p(ab) = v_p(a) + v_p(b)$.</li>
+                <li>The GCD takes the smaller exponent of each prime, and the LCM takes the larger (Sheet 2).</li>
+            </ul>
+        </div>
+    </div>
+
