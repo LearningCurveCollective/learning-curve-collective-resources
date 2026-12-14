@@ -579,7 +579,7 @@ def tab_exit():
              + p('Your answers are saved in this browser, but they are not sent to your tutor automatically. To share them, download the results file and text or email it, or copy a short summary into a message.', 'font-size:14px; color:var(--text-medium); margin-bottom:10px;')
              + '<button class="btn btn-gold" onclick="if (typeof rkgOpen === &quot;function&quot;) rkgOpen();">&#8681; Download results for your tutor</button>', style='border-left-color: var(--green-light);'),
         card('<h3 style="%s">Where to go next</h3>' % h3
-             + p('<strong>Commas 3</strong>, the last sheet in this series, covers lists, describing words, and the commas that do not belong. ' + ext(C3, 'Open SAT Grammar 5: Commas 3'), 'font-size:14px;')
+             + p('<strong>Commas 3</strong>, the last sheet in this series, covers lists, describing words, and the commas that do not belong. Its last tab, <strong>The Whole Series</strong>, reviews every comma job from all three sheets in one table. ' + ext(C3, 'Open SAT Grammar 5: Commas 3'), 'font-size:14px;')
              + p('To review the lift-out test, go back to ' + ext(C1, 'SAT Grammar 3: Commas 1') + ' For the stops between two sentences, review ' + ext(G2, 'SAT Grammar 2: Sentence Boundaries'), 'font-size:14px;')
              + p('<strong>Bluebook</strong> uses the same interface you will see on test day and offers official full-length practice tests. This sheet builds the strategies; Bluebook is where you meet the real questions. ' + ext('https://satsuite.collegeboard.org/digital/digital-practice-preparation', 'Open Bluebook practice'), 'font-size:14px; margin-bottom:0;'), style='border-left-color:#8B5E3C;'),
     ])

@@ -105,7 +105,7 @@ def tab_gameplan():
              + steps3([('Find the commas', 'Read the whole sentence. Notice where the choices put commas and where they leave them out.'),
                        ('Name the job', 'For each comma, name the job it does: extra information, two sentences, an opener, a list, or two describing words.'),
                        ('No job, no comma', 'If you cannot name a job for a comma, cross out the choices that include it.')])
-             + p('The tabs come in pairs of look-alikes. <strong>Lists and Pairs</strong>: three items take commas, two do not. <strong>Describing Words</strong>: words that swap take a comma, and words that stack (each one builds on the next, as in <em>three red bricks</em>) do not. <strong>Openers and Long Subjects</strong>: an opener takes a comma, a subject does not. <strong>Where Commas Do Not Go</strong> covers the remaining places, and <strong>The Whole Series</strong> puts all three comma sheets on one page.', 'margin:12px 0 0;font-size:14px;color:var(--text-medium);')
+             + p('The tabs come in pairs of look-alikes. <strong>Lists and Pairs</strong>: three items take commas, two do not. <strong>Describing Words</strong>: words that swap take a comma, and words that stack (each one builds on the next, as in <em>three red bricks</em>) do not. <strong>Openers and Long Subjects</strong>: an opener takes a comma, a subject does not. <strong>Where Commas Do Not Go</strong> covers the remaining places, and <strong>The Whole Series</strong> puts all three comma sheets in one table.', 'margin:12px 0 0;font-size:14px;color:var(--text-medium);')
              + p('As you practice, start by identifying the question type. Then name the job of each comma in the choices, and check that your answer fits the whole sentence.', 'margin:10px 0 0;font-size:14px;color:var(--text-medium);'), green=True),
         sec(4, 'The Rules on One Card'),
         card(rules_card()),
@@ -328,6 +328,27 @@ def tab_nojob():
 
 
 # ====================================================================== THE WHOLE SERIES
+def series_table():
+    th = 'text-align:left;'
+    td = 'text-align:left;vertical-align:top;'
+    rows = [
+        ('Marks extra information', 'The bakery<b>,</b> which opened in 1962<b>,</b> sells rye.', 'Lift the piece out. A complete sentence is left.', 'A comma at each end. At the start or end of the sentence, one comma.', ext(C1, 'Commas 1')),
+        ('Marks a name or a <em>who</em> part as extra', 'Her brother<b>,</b> Leo<b>,</b> bakes the rolls.', 'Ask which one. If you can still tell who or what, it is extra.', 'Extra: a comma at each end. Needed to tell which one: no commas.', ext(C2, 'Commas 2')),
+        ('Joins two sentences', 'The rye sells out by noon<b>,</b> but the bagels last all day.', 'Swap the comma and the FANBOYS word for a period. Two sentences are left.', 'A comma before the FANBOYS word.', ext(G2, 'Grammar 2')),
+        ('Sets off a transition between two sentences', 'The rye sold out<b>;</b> however<b>,</b> the bagels lasted.', 'A complete sentence stands on each side of <em>however</em>.', 'A semicolon or period before it, a comma after it.', ext(C2, 'Commas 2')),
+        ('Closes an opener', 'By noon<b>,</b> the rye is gone.', 'Lift out everything before the comma. A complete sentence is left.', 'One comma after the opener.', ext(G2, 'Grammar 2') + ', ' + tablink('openers', 'this sheet')),
+        ('Separates list items', 'The bakery sells rye<b>,</b> bagels<b>,</b> and seeded rolls.', 'Count the items. There are three or more.', 'A comma after each item before the last.', tablink('lists', 'This sheet')),
+        ('Separates two describing words', 'It is a small<b>,</b> crowded shop.', 'Swap the two words, or put <em>and</em> between them.', 'A comma between them. None before the noun.', tablink('describe', 'This sheet')),
+        ('No job', 'The bakery on Kepler Street sells rye.', 'You cannot name one of the jobs above.', 'No comma. Take it out.', tablink('nojob', 'This sheet')),
+    ]
+    head = ''.join('<th style="%s">%s</th>' % (th, h) for h in ('Comma job', 'Example', 'Quick test', 'Marks', 'Taught in'))
+    body = ''.join('<tr>' + ''.join('<td style="%s">%s</td>' % (td + ('font-weight:600;color:var(--green-dark);' if i == 0 else ''), c) for i, c in enumerate(r)) + '</tr>' for r in rows)
+    return ('<div class="series-table-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;">'
+            '<table class="data-table series-table" style="min-width:640px;width:100%;">'
+            '<thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>'
+            + p('On a phone, swipe the table sideways to see every column.', 'font-size:12.5px;color:var(--text-medium);margin:8px 0 0;'))
+
+
 def tab_series():
     chart = tells([
         ('Marks extra information', 'Lift the piece out. A complete sentence is left, and you can still tell which person or thing it means. Mark both ends, or the one end that is inside the sentence.<br>' + ext(C1, 'Commas 1') + ' ' + ext(C2, 'Commas 2')),
@@ -356,7 +377,9 @@ def tab_series():
             '<em>The line outside the bakery</em> is the subject and <em>stretches</em> is its verb. No comma separates them.'),
     ])
     return ''.join([
-        sec(1, 'Name the Job: Three Sheets on One Page'),
+        sec(1, 'The Whole Series at a Glance'),
+        card(p('Every comma question in Grammar 2 to 5 comes down to one check: name the job. This table puts each job from the four sheets in one place.') + series_table(), green=True),
+        sec(2, 'Name the Job: Three Sheets on One Page'),
         card(p('The comma questions in this series come down to one check: name the job. Here are the five jobs, the test for each, and where it is taught.') + chart),
         tech('An Order for Checking', label('Concept')
              + p('When the choices differ only in punctuation, these four checks cover the series.') + order, 0),
