@@ -155,13 +155,14 @@ function demoTap(el){ var box = el.closest('.liftdemo'); var out = el.classList.
 
 /* Tap the piece that lifts out */
 function liftTap(el){
-  var box = el.closest('.lift'); if (box.dataset.done === '1') return;
+  var box = el.closest('.lift');
+  if (box.dataset.done === '1') { box.dataset.peek = skList(box, '.lift-seg').indexOf(el); liftPaint(box); return; }
   box.dataset.pick = skList(box, '.lift-seg').indexOf(el); box.dataset.tries = (+box.dataset.tries || 0) + 1;
   if (+box.dataset.pick === +box.dataset.extra) { box.dataset.done = '1'; box.dataset.first = (+box.dataset.tries === 1) ? '1' : '0'; }
   liftPaint(box); skTally(); skSave();
 }
 function liftPaint(box){
-  var segs = skList(box, '.lift-seg'), left = box.querySelector('.lift-left'), fb = box.querySelector('.sk-fb'), pick = box.dataset.pick;
+  var segs = skList(box, '.lift-seg'), left = box.querySelector('.lift-left'), fb = box.querySelector('.sk-fb'), pick = (box.dataset.done === '1' && box.dataset.peek !== undefined) ? box.dataset.peek : box.dataset.pick;
   segs.forEach(function(s){ s.classList.remove('out','bad'); });
   box.classList.toggle('done', box.dataset.done === '1');
   if (pick === undefined || pick === '') { left.classList.remove('show'); left.innerHTML = ''; fb.className = 'sk-fb'; fb.innerHTML = ''; return; }

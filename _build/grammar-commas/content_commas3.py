@@ -79,7 +79,7 @@ def jobs_grid():
     return tells([
         ('1. Marks extra information', '<em>The bakery<b>,</b> which opened in 1962<b>,</b> sells out of rye by noon.</em><br>Commas 1 and Commas 2.'),
         ('2. Joins two sentences', '<em>The rye sells out by noon<b>,</b> but the bagels last all day.</em><br>With <em>and</em>, <em>but</em>, <em>so</em> or another FANBOYS word. Grammar 2.'),
-        ('3. Closes an opener', '<em>By noon<b>,</b> the rye is gone.</em><br>This sheet.'),
+        ('3. Closes an opener', '<em>By noon<b>,</b> the rye is gone.</em><br>Grammar 2, reviewed here.'),
         ('4. Separates list items', '<em>The bakery sells rye<b>,</b> bagels<b>,</b> and seeded rolls.</em><br>This sheet.'),
         ('5. Separates two describing words', '<em>It is a small<b>,</b> crowded shop.</em><br>This sheet.'),
         ('No job &#10007;', '<em>The bakery on Kepler Street<b>,</b> sells out of rye by noon.</em><br>That comma does none of the five jobs, so it comes out.'),
@@ -105,7 +105,7 @@ def tab_gameplan():
              + steps3([('Find the commas', 'Read the whole sentence. Notice where the choices put commas and where they leave them out.'),
                        ('Name the job', 'For each comma, name the job it does: extra information, two sentences, an opener, a list, or two describing words.'),
                        ('No job, no comma', 'If you cannot name a job for a comma, cross out the choices that include it.')])
-             + p('The tabs come in pairs of look-alikes. <strong>Lists and Pairs</strong>: three items take commas, two do not. <strong>Describing Words</strong>: words that swap take a comma, words that stack do not. <strong>Openers and Long Subjects</strong>: an opener takes a comma, a subject does not. <strong>Where Commas Do Not Go</strong> covers the remaining places, and <strong>The Whole Series</strong> puts all three comma sheets on one page.', 'margin:12px 0 0;font-size:14px;color:var(--text-medium);')
+             + p('The tabs come in pairs of look-alikes. <strong>Lists and Pairs</strong>: three items take commas, two do not. <strong>Describing Words</strong>: words that swap take a comma, and words that stack (each one builds on the next, as in <em>three red bricks</em>) do not. <strong>Openers and Long Subjects</strong>: an opener takes a comma, a subject does not. <strong>Where Commas Do Not Go</strong> covers the remaining places, and <strong>The Whole Series</strong> puts all three comma sheets on one page.', 'margin:12px 0 0;font-size:14px;color:var(--text-medium);')
              + p('As you practice, start by identifying the question type. Then name the job of each comma in the choices, and check that your answer fits the whole sentence.', 'margin:10px 0 0;font-size:14px;color:var(--text-medium);'), green=True),
         sec(4, 'The Rules on One Card'),
         card(rules_card()),

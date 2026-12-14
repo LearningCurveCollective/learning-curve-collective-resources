@@ -61,7 +61,7 @@ def rules_card():
         rule(5, False, 'A transition at the end points back',
              'A transition that closes a sentence connects that sentence to the one before it. Check the sentence before the blank.', 'owns', 'Which Sentence Owns It?'),
         rule(6, False, 'A comma can have its own job',
-             'One comma after a name is right when something else calls for it: an opener ends there, two sentences are joined there, or an extra piece follows.', 'job', 'When a Comma Has Another Job'),
+             'One comma after a name is right when something else calls for it: an opener ends there, two sentences are joined there, or an extra piece follows. Grammar 2 covers the first two.', 'job', 'When a Comma Has Another Job'),
     ])
 
 
@@ -72,7 +72,7 @@ def tab_gameplan():
                  "Read the whole text first. Then read the sentence without the name, the <em>who</em> part, or the transition.") + '</div></div>'
              '<div class="beast-tile" style="border-color:#DDA25E;"><div class="beast-letter" style="background:#DDA25E;">2</div>'
              '<div class="beast-name">Ask the question</div><div class="beast-desc">' + ty(
-                 "For a name or a <em>who</em> part: can I still tell which one? For a transition: is one sentence left, or two?") + '</div></div>'
+                 "For a name or a <em>who</em> part: can I still tell which person or thing the sentence means? For a transition: is what is left one sentence, or two sentences side by side?") + '</div></div>'
              '<div class="beast-tile" style="border-color:#8B5E3C;"><div class="beast-letter" style="background:#8B5E3C;">3</div>'
              '<div class="beast-name">Mark it</div><div class="beast-desc">' + ty(
                  "Extra: a comma on each side. Essential: no commas. A transition between two sentences: a stop before it and a comma after it.") + '</div></div></div>')
@@ -145,7 +145,7 @@ def tab_names():
              + hbox(p('<strong>The method:</strong> cross out the choice with a single comma before the name. Treat a single comma after the name with suspicion: it needs a job of its own (the last Learn tab covers that). Then decide between two commas and none.', 'margin:0;'))),
         tech('Ask Which One', label('Concept')
              + p('Lift the name out and read what is left. Then ask: can I still tell which person or thing the sentence means?') + two
-             + hbox(p('<strong>Another way to say it:</strong> commas around a name mean <em>the only one</em>. No commas mean <em>one of several</em>.', 'margin:0;')), 0),
+             + hbox(p('<strong>Another way to say it:</strong> commas around a name mean <em>the only one</em>. No commas mean the name picks out <em>one of several</em>.', 'margin:0;')), 0),
         tech('Three Patterns to Recognize', label('Concept') + patterns, 1),
         tech('Worked example', label('Worked Example') + we + walk(
             p('<strong>Two or none.</strong> The name sits in the middle of the sentence, so cross out the choice with one comma before it.')
@@ -194,12 +194,13 @@ def tab_that():
         card(p('A part that starts with <em>that</em> tells you which one. It is essential, so no comma goes before <em>that</em> or after it.')
              + txt('The loaf that sells out first is the rye. &#10003;', 'The loaf<b>,</b> that sells out first<b>,</b> is the rye. &#10007;', 'The loaf that<b>,</b> sells out first is the rye. &#10007;')
              + p('The same holds for <em>that</em> after a verb such as <em>found</em>, <em>said</em> or <em>showed</em>: <em>The survey showed that most customers arrive before eight.</em>')
+             + p('A comment can interrupt right after <em>that</em>. The comment takes its usual pair of commas, and <em>that</em> still takes none of its own: <em>The baker found that<b>,</b> as a rule<b>,</b> cold dough rises more slowly.</em>')
              + p('Writers sometimes leave <em>that</em> out. No comma takes its place: <em>The loaf the shop sells most is the rye.</em> &#10003; &nbsp; <em>The loaf<b>,</b> the shop sells most is the rye.</em> &#10007;')
              + hbox(p('<strong>The method:</strong> a choice with a comma right before or right after <em>that</em> is very rarely the answer. Cross those out first, then check what is left.', 'margin:0;'))),
         tech('<em>Which</em> Is Extra', label('Concept')
              + p('On these questions a part that starts with <em>which</em> adds a fact about something already identified. It is extra, so it takes a comma before it and, in the middle of a sentence, another after it.')
-             + txt('The loaf that sells out first is the rye.', 'The rye<b>,</b> which sells out first<b>,</b> is baked at four.')
-             + p('The first sentence uses <em>that</em> to say which loaf. The second already names the rye, so the <em>which</em> part only adds a fact. (Phrases such as <em>in which</em> and <em>of which</em> work differently and can be essential.)', 'font-size:14px;color:var(--text-medium);margin-bottom:0;'), 0),
+             + txt('The loaf that sells out first is the rye.', 'The rye<b>,</b> which sells out first<b>,</b> is baked at four.', 'The shop bakes a dark rye<b>,</b> which sells out by noon.')
+             + p('The first sentence uses <em>that</em> to say which loaf. The second already names the rye, so the <em>which</em> part only adds a fact. In the third, the <em>which</em> part ends the sentence, so the period is its other end and one comma is enough. (Phrases such as <em>in which</em> and <em>of which</em> work differently and can be essential.)', 'font-size:14px;color:var(--text-medium);margin-bottom:0;'), 0),
         tech('<em>Who</em> Can Go Either Way', label('Concept')
              + p('A part that starts with <em>who</em> can be essential or extra. Ask which one.') + who
              + idea('<strong>Study findings.</strong> A sentence that reports a result often names a specific group: <em>participants who slept fewer than six hours</em>, <em>students who took notes by hand</em>. The <em>who</em> part defines the group, so it takes no commas.'), 1),
@@ -301,13 +302,14 @@ def tab_owns():
     ])
     elim = tells([
         ('<em>However</em> has a mark on each side', 'A choice with no mark before <em>however</em>, or none after it, is out: <em>use however,</em> &#10007;'),
-        ('<em>Though</em> at the start of a clause takes no comma', 'There <em>though</em> works like <em>although</em>: <em>Though the tower is empty, it is still in use.</em> No comma follows it, so <em>; though,</em> is out. Set off at the end of a sentence, it works like <em>however</em>: <em>The tower is still in use, though.</em>'),
+        ('<em>Though</em> at the start of a clause takes no comma', 'There <em>though</em> works like <em>although</em>: <em>Though the tower is empty, it is still in use.</em> No comma follows it, so <em>; though,</em> is out. Set off at the end of a sentence, it works like <em>however</em>: <em>The tower is still in use, though.</em> In the middle of one sentence it takes a comma on each side, also like <em>however</em>: <em>The tower<b>,</b> though empty<b>,</b> is still in use.</em>'),
     ])
     return ''.join([
         sec(1, 'A Transition Between Two Sentences Belongs to One of Them'),
         card(p('When a transition sits where one sentence ends and the next begins, the punctuation shows which sentence it belongs to.') + two
              + hbox(p('<strong>A transition at the end of a sentence points back to the sentence before it.</strong> So a question about the end of one sentence and the start of the next can depend on a third sentence: the one before the blank.', 'margin:0;'))),
-        tech('The Method', label('Concept') + steps, 0),
+        tech('The Method', label('Concept') + steps
+             + idea('<strong>From Grammar 1.</strong> <em>However</em> and <em>though</em> are Switch words, so step 2 asks whether two sentences contrast. If they keep going the same way (Same) or one causes the other (So), a Switch word cannot join them. Grammar 1 also covers where a transition sits in a sentence. ' + ext(G1, 'Open SAT Grammar 1: Transitions')), 0),
         tech('Worked example', label('Worked Example') + we + walk(
             p('<strong>Lift it out.</strong> <em>The structure is still in use.</em> <em>A local radio station leases the top for its antenna.</em> Two sentences, so the choice with commas only is out, and so is the one with no mark before <em>however</em>.')
             + p('<strong>Test those two.</strong> They agree: the lease is how the tower is still in use. <em>However</em> cannot connect them.')
@@ -332,10 +334,8 @@ def tab_job():
          '<em>The shop was founded by the baker Ines Duarte<b>,</b> and her daughter runs it today.</em><br>The comma works with <em>and</em>.'),
     ], 3)
     rare = tells([
-        ('A comment right after <em>that</em>',
-         'When a comment interrupts right after <em>that</em>, the comment takes its usual pair of commas: <em>The baker found that<b>,</b> as a rule<b>,</b> cold dough rises more slowly.</em>'),
         ('Commas left off in everyday writing',
-         'Outside the test, writers sometimes drop the commas around a name that points to only one. If a question offers both versions, follow the rule: the only one takes two commas.'),
+         'Outside the test, writers sometimes drop the commas around a name that points to only one. If a question offers both versions, follow the rule: the only one takes two commas. A text message might say <em>My sister Ana is visiting</em> about an only sister; the test wants <em>My sister<b>,</b> Ana<b>,</b> is visiting.</em> A news story might print <em>The museum&rsquo;s director Lena Ortiz</em>; a museum has one director, so the test wants commas around her name.'),
     ])
     we = lq("In 1937 Zora Neale Hurston published the ___ story of one woman's search for independence in rural Florida.",
             ['novel, <em>Their Eyes Were Watching God</em>, a', 'novel <em>Their Eyes Were Watching God</em>, a', 'novel <em>Their Eyes Were Watching God</em> a', 'novel, <em>Their Eyes Were Watching God</em> a'], 1, 'Another job worked example', 'Title, then an extra piece')
@@ -351,7 +351,7 @@ def tab_job():
             + p('<strong>Mark it.</strong> No comma before the title, one after it.')), 0),
         tech('Try it', label('Try It') + t1 + check(
             p('<em>The marine biologist</em> could be anyone, so the name is essential and takes no comma before it. The comma after it closes the opener <em>According to the marine biologist Lani Kahale</em>. Swap in <em>her</em> to confirm: <em>According to her, coral reefs can recover...</em>')), 1),
-        tech('Two Less Common Cases', label('Concept') + rare, 2),
+        tech('A Less Common Case', label('Concept') + rare, 2),
     ])
 
 
@@ -532,10 +532,10 @@ def tab_tips():
         card('<h3 style="margin:0 0 8px;">The six rules</h3>' + rules_card()),
         tech('By Test Day',
              tip('Read the whole text first', 'The sentence before the blank often decides the answer on these questions, so read from the first word of the text.')
-             + tip('Lift it out, then ask the question', 'For a name or a <em>who</em> part: can I still tell which one? For a transition: is one sentence left, or two?'), 0),
+             + tip('Lift it out, then ask the question', 'For a name or a <em>who</em> part: can I still tell which person or thing the sentence means? For a transition: is what is left one sentence, or two sentences side by side?'), 0),
         tech('Names and Titles',
              tip('Two commas or none', 'In the middle of a sentence, cross out the choice with a single comma before the name.')
-             + tip('The only one, or one of several', 'Commas around a name mean the only one. No commas mean one of several. A label such as <em>the chemist</em> takes no commas. Words such as <em>first</em>, <em>largest</em> or <em>only</em> usually call for two.'), 1),
+             + tip('The only one, or one of several', 'Commas around a name mean the only one. No commas mean the name picks out one of several. A label such as <em>the chemist</em> takes no commas. Words such as <em>first</em>, <em>largest</em> or <em>only</em> usually call for two.'), 1),
         tech('That, Which, Who',
              tip('No commas with <em>that</em>', 'Cross out a comma right before or right after <em>that</em>, including after verbs such as <em>found</em> and <em>said</em>.')
              + tip('<em>Which</em> is extra, <em>who</em> depends', 'A <em>which</em> part takes commas. A <em>who</em> part takes commas after a name and none when it defines a group.'), 2),
@@ -546,7 +546,7 @@ def tab_tips():
              tip('Test the two sentences around the blank', 'If they have the relationship the transition names, the transition starts the second one.')
              + tip('Then look one sentence back', 'If they agree, check the sentence before. A transition at the end of a sentence points back to the one before it.'), 1),
         tech('When a Comma Has Another Job',
-             tip('Swap in a pronoun', 'Replace the label and the name with <em>she</em>, <em>he</em> or <em>it</em>. If the sentence still needs the comma, it has its own job and stays.'), 2),
+             tip('Swap in a pronoun', 'For a single comma after a name: replace the label and the name with <em>she</em>, <em>he</em> or <em>it</em>. If the sentence still needs the comma, it has its own job and stays.'), 2),
         tech('Pacing',
              tip('Give these the reading they need', 'These questions take a little longer than the ones in Commas 1, because the answer can depend on a sentence that is not next to the blank.')
              + tip('Trust the test', 'Both versions can sound acceptable. Go with what the lift-out test and the two questions tell you.'), 0),
@@ -572,6 +572,7 @@ def tab_exit():
         card('<h3 style="%s">Your Key Takeaway</h3>' % h3
              + p('Write one sentence you can use the next time the choices put commas around a name or a transition. Make it an if-then. (Shape: <span style="white-space:nowrap;">"If I can still tell which one, I ___."</span>)', 'font-size:14px; color:var(--text-medium); margin-bottom:10px;')
              + '<textarea class="rule-write" id="ruleBox" placeholder="My takeaway:" oninput="saveRule()"></textarea>'
+               '<details style="margin-top:10px;font-size:14px;"><summary style="cursor:pointer;font-weight:600;color:var(--green-dark);">See a sample takeaway</summary><p style="margin:6px 0 0;">If I can still tell which person or thing the sentence means after I lift the piece out, the piece is extra and gets a comma on each side. If I cannot tell, it is essential and gets no commas.</p></details>'
                '<div style="margin-top:10px; display:flex; gap:10px; align-items:center;"><button class="btn btn-gold" onclick="copyRule()">Copy takeaway</button>'
                '<span id="ruleStatus" style="font-size:12.5px; color:var(--green-light); font-weight:600; opacity:0; transition:opacity 0.3s;">saved &#10003;</span></div>'),
         card('<h3 style="%s">Send your results to your tutor</h3>' % h3

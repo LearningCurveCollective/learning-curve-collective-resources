@@ -42,22 +42,25 @@ def rule(n, star, name, lead, tab, tablabel):
             % (' ess' if star else '', '<span class="star">&#9733;</span>' if star else '', n, ty(name), ty(lead), tablink(tab, 'See ' + tablabel)))
 
 
+EX = '<br><span style="font-size:13px;color:var(--text-medium);"><em>Example:</em> %s</span>'
+
+
 def rules_card():
     return ''.join([
         '<div class="legend"><span><span class="star">&#9733;</span> <strong>Essential:</strong> the skills you will use most often. Start here.</span>'
         '<span><strong>Unstarred:</strong> comes up less often. Come back to these after you feel comfortable with the starred skills.</span></div>',
         rule(1, True, 'Extra information lifts out',
-             'Read the sentence without the piece. If a complete sentence is left, the piece is extra information.', 'lift', 'Lift It Out'),
+             'Read the sentence without the piece. If a complete sentence is left, the piece is extra information.' + EX % '<em>The bakery, which opened in 1962, sells rye.</em> Lift it out: <em>The bakery sells rye.</em> &#10003;', 'lift', 'Lift It Out'),
         rule(2, True, 'Two marks or none',
-             'In the middle of a sentence, an extra piece takes a mark on each side. At the very start or end of a sentence it takes one, because the edge of the sentence is its other end.', 'ends', 'Both Ends'),
+             'In the middle of a sentence, an extra piece takes a mark on each side. At the very start or end of a sentence it takes one, because the edge of the sentence is its other end.' + EX % '<em>The oven, a brick dome, heats slowly.</em> (middle: two) &middot; <em>A baker for thirty years, Ines weighs each loaf.</em> (start: one)', 'ends', 'Both Ends'),
         rule(3, True, 'Jump the gap',
-             'Read from the word before the piece straight to the word after it. The two have to connect. When the piece sits between a subject and its verb, the sentence continues with that verb.', 'after', 'After the Closing Comma'),
+             'Skip over the piece: read the word just before it straight into the word just after it. What you read has to work as a sentence. If it does not, the choice is out.' + EX % '<em>The oven, a brick dome older than the shop, takes two hours to heat.</em> Jump the gap: <em>The oven takes</em>.', 'after', 'After the Closing Comma'),
         rule(4, True, 'The marks match',
-             'Two commas, two dashes, or two parentheses. The mark that opens the piece is the mark that closes it.', 'marks', 'Matching Marks'),
+             'Two commas, two dashes, or two parentheses. The mark that opens the piece is the mark that closes it.' + EX % '<em>The oven{--}a brick dome{--}takes two hours.</em> &#10003; &middot; <em>The oven{--}a brick dome, takes two hours.</em> &#10007;', 'marks', 'Matching Marks'),
         rule(5, False, 'Test the pair',
-             'Two commas in one sentence can have two separate jobs. Lift out what is between them. If what is left is not a sentence, they are not a pair.', 'pair', 'Not Every Pair Is a Pair'),
+             'Two commas in one sentence can have two separate jobs. Lift out what is between them. If what is left is not a sentence, they are not a pair.' + EX % '<em>On most mornings, the bakery sells out, and a line forms.</em> Lift out <em>the bakery sells out</em>: what is left is broken, so these two commas are not a pair.', 'pair', 'Not Every Pair Is a Pair'),
         rule(6, False, 'One job, one mark',
-             'Parentheses do not need a comma beside them. Keep a comma next to a parenthesis only when the sentence would need that comma with the parenthetical piece lifted out.', 'marks', 'Matching Marks'),
+             'Parentheses do not need a comma beside them. Keep a comma next to a parenthesis only when the sentence would need that comma with the parenthetical piece lifted out.' + EX % '<em>The shop (open since 1962) sells rye.</em> No comma goes before or after the parentheses.', 'marks', 'Matching Marks'),
     ])
 
 
@@ -83,7 +86,7 @@ def tab_gameplan():
         sec(2, 'Extra Information Lifts Out'),
         card(p('Some pieces of a sentence add a description or a comment without holding the sentence up. Lift one of those pieces out and the sentence still stands. That piece is extra information, and it gets a mark on each side so the reader can see where it begins and ends.')
              + demo
-             + p('What is left is still a complete sentence, so <em>which opened in 1962</em> is extra information. It takes two marks, one on each side. A piece that the sentence cannot stand without takes none.', 'margin-bottom:0;'), green=True),
+             + p('What is left is still a complete sentence, so <em>which opened in 1962</em> is extra information. Notice that its commas leave with it: the piece and the two marks around it come out together. It takes two marks, one on each side. A piece that the sentence cannot stand without takes none.', 'margin-bottom:0;'), green=True),
         card(p('<strong>Now try the other pieces.</strong> The same sentence is printed below without its commas. Tap any piece to lift it out and read what is left. Only one piece leaves a sentence standing.', 'margin-bottom:8px;')
              + lift('gpLift', [BAKERY, 'which opened in 1962', 'sells out of', 'rye bread by noon'], 1,
                     BAKERY + ', which opened in 1962, sells out of rye bread by noon.', 'which part',
@@ -91,10 +94,10 @@ def tab_gameplan():
         sec(3, 'The Method: Three Steps'),
         card(p('Three steps, in the order you make them.') + steps
              + p('The tabs follow the same order. <strong>Lift It Out</strong> covers steps 1 and 2. <strong>Both Ends</strong>, <strong>After the Closing Comma</strong> and <strong>Matching Marks</strong> cover step 3. <strong>Not Every Pair Is a Pair</strong> shows how the same test tells you when two commas are not working together.', 'margin:12px 0 0;font-size:14px;color:var(--text-medium);')
-             + p('As you practice, start by identifying the question type. Then decide whether a piece lifts out, and check that your answer marks both ends of it.', 'margin:10px 0 0;font-size:14px;color:var(--text-medium);'), green=True),
+             + hbox(p('<strong>Before step 1, check the question type.</strong> Is the blank inside one sentence, around a piece that might be extra? Then use these three steps. Is it a gap between two chunks that could each be a sentence? Then it is a boundary question: use the fence from Grammar 2. Then decide whether a piece lifts out, and check that your answer marks both ends of it.', 'margin:0;')), green=True),
         sec(4, 'The Rules on One Card'),
         card(rules_card()),
-        idea("<strong>Where this fits.</strong> Grammar 2 covered the comma between two chunks: after an opener, before a <em>which</em> part, and with FANBOYS. This sheet covers the marks around a piece inside one sentence. Grammar 2's chart said that a pair of dashes works like a pair of commas, and the " + tablink('marks', 'Matching Marks') + " tab picks that up. " + ext(G2, 'Open SAT Grammar 2: Sentence Boundaries')),
+        idea("<strong>Where this fits.</strong> Grammar 2 covered the marks between two chunks of a sentence: periods, semicolons, colons, dashes, and commas. This sheet covers the marks around a piece inside one sentence. Grammar 2's chart said that a pair of dashes works like a pair of commas, and the " + tablink('marks', 'Matching Marks') + " tab picks that up. " + ext(G2, 'Open SAT Grammar 2: Sentence Boundaries')),
         idea("<strong>One limit to know about.</strong> Some pieces can be lifted out and leave a sentence behind, yet the sentence needs them to say which person or thing it means. Pieces that start with <em>that</em> are the most common case, and some names work the same way. Commas 2 covers those. On this sheet the pieces are clearly extra, and the work is marking them correctly."),
         idea("<strong>Digital SAT tip.</strong> On the screen you cannot cross words out of the passage with a pencil, so the goal is to see the piece lift out by eye. On this sheet you can tap to lift it first. Once that feels comfortable, try it without tapping."),
     ])
@@ -143,10 +146,10 @@ def tab_lift():
     return ''.join([
         sec(1, 'The Lift-Out Test'),
         card(p('Extra information can leave and the sentence still works. To test a piece, read the sentence without it.') + two
-             + hbox(p('<strong>The test:</strong> lift out a piece that describes or comments, and read what is left. If a complete sentence is left, the piece is extra information and takes a mark on each side. If what is left is broken, the piece belongs to the frame of the sentence and takes no marks around it.', 'margin:0;'))),
+             + hbox(p('<strong>The test:</strong> lift out a piece that describes or comments, and read what is left. If a complete sentence is left, the piece is extra information and takes a mark on each side. If what is left is broken, the piece belongs to the frame of the sentence and gets no commas around it.', 'margin:0;'))),
         tech('Four Shapes of Extra Information', label('Concept')
              + p('Extra pieces come in a few common shapes. Knowing them helps with step 1, finding the piece.') + shapes
-             + idea('<strong>Position changes the count, not the rule.</strong> In the middle of a sentence the piece needs two marks. At the very start or the very end it needs one, because the edge of the sentence is its other end: <em><b>A baker for thirty years,</b> Ines Duarte still weighs each loaf by hand.</em> &nbsp; <em>The shop still uses its first oven<b>, a brick dome built in 1962.</b></em>'), 0),
+             + idea('<strong>Position changes the number of marks, not the rule.</strong> In the middle of a sentence the piece needs two marks. At the very start or the very end it needs one, because the edge of the sentence is its other end: <em><b>A baker for thirty years,</b> Ines Duarte still weighs each loaf by hand.</em> &nbsp; <em>The shop still uses its first oven<b>, a brick dome built in 1962.</b></em>'), 0),
         tech('Try It: Tap the Piece That Lifts Out', label('Try It')
              + p('Each sentence is printed without its commas. One piece is extra information. Tap it, and read what is left. If what is left is broken, tap a different piece.') + drills, 1),
     ])
@@ -188,11 +191,11 @@ def tab_ends():
              + hbox(p('<strong>The method:</strong> once you know a piece is extra, cross out the choices that mark only one end of it.', 'margin:0;'))),
         tech('Find the Other End', label('Concept')
              + p('The blank shows you one end of the piece. The other end is somewhere else in the sentence, and it tells you what the blank needs. Find it before you look at the choices.') + ends
-             + idea('<strong>Long pieces.</strong> A long piece can put its opening comma a full line before the blank: <em>The bakery<b>,</b> which opened in 1962 in a former tram depot at the corner of Kepler Street and Fifth Avenue<b>,</b> sells out of rye bread by noon.</em> Read from the capital letter before you decide.'), 0),
+             + idea('<strong>Long pieces.</strong> A long piece can put its opening comma a full line before the blank: <em>The bakery<b>,</b> which opened in 1962 in a former tram depot at the corner of Kepler Street and Fifth Avenue<b>,</b> sells out of rye bread by noon.</em> Read from the start of the sentence before you decide.'), 0),
         tech('At the Edge of the Sentence, One Mark', label('Concept')
-             + p('When the extra piece starts or ends the sentence, the capital letter or the period is its other end. One comma does the job.')
+             + p('When the extra piece comes first or last in the sentence, the start of the sentence or the period at its end is the piece&rsquo;s other end. So one comma does the job.')
              + txt('<b>A baker for thirty years,</b> Ines Duarte still weighs each loaf by hand.', 'The shop still uses its first oven<b>, a brick dome built in 1962.</b>')
-             + p('Grammar 2 built these as fences: a fragment, then a sentence, and a sentence, then a fragment. It is the same comma. ' + ext(G2, 'Open SAT Grammar 2: Sentence Boundaries'), 'font-size:14px;color:var(--text-medium);margin-bottom:0;'), 1),
+             + p('You met this same comma in Grammar 2, where it sat between a fragment and a sentence. There the question was whether each chunk was a sentence; here the question is whether the piece lifts out. The comma rule is the same. ' + ext(G2, 'Open SAT Grammar 2: Sentence Boundaries'), 'font-size:14px;color:var(--text-medium);margin-bottom:0;'), 1),
         tech('Worked example', label('Worked Example') + we + walk(
             p('<strong>Find the piece.</strong> <em>a salamander native to the lakes near Mexico City</em> renames the axolotl.')
             + p('<strong>Lift it out.</strong> <em>The axolotl can regrow an entire lost limb.</em> A complete sentence, so the piece is extra.')
@@ -278,7 +281,7 @@ def tab_pair():
             ['University carried out', 'University, carrying out', 'University; carried out', 'University, carried out'], 3, 'Not Every Pair try it', 'Opener, then a pair')
     return ''.join([
         sec(1, 'Two Commas, Two Jobs'),
-        card(p('Two commas in a sentence do not always mark one extra piece. Each comma can be doing a job of its own.') + two
+        card(p('Two commas in a sentence do not always mark one extra piece. Each comma can be doing a job of its own. This tab is about commas that are already in the sentence, outside the blank: before you add a comma that would pair with one of them, check whether the two really work together.') + two
              + hbox(p('<strong>The test is the same one:</strong> lift out what sits between the two commas. If what is left is not a sentence, the commas are not a pair, and the words between them belong to the frame of the sentence.', 'margin:0;'))),
         tech('More Than Two Commas', label('Concept')
              + p('Longer sentences can carry three or four commas. Test one pair at a time until you find the piece that lifts out.')
@@ -378,6 +381,10 @@ def tab_skill():
               'The renaming phrase ends the sentence, so the period is its other end and one comma is enough.', scored=True),
         place('skB6', 'Mount Kilimanjaro{,} the highest peak in Africa{,} is a dormant volcano{,} which means it could erupt again.',
               'Two extra pieces. The renaming phrase in the middle takes a pair. The <em>which</em> part ends the sentence, so it takes one comma.', scored=True),
+        place('skB7', 'When the museum reopened in 2019, its oldest painting{,} a portrait that had sat in storage for decades{,} drew the longest lines{,} which surprised even the curators.',
+              'The comma after <em>2019</em> closes the opener. The renaming phrase about the portrait takes a pair. The <em>which</em> part ends the sentence, so it takes one comma.', scored=True),
+        place('skB8', 'The bridge{,} designed by an engineer who had never built one before{,} opened in 1883{,} and it is still in use today.',
+              'The <em>-ed</em> phrase takes a pair. <em>who had never built one before</em> says which engineer, so it takes none. The last comma works with <em>and</em> to join two sentences.', scored=True),
     ])
     C = ''.join([
         pair('skC1', 'By the time the tide turned', 'the crew had unloaded half the cargo', 'and the rest was stacked on the pier.', False,
@@ -549,9 +556,9 @@ def tab_tips():
         tech('Both Ends',
              tip('Two marks or none', 'In the middle of a sentence, cross out the choices that mark only one end of an extra piece.')
              + tip('Find the other end', 'Blank at the closing end: look back for the opening mark. Blank at the opening end: read ahead for the closing mark.')
-             + tip('At the edge, one mark', 'A piece that starts or ends the sentence needs one comma. The capital letter or the period is its other end.'), 1),
+             + tip('At the edge, one mark', 'A piece that starts or ends the sentence needs one comma. The start or the end of the sentence is its other end.'), 1),
         tech('After the Closing Comma',
-             tip('Jump the gap', 'Read from the word before the piece straight to the word after it. The two have to connect.')
+             tip('Jump the gap', 'Skip over the piece and read the words on each side as one sentence. If that sentence does not work, the choice is out.')
              + tip('Check the word after the comma', 'An <em>-ing</em> form, <em>and</em> + verb, and a new subject such as <em>it</em> often fail the jump. The sentence usually needs its verb there, and sometimes it needs <em>and</em>.'), 2),
         tech('Not Every Pair Is a Pair',
              tip('Test the pair', 'Two commas can have two separate jobs. Lift out what is between them. If what is left is not a sentence, they are not a pair.')
@@ -585,6 +592,7 @@ def tab_exit():
         card('<h3 style="%s">Your Key Takeaway</h3>' % h3
              + p('Write one sentence you can use the next time the answer choices differ only in their commas. Make it an if-then. (Shape: <span style="white-space:nowrap;">"If a piece lifts out, I ___."</span>)', 'font-size:14px; color:var(--text-medium); margin-bottom:10px;')
              + '<textarea class="rule-write" id="ruleBox" placeholder="My takeaway:" oninput="saveRule()"></textarea>'
+               '<details style="margin-top:10px;font-size:14px;"><summary style="cursor:pointer;font-weight:600;color:var(--green-dark);">See a sample takeaway</summary><p style="margin:6px 0 0;">If a piece lifts out and leaves a complete sentence, I mark both of its ends with the same mark (one mark if the piece starts or ends the sentence). If it does not lift out, I leave it with no commas.</p></details>'
                '<div style="margin-top:10px; display:flex; gap:10px; align-items:center;"><button class="btn btn-gold" onclick="copyRule()">Copy takeaway</button>'
                '<span id="ruleStatus" style="font-size:12.5px; color:var(--green-light); font-weight:600; opacity:0; transition:opacity 0.3s;">saved &#10003;</span></div>'),
         card('<h3 style="%s">Send your results to your tutor</h3>' % h3

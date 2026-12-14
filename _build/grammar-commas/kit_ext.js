@@ -16,6 +16,7 @@
     };
     RK_ADAPTER.restore = function(s){
       rest0(s);
+      try { if (!s.submitted && s.ans && Object.keys(s.ans).length) { var tp = document.getElementById('tab-practice'); if (tp && !document.getElementById('restoredNote')) { var d = document.createElement('div'); d.id = 'restoredNote'; d.className = 'idea-box'; d.innerHTML = '<strong>Your earlier answers were restored.</strong> This browser saved the answers you picked last time. To start over, press <button class="btn btn-ghost" style="padding:2px 10px;font-size:13px;" onclick="rkgReset()">Start fresh</button>'; tp.insertBefore(d, tp.children[1] || null); } } } catch (e) {}
       Object.keys(s.sk || {}).forEach(function(id){
         var b = document.getElementById(id), o = s.sk[id]; if (!b) return;
         if (o.d) b.dataset.done = o.d; if (o.f !== '') b.dataset.first = o.f; if (o.t) b.dataset.tries = o.t; if (o.p !== '') b.dataset.pick = o.p; if (o.sh) b.dataset.shown = o.sh; if (o.c) b.dataset.checked = o.c;
