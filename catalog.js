@@ -1840,10 +1840,10 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
-   "id": "econ--calculus-for-econ-constrained-optimisation",
-   "path": "econ/calculus-for-econ-constrained-optimisation.html",
-   "title": "Calculus for Econ: Constrained Optimisation",
-   "description": "Constrained optimisation with Lagrange multipliers for economics: a one-page formula sheet that says which formula to use and when, a budget explorer for the idea, the Lagrange method step by step, utility with a budget, output with a cost constraint, cost with an output target, what the multiplier means, and how to draw the graph, with practice and full solutions.",
+   "id": "econ--calculus-for-econ-constrained-optimization",
+   "path": "econ/calculus-for-econ-constrained-optimization.html",
+   "title": "Calculus for Econ: Constrained Optimization",
+   "description": "Constrained optimization with Lagrange multipliers for economics: a one-page formula sheet that says which formula to use and when, a budget explorer for the idea, the Lagrange method step by step, utility with a budget, output with a cost constraint, cost with an output target, what the multiplier means, and how to draw the graph, with practice and full solutions.",
    "subject": "econ",
    "topic": "Reference sheets",
    "order": 2.85,
@@ -1853,10 +1853,10 @@ window.OPEN_LEARNING_CATALOG = {
    "format": "Interactive worksheet",
    "tags": [
     "calculus for economics",
-    "constrained optimisation",
+    "constrained optimization",
     "Lagrange multipliers",
-    "utility maximisation",
-    "cost minimisation",
+    "utility maximization",
+    "cost minimization",
     "budget constraint",
     "Cobb-Douglas",
     "isoquants",
@@ -1869,10 +1869,27 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "econ--calculus-for-econ-constrained-optimisation",
+   "path": "econ/calculus-for-econ-constrained-optimisation.html",
+   "title": "Calculus for Econ: Constrained Optimization (old address)",
+   "description": "Renamed on 2026-12-14. This address now holds a short forwarding page to econ/calculus-for-econ-constrained-optimization.html.",
+   "subject": "econ",
+   "hidden": true,
+   "topic": "Reference sheets",
+   "order": 2.86,
+   "levels": [
+    "College"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [],
+   "difficulty": "Core",
+   "content": "theory+practice"
+  },
+  {
    "id": "econ--calculus-for-econ-elasticity",
    "path": "econ/calculus-for-econ-elasticity.html",
    "title": "Calculus for Econ: Elasticity",
-   "description": "Elasticity for economics from the definition up: a one-page formula sheet that says which formula to use and when, a demand explorer for the idea, point and arc elasticity on a straight line, elasticity of supply, the derivative form for curved demand, constant elasticity, the links to marginal and total revenue, and partial elasticities for income, other prices, labour and capital, with practice and full solutions.",
+   "description": "Elasticity for economics from the definition up: a one-page formula sheet that says which formula to use and when, a demand explorer for the idea, point and arc elasticity on a straight line, elasticity of supply, the derivative form for curved demand, constant elasticity, the links to marginal and total revenue, and partial elasticities for income, other prices, labor and capital, with practice and full solutions.",
    "subject": "econ",
    "topic": "Reference sheets",
    "order": 2.9,
