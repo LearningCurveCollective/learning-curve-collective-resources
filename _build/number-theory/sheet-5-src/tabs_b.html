@@ -1,0 +1,503 @@
+    <!-- ═══════════════ TAB 3: ZERO DIVISORS ═══════════════ -->
+    <div id="tab-t3" class="tab-content">
+        <div class="section-header"><div class="section-number">3</div><h2>Zero Divisors</h2></div>
+        <p>Modulo $6$, the product $2 \cdot 3$ is $0$ although neither factor is $0$. Nothing like that happens with ordinary numbers, and nothing like it happens modulo $7$. This tab sorts the nonzero classes into two kinds, units and zero divisors, proves that every nonzero class is exactly one of them (Theorem 6), and proves that the moduli with no zero divisors are exactly the primes (Theorem 7). Look at the whole table first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>The multiplication table modulo $n$</h3>
+            <div class="preset-row"><span class="pl" style="text-transform:none; letter-spacing:0; font-size:14px; color:var(--brown-dark);">n =</span><span id="mt-chips"></span></div>
+            <div class="tbl-wrap"><table class="op-table mt" id="mt-table" aria-label="the multiplication table modulo n"></table></div>
+            <div class="sv-key"><span class="sv-k rwone">product 1</span><span class="sv-k rwzero">product 0</span><span class="sv-k mtu">unit (row has a 1)</span><span class="sv-k mtz">zero divisor (row has a 0)</span></div>
+            <div class="readout" id="mt-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The cell in row $a$ and column $b$ holds $ab \bmod n$ for $a$ and $b$ from $1$ to $n - 1$. A row with a $1$ belongs to a unit; a row with a $0$ belongs to a zero divisor. Compare a prime $n$ with a composite one, and select a cell for the arithmetic. The page takes $n$ from $2$ to $13$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Two kinds of nonzero class</h3>
+            <div class="formula-card"><div class="fc-title">Definition: unit and zero divisor</div>
+                <div class="givens"><span class="gk">Key</span> $n$: the modulus. $a$: an integer with $a \not\equiv 0 \pmod n$. $b$: an integer.</div>
+                <p style="margin:6px 0 0;">$a$ is a <strong>unit</strong> modulo $n$ if $ab \equiv 1 \pmod n$ for some integer $b$: that is, if $a$ has an inverse.</p>
+                <p style="margin:6px 0 0;">$a$ is a <strong>zero divisor</strong> modulo $n$ if $ab \equiv 0 \pmod n$ for some integer $b$ with $b \not\equiv 0 \pmod n$.</p>
+                <p class="fc-vars">A zero divisor is a nonzero class that can multiply another nonzero class to give $0$. The class $0$ itself is left out of both definitions.</p>
+            </div>
+            <p>Modulo $12$ there are $4$ units and $7$ zero divisors. The table gives the reason for each class.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$a$</th><th>$\gcd(a, 12)$</th><th>Unit or zero divisor?</th><th>Why</th></tr>
+                <tr><td>$1$</td><td>$1$</td><td>unit</td><td>$1 \cdot 1 = 1 \equiv 1 \pmod{12}$</td></tr>
+                <tr><td>$2$</td><td>$2$</td><td>zero divisor</td><td>$2 \cdot 6 = 12 \equiv 0 \pmod{12}$</td></tr>
+                <tr><td>$3$</td><td>$3$</td><td>zero divisor</td><td>$3 \cdot 4 = 12 \equiv 0 \pmod{12}$</td></tr>
+                <tr><td>$4$</td><td>$4$</td><td>zero divisor</td><td>$4 \cdot 3 = 12 \equiv 0 \pmod{12}$</td></tr>
+                <tr><td>$5$</td><td>$1$</td><td>unit</td><td>$5 \cdot 5 = 25 \equiv 1 \pmod{12}$</td></tr>
+                <tr><td>$6$</td><td>$6$</td><td>zero divisor</td><td>$6 \cdot 2 = 12 \equiv 0 \pmod{12}$</td></tr>
+                <tr><td>$7$</td><td>$1$</td><td>unit</td><td>$7 \cdot 7 = 49 \equiv 1 \pmod{12}$</td></tr>
+                <tr><td>$8$</td><td>$4$</td><td>zero divisor</td><td>$8 \cdot 3 = 24 \equiv 0 \pmod{12}$</td></tr>
+                <tr><td>$9$</td><td>$3$</td><td>zero divisor</td><td>$9 \cdot 4 = 36 \equiv 0 \pmod{12}$</td></tr>
+                <tr><td>$10$</td><td>$2$</td><td>zero divisor</td><td>$10 \cdot 6 = 60 \equiv 0 \pmod{12}$</td></tr>
+                <tr><td>$11$</td><td>$1$</td><td>unit</td><td>$11 \cdot 11 = 121 \equiv 1 \pmod{12}$</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">The second column decides everything. A class with $\gcd(a, 12) = 1$ has an inverse, by Theorem 1. A class with a larger GCD has a partner $b = 12 / \gcd(a, 12)$ that multiplies it to $0$: for $a = 8$, the partner is $12 / 4 = 3$, and $8 \cdot 3 = 24 \equiv 0 \pmod{12}$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Every nonzero class is one or the other</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 6: unit or zero divisor, never both <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: the modulus. $a$: an integer with $a \not\equiv 0 \pmod n$. $g = \gcd(a, n)$.</div>
+                <p style="margin:8px 0 0;">Every nonzero class modulo $n$ is either a unit or a zero divisor, and not both:</p>
+                $$\boxed{\begin{aligned} \gcd(a, n) = 1 &\Rightarrow a \text{ is a unit} \\ \gcd(a, n) &gt; 1 &\Rightarrow a \text{ is a zero divisor} \end{aligned}}$$
+                <p class="fc-vars">In the second case the partner $b = n / g$ works: $ab \equiv 0$ with $b \not\equiv 0$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 6</div>
+                <div class="givens"><span class="gk">Key</span> $b$: a partner with $ab \equiv 0$, in steps 2 and 3.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Split by the GCD. When it is $1$, Theorem 1 gives an inverse, and an inverse rules out a partner. When it is larger, $n / g$ is a partner, and Theorem 1 rules out an inverse.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Case $g = 1$: $a$ is a unit.</strong> By Theorem 1, $a$ has an inverse $a^{-1}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Case $g = 1$: $a$ is not a zero divisor.</strong> Suppose $ab \equiv 0 \pmod n$. Multiply both sides by $a^{-1}$: $b \equiv a^{-1} \cdot 0 = 0$. So the only $b$ with $ab \equiv 0$ is $b \equiv 0$, which the definition of a zero divisor excludes.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Case $g &gt; 1$: $a$ is a zero divisor.</strong> Let $b = n / g$, an integer because $g \mid n$. Since $g &gt; 1$, $b &lt; n$, and since $g \le n$, $b \ge 1$. So $b \not\equiv 0 \pmod n$. And $ab = a \cdot \frac{n}{g} = \frac{a}{g} \cdot n$, a multiple of $n$ because $g \mid a$. So $ab \equiv 0 \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Case $g &gt; 1$: $a$ is not a unit.</strong> Theorem 1 says that an inverse exists only when $\gcd(a, n) = 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Conclude.</strong> The GCD is either $1$ or larger. In the first case $a$ is a unit and not a zero divisor; in the second it is a zero divisor and not a unit.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">A unit</div>Modulo $12$, $a = 5$ has $\gcd(5, 12) = 1$. Its inverse is $5$ itself: $5 \cdot 5 = 25 = 2 \cdot 12 + 1$. No nonzero $b$ has $5b \equiv 0$: the row of $5$ in the table reads $5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7$, and $0$ is not there.</div>
+                <div><div class="rl ex">A zero divisor</div>Modulo $12$, $a = 9$ has $g = \gcd(9, 12) = 3$. The partner is $b = 12 / 3 = 4$, and $9 \cdot 4 = 36 = 3 \cdot 12$. The row of $9$ reads $9, 6, 3, 0, 9, 6, 3, 0, 9, 6, 3$: it has a $0$ and no $1$.</div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Prime moduli have no zero divisors</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 7: $n$ is prime exactly when every nonzero class is a unit <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$, $b$: integers. $p$: a prime.</div>
+                <p style="margin:8px 0 0;">The following three statements about $n$ say the same thing:</p>
+                <ol style="margin:4px 0 0;">
+                    <li>$n$ is prime.</li>
+                    <li>Every class $a$ with $a \not\equiv 0 \pmod n$ has an inverse modulo $n$.</li>
+                    <li>There are no zero divisors modulo $n$: if $ab \equiv 0 \pmod n$, then $a \equiv 0$ or $b \equiv 0 \pmod n$.</li>
+                </ol>
+                <p class="fc-vars">Statement 3 for a prime $p$ is the rule promised in Sheet 4: modulo a prime, a product is $0$ only when one of its factors is $0$. Modulo $6$ it fails, because $2 \cdot 3 \equiv 0$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
+                <div class="givens"><span class="gk">Key</span> $c$, $d$: factors of a composite $n$ in step 2.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Statements 2 and 3 are the same by Theorem 6: "every nonzero class is a unit" and "no nonzero class is a zero divisor" say the same thing. So it is enough to connect statement 1 with statement 2: a prime makes every nonzero class a unit, and a composite number produces a zero divisor.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Prime, so every nonzero class is a unit.</strong> Let $n = p$ be prime, and let $a$ be an integer with $a \not\equiv 0 \pmod p$. Then $\gcd(a, p)$ is a positive divisor of $p$, so it is $1$ or $p$. It is not $p$, because $p \nmid a$. So $\gcd(a, p) = 1$, and by Theorem 1, $a$ has an inverse.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Composite, so some nonzero class is not a unit.</strong> Let $n$ be composite: $n = cd$ with $1 &lt; c &lt; n$ and $1 &lt; d &lt; n$ (Sheet 4, tab 1). Then $c \not\equiv 0$ and $d \not\equiv 0 \pmod n$, but $cd = n \equiv 0 \pmod n$. So $c$ is a zero divisor, and by Theorem 6 it is not a unit.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> Statement 1 gives statement 2 (step 1), and the failure of statement 1 gives the failure of statement 2 (step 2). So statements 1 and 2 are equivalent, and by Theorem 6 so is statement 3.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Statement 3 for a prime, straight from Euclid's lemma</button>
+            <div class="example-body">
+                <p style="margin-bottom:0;">Let $p$ be prime and $ab \equiv 0 \pmod p$. Then $p \mid ab$. By Euclid's lemma (Sheet 4, Theorem 4), $p \mid a$ or $p \mid b$, that is, $a \equiv 0$ or $b \equiv 0 \pmod p$. This is the shortest route to "no zero divisors modulo a prime", and it is the reason Sheet 4 proved the lemma. The proof above gets the same result through inverses, which is why it also tells you that each nonzero class has one.</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Modulo $7$, a prime</div>
+                    <table class="op-table mt" aria-label="multiplication modulo 7">
+                        <tr><th class="corner">$\times$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+                        <tr><th class="u">1</th><td class="one">1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+                        <tr><th class="u">2</th><td>2</td><td>4</td><td>6</td><td class="one">1</td><td>3</td><td>5</td></tr>
+                        <tr><th class="u">3</th><td>3</td><td>6</td><td>2</td><td>5</td><td class="one">1</td><td>4</td></tr>
+                        <tr><th class="u">4</th><td>4</td><td class="one">1</td><td>5</td><td>2</td><td>6</td><td>3</td></tr>
+                        <tr><th class="u">5</th><td>5</td><td>3</td><td class="one">1</td><td>6</td><td>4</td><td>2</td></tr>
+                        <tr><th class="u">6</th><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td class="one">1</td></tr>
+                    </table>
+                    Every row has a $1$, and there is no $0$ anywhere in the table.</div>
+                <div><div class="rl ex">Modulo $6$, composite</div>
+                    <table class="op-table mt" aria-label="multiplication modulo 6">
+                        <tr><th class="corner">$\times$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+                        <tr><th class="u">1</th><td class="one">1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+                        <tr><th class="z">2</th><td>2</td><td>4</td><td class="zero">0</td><td>2</td><td>4</td></tr>
+                        <tr><th class="z">3</th><td>3</td><td class="zero">0</td><td>3</td><td class="zero">0</td><td>3</td></tr>
+                        <tr><th class="z">4</th><td>4</td><td>2</td><td class="zero">0</td><td>4</td><td>2</td></tr>
+                        <tr><th class="u">5</th><td>5</td><td>4</td><td>3</td><td>2</td><td class="one">1</td></tr>
+                    </table>
+                    The rows of $2$, $3$ and $4$ have no $1$, and each contains a $0$: $2 \cdot 3 \equiv 0$ and $3 \cdot 4 \equiv 0 \pmod 6$.</div>
+            </div>
+            <div class="idea-box" style="margin-top:14px;">
+                <p style="margin-bottom:8px;"><strong>Names you will meet</strong></p>
+                <p style="margin-bottom:6px;">The classes modulo $n$ with their addition and multiplication are written $\mathbb{Z}/n\mathbb{Z}$ (Sheet 1). A system where you can add, subtract and multiply by the usual rules is called a <strong>ring</strong>. A ring in which every nonzero element has an inverse is called a <strong>field</strong>. Theorem 7 says: $\mathbb{Z}/n\mathbb{Z}$ is a field exactly when $n$ is prime. For a prime $p$, the field $\mathbb{Z}/p\mathbb{Z}$ is also written $\mathbb{F}_p$.</p>
+                <p style="margin-bottom:0;">In a field, every rule of fraction arithmetic holds. Tab 4 uses that: modulo a prime you can divide by anything except $0$.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>How many units are there? <span class="beyond-badge">preview of Sheet 6</span></h3>
+            <div class="givens"><span class="gk">Key</span> $n$: the modulus. $\varphi(n)$: the number of classes $a$ from $1$ to $n - 1$ with $\gcd(a, n) = 1$, that is, the number of units modulo $n$.</div>
+            <p>By Theorem 1, counting the units modulo $n$ means counting the numbers from $1$ to $n - 1$ that are coprime to $n$. That count is called Euler's totient function, $\varphi(n)$, and Sheet 6 is about it.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$n$</th><th>Units modulo $n$</th><th>$\varphi(n)$</th><th>Pattern</th></tr>
+                <tr><td>$7$</td><td>$1, 2, 3, 4, 5, 6$</td><td>$6$</td><td>a prime $p$: all of $1$ to $p - 1$, so $\varphi(p) = p - 1$</td></tr>
+                <tr><td>$10$</td><td>$1, 3, 7, 9$</td><td>$4$</td><td>$10 = 2 \cdot 5$: leave out the multiples of $2$ and of $5$</td></tr>
+                <tr><td>$12$</td><td>$1, 5, 7, 11$</td><td>$4$</td><td>$12 = 2^2 \cdot 3$: leave out the multiples of $2$ and of $3$</td></tr>
+                <tr><td>$15$</td><td>$1, 2, 4, 7, 8, 11, 13, 14$</td><td>$8$</td><td>$15 = 3 \cdot 5$: $\varphi(15) = 2 \cdot 4 = (3 - 1)(5 - 1)$</td></tr>
+                <tr><td>$60$</td><td>sixteen classes, from $1$ to $59$</td><td>$16$</td><td>$60 = 2^2 \cdot 3 \cdot 5$: about a quarter of the classes survive</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;">The last row of the pattern column, $\varphi(15) = (3 - 1)(5 - 1)$, is not a coincidence. Sheet 6 proves $\varphi(pq) = (p - 1)(q - 1)$ for distinct primes $p$ and $q$, and Sheet 9 builds the RSA key from exactly that number.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Treating "not $0$" as "has an inverse".</strong> Modulo $12$, the class $8$ is not $0$ and has no inverse. Check $\gcd(a, n)$, not whether $a$ is $0$.</li>
+                <li><strong>Treating "divides" and "zero divisor" as the same word.</strong> $4$ is a zero divisor modulo $12$ because $4 \cdot 3 \equiv 0$ with $3 \not\equiv 0$. Whether $4$ divides $12$ as an integer is a related fact, not the definition.</li>
+                <li><strong>Cancelling a zero divisor.</strong> From $3x \equiv 3y \pmod{12}$ it does not follow that $x \equiv y \pmod{12}$: $x = 0$ and $y = 4$ satisfy the first. By the extra-depth rule of <a href="#" onclick="goTab('t2'); return false;">tab 2</a>, what follows is $x \equiv y \pmod 4$.</li>
+                <li><strong>Concluding "$a \equiv 0$ or $b \equiv 0$" from $ab \equiv 0$ for a composite modulus.</strong> That step is valid modulo a prime (Theorem 7) and fails modulo $6$, $8$, $12$ and every other composite number.</li>
+                <li><strong>Forgetting the class $0$.</strong> Modulo $12$ there are $4$ units and $7$ zero divisors, which is $11$ classes. The twelfth class is $0$, which is neither.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Is $14$ a unit or a zero divisor modulo $21$? Give a witness.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$\gcd(14, 21) = 7$, which is greater than $1$. By Theorem 6, $14$ is a zero divisor and not a unit.</li>
+                <li>A witness: the partner is $b = 21 / 7 = 3$, and $14 \cdot 3 = 42 = 2 \cdot 21$, so $14 \cdot 3 \equiv 0 \pmod{21}$ with $3 \not\equiv 0$.</li>
+            </ol>
+            <p style="margin-bottom:0;">For a unit, the witness is the inverse and the product that shows it: $10 \cdot 19 = 190 = 9 \cdot 21 + 1$, so $10$ is a unit modulo $21$ with $10^{-1} = 19$.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 4: PRIME MODULI ═══════════════ -->
+    <div id="tab-t4" class="tab-content">
+        <div class="section-header"><div class="section-number">4</div><h2>Prime Moduli</h2></div>
+        <p>Modulo a prime $p$, every nonzero class has an inverse (Theorem 7), so you can divide by anything except $0$. This tab makes division precise and then proves two facts that hold modulo a prime and fail modulo most composite numbers: $x^2 \equiv 1$ has only the solutions $\pm 1$ (Theorem 8), and $(p - 1)! \equiv -1$, Wilson's theorem (Theorem 9). Pair up the inverses first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Pair each class with its inverse</h3>
+            <div class="preset-row"><span class="pl" style="text-transform:none; letter-spacing:0; font-size:14px; color:var(--brown-dark);">n =</span><span id="wp-chips"></span></div>
+            <div class="ctl-row"><span class="ctl"><label for="wp-n">or any n from 2 to 30:</label><input type="number" id="wp-n" min="2" max="30" value="11" aria-label="the modulus n" onchange="wpRead()"></span><button class="quiz-btn" onclick="wpRead()">Pair up</button></div>
+            <div class="wp-list" id="wp-list"></div>
+            <div class="readout" id="wp-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each unit from $1$ to $n - 1$ is joined to its inverse. A unit that is its own inverse stands alone. Zero divisors have no inverse and are shown in red. The readout multiplies everything from $1$ to $n - 1$ and reduces the product modulo $n$. Compare the primes with the composite numbers.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Division modulo a prime</h3>
+            <div class="formula-card"><div class="fc-title">Definition: $a \div b$ modulo $n$</div>
+                <div class="givens"><span class="gk">Key</span> $n$: the modulus. $a$: an integer. $b$: a unit modulo $n$, so that $b^{-1}$ exists.</div>
+                $$\boxed{a \div b \equiv a \cdot b^{-1} \pmod n}$$
+                <p class="fc-vars">Dividing by $b$ means multiplying by the inverse of $b$. The result is the one class $x$ with $bx \equiv a$ (Theorem 4). Modulo a prime $p$, every $b \not\equiv 0$ is a unit, so $a \div b$ is defined for every $b$ except $0$.</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> Modulo $7$, find $2 \div 3$.</div>
+                <ol>
+                    <li>$3^{-1} = 5$, because $3 \cdot 5 = 15 \equiv 1 \pmod 7$.</li>
+                    <li>$2 \div 3 \equiv 2 \cdot 5 = 10 \equiv 3 \pmod 7$.</li>
+                    <li>Check: $3 \cdot 3 = 9 \equiv 2 \pmod 7$. Multiplying the answer by $3$ gives back $2$, which is what division should do.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$2 \div 3 \equiv 3 \pmod 7$. Some books write this as $\frac{2}{3} \equiv 3 \pmod 7$. The fraction is a name for the class $2 \cdot 3^{-1}$, not a number between $0$ and $1$.</p></div>
+            </div>
+            <p><strong>The rules of fractions hold.</strong> With $b$ and $d$ units, $\frac{a}{b} + \frac{c}{d} \equiv \frac{ad + bc}{bd}$ and $\frac{a}{b} \cdot \frac{c}{d} \equiv \frac{ac}{bd}$, because $bd$ is a unit with $(bd)^{-1} = b^{-1} d^{-1}$ (tab 1). Modulo a prime this means that linear equations are solved exactly as over the rational numbers.</p>
+            <div class="step-example"><span class="step-label">Solving a linear equation modulo a prime</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $3x + 4 \equiv 2 \pmod 7$. Wanted: $x$.</div>
+                <ol>
+                    <li>Subtract $4$: $3x \equiv -2 \equiv 5 \pmod 7$.</li>
+                    <li>Divide by $3$, that is, multiply by $3^{-1} = 5$: $x \equiv 5 \cdot 5 = 25 \equiv 4 \pmod 7$.</li>
+                    <li>Check: $3 \cdot 4 + 4 = 16 = 2 \cdot 7 + 2$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 4 \pmod 7$, and by Theorem 4 there is no other solution.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">Division also works modulo a composite $n$, as long as the divisor is a unit. Modulo $26$, $4 \div 7 \equiv 4 \cdot 15 = 60 \equiv 8$, because $7^{-1} = 15$. What a prime modulus adds is that no nonzero divisor is ever excluded.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Square roots of $1$</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 8: modulo a prime, $x^2 \equiv 1$ only for $x \equiv \pm 1$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$: a prime. $x$: an integer. $-1 \equiv p - 1 \pmod p$.</div>
+                <p style="margin:8px 0 0;">If $x^2 \equiv 1 \pmod p$, then</p>
+                $$\boxed{x \equiv 1 \ \text{ or } \ x \equiv -1 \pmod p}$$
+                <p class="fc-vars">Both do work: $1^2 = 1$ and $(-1)^2 = 1$. So the congruence $x^2 \equiv 1 \pmod p$ has exactly two solutions when $p$ is odd, and one when $p = 2$, where $1 \equiv -1 \pmod 2$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Move the $1$ across and factor. Then a product is $0$ modulo $p$, and Theorem 7 says a factor must be $0$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Factor.</strong> $x^2 \equiv 1$ means $p \mid x^2 - 1$, and $x^2 - 1 = (x - 1)(x + 1)$. So $(x - 1)(x + 1) \equiv 0 \pmod p$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A factor is $0$.</strong> By Theorem 7, statement 3, a product is $0$ modulo a prime only when a factor is $0$: $x - 1 \equiv 0$ or $x + 1 \equiv 0 \pmod p$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> $x \equiv 1$ or $x \equiv -1 \pmod p$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">A prime modulus</div>Modulo $7$, the squares of $1, 2, 3, 4, 5, 6$ are $1, 4, 2, 2, 4, 1$. Only $x = 1$ and $x = 6 \equiv -1$ square to $1$.</div>
+                <div><div class="rl ex">Composite moduli</div>Modulo $8$, $x^2 \equiv 1$ for $x = 1, 3, 5, 7$: four solutions. Modulo $15$, for $x = 1, 4, 11, 14$. Modulo $12$, for $x = 1, 5, 7, 11$. The step "a factor is $0$" is what fails: $3^2 - 1 = 8 = 2 \cdot 4$, and $2 \cdot 4 \equiv 0 \pmod 8$ with neither factor $0$.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>A consequence used in the next proof.</strong> Modulo a prime $p$, a class $a$ is its own inverse exactly when $a^2 \equiv 1$, so exactly when $a \equiv \pm 1$. Every other unit is paired with a different class.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Wilson's theorem</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 9: Wilson's theorem <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$: a prime. $(p - 1)! = 1 \cdot 2 \cdot 3 \cdots (p - 1)$, the product of the nonzero classes.</div>
+                $$\boxed{(p - 1)! \equiv -1 \pmod p}$$
+                <p class="fc-vars">Example: $p = 11$. The product $10! = 3{,}628{,}800$, and $10! \equiv 10 \equiv -1 \pmod{11}$. The proof finds this without computing $10!$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 9</div>
+                <div class="givens"><span class="gk">Key</span> $a$: a class from $2$ to $p - 2$. $a^{-1}$: its inverse modulo $p$, taken from $0$ to $p - 1$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Modulo a prime, every factor of $(p - 1)!$ has an inverse among the factors. Pair each factor with its inverse: each pair multiplies to $1$. The only factors that cannot be paired with a different partner are $1$ and $p - 1$, by Theorem 8. What is left is $1 \cdot (p - 1) \equiv -1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The small primes.</strong> For $p = 2$: $1! = 1 \equiv -1 \pmod 2$. For $p = 3$: $2! = 2 \equiv -1 \pmod 3$. From now on let $p \ge 5$, so that the classes $2, 3, \ldots, p - 2$ exist.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Each middle class has an inverse among the middle classes.</strong> Let $a$ be a class from $2$ to $p - 2$. By Theorem 7, $a$ has an inverse $a^{-1}$ from $0$ to $p - 1$. It is not $0$, because $a \cdot 0 = 0 \not\equiv 1$. It is not $1$, because $a \cdot 1 = a \not\equiv 1$. It is not $p - 1$, because $a(p - 1) \equiv -a \not\equiv 1$, as $a \not\equiv -1$. So $a^{-1}$ is also a class from $2$ to $p - 2$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>No middle class is its own inverse.</strong> If $a^{-1} \equiv a$, then $a^2 \equiv 1$, and by Theorem 8, $a \equiv 1$ or $a \equiv p - 1$. Neither is a middle class.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Pair them up.</strong> Put each middle class $a$ together with $a^{-1}$. By step 2 the partner is a middle class, by step 3 it is a different one, and the partner of $a^{-1}$ is $a$ (tab 1, rule 1). So the $p - 3$ middle classes split into $\frac{p - 3}{2}$ pairs, and each pair has product $a \cdot a^{-1} \equiv 1 \pmod p$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Multiply everything.</strong> $(p - 1)! = 1 \cdot \big(2 \cdot 3 \cdots (p - 2)\big) \cdot (p - 1)$. The middle product is a product of pairs, each congruent to $1$, so it is congruent to $1$. Therefore $(p - 1)! \equiv 1 \cdot 1 \cdot (p - 1) \equiv -1 \pmod p$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="idea-box" style="margin-top:14px;">
+                <p style="margin-bottom:8px;"><strong>Follow the proof with $p = 11$</strong></p>
+                <p>The middle classes are $2$ to $9$. The pairs: $2 \cdot 6 = 12 \equiv 1 \pmod{11}$, $3 \cdot 4 = 12 \equiv 1 \pmod{11}$, $5 \cdot 9 = 45 \equiv 1 \pmod{11}$, $7 \cdot 8 = 56 \equiv 1 \pmod{11}$.</p>
+                <p style="margin-bottom:0;">So $10! = 1 \cdot (2 \cdot 6)(3 \cdot 4)(5 \cdot 9)(7 \cdot 8) \cdot 10 \equiv 1 \cdot 1 \cdot 1 \cdot 1 \cdot 1 \cdot 10 \equiv -1 \pmod{11}$.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">The converse: for a composite $n &gt; 4$, $(n - 1)! \equiv 0 \pmod n$ <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $n$: a composite integer with $n &gt; 4$. $c$, $d$: integers with $n = cd$ and $1 &lt; c \le d &lt; n$.</div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Two different factors.</strong> If $c \ne d$, then $c$ and $d$ are two different numbers from $2$ to $n - 1$, so both appear as factors of $(n - 1)!$. Hence $n = cd$ divides $(n - 1)!$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A square.</strong> If $c = d$, then $n = c^2$ with $c \ge 3$, because $n &gt; 4$. Then $c &lt; 2c &lt; c^2 = n$: the numbers $c$ and $2c$ are two different factors of $(n - 1)!$, so $2c^2 = 2n$ divides $(n - 1)!$, and so does $n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> In both cases $(n - 1)! \equiv 0 \pmod n$. The one composite number left out, $n = 4$, has $3! = 6 \equiv 2 \pmod 4$.</p></div></div>
+                <p style="margin-bottom:0;"><strong>Together with Theorem 9</strong> this is a test: for $n &gt; 4$, $n$ is prime exactly when $(n - 1)! \equiv -1 \pmod n$. Examples: $6! = 720 = 102 \cdot 7 + 6$, so $6! \equiv -1 \pmod 7$; $5! = 120 = 20 \cdot 6$, so $5! \equiv 0 \pmod 6$. As a way to find primes the test is useless, because $(n - 1)!$ is enormous, but as a statement it is exact.</p>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Where the name comes from.</strong> The theorem is named after John Wilson, an English mathematician of the 18th century. Edward Waring published the statement in 1770 without a proof, and Joseph-Louis Lagrange gave the first proof in 1771.</p>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Three previews <span class="beyond-badge">coming up in the series</span></h3>
+            <div class="givens"><span class="gk">Key</span> $p$, $q$: primes. $a$: an integer with $p \nmid a$. $e$, $d$: the RSA exponents.</div>
+            <p><strong>Sheet 7: Fermat's little theorem</strong> says $a^{p - 1} \equiv 1 \pmod p$ whenever $p \nmid a$. Multiply out one factor of $a$: $a \cdot a^{p - 2} \equiv 1$, so $a^{-1} \equiv a^{p - 2} \pmod p$. That is a third way to find an inverse modulo a prime. Check with $p = 7$ and $a = 3$: $3^5 = 243 = 34 \cdot 7 + 5$, so $3^{5} \equiv 5 \pmod 7$, and indeed $3^{-1} = 5$.</p>
+            <p><strong>Sheet 6: Euler's totient function.</strong> Tab 3 counted the units modulo $n$. Sheet 6 finds a formula for the count, $\varphi(n)$, and Sheet 7 extends Fermat's theorem to $a^{\varphi(n)} \equiv 1 \pmod n$ for every unit $a$.</p>
+            <p style="margin-bottom:0;"><strong>Sheet 9: RSA.</strong> A key is built from two primes $p$ and $q$ and a number $e$ coprime to $(p - 1)(q - 1)$. The private exponent is $d = e^{-1}$ modulo $(p - 1)(q - 1)$, found by the extended Euclidean algorithm of <a href="#" onclick="goTab('t2'); return false;">tab 2</a>. Toy sizes: $p = 5$, $q = 11$, $(p - 1)(q - 1) = 40$, $e = 7$, and $d = 7^{-1} \equiv 23 \pmod{40}$, since $7 \cdot 23 = 161 = 4 \cdot 40 + 1$.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Reading $\frac{2}{3}$ modulo $7$ as $0.666\ldots$</strong> It is the class $2 \cdot 3^{-1} = 2 \cdot 5 \equiv 3$. Check by multiplying back: $3 \cdot 3 = 9 \equiv 2$.</li>
+                <li><strong>Dividing by $0$.</strong> Modulo a prime, every class except $0$ has an inverse. The class $0$ never does, since $0 \cdot x = 0 \not\equiv 1$.</li>
+                <li><strong>Using Theorem 8 for a composite modulus.</strong> $x^2 \equiv 1 \pmod{15}$ has four solutions, $1, 4, 11, 14$. Taking only $\pm 1$ misses two.</li>
+                <li><strong>Using Wilson's theorem for a composite modulus.</strong> $(n - 1)! \equiv -1$ is a statement about primes. For composite $n &gt; 4$, the product is $0$, and for $n = 4$ it is $2$.</li>
+                <li><strong>Pairing $1$ or $p - 1$ with something else.</strong> In the proof of Theorem 9 these two classes are their own inverses, which is why they stay outside the pairs. Their product $1 \cdot (p - 1)$ is the $-1$ in the theorem.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find $12! \bmod 13$ without multiplying out $12!$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$13$ is prime, so Wilson's theorem (Theorem 9) applies: $12! \equiv -1 \pmod{13}$.</li>
+                <li>As a class from $0$ to $12$: $-1 \equiv 12$. So $12! \bmod 13 = 12$.</li>
+                <li>If asked to show the mechanism, list the pairs: $2 \cdot 7 = 14 \equiv 1 \pmod{13}$, $3 \cdot 9 = 27 \equiv 1 \pmod{13}$, $4 \cdot 10 = 40 \equiv 1 \pmod{13}$, $5 \cdot 8 = 40 \equiv 1 \pmod{13}$, $6 \cdot 11 = 66 \equiv 1 \pmod{13}$. Then $12! \equiv 1 \cdot 1^5 \cdot 12 \equiv 12$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Name the theorem, say why it applies (the modulus is prime), and convert $-1$ to the class the question wants.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 5: WORKED EXAMPLES ═══════════════ -->
+    <div id="tab-t5" class="tab-content">
+        <div class="section-header"><div class="section-number">5</div><h2>Worked Examples</h2></div>
+        <p>Ten examples, from finding one inverse to breaking a simple cipher. Try each one before you open its solution. Every solution lists what is given first, then works in numbered steps and ends with a check.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 1: which classes have inverses?</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 1</span>
+            <p>Which of $3$, $6$ and $9$ have inverses modulo $14$? Find each inverse that exists.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 14$ and the classes $3$, $6$, $9$. Wanted: for each, an inverse or a reason that none exists.</div>
+                <ol>
+                    <li>$\gcd(3, 14) = 1$. By Theorem 1 an inverse exists. Scan: $3 \cdot 5 = 15 = 14 + 1$. So $3^{-1} = 5$.</li>
+                    <li>$\gcd(6, 14) = 2$. By Theorem 1 there is no inverse. Every product $6x$ is even, so modulo $14$ it is even, and never $1$.</li>
+                    <li>$\gcd(9, 14) = 1$. Scan: $9 \cdot 11 = 99 = 7 \cdot 14 + 1$. So $9^{-1} = 11$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$3^{-1} = 5$ and $9^{-1} = 11$ modulo $14$; the class $6$ has no inverse. A prime modulus was not needed: $14$ is composite and two of the three classes are units.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 2: an inverse by the extended Euclidean algorithm</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Method 2</span>
+            <p>Find $23^{-1}$ modulo $100$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 23$ and $n = 100$. Wanted: $23^{-1}$ as a class from $0$ to $99$.</div>
+                <p><strong>1. Euclid's algorithm on $100$ and $23$.</strong></p>
+                $$\begin{aligned} 100 &amp;= 4(23) + 8 \\ 23 &amp;= 2(8) + 7 \\ 8 &amp;= 1(7) + 1 \\ 7 &amp;= 7(1) + 0 \end{aligned}$$
+                <p>The last nonzero remainder is $1$, so $\gcd(100, 23) = 1$ and the inverse exists.</p>
+                <p><strong>2. The extended table.</strong></p>
+                <div class="tbl-wrap"><table class="rep xt">
+                    <tr><th>$k$</th><th>$q_k$</th><th>$r_k$</th><th>$x_k$</th><th>$y_k$</th><th class="chk">check: $100\,x_k + 23\,y_k$</th></tr>
+                    <tr><td>$0$</td><td></td><td>$100$</td><td>$1$</td><td>$0$</td><td class="chk">$100(1) + 23(0) = 100$</td></tr>
+                    <tr><td>$1$</td><td>$4$</td><td>$23$</td><td>$0$</td><td>$1$</td><td class="chk">$100(0) + 23(1) = 23$</td></tr>
+                    <tr><td>$2$</td><td>$2$</td><td>$8$</td><td>$1$</td><td>$-4$</td><td class="chk">$100(1) + 23(-4) = 8$</td></tr>
+                    <tr><td>$3$</td><td>$1$</td><td>$7$</td><td>$-2$</td><td>$9$</td><td class="chk">$100(-2) + 23(9) = 7$</td></tr>
+                    <tr class="ans"><td>$4$</td><td>$7$</td><td>$1$</td><td>$3$</td><td>$-13$</td><td class="chk">$100(3) + 23(-13) = 1$</td></tr>
+                    <tr class="zero"><td>$5$</td><td></td><td>$0$</td><td>$-23$</td><td>$100$</td><td class="chk">$100(-23) + 23(100) = 0$</td></tr>
+                </table></div>
+                <p><strong>3. Read off and reduce.</strong> $100(3) + 23(-13) = 1$, so $23 \cdot (-13) \equiv 1 \pmod{100}$ and $23^{-1} \equiv -13 \equiv 87$.</p>
+                <p><strong>4. Check.</strong> $23 \cdot 87 = 2001 = 20 \cdot 100 + 1$.</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$23^{-1} = 87$ modulo $100$. The other coefficient says $100 \cdot 3 = 300 = 13 \cdot 23 + 1$: modulo $23$, the inverse of $100$ is $3$.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 3: an inverse, and the inverse of the inverse</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Method 2 and the rules</span>
+            <p>Find $11^{-1}$ modulo $26$, and then $19^{-1}$ modulo $26$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 26$, $a = 11$. Wanted: $11^{-1}$, then $19^{-1}$.</div>
+                <p><strong>1. The table for $(26, 11)$.</strong></p>
+                <div class="tbl-wrap"><table class="rep xt">
+                    <tr><th>$k$</th><th>$q_k$</th><th>$r_k$</th><th>$x_k$</th><th>$y_k$</th><th class="chk">check: $26\,x_k + 11\,y_k$</th></tr>
+                    <tr><td>$0$</td><td></td><td>$26$</td><td>$1$</td><td>$0$</td><td class="chk">$26(1) + 11(0) = 26$</td></tr>
+                    <tr><td>$1$</td><td>$2$</td><td>$11$</td><td>$0$</td><td>$1$</td><td class="chk">$26(0) + 11(1) = 11$</td></tr>
+                    <tr><td>$2$</td><td>$2$</td><td>$4$</td><td>$1$</td><td>$-2$</td><td class="chk">$26(1) + 11(-2) = 4$</td></tr>
+                    <tr><td>$3$</td><td>$1$</td><td>$3$</td><td>$-2$</td><td>$5$</td><td class="chk">$26(-2) + 11(5) = 3$</td></tr>
+                    <tr class="ans"><td>$4$</td><td>$3$</td><td>$1$</td><td>$3$</td><td>$-7$</td><td class="chk">$26(3) + 11(-7) = 1$</td></tr>
+                    <tr class="zero"><td>$5$</td><td></td><td>$0$</td><td>$-11$</td><td>$26$</td><td class="chk">$26(-11) + 11(26) = 0$</td></tr>
+                </table></div>
+                <p><strong>2. Read off.</strong> $26(3) + 11(-7) = 1$, so $11^{-1} \equiv -7 \equiv 19 \pmod{26}$. Check: $11 \cdot 19 = 209 = 8 \cdot 26 + 1$.</p>
+                <p><strong>3. The inverse of $19$.</strong> The congruence $11 \cdot 19 \equiv 1$ also says that $11$ is the inverse of $19$ (tab 1, rule 1). So $19^{-1} = 11$, with no new computation.</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$11^{-1} = 19$ and $19^{-1} = 11$ modulo $26$. Inverses come in pairs, and finding one member of a pair finds both.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 4: two linear congruences with one solution each</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 4</span>
+            <p>Solve $3x + 4 \equiv 2 \pmod 7$ and $5x \equiv 3 \pmod{11}$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> The two congruences. Wanted: all solutions of each.</div>
+                <p><strong>First congruence.</strong></p>
+                <ol>
+                    <li>Subtract $4$ from both sides: $3x \equiv -2 \equiv 5 \pmod 7$.</li>
+                    <li>$\gcd(3, 7) = 1$, so Theorem 4 applies: exactly one solution, $x \equiv 3^{-1} \cdot 5$.</li>
+                    <li>$3^{-1} = 5$ modulo $7$, so $x \equiv 5 \cdot 5 = 25 \equiv 4 \pmod 7$.</li>
+                    <li>Check: $3 \cdot 4 + 4 = 16 = 2 \cdot 7 + 2$.</li>
+                </ol>
+                <p><strong>Second congruence.</strong></p>
+                <ol>
+                    <li>$\gcd(5, 11) = 1$: one solution.</li>
+                    <li>$5^{-1}$ modulo $11$: $5 \cdot 9 = 45 = 4 \cdot 11 + 1$, so $5^{-1} = 9$.</li>
+                    <li>$x \equiv 9 \cdot 3 = 27 \equiv 5 \pmod{11}$.</li>
+                    <li>Check: $5 \cdot 5 = 25 = 2 \cdot 11 + 3$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 4 \pmod 7$ and $x \equiv 5 \pmod{11}$. Sheet 8 will ask for one $x$ that satisfies both at the same time.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 5: several solutions, or none</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 5</span>
+            <p>Solve $12x \equiv 18 \pmod{30}$ and $8x \equiv 6 \pmod{20}$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> The two congruences. Wanted: all solutions of each, modulo the given modulus.</div>
+                <p><strong>First congruence.</strong></p>
+                <ol>
+                    <li>$g = \gcd(12, 30) = 6$, and $6 \mid 18$. By Theorem 5 there are exactly $6$ solutions modulo $30$.</li>
+                    <li>Divide by $6$: $2x \equiv 3 \pmod 5$.</li>
+                    <li>$2^{-1} = 3$ modulo $5$, so $x_0 \equiv 3 \cdot 3 = 9 \equiv 4 \pmod 5$.</li>
+                    <li>Lift: $x \equiv 4 + 5k$ for $k = 0, 1, \ldots, 5$, that is, $x \equiv 4, 9, 14, 19, 24, 29 \pmod{30}$.</li>
+                    <li>Check one: $12 \cdot 19 = 228 = 7 \cdot 30 + 18$.</li>
+                </ol>
+                <p><strong>Second congruence.</strong></p>
+                <ol>
+                    <li>$g = \gcd(8, 20) = 4$, and $4 \nmid 6$. By Theorem 5 there is no solution.</li>
+                    <li>Directly: $8x - 6 = 20y$ would make $6 = 8x - 20y$ a multiple of $4$, and $6$ is not.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$12x \equiv 18 \pmod{30}$ has the six solutions $4, 9, 14, 19, 24, 29$. $8x \equiv 6 \pmod{20}$ has none.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 6: units and zero divisors modulo $12$</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorem 6</span>
+            <p>Sort the classes $1$ to $11$ modulo $12$ into units and zero divisors. For each unit give its inverse, and for each zero divisor a partner.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 12$. Wanted: the two lists with witnesses.</div>
+                <ol>
+                    <li>Units are the classes with $\gcd(a, 12) = 1$: $1, 5, 7, 11$. There are $4$.</li>
+                    <li>Each unit is its own inverse: $1 \cdot 1 = 1$, $5 \cdot 5 = 25 = 2 \cdot 12 + 1$, $7 \cdot 7 = 49 = 4 \cdot 12 + 1$, $11 \cdot 11 = 121 = 10 \cdot 12 + 1$.</li>
+                    <li>Zero divisors are the classes with $\gcd(a, 12) &gt; 1$: $2, 3, 4, 6, 8, 9, 10$. There are $7$.</li>
+                    <li>Partners, $b = 12 / \gcd(a, 12)$: $2 \cdot 6$, $3 \cdot 4$, $4 \cdot 3$, $6 \cdot 2$, $8 \cdot 3 = 24$, $9 \cdot 4 = 36$, $10 \cdot 6 = 60$. Each product is a multiple of $12$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">Four units, seven zero divisors, and the class $0$, which is neither: $4 + 7 + 1 = 12$. Modulo $12$ every unit happens to be its own inverse. That is not typical: modulo $7$, only $1$ and $6$ are.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 7: the inverse of a product</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Rules for inverses</span>
+            <p>Modulo $26$, $3^{-1} = 9$ and $7^{-1} = 15$. Find $21^{-1}$ without running Euclid's algorithm.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 26$, $3 \cdot 9 = 27 \equiv 1$ and $7 \cdot 15 = 105 \equiv 1 \pmod{26}$. Wanted: $21^{-1}$.</div>
+                <ol>
+                    <li>$21 = 3 \cdot 7$, a product of two units.</li>
+                    <li>By the rule $(ab)^{-1} \equiv a^{-1} b^{-1}$ (tab 1): $21^{-1} \equiv 9 \cdot 15 = 135$.</li>
+                    <li>Reduce: $135 = 5 \cdot 26 + 5$, so $21^{-1} \equiv 5 \pmod{26}$.</li>
+                    <li>Check: $21 \cdot 5 = 105 = 4 \cdot 26 + 1$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$21^{-1} = 5$ modulo $26$. The inverse of a product is the product of the inverses, reduced.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 8: square roots of $1$ modulo a composite number</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 8, and where it stops</span>
+            <p>Find all solutions of $x^2 \equiv 1 \pmod{15}$, and explain why there are more than two.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 15 = 3 \cdot 5$. Wanted: all $x$ from $0$ to $14$ with $x^2 \equiv 1$.</div>
+                <ol>
+                    <li>$x^2 \equiv 1$ means $15 \mid (x - 1)(x + 1)$.</li>
+                    <li>Modulo a prime, this would force $x \equiv \pm 1$ (Theorem 8). Modulo $15$ it does not: $15$ can divide the product by splitting, with $3$ dividing one factor and $5$ the other.</li>
+                    <li>$x = 4$: $(x - 1)(x + 1) = 3 \cdot 5 = 15$. $x = 11$: $(x - 1)(x + 1) = 10 \cdot 12 = 120 = 8 \cdot 15$. Here $5 \mid 10$ and $3 \mid 12$.</li>
+                    <li>Together with $x = 1$ and $x = 14 \equiv -1$, a check of all fifteen classes finds no others: the squares of $0$ to $14$ modulo $15$ are $0, 1, 4, 9, 1, 10, 6, 4, 4, 6, 10, 1, 9, 4, 1$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 1, 4, 11, 14 \pmod{15}$: four square roots of $1$. Each extra root comes from a zero divisor, $3 \cdot 5 \equiv 0$ and $10 \cdot 12 \equiv 0$, which a prime modulus does not have.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 9: factorials modulo $n$</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorem 9</span>
+            <p>Find $10! \bmod 11$ by pairing, and $5! \bmod 6$ directly.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> The moduli $11$ (prime) and $6$ (composite). Wanted: the two remainders.</div>
+                <ol>
+                    <li>$11$ is prime. Pair each class from $2$ to $9$ with its inverse: $2 \cdot 6 = 12 \equiv 1 \pmod{11}$, $3 \cdot 4 = 12 \equiv 1 \pmod{11}$, $5 \cdot 9 = 45 \equiv 1 \pmod{11}$, $7 \cdot 8 = 56 \equiv 1 \pmod{11}$.</li>
+                    <li>So $10! \equiv 1 \cdot 1 \cdot 1 \cdot 1 \cdot 1 \cdot 10 \equiv 10 \pmod{11}$, which is $-1$, as Wilson's theorem says. Check: $10! = 3{,}628{,}800$, and dividing by $11$ leaves $10$.</li>
+                    <li>$6$ is composite, so Wilson's theorem does not apply. Directly: $5! = 120 = 20 \cdot 6$, so $5! \equiv 0 \pmod 6$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$10! \bmod 11 = 10$ and $5! \bmod 6 = 0$. The factors $2$ and $3$ of $6$ both appear in $5!$, which is the converse in <a href="#" onclick="goTab('t4'); return false;">tab 4</a> at work.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 10: an affine cipher <span class="beyond-badge">extra depth</span></h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Inverses in use</span>
+            <p>Number the letters $\mathrm{A} = 0, \mathrm{B} = 1, \ldots, \mathrm{Z} = 25$. The affine cipher $E(x) = 7x + 3 \bmod 26$ turns each letter $x$ into a letter $E(x)$. Encrypt MOD, find the decryption rule, and explain why $E(x) = 13x + 3 \bmod 26$ would not work as a cipher.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $E(x) = 7x + 3 \bmod 26$, and the word MOD. Wanted: the cipher text, the rule that undoes $E$, and the problem with $13$.</div>
+                <p><strong>1. Encrypt.</strong></p>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Letter</th><th>$x$</th><th>$7x + 3$</th><th>$\bmod 26$</th><th>Cipher letter</th></tr>
+                    <tr><td>M</td><td>$12$</td><td>$87$</td><td>$9$</td><td>J</td></tr>
+                    <tr><td>O</td><td>$14$</td><td>$101$</td><td>$23$</td><td>X</td></tr>
+                    <tr><td>D</td><td>$3$</td><td>$24$</td><td>$24$</td><td>Y</td></tr>
+                </table></div>
+                <p>MOD becomes JXY.</p>
+                <p><strong>2. Decrypt.</strong> From $y \equiv 7x + 3$, subtract $3$ and divide by $7$: $x \equiv 7^{-1}(y - 3)$. Since $7 \cdot 15 = 105 = 4 \cdot 26 + 1$, $7^{-1} = 15$, so $x \equiv 15(y - 3) \pmod{26}$.</p>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Cipher letter</th><th>$y$</th><th>$15(y - 3)$</th><th>$\bmod 26$</th><th>Letter</th></tr>
+                    <tr><td>J</td><td>$9$</td><td>$90$</td><td>$12$</td><td>M</td></tr>
+                    <tr><td>X</td><td>$23$</td><td>$300$</td><td>$14$</td><td>O</td></tr>
+                    <tr><td>Y</td><td>$24$</td><td>$315$</td><td>$3$</td><td>D</td></tr>
+                </table></div>
+                <p><strong>3. Why $13$ fails.</strong> $\gcd(13, 26) = 13$, so $13$ has no inverse modulo $26$ and there is no decryption rule. Concretely, $13x + 3$ is $3$ for every even $x$ and $16$ for every odd $x$: the whole alphabet is sent to two letters. By Theorem 5, each congruence $13x \equiv y - 3$ has $13$ solutions or none, so the cipher cannot be undone.</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">MOD encrypts to JXY, and $x \equiv 15(y - 3) \pmod{26}$ decrypts. An affine cipher $ax + b$ works exactly when $a$ is a unit modulo $26$, by Theorem 4. This is a toy: RSA (Sheet 9) uses the same idea, an inverse that undoes the encryption, with numbers hundreds of digits long.</p></div>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Start with the GCD. If $\gcd(a, n) = 1$, then $a$ has an inverse, it can be cancelled, and $ax \equiv b$ has exactly one solution; the extended Euclidean algorithm finds the inverse, and a product check confirms it. If the GCD is larger, $a$ is a zero divisor: no inverse, no cancelling, and $g$ solutions or none. A prime modulus is the case where the GCD is $1$ for every nonzero class, which is why division, Theorem 8 and Wilson's theorem all work there and fail elsewhere.</p>
+        </div>
+    </div>

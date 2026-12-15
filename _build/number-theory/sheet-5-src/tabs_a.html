@@ -1,0 +1,321 @@
+    <!-- ═══════════════ TAB 1: INVERSES ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Inverses</h2></div>
+        <p>Sheet 1 showed that you can add, subtract and multiply modulo $n$ and the answers do not depend on which representatives you pick. Division was left out, and Sheet 1 ended with a warning: cancelling a factor from a congruence is not always allowed. This tab fills the gap. It defines the inverse of a class, proves exactly when one exists, and proves that there is never more than one. Start with the row.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>One row of the times table modulo $n$</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="rw-a">a =</label><input type="number" id="rw-a" min="0" max="29" value="3" aria-label="the class a" onchange="rwRead()"></span>
+                <span class="ctl"><label for="rw-n">n =</label><input type="number" id="rw-n" min="2" max="30" value="7" aria-label="the modulus n" onchange="rwRead()"></span>
+                <button class="quiz-btn" onclick="rwRead()">Show the row</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="rwSet(3, 7)">3 modulo 7</button>
+                <button class="chip-btn" onclick="rwSet(4, 8)">4 modulo 8</button>
+                <button class="chip-btn" onclick="rwSet(5, 12)">5 modulo 12</button>
+                <button class="chip-btn" onclick="rwSet(9, 20)">9 modulo 20</button>
+                <button class="chip-btn" onclick="rwSet(6, 15)">6 modulo 15</button>
+                <button class="chip-btn" onclick="rwSet(17, 30)">17 modulo 30</button>
+            </div>
+            <div class="rw-grid" id="rw-grid"></div>
+            <div class="sv-key"><span class="sv-k rwone">product 1: this $x$ is the inverse</span><span class="sv-k rwzero">product 0 with $x \ne 0$: a zero divisor</span></div>
+            <div class="readout" id="rw-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each cell shows $x$ above and $a \cdot x \bmod n$ below, for $x$ from $0$ to $n - 1$. A $1$ in the bottom row means that $x$ is an inverse of $a$. Try a few pairs and compare the rows that contain a $1$ with the rows that do not: the difference is $\gcd(a, n)$. The page takes $n$ from $2$ to $30$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>What an inverse is</h3>
+            <div class="formula-card"><div class="fc-title">Definition: inverse modulo $n$</div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$, the modulus. $a$, $x$: integers.</div>
+                <p style="margin:6px 0 0;">An integer $x$ is an <strong>inverse of $a$ modulo $n$</strong> if</p>
+                $$\boxed{a x \equiv 1 \pmod n}$$
+                <p class="fc-vars">A class that has an inverse is called a <strong>unit</strong> modulo $n$. Once Theorem 2 shows that the inverse is unique modulo $n$, the symbol $a^{-1}$ stands for the one inverse from $0$ to $n - 1$.</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">An inverse exists</div>Modulo $7$, the inverse of $3$ is $5$: $3 \cdot 5 = 15 = 2 \cdot 7 + 1$, so $3 \cdot 5 \equiv 1 \pmod 7$. Also $5^{-1} = 3$, for the same reason.</div>
+                <div><div class="rl ex">No inverse exists</div>Modulo $8$, the products $4 \cdot x$ for $x = 0, 1, \ldots, 7$ are $0, 4, 0, 4, 0, 4, 0, 4$. No product is $1$, so $4$ has no inverse modulo $8$.</div>
+            </div>
+            <p><strong>Why "inverse" and not "reciprocal".</strong> In ordinary arithmetic the number that undoes multiplication by $3$ is $\frac{1}{3}$, a fraction. Modulo $7$ there are no fractions, only the classes $0$ to $6$, and the class that undoes multiplication by $3$ is $5$. Multiplying by $5$ plays the role that dividing by $3$ plays for ordinary numbers. <a href="#" onclick="goTab('t4'); return false;">Tab 4</a> makes "divide" precise.</p>
+            <p style="margin-bottom:0;"><strong>Inverses come in congruent families.</strong> If $x$ is an inverse of $a$ and $y \equiv x \pmod n$, then $ay \equiv ax \equiv 1$, so $y$ is an inverse too. Modulo $7$, the inverses of $3$ are $5$, $12$, $19$, $-2$, and every other integer congruent to $5$. The symbol $3^{-1}$ names the representative $5$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Exactly which classes have an inverse</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 1: an inverse exists exactly when $\gcd(a, n) = 1$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$: an integer. $x$, $y$: integers to be found.</div>
+                <p style="margin:8px 0 0;">The integer $a$ has an inverse modulo $n$ if and only if</p>
+                $$\boxed{\gcd(a, n) = 1}$$
+                <p class="fc-vars">So $3$ has an inverse modulo $7$ because $\gcd(3, 7) = 1$, and $4$ has none modulo $8$ because $\gcd(4, 8) = 4$. The test needs only a GCD, which Euclid's algorithm (Sheet 2) finds quickly even for large numbers.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
+                <div class="givens"><span class="gk">Key</span> $k$: the integer with $ax - 1 = nk$ in the second half.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> The condition $ax \equiv 1 \pmod n$ says that $ax - 1$ is a multiple of $n$, which is the same as saying that $1$ is a linear combination of $a$ and $n$. Sheet 3 said exactly when $1$ is such a combination: B&eacute;zout's identity gives one direction, and "every combination is a multiple of the GCD" gives the other.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>If $\gcd(a, n) = 1$, an inverse exists.</strong> By B&eacute;zout's identity (Sheet 3, Theorem 2) there are integers $x$ and $y$ with $ax + ny = 1$. Rearranged, $ax - 1 = n(-y)$, a multiple of $n$. So $ax \equiv 1 \pmod n$, and $x$ is an inverse of $a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>If an inverse exists, then $\gcd(a, n) = 1$.</strong> Suppose $ax \equiv 1 \pmod n$. Then $n$ divides $ax - 1$: write $ax - 1 = nk$ for an integer $k$. Rearranged, $ax + n(-k) = 1$. So $1$ is a linear combination of $a$ and $n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Use Sheet 3, Theorem 1.</strong> Every linear combination of $a$ and $n$ is a multiple of $\gcd(a, n)$. So $\gcd(a, n)$ divides $1$. The only positive divisor of $1$ is $1$, so $\gcd(a, n) = 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Steps 1 and 2 to 3 are the two directions of "if and only if". An inverse exists exactly when $\gcd(a, n) = 1$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>For $a = 17$ and $n = 60$, Sheet 3 found $60(2) + 17(-7) = 1$. Step 1 says $17 \cdot (-7) \equiv 1 \pmod{60}$, so $-7$ is an inverse of $17$. As a class from $0$ to $59$, $17^{-1} = 53$.</div>
+                <div><div class="rl ex">Where it fails</div>For $a = 6$ and $n = 15$, $\gcd(6, 15) = 3$. Every combination $6x + 15y$ is a multiple of $3$, so none equals $1$, and $6$ has no inverse modulo $15$. The row for $6$ modulo $15$ above shows only $0, 3, 6, 9, 12$.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>The proof also says how to find the inverse.</strong> Step 1 takes the $x$ from B&eacute;zout's identity, and the extended Euclidean algorithm produces that $x$. Tab 2 turns this into a method.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>There is only one inverse modulo $n$</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 2: the inverse is unique modulo $n$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: the modulus. $a$: an integer. $x$, $x'$: two inverses of $a$ modulo $n$.</div>
+                <p style="margin:8px 0 0;">If $ax \equiv 1$ and $ax' \equiv 1 \pmod n$, then</p>
+                $$\boxed{x \equiv x' \pmod n}$$
+                <p class="fc-vars">So the inverses of $a$ form a single residue class, and there is exactly one of them from $0$ to $n - 1$. That one is $a^{-1}$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Multiply $x$ by $1$, written as $ax'$, and regroup. Each step is a congruence that Sheet 1 allows.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Start from $x$.</strong> Since $ax' \equiv 1$, multiplying both sides by $x$ gives $x(ax') \equiv x \cdot 1 = x$ (Sheet 1, Theorem 6).</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Regroup.</strong> Ordinary multiplication is associative and commutative, so $x(ax') = (xa)x' = (ax)x'$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Use the other inverse.</strong> Since $ax \equiv 1$, multiplying both sides by $x'$ gives $(ax)x' \equiv 1 \cdot x' = x'$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Put the steps in a chain, all modulo $n$:</p><p>$$x \equiv x(ax') = (ax)x' \equiv x'.$$</p><p>So $x \equiv x' \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="idea-box" style="margin-top:14px;">
+                <p style="margin-bottom:8px;"><strong>Follow the proof with numbers</strong></p>
+                <p style="margin-bottom:0;">Modulo $7$, both $5$ and $12$ are inverses of $3$. The chain reads $5 \equiv 5(3 \cdot 12) = (3 \cdot 5) \cdot 12 \equiv 12$. The numbers agree: $5 \cdot 36 = 180 = 25 \cdot 7 + 5$ and $15 \cdot 12 = 180$, and $12 = 7 + 5$. The two inverses are the same class.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Rules for inverses</h3>
+            <div class="givens"><span class="gk">Key</span> $n$: the modulus. $a$, $b$: integers with inverses modulo $n$. All congruences are modulo $n$.</div>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Rule</th><th>Why</th><th>Example</th></tr>
+                <tr><td>$(a^{-1})^{-1} \equiv a$</td><td>$a^{-1} \cdot a \equiv 1$ is the same congruence as $a \cdot a^{-1} \equiv 1$, read the other way.</td><td>Modulo $7$: $3^{-1} = 5$ and $5^{-1} = 3$.</td></tr>
+                <tr><td>$(ab)^{-1} \equiv a^{-1} b^{-1}$</td><td>$(ab)(a^{-1} b^{-1}) = (a a^{-1})(b b^{-1}) \equiv 1 \cdot 1$. So $a^{-1}b^{-1}$ is an inverse of $ab$, and by Theorem 2 it is the inverse.</td><td>Modulo $7$: $(3 \cdot 5)^{-1} = 15^{-1} = 1^{-1} = 1$, and $3^{-1} \cdot 5^{-1} = 5 \cdot 3 = 15 \equiv 1$.</td></tr>
+                <tr><td>$(-a)^{-1} \equiv -a^{-1}$</td><td>$(-a)(-a^{-1}) = a a^{-1} \equiv 1$.</td><td>Modulo $7$: $(-3)^{-1} \equiv -5 \equiv 2$. Check: $-3 \equiv 4$ and $4 \cdot 2 = 8 \equiv 1$.</td></tr>
+                <tr><td>$1^{-1} \equiv 1$ and $(n - 1)^{-1} \equiv n - 1$</td><td>$1 \cdot 1 = 1$, and $(n - 1)^2 = n^2 - 2n + 1 \equiv 1$ because $n^2 - 2n$ is a multiple of $n$.</td><td>Modulo $12$: $11 \cdot 11 = 121 = 10 \cdot 12 + 1$.</td></tr>
+                <tr><td>If $a \equiv b$, then $a^{-1} \equiv b^{-1}$</td><td>$b \cdot a^{-1} \equiv a \cdot a^{-1} \equiv 1$, so $a^{-1}$ is an inverse of $b$.</td><td>Modulo $7$: $10 \equiv 3$, so $10^{-1} = 3^{-1} = 5$. Check: $10 \cdot 5 = 50 = 7 \cdot 7 + 1$.</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;">The second rule says that a product of units is a unit. The set of units modulo $n$ is closed under multiplication and under taking inverses. Sheet 6 counts the units, and Sheet 7 proves a theorem about their powers.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Writing a fraction.</strong> Modulo $7$, the inverse of $2$ is $4$, because $2 \cdot 4 = 8 \equiv 1$. It is not $\frac{1}{2}$ or $0.5$. An inverse is a class from $0$ to $n - 1$.</li>
+                <li><strong>Confusing the inverse with the negative.</strong> Modulo $7$, $-3 \equiv 4$ undoes <em>adding</em> $3$. The inverse $3^{-1} = 5$ undoes <em>multiplying</em> by $3$. Check: $3 + 4 = 7 \equiv 0 \pmod 7$ and $3 \cdot 5 = 15 \equiv 1 \pmod 7$.</li>
+                <li><strong>Assuming an inverse exists.</strong> Modulo $8$, the class $4$ is not $0$, yet it has no inverse: $\gcd(4, 8) = 4$. Test the GCD before you write $a^{-1}$.</li>
+                <li><strong>Thinking inverses need a prime modulus.</strong> Modulo $12$, the classes $1, 5, 7, 11$ all have inverses. A prime modulus is not required; a GCD of $1$ is.</li>
+                <li><strong>Leaving the answer unreduced.</strong> B&eacute;zout gives $17 \cdot (-7) \equiv 1 \pmod{60}$. The inverse as a class from $0$ to $59$ is $-7 + 60 = 53$, and the check is $17 \cdot 53 = 901 = 15 \cdot 60 + 1$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Does $9$ have an inverse modulo $20$? If it does, find it.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$\gcd(9, 20) = 1$, because $20 = 2(9) + 2$ and $9 = 4(2) + 1$. By Theorem 1, an inverse exists.</li>
+                <li>Find it: $9 \cdot 9 = 81 = 4 \cdot 20 + 1$, so $9 \cdot 9 \equiv 1 \pmod{20}$.</li>
+                <li>By Theorem 2 there is no other inverse from $0$ to $19$. So $9^{-1} = 9$ modulo $20$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Name the GCD, show the product that equals $1$, and say why the answer is the only one. For a larger modulus, replace step 2 by the extended Euclidean algorithm (<a href="#" onclick="goTab('t2'); return false;">tab 2</a>).</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: FINDING INVERSES ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>Finding Inverses</h2></div>
+        <p>Theorem 1 says when an inverse exists. This tab finds it, by scanning a row for a small modulus and by the extended Euclidean algorithm for any modulus, and then uses it: to cancel a factor safely (Theorem 3) and to solve a linear congruence $ax \equiv b \pmod n$, first when $\gcd(a, n) = 1$ (Theorem 4) and then in general (Theorem 5). Try the solver first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Solve $ax \equiv b \pmod n$</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="lc-a">a =</label><input type="number" id="lc-a" min="-999" max="999" value="17" aria-label="the coefficient a"></span>
+                <span class="ctl"><label for="lc-b">b =</label><input type="number" id="lc-b" min="-999" max="999" value="5" aria-label="the right side b"></span>
+                <span class="ctl"><label for="lc-n">n =</label><input type="number" id="lc-n" min="2" max="999" value="60" aria-label="the modulus n"></span>
+                <button class="quiz-btn" onclick="lcRead()">Solve</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="lcSet(17, 5, 60)">17x &equiv; 5 (mod 60)</button>
+                <button class="chip-btn" onclick="lcSet(6, 9, 15)">6x &equiv; 9 (mod 15)</button>
+                <button class="chip-btn" onclick="lcSet(6, 7, 15)">6x &equiv; 7 (mod 15)</button>
+                <button class="chip-btn" onclick="lcSet(3, 5, 7)">3x &equiv; 5 (mod 7)</button>
+                <button class="chip-btn" onclick="lcSet(12, 18, 30)">12x &equiv; 18 (mod 30)</button>
+            </div>
+            <div class="readout" id="lc-out"></div>
+            <div id="lc-table"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The page finds $g = \gcd(a, n)$, tests whether $g$ divides $b$, and when it does, runs the extended Euclidean algorithm to find the inverse it needs and lists every solution from $0$ to $n - 1$ with a check. The moduli go up to $999$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Method 1: scan the row (small moduli)</h3>
+            <p>For a small modulus, list the products $a \cdot x \bmod n$ for $x = 0, 1, \ldots, n - 1$ and look for a $1$.</p>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 3$ and $n = 7$. Wanted: $3^{-1}$ modulo $7$.</div>
+                <div class="tbl-wrap"><table class="op-table row" aria-label="the products 3 times x modulo 7">
+                    <tr><th class="corner">$x$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+                    <tr><th class="corner">$3 x \bmod 7$</th><td>0</td><td>3</td><td>6</td><td>2</td><td>5</td><td class="one">1</td><td>4</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">The product $1$ appears under $x = 5$: $3 \cdot 5 = 15 = 2 \cdot 7 + 1$. So $3^{-1} = 5$ modulo $7$. There is only one $1$ in the row, as Theorem 2 promises.</p>
+            </div>
+            <div class="step-example"><span class="step-label">When the row has no $1$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 4$ and $n = 8$.</div>
+                <div class="tbl-wrap"><table class="op-table row" aria-label="the products 4 times x modulo 8">
+                    <tr><th class="corner">$x$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+                    <tr><th class="corner">$4 x \bmod 8$</th><td>0</td><td>4</td><td class="zero">0</td><td>4</td><td class="zero">0</td><td>4</td><td class="zero">0</td><td>4</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">Only $0$ and $4$ appear. Every product $4x$ is a multiple of $\gcd(4, 8) = 4$, and so is its remainder modulo $8$, so the row can never show $1$. The red cells are the products that are $0$ with $x \ne 0$: <a href="#" onclick="goTab('t3'); return false;">tab 3</a> calls $4$ a zero divisor modulo $8$.</p>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">Scanning takes up to $n - 1$ multiplications. For $n = 60$ that is tedious, and for the moduli of cryptography, with hundreds of digits, it is impossible. Method 2 takes about as many steps as $n$ has digits.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Method 2: the extended Euclidean algorithm (any modulus)</h3>
+            <p>The proof of Theorem 1 says that the $x$ in $ax + ny = 1$ is an inverse of $a$. Sheet 3 found $x$ and $y$ with the extended Euclidean algorithm. Run it on $n$ and $a$, read off the coefficient of $a$, and reduce it to a class from $0$ to $n - 1$.</p>
+            <ol>
+                <li>Run Euclid's algorithm on $n$ and $a$. The last nonzero remainder must be $1$; if it is larger, there is no inverse.</li>
+                <li>Fill in the table of Sheet 3: each row carries $x_k$ and $y_k$ with $n x_k + a y_k = r_k$.</li>
+                <li>In the row with $r_k = 1$, the coefficient of $a$ is $y_k$. Then $a y_k \equiv 1 \pmod n$.</li>
+                <li>Reduce: $a^{-1} = y_k \bmod n$. Check the product.</li>
+            </ol>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 17$ and $n = 60$. Wanted: $17^{-1}$ modulo $60$.</div>
+                <p><strong>Euclid's algorithm on $60$ and $17$.</strong></p>
+                $$\begin{aligned} 60 &amp;= 3(17) + 9 \\ 17 &amp;= 1(9) + 8 \\ 9 &amp;= 1(8) + 1 \\ 8 &amp;= 8(1) + 0 \end{aligned}$$
+                <p>The last nonzero remainder is $1$, so $\gcd(60, 17) = 1$ and an inverse exists.</p>
+                <p><strong>The extended table.</strong> Row $k$ holds $r_k$, the quotient $q_k$ used to produce the next row, and coefficients with $60\,x_k + 17\,y_k = r_k$. Each new row is the row two above minus $q_k$ times the row above, in every column.</p>
+                <div class="tbl-wrap"><table class="rep xt">
+                    <tr><th>$k$</th><th>$q_k$</th><th>$r_k$</th><th>$x_k$</th><th>$y_k$</th><th class="chk">check: $60\,x_k + 17\,y_k$</th></tr>
+                    <tr><td>$0$</td><td></td><td>$60$</td><td>$1$</td><td>$0$</td><td class="chk">$60(1) + 17(0) = 60$</td></tr>
+                    <tr><td>$1$</td><td>$3$</td><td>$17$</td><td>$0$</td><td>$1$</td><td class="chk">$60(0) + 17(1) = 17$</td></tr>
+                    <tr><td>$2$</td><td>$1$</td><td>$9$</td><td>$1$</td><td>$-3$</td><td class="chk">$60(1) + 17(-3) = 9$</td></tr>
+                    <tr><td>$3$</td><td>$1$</td><td>$8$</td><td>$-1$</td><td>$4$</td><td class="chk">$60(-1) + 17(4) = 8$</td></tr>
+                    <tr class="ans"><td>$4$</td><td>$8$</td><td>$1$</td><td>$2$</td><td>$-7$</td><td class="chk">$60(2) + 17(-7) = 1$</td></tr>
+                    <tr class="zero"><td>$5$</td><td></td><td>$0$</td><td>$-17$</td><td>$60$</td><td class="chk">$60(-17) + 17(60) = 0$</td></tr>
+                </table></div>
+                <p><strong>Read off the inverse.</strong> The row with $r_k = 1$ says $60(2) + 17(-7) = 1$. The coefficient of $17$ is $-7$, so $17 \cdot (-7) \equiv 1 \pmod{60}$.</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$17^{-1} \equiv -7 \equiv 53 \pmod{60}$. Check: $17 \cdot 53 = 901 = 15 \cdot 60 + 1$.</p></div>
+            </div>
+            <p class="note-sm"><strong>Which coefficient.</strong> The table was built for the pair $(60, 17)$, so $x_k$ multiplies $60$ and $y_k$ multiplies $17$. The inverse of $17$ is the coefficient next to $17$. The other coefficient, $2$, is the inverse of $60$ modulo $17$: $60 \cdot 2 = 120 = 7 \cdot 17 + 1$.</p>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Method 3, later.</strong> Modulo a prime $p$, Fermat's little theorem (Sheet 7) gives $a^{-1} \equiv a^{p - 2} \pmod p$. Tab 4 previews it with $3^5 = 243 \equiv 5 \pmod 7$, which agrees with $3^{-1} = 5$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Cancelling a factor safely</h3>
+            <p>Sheet 1 showed that $2 \cdot 3 \equiv 2 \cdot 0 \pmod 6$ although $3 \not\equiv 0$: the factor $2$ cannot simply be cancelled. With inverses, the rule is short.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 3: cancellation <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: the modulus. $a$, $b$: integers. $c$: the factor to cancel, with $\gcd(c, n) = 1$.</div>
+                <p style="margin:8px 0 0;">If $\gcd(c, n) = 1$ and $ca \equiv cb \pmod n$, then</p>
+                $$\boxed{a \equiv b \pmod n}$$
+                <p class="fc-vars">Cancelling $c$ is the same as multiplying both sides by $c^{-1}$. That is why the condition is $\gcd(c, n) = 1$: it is exactly the condition for $c^{-1}$ to exist.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Multiply both sides of $ca \equiv cb$ by $c^{-1}$ and simplify.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The inverse exists.</strong> Since $\gcd(c, n) = 1$, Theorem 1 gives an integer $c^{-1}$ with $c^{-1} c \equiv 1 \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Multiply.</strong> From $ca \equiv cb$ and Sheet 1, Theorem 6: $c^{-1}(ca) \equiv c^{-1}(cb) \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Simplify both sides.</strong> $c^{-1}(ca) = (c^{-1}c)a \equiv 1 \cdot a = a$, and in the same way $c^{-1}(cb) \equiv b$. So $a \equiv b \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Allowed</div>$5 \cdot 2 \equiv 5 \cdot 8 \pmod 6$, since $10$ and $40$ both leave remainder $4$. Here $\gcd(5, 6) = 1$, and indeed $2 \equiv 8 \pmod 6$.</div>
+                <div><div class="rl ex">Not allowed</div>$2 \cdot 3 \equiv 2 \cdot 0 \pmod 6$, but $3 \not\equiv 0 \pmod 6$. Here $\gcd(2, 6) = 2$: the factor $2$ supplied part of the $6$, and cancelling it loses that part.</div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A second proof of Theorem 3, from Euclid's lemma, and what happens when $\gcd(c, n) &gt; 1$</span></button>
+            <div class="example-body">
+                <p><strong>Second proof.</strong> $ca \equiv cb \pmod n$ means $n \mid c(a - b)$. Euclid's lemma in its general form (Sheet 3, Theorem 5) says: if $n$ divides a product and $\gcd(n, c) = 1$, then $n$ divides the other factor. So $n \mid (a - b)$, which is $a \equiv b \pmod n$. Both proofs rest on B&eacute;zout's identity; the first one goes through the inverse, the second through divisibility.</p>
+                <div class="formula-card"><div class="fc-title">Cancelling when $\gcd(c, n) = g &gt; 1$ <span class="beyond-badge">extra depth</span></div>
+                    <div class="givens"><span class="gk">Key</span> $g = \gcd(c, n)$. $c' = c / g$ and $n' = n / g$, which are coprime (Sheet 3, tab 4).</div>
+                    <p style="margin:6px 0 0;">If $ca \equiv cb \pmod n$, then $a \equiv b \pmod{n / g}$. The modulus shrinks by the factor that $c$ shares with $n$.</p>
+                    <p class="fc-vars">Why: $n \mid c(a - b)$ gives $g n' \mid g c'(a - b)$, so $n' \mid c'(a - b)$. Since $\gcd(c', n') = 1$, Euclid's lemma gives $n' \mid (a - b)$.</p>
+                </div>
+                <p style="margin-bottom:0;">Example: $4 \cdot 2 \equiv 4 \cdot 7 \pmod{10}$, since $8$ and $28$ both leave remainder $8$. Here $g = \gcd(4, 10) = 2$, and the conclusion is $2 \equiv 7 \pmod 5$, which is true. Modulo $10$ it would be false. The failure $2 \cdot 3 \equiv 2 \cdot 0 \pmod 6$ fits too: it gives $3 \equiv 0 \pmod 3$.</p>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Solving $ax \equiv b \pmod n$ when $\gcd(a, n) = 1$</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 4: one solution when $\gcd(a, n) = 1$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: the modulus. $a$, $b$: integers with $\gcd(a, n) = 1$. $x$: the unknown.</div>
+                <p style="margin:8px 0 0;">The congruence $ax \equiv b \pmod n$ has exactly one solution modulo $n$, namely</p>
+                $$\boxed{x \equiv a^{-1} b \pmod n}$$
+                <p class="fc-vars">"Exactly one solution modulo $n$" means: one class from $0$ to $n - 1$ works, and the integers that work are the members of that class.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
+                <div class="givens"><span class="gk">Key</span> $x'$: any solution of the congruence.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that $a^{-1}b$ works, then show that any solution is congruent to it, by cancelling $a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>It is a solution.</strong> $a(a^{-1}b) = (a a^{-1})b \equiv 1 \cdot b = b \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>There is no other.</strong> Let $x'$ be any solution, so $ax' \equiv b$. Then $ax' \equiv a(a^{-1}b)$. Since $\gcd(a, n) = 1$, Theorem 3 cancels the $a$: $x' \equiv a^{-1}b \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $17x \equiv 5 \pmod{60}$. Wanted: all solutions.</div>
+                <ol>
+                    <li>$\gcd(17, 60) = 1$, so by Theorem 4 there is exactly one solution modulo $60$.</li>
+                    <li>From Method 2, $17^{-1} = 53$.</li>
+                    <li>Multiply both sides by $53$: $x \equiv 53 \cdot 5 = 265 \equiv 25 \pmod{60}$.</li>
+                    <li>Check: $17 \cdot 25 = 425 = 7 \cdot 60 + 5$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 25 \pmod{60}$: the solutions are $25$, $85$, $145$, $-35$, and every other integer congruent to $25$.</p></div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Solving $ax \equiv b \pmod n$ in general</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 5: $g$ solutions or none <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: the modulus. $a$, $b$: integers. $g = \gcd(a, n)$. $a' = a / g$, $b' = b / g$, $n' = n / g$ (when $g \mid b$). $x_0$: the one solution of $a' x \equiv b' \pmod{n'}$ from $0$ to $n' - 1$.</div>
+                <p style="margin:8px 0 0;">The congruence $ax \equiv b \pmod n$ has a solution if and only if $g \mid b$. When $g \mid b$ it has exactly $g$ solutions modulo $n$:</p>
+                $$\boxed{\begin{aligned} x \equiv\ & x_0,\ x_0 + n',\ x_0 + 2n',\ \ldots, \\ & x_0 + (g - 1)\,n' \pmod n \end{aligned}}$$
+                <p class="fc-vars">When $g = 1$ this is Theorem 4 again. Example: $6x \equiv 9 \pmod{15}$ has $g = 3$, which divides $9$, so there are three solutions: $4$, $9$ and $14$. The congruence $6x \equiv 7 \pmod{15}$ has none, because $3 \nmid 7$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
+                <div class="givens"><span class="gk">Key</span> $y$: an integer with $ax - b = ny$. $m$, $q$, $k$: integers in step 4, with $m = qg + k$ and $0 \le k &lt; g$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> A congruence is a linear equation in disguise: $ax \equiv b \pmod n$ means $ax - ny = b$ for some integer $y$. Sheet 3 said when such an equation has solutions. When it does, divide everything by $g$ to reach a congruence that Theorem 4 solves, and then count how many classes modulo $n$ that gives.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>When a solution exists.</strong> $ax \equiv b \pmod n$ holds exactly when $n \mid (ax - b)$, that is, when $ax - b = ny$ for some integer $y$, that is, when $ax + n(-y) = b$. By the solvability test (Sheet 3, Theorem 4), integers $x$ and $y$ with $ax + n(-y) = b$ exist if and only if $\gcd(a, n) = g$ divides $b$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Divide by $g$.</strong> Suppose $g \mid b$, and write $a = g a'$, $b = g b'$, $n = g n'$. Then $ax - b = ny$ becomes $g(a'x - b') = g n' y$, and dividing by $g$ gives $a'x - b' = n'y$. So $x$ solves $ax \equiv b \pmod n$ exactly when it solves $a'x \equiv b' \pmod{n'}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Solve the reduced congruence.</strong> Dividing $a$ and $n$ by their GCD leaves a coprime pair (Sheet 3, tab 4), so $\gcd(a', n') = 1$. By Theorem 4, $a'x \equiv b' \pmod{n'}$ has exactly one solution $x_0$ modulo $n'$. The integers that solve it are those with $x \equiv x_0 \pmod{n'}$, that is, $x = x_0 + m n'$ for an integer $m$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count the classes modulo $n$.</strong> Divide $m$ by $g$: $m = qg + k$ with $0 \le k &lt; g$ (Sheet 1, Theorem 2). Then $x = x_0 + k n' + q g n' = x_0 + k n' + qn \equiv x_0 + k n' \pmod n$. So every solution is congruent modulo $n$ to one of $x_0 + k n'$ with $k = 0, 1, \ldots, g - 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>The $g$ classes are different.</strong> Two of them, $x_0 + k n'$ and $x_0 + k' n'$ with $0 \le k &lt; k' \le g - 1$, differ by $(k' - k) n'$, which is at least $n'$ and at most $(g - 1) n' &lt; n$. A positive number smaller than $n$ is not a multiple of $n$, so the two are not congruent modulo $n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>Conclude.</strong> If $g \nmid b$ there is no solution. If $g \mid b$, the solutions form exactly $g$ classes modulo $n$: $x_0 + k n'$ for $k = 0, 1, \ldots, g - 1$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $6x \equiv 9 \pmod{15}$. Wanted: all solutions modulo $15$.</div>
+                <ol>
+                    <li>$g = \gcd(6, 15) = 3$, and $3 \mid 9$. So there are exactly $3$ solutions modulo $15$.</li>
+                    <li>Divide by $3$: $2x \equiv 3 \pmod 5$.</li>
+                    <li>Modulo $5$, $2^{-1} = 3$ because $2 \cdot 3 = 6 \equiv 1$. So $x_0 \equiv 3 \cdot 3 = 9 \equiv 4 \pmod 5$.</li>
+                    <li>Lift to modulo $15$: $x \equiv 4,\ 4 + 5,\ 4 + 10$, that is, $x \equiv 4, 9, 14 \pmod{15}$.</li>
+                    <li>Check each: $6 \cdot 4 = 24 = 15 + 9$, $6 \cdot 9 = 54 = 3 \cdot 15 + 9$, $6 \cdot 14 = 84 = 5 \cdot 15 + 9$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 4, 9, 14 \pmod{15}$. The three solutions are one class modulo $5$, spread over three classes modulo $15$.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>The same thing in Sheet 3's language.</strong> $ax \equiv b \pmod n$ is the equation $ax + ny = b$ with the $y$ ignored. Sheet 3, Theorem 6 lists all its solutions as $x = X + \frac{n}{g} t$, and $t = 0, 1, \ldots, g - 1$ gives the $g$ classes modulo $n$. Theorem 5 is that result read modulo $n$.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Dividing both sides by a number that shares a factor with $n$.</strong> From $4x \equiv 4y \pmod{10}$ you cannot conclude $x \equiv y \pmod{10}$: $x = 0$ and $y = 5$ satisfy the first and not the second. Check $\gcd(c, n)$ before cancelling $c$.</li>
+                <li><strong>Reading the wrong coefficient from the table.</strong> For the pair $(60, 17)$ the inverse of $17$ modulo $60$ is the coefficient next to $17$, which is $-7$. The coefficient $2$ next to $60$ is the inverse of $60$ modulo $17$.</li>
+                <li><strong>Stopping at a negative inverse.</strong> $-7$ is an inverse of $17$ modulo $60$, but the answer as a class is $53$. Reduce, then check: $17 \cdot 53 = 901 = 15 \cdot 60 + 1$.</li>
+                <li><strong>Declaring "no solution" because $\gcd(a, n) \ne 1$.</strong> $6x \equiv 9 \pmod{15}$ has three solutions. The test is whether $g$ divides $b$, not whether $g = 1$.</li>
+                <li><strong>Listing one solution when there are $g$.</strong> $x \equiv 4 \pmod{15}$ is one third of the answer to $6x \equiv 9 \pmod{15}$. The others are $9$ and $14$.</li>
+                <li><strong>A sign slip in the table.</strong> Every row satisfies $n x_k + a y_k = r_k$. Check the last row before you use it: $60(2) + 17(-7) = 120 - 119 = 1$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Solve $7x \equiv 4 \pmod{26}$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$\gcd(7, 26) = 1$: $26 = 3(7) + 5$, $7 = 1(5) + 2$, $5 = 2(2) + 1$. By Theorem 4 there is exactly one solution modulo $26$.</li>
+                <li>Back up: $1 = 5 - 2(2) = 5 - 2(7 - 5) = 3(5) - 2(7) = 3(26 - 3 \cdot 7) - 2(7) = 3(26) - 11(7)$. So $7 \cdot (-11) \equiv 1$, and $7^{-1} \equiv -11 \equiv 15 \pmod{26}$. Check: $7 \cdot 15 = 105 = 4 \cdot 26 + 1$.</li>
+                <li>Multiply: $x \equiv 15 \cdot 4 = 60 \equiv 8 \pmod{26}$.</li>
+                <li>Check: $7 \cdot 8 = 56 = 2 \cdot 26 + 4$.</li>
+            </ol>
+            <p style="margin-bottom:0;">State the GCD and the theorem that fixes the number of solutions, show where the inverse came from, reduce it, and check the final answer in the original congruence.</p>
+        </div>
+    </div>

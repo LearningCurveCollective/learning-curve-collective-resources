@@ -17,6 +17,7 @@ Each sheet in `number-theory/` is one self-contained HTML file built from the so
   - `body_top.tpl.html` and `cheat_figures.py`: the twelve cheat-sheet figures are generated. Edit cheat-sheet text in the template and a figure in `cheat_figures.py`, then run `python3 -B _build/number-theory/sheet-2-src/cheat_figures.py`, which rewrites `body_top.html`.
 - `sheet-3-src/`: Number Theory 3: Bézout's Identity and the Extended Euclidean Algorithm. Three parts are generated: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every Euclid run, back-substitution chain and extended table, computed by `nt3.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints of reviewed numbers that `verify.py` reads.
 - `sheet-4-src/`: Number Theory 4: Primes and Unique Factorization. Built the same way as Sheet 3: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every prime-power form, list of primes or divisors, trial-division run and table, computed by `nt4.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
+- `sheet-5-src/`: Number Theory 5: Modular Inverses and Prime Moduli. Built the same way as Sheet 4: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every row of a times table, Euclid run, extended table, list of solutions, units or zero divisors, and inverse pairing, computed by `nt5.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
 
 ## Rebuild and check, from the repo root
 
@@ -32,6 +33,9 @@ Each sheet in `number-theory/` is one self-contained HTML file built from the so
     python3 -B _build/number-theory/sheet-4-src/assemble.py number-theory/Number-Theory-4-Primes-and-Unique-Factorization.html
     python3 -B _build/number-theory/sheet-4-src/verify.py
 
+    python3 -B _build/number-theory/sheet-5-src/assemble.py number-theory/Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html
+    python3 -B _build/number-theory/sheet-5-src/verify.py
+
 Give `assemble.py` the output path as shown. Without it, the sheet is written into the source folder, and the publish step would upload that second copy. Keep `-B` as well, so Python leaves no `__pycache__` folder to publish.
 
 `assemble.py` prints "lint ok" when the page has no em dash, balanced tags, every tab pane, well-formed flashcard rows and four options per quiz question. `verify.py` recomputes each drill answer, scans the numeric statements printed on the page, and checks the accepted proof orders; it prints "all checks passed" (446 checks for Sheet 1). Neither script needs a package beyond Python 3.
@@ -42,9 +46,11 @@ Sheet 3's `verify.py` runs 1,475 checks. On top of the Sheet 2 pattern it checks
 
 Sheet 4's `verify.py` runs 1,943 checks. On top of the Sheet 3 pattern it classifies and checks every list of numbers (primes, divisors, evenly spaced runs), every sentence that calls a number prime or composite, and every quiz key (the option marked correct is right and each other option is wrong); it tests the nine theorems by brute force; and it rebuilds about 150 sentences from computed values. It also keeps a reference list: each "Theorem N", "Sheet N" and "tab N" on the page is listed with the title it has to point at, so a renumbered theorem, tab or series makes every stale reference fail, and a reference that is not on the list fails too. Five of its checks read the titles of Sheets 1 to 3 from the folders beside it.
 
+Sheet 5's `verify.py` runs 2,290 checks. On top of the Sheet 4 pattern it reads every congruence, inverse and division with the modulus named nearest to it ("modulo $12$", `\pmod{12}`), classifies every list of numbers (units, zero divisors, square roots of 1, rows of a times table, evenly spaced solutions), checks every sentence that calls a class a unit, a zero divisor or an inverse, rebuilds the eleven tables and the twelve cheat-sheet figures, tests the nine theorems by brute force, and keeps the reference list and the dated note on Wilson's theorem. Its reference list reads the titles of Sheets 1 to 4 from the folders beside it.
+
 The series has ten sheets (a sheet on primes was added as Sheet 4 on 2026-12-12). The headers, roadmaps and forward references of Sheets 1 to 3 were moved to that numbering on 2026-12-14.
 
-The "Back to the library" links in the header and footer are part of the sources of all four sheets, so a rebuilt page matches the published one and `_build/add_library_links.py` finds nothing to add.
+The "Back to the library" links in the header and footer are part of the sources of all five sheets, so a rebuilt page matches the published one and `_build/add_library_links.py` finds nothing to add.
 
 ## What assemble.py does beyond joining the parts
 
@@ -53,4 +59,4 @@ The "Back to the library" links in the header and footer are part of the sources
 
 ## Starting the next sheet
 
-Copy the newest source folder (now `sheet-4-src/`) to `sheet-N-src/`, replace the content parts, and update the title and output name at the top of `assemble.py` and the checks in `verify.py`. The newest folder has the fullest checker.
+Copy the newest source folder (now `sheet-5-src/`) to `sheet-N-src/`, replace the content parts, and update the title and output name at the top of `assemble.py` and the checks in `verify.py`. The newest folder has the fullest checker.

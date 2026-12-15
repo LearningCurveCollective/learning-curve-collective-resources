@@ -196,7 +196,7 @@ window.OPEN_LEARNING_CATALOG = {
    "steps": [
     {
      "name": "Foundations",
-     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, then primes and unique factorization, with each main result proved step by step."
+     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, then modular inverses and prime moduli, with each main result proved step by step."
     }
    ]
   },
@@ -1553,6 +1553,40 @@ window.OPEN_LEARNING_CATALOG = {
    "content": "theory+practice",
    "builds_on": [
     "number-theory--number-theory-3-bezouts-identity-and-the-extended-euclidean-algorithm"
+   ]
+  },
+  {
+   "id": "number-theory--number-theory-5-modular-inverses-and-prime-moduli",
+   "path": "number-theory/Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html",
+   "title": "Number Theory 5: Modular Inverses and Prime Moduli",
+   "description": "Division modulo n: which classes have an inverse (exactly those coprime to the modulus, by Bézout's identity), the extended Euclidean algorithm as the way to find one, when a factor can be cancelled from a congruence, linear congruences ax ≡ b (mod n) with their g solutions or none, units and zero divisors, why every nonzero class is a unit exactly when the modulus is prime (the integers modulo p form a field), the two square roots of 1 modulo a prime, and Wilson's theorem, each proved step by step, with four interactive widgets, ten worked examples, flashcards, an inverses drill, a proof builder and two quizzes.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 5,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "modular inverse",
+    "multiplicative inverse",
+    "units modulo n",
+    "zero divisors",
+    "linear congruences",
+    "cancellation in congruences",
+    "extended Euclidean algorithm",
+    "prime modulus",
+    "field",
+    "integers modulo p",
+    "square roots of 1",
+    "Wilson's theorem",
+    "affine cipher",
+    "number theory"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "number-theory--number-theory-4-primes-and-unique-factorization"
    ]
   },
   {

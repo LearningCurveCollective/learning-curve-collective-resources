@@ -1,0 +1,230 @@
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="header-logo"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" aria-label="Learning Curve Collective home" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;"><img src="{{LOGO}}" alt="Learning Curve Collective logo"></a></div>
+        <div class="header-text">
+            <h1>Modular Inverses and Prime Moduli</h1>
+            <div class="subtitle">NUMBER THEORY AND CRYPTOGRAPHY &bull; SHEET 5 OF 10</div><a href="../index.html" class="lib-back" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--gold, #DDA25E);text-decoration:none;">&larr; Back to the library</a>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: white; text-decoration: none;">Learning Curve Collective</a>
+        <div class="subtitle" style="margin-top: 4px;">Inverses &bull; Linear congruences &bull; Prime moduli</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="tab-buttons">
+        <div class="tab-row"><span class="tab-row-label">Reference</span>
+            <button class="tab-button active" data-group="core" onclick="switchTab('cheat', this)">&#9733; Cheat Sheet</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Study guide</span>
+            <button class="tab-button" data-group="study" onclick="switchTab('t1', this)">1 Inverses</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t2', this)">2 Finding Inverses</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t3', this)">3 Zero Divisors</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t4', this)">4 Prime Moduli</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t5', this)">5 Worked Examples</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Practice</span>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('flash', this)">&#9998; Flashcards</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('drill', this)">&#9881; Inverses Drill</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('proof', this)">&#9776; Proof Builder</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quiza', this)">Quiz A &middot; Overview</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quizb', this)">Quiz B &middot; Apply It</button>
+            <button class="tab-button" data-group="check" onclick="switchTab('check', this)">&#10003; Mastery Checklist</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+    <div id="tab-cheat" class="tab-content active">
+        <div class="section-header"><div class="section-number">&#9733;</div><h2>One-Page Cheat Sheet</h2></div>
+        <p class="cs-intro">Sheet 1 could add, subtract and multiply modulo $n$, but it could not divide. This sheet adds division. It asks which classes $a$ have an <strong>inverse</strong>, a class $x$ with $ax \equiv 1 \pmod n$, and answers with B&eacute;zout's identity from Sheet 3: exactly the classes with $\gcd(a, n) = 1$. The extended Euclidean algorithm finds the inverse, and the inverse solves a linear congruence $ax \equiv b \pmod n$ in one step. The second half looks at the classes that have no inverse, the <strong>zero divisors</strong>, and shows that a modulus has none of them exactly when it is prime. Modulo a prime, every nonzero class can be divided by, $x^2 \equiv 1$ has only the two solutions $\pm 1$, and $(p - 1)! \equiv -1$. <span class="beyond-badge">extra depth</span> marks material you can skip on a first pass.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Symbol key: read this first</h3>
+            <div class="tbl-wrap"><table class="cmp key">
+                <tr><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
+                <tr><td>$n$</td><td>the modulus</td><td>An integer with $n \ge 2$. Everything in this sheet is computed modulo $n$.</td></tr>
+                <tr><td>$a \equiv b \pmod n$</td><td>$a$ is congruent to $b$ modulo $n$</td><td>$n \mid (a - b)$ (Sheet 1). Congruences can be added, subtracted and multiplied (Sheet 1, Theorem 6).</td></tr>
+                <tr><td>$a \bmod n$</td><td>$a$ mod $n$</td><td>The remainder when $a$ is divided by $n$: one number from $0$ to $n - 1$ (Sheet 1). Example: $265 \bmod 60 = 25$.</td></tr>
+                <tr><td>$\mathbb{Z}/n\mathbb{Z}$</td><td>the integers modulo $n$</td><td>The $n$ residue classes $0, 1, \ldots, n - 1$ with their arithmetic (Sheet 1). A class is named by any of its members: modulo $60$, the class of $-7$ is the class of $53$.</td></tr>
+                <tr><td>$a^{-1}$</td><td>the inverse of $a$ modulo $n$</td><td>The number $x$ from $0$ to $n - 1$ with $ax \equiv 1 \pmod n$. It exists exactly when $\gcd(a, n) = 1$. Example: modulo $7$, $3^{-1} = 5$, because $3 \cdot 5 = 15 \equiv 1 \pmod 7$. It is a class, not the fraction $\frac{1}{3}$.</td></tr>
+                <tr><td>unit</td><td></td><td>A class that has an inverse modulo $n$. Modulo $12$ the units are $1, 5, 7, 11$.</td></tr>
+                <tr><td>zero divisor</td><td></td><td>A class $a \not\equiv 0$ with $ab \equiv 0 \pmod n$ for some class $b \not\equiv 0$. Modulo $12$: $3 \cdot 4 \equiv 0$, so $3$ and $4$ are zero divisors.</td></tr>
+                <tr><td>$\gcd(a, n)$, coprime</td><td></td><td>The greatest common divisor (Sheet 2). $a$ and $n$ are coprime when $\gcd(a, n) = 1$.</td></tr>
+                <tr><td>$ax + ny = 1$</td><td>B&eacute;zout's identity</td><td>For coprime $a$ and $n$ there are integers $x$ and $y$ with $ax + ny = 1$ (Sheet 3, Theorem 2). The extended Euclidean algorithm finds them.</td></tr>
+                <tr><td>$ax \equiv b \pmod n$</td><td>a linear congruence</td><td>An equation to solve for the class $x$. Here $a$ and $b$ are given integers.</td></tr>
+                <tr><td>$g$</td><td></td><td>In tab 2, $g = \gcd(a, n)$ for the congruence $ax \equiv b \pmod n$.</td></tr>
+                <tr><td>$p$</td><td>a prime</td><td>An integer greater than $1$ whose only positive divisors are $1$ and itself (Sheet 4).</td></tr>
+                <tr><td>$a \div b \pmod p$</td><td>$a$ divided by $b$ modulo $p$</td><td>The class $a \cdot b^{-1}$. Defined when $b$ has an inverse, which modulo a prime means $b \not\equiv 0$. Example: $2 \div 3 \equiv 2 \cdot 5 \equiv 3 \pmod 7$.</td></tr>
+                <tr><td>$\pm 1$</td><td>plus or minus one</td><td>The two classes $1$ and $-1 \equiv n - 1$. They are different classes when $n &gt; 2$.</td></tr>
+                <tr><td>$(p - 1)!$</td><td>$p - 1$ factorial</td><td>The product $1 \cdot 2 \cdot 3 \cdots (p - 1)$ (Sheet 4). Example: $6! = 720$.</td></tr>
+                <tr><td>$\varphi(n)$</td><td>phi of $n$</td><td>The number of units modulo $n$. Sheet 6 studies it; here it is only previewed. Example: $\varphi(12) = 4$.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="card">
+            <h3>Where this sheet sits in the series</h3>
+            <div class="roadmap">
+                <span class="rm-chip"><b>1</b>Modular Arithmetic</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>2</b>GCD and Euclid</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>3</b>B&eacute;zout</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>4</b>Primes</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip here"><b>5</b>Inverses, Prime Moduli</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>6</b>Euler's Totient</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>7</b>Fermat and Euler</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>8</b>Chinese Remainder Theorem</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>9</b>RSA</span>
+                <span class="rm-chip side"><b>10</b>Side branch: Probability in Cryptography</span>
+            </div>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> congruences, residue classes, arithmetic with congruences (Theorem 6), and the warning that cancelling a factor can fail. <strong>Used from Sheet 2:</strong> the GCD and the word coprime. <strong>Used from Sheet 3:</strong> B&eacute;zout's identity, the extended Euclidean algorithm, and three facts about combinations: every combination is a multiple of the GCD (Theorem 1), $ax + by = c$ is solvable exactly when $\gcd(a, b) \mid c$ (Theorem 4), and dividing $a$ and $b$ by their GCD leaves a coprime pair. <strong>Used from Sheet 4:</strong> primes, and Euclid's lemma (Theorem 4).</p>
+            <div class="rm-cols">
+                <div>
+                    <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
+                    <ul>
+                        <li>$a$ has an inverse modulo $n$ exactly when $\gcd(a, n) = 1$, and the inverse is unique modulo $n$. (tab 1)</li>
+                        <li>A factor $c$ can be cancelled from $ca \equiv cb \pmod n$ when $\gcd(c, n) = 1$. (tab 2)</li>
+                        <li>$ax \equiv b \pmod n$ has one solution when $\gcd(a, n) = 1$, and in general $g = \gcd(a, n)$ solutions when $g \mid b$ and none otherwise. (tab 2)</li>
+                        <li>Every nonzero class is a unit or a zero divisor, and $n$ is prime exactly when there are no zero divisors. (tab 3)</li>
+                        <li>Modulo a prime, $x^2 \equiv 1$ has only the solutions $\pm 1$, and Wilson's theorem: $(p - 1)! \equiv -1 \pmod p$. (tab 4)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Used or coming up <span class="status-pill later">not proved yet</span></h4>
+                    <ul>
+                        <li>Sheet 6 counts the units modulo $n$. The count is written $\varphi(n)$, and tab 3 lists it for small $n$.</li>
+                        <li>Sheet 7: Fermat's little theorem, which gives a second way to find an inverse modulo a prime. Tab 4 previews it.</li>
+                        <li>Sheet 8: the Chinese remainder theorem, which solves several congruences at once and needs the inverses of this sheet.</li>
+                        <li>Sheet 9: RSA. Its private key is an inverse, found with the extended Euclidean algorithm. Tab 4 previews it.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part A</span><h3>Inverses</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:inv]]</svg></div>
+            <div class="cs-body">
+                <h4>An inverse modulo $n$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>An inverse of $a$ modulo $n$ is an integer $x$ with $ax \equiv 1 \pmod n$. Example: $3 \cdot 5 = 15 \equiv 1 \pmod 7$, so $5$ is an inverse of $3$ modulo $7$. A class that has an inverse is called a unit.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Dividing by $a$ means multiplying by the class that undoes $a$. Run along the row $a \cdot 0, a \cdot 1, a \cdot 2, \ldots$ of the times table and look for a $1$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:exists]]</svg></div>
+            <div class="cs-body">
+                <h4>When an inverse exists</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$a$ has an inverse modulo $n$ exactly when $\gcd(a, n) = 1$. If $ax \equiv 1$, then $ax - 1 = ny$, so $ax - ny = 1$ and the GCD divides $1$. If $\gcd(a, n) = 1$, B&eacute;zout gives $ax + ny = 1$, so $ax \equiv 1 \pmod n$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A common factor of $a$ and $n$ divides every product $a \cdot x$ modulo $n$, so a $1$ cannot appear. Without a common factor, B&eacute;zout's identity hands you the inverse.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:unique]]</svg></div>
+            <div class="cs-body">
+                <h4>The inverse is unique modulo $n$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $ax \equiv 1$ and $ax' \equiv 1 \pmod n$, then $x \equiv x \cdot 1 \equiv x(ax') \equiv (xa)x' \equiv 1 \cdot x' \equiv x' \pmod n$. So "the" inverse makes sense: write $a^{-1}$ for the one from $0$ to $n - 1$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Two inverses of the same class are the same class. The row $a \cdot x$ contains at most one $1$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:euclid]]</svg></div>
+            <div class="cs-body">
+                <h4>Finding the inverse: the extended Euclidean algorithm</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Run the extended Euclidean algorithm (Sheet 3) on $n$ and $a$ to get $ax + ny = 1$. Then $x \bmod n$ is $a^{-1}$. For $17$ modulo $60$: $60(2) + 17(-7) = 1$, so $17^{-1} \equiv -7 \equiv 53 \pmod{60}$. Check: $17 \cdot 53 = 901 = 15 \cdot 60 + 1$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Scanning the row works for a small modulus. For a large one, the extended algorithm finds the inverse in a few lines, and the check is one multiplication.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part B</span><h3>Cancelling and solving</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:cancel]]</svg></div>
+            <div class="cs-body">
+                <h4>Cancellation</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $ca \equiv cb \pmod n$ and $\gcd(c, n) = 1$, then $a \equiv b \pmod n$: multiply both sides by $c^{-1}$. Without the condition it fails: $2 \cdot 3 \equiv 2 \cdot 0 \pmod 6$, but $3 \not\equiv 0 \pmod 6$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Sheet 1 warned you not to cancel. Now you know when you may: when the factor you cancel is coprime to the modulus. Cancelling is multiplying by the inverse.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:solve]]</svg></div>
+            <div class="cs-body">
+                <h4>Solving $ax \equiv b \pmod n$ when $\gcd(a, n) = 1$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>There is exactly one solution modulo $n$: $x \equiv a^{-1} b \pmod n$. Example: $17x \equiv 5 \pmod{60}$ gives $x \equiv 53 \cdot 5 = 265 \equiv 25 \pmod{60}$. Check: $17 \cdot 25 = 425 = 7 \cdot 60 + 5$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Multiply both sides by the inverse of $a$, the way you would divide both sides of $17x = 5$ by $17$ in ordinary algebra.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:general]]</svg></div>
+            <div class="cs-body">
+                <h4>Solving $ax \equiv b \pmod n$ in general</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Let $g = \gcd(a, n)$. The congruence has a solution exactly when $g \mid b$, and then it has exactly $g$ solutions modulo $n$, spaced $\frac{n}{g}$ apart. Example: $6x \equiv 9 \pmod{15}$ has $g = 3$ and the solutions $x \equiv 4, 9, 14$. The congruence $6x \equiv 7 \pmod{15}$ has none.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Divide everything by $g$, solve the smaller congruence with an inverse, then list the $g$ classes modulo $n$ that the small solution covers.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part C</span><h3>Prime moduli</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:zd]]</svg></div>
+            <div class="cs-body">
+                <h4>Units and zero divisors</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>A nonzero class $a$ is a zero divisor if $ab \equiv 0 \pmod n$ for some nonzero class $b$. Every nonzero class is either a unit ($\gcd(a, n) = 1$) or a zero divisor ($\gcd(a, n) &gt; 1$), never both. Modulo $12$: the units are $[[UNITS:12]]$ and the zero divisors are $[[ZDIVS:12]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A class that shares a factor with $n$ can be multiplied up to $0$ by a nonzero class. A class with an inverse cannot.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:prime]]</svg></div>
+            <div class="cs-body">
+                <h4>A prime modulus has no zero divisors</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For $n \ge 2$ these say the same thing: $n$ is prime; every nonzero class modulo $n$ is a unit; there are no zero divisors modulo $n$. Modulo a prime $p$, $ab \equiv 0$ forces $a \equiv 0$ or $b \equiv 0$, which is Euclid's lemma (Sheet 4) in the language of congruences.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Modulo a prime you can divide by anything except $0$. The integers modulo $p$ form a number system with all four operations, a <strong>field</strong>. Modulo a composite number, division breaks.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:divide]]</svg></div>
+            <div class="cs-body">
+                <h4>Division modulo a prime</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$a \div b \pmod p$ means $a \cdot b^{-1}$. Example: $2 \div 3 \equiv 2 \cdot 5 = 10 \equiv 3 \pmod 7$, and the check is $3 \cdot 3 = 9 \equiv 2 \pmod 7$. Solving $3x + 4 \equiv 2 \pmod 7$: $3x \equiv -2 \equiv 5$, so $x \equiv 5 \cdot 5 = 25 \equiv 4 \pmod 7$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Linear equations modulo a prime are solved exactly as in ordinary algebra: move terms across, then multiply by an inverse.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:sqrt]]</svg></div>
+            <div class="cs-body">
+                <h4>Square roots of $1$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Modulo a prime $p$, $x^2 \equiv 1 \pmod p$ has only the solutions $x \equiv 1$ and $x \equiv -1$, because $(x - 1)(x + 1) \equiv 0$ forces one factor to be $0$. Modulo a composite number there can be more: modulo $8$ the solutions are $[[SQRT1:8]]$, and modulo $15$ they are $[[SQRT1:15]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Extra square roots of $1$ come from zero divisors. Modulo $15$, $x = 4$ works because $(4 - 1)(4 + 1) = 3 \cdot 5 = 15$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:wilson]]</svg></div>
+            <div class="cs-body">
+                <h4>Wilson's theorem</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For every prime $p$, $(p - 1)! \equiv -1 \pmod p$. Pair each class from $2$ to $p - 2$ with its inverse; each pair multiplies to $1$, and $1 \cdot (p - 1) \equiv -1$ is left. Example: $10! \equiv -1 \pmod{11}$. For a composite $n &gt; 4$, $(n - 1)! \equiv 0 \pmod n$ instead.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Modulo a prime, the nonzero classes come in inverse pairs, except $1$ and $-1$, which are their own inverses. That is why the whole product collapses to $-1$.</p>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Facts to keep straight</strong></p>
+            <ul style="margin-bottom:0;">
+                <li>$a^{-1}$ is a residue class, not a fraction: modulo $7$, $3^{-1} = 5$. The fraction $\frac{1}{3}$ is not a class.</li>
+                <li>An inverse exists only when $\gcd(a, n) = 1$. Modulo $8$, $4$ has no inverse, and modulo $12$, $9$ has none.</li>
+                <li>Reduce a negative inverse to the range $0$ to $n - 1$: $-7 \equiv 53 \pmod{60}$.</li>
+                <li>Cancel $c$ from both sides only when $\gcd(c, n) = 1$. Modulo $6$, cancelling $2$ fails.</li>
+                <li>$ax \equiv b \pmod n$ has $g = \gcd(a, n)$ solutions when $g \mid b$, and none when $g \nmid b$.</li>
+                <li>Modulo a prime $p$: every nonzero class is a unit, $x^2 \equiv 1$ has only $\pm 1$, and $(p - 1)! \equiv -1$.</li>
+                <li>Modulo a composite $n$: zero divisors exist, $x^2 \equiv 1$ can have more than two solutions, and $(n - 1)! \equiv 0$ once $n &gt; 4$.</li>
+            </ul>
+        </div>
+    </div>
