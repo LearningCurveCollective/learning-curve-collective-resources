@@ -473,6 +473,7 @@ cdata = rd('content_data.py')
 A(common(252, 105) == divisors(g(252, 105)) and common(30, 42) == divisors(g(30, 42)) and common(105, 42) == common(252, 105), 'common divisors are the divisors of the GCD (examples)')
 A(all(8633 % d for d in odds(6)), '8633 is not divisible by the first odd candidates')
 LIST_TIES = [
+    (tabs_a, 'Keep only the even numbers $' + ', '.join(str(x) for x in range(2, 9, 2)) + ', \\ldots$ and multiply them as usual'),
     (body_top, 'For $12$ and $18$ the common divisors are ' + andl(common(12, 18)) + '.'),
     (body_top, 'For $252$ and $105$ they are ' + andl(common(252, 105)) + '.'),
     (tabs_a, 'The divisors of $12$ are ' + andl(divisors(12)) + '.'),
@@ -843,6 +844,50 @@ for src, s_ in STRUCT:
     A(s_ in src, 'expected text not found: ' + s_)
 A(2 * math.log2(10 ** 20) < 2 * 66.5 and math.log2(10 ** 20 - 1) < 66.5 and math.log2(10 ** 20 - 1) > 66.4, 'log2 of a 20-digit number is below 66.5')
 
+# ───────── the proof of the fundamental theorem of arithmetic in tab 2 (added 2026-12-15) ─────────
+try:
+    _ft = tabs_a[tabs_a.index('The fundamental theorem of arithmetic <span class="status-pill proved">proved below</span>'):tabs_a.index('How to factor by trial division')]
+    A(_ft.index('</div>\n            <button class="example-toggle"') < _ft.index('Show the proof, step by step'), 'the proof toggle of the fundamental theorem sits right under its statement')
+    A(re.findall(r'<div class="step-num">(\d+)</div>', _ft) == [str(i) for i in range(10)], 'the proof of the fundamental theorem has steps 0 to 9 in order')
+    A(_ft.index('Part 1: every integer') < _ft.index('step-num">0<') < _ft.index('step-num">3<') < _ft.index('Part 2: there is only one way') < _ft.index('step-num">4<'), 'Part 1 holds steps 0 to 3 and Part 2 starts at step 4')
+    def _step(k):
+        a_ = _ft.index('step-num">%d<' % k)
+        b_ = _ft.index('step-num">%d<' % (k + 1)) if k < 9 else _ft.index('End of proof')
+        return _ft[a_:b_]
+    A('The two lists share no prime' in _step(5), 'step 5 is the step that shows the two lists share no prime')
+    A('Let $m = n - pQ$' in _step(6) and 'm &amp;= qQ - pQ = (q - p)\\,Q' in _step(6) and 'm &amp;= pP - pQ = p\\,(P - Q)' in _step(6), 'step 6 builds m and writes it two ways')
+    A(_step(6).count('By step 5') == 1 and _step(8).count('by step 5') == 1, 'steps 6 and 8 cite step 5')
+    A('built in step 6' in _ft and 'Part 2 breaks at step 8, which uses the fact that $p$ divides $p$' in _ft and 'so it would divide their sum, which is $q$' in _step(8), 'the references to steps 6 and 8 point at the right steps')
+    # the identity in step 6, on every case with pP = qQ and p < q in a small range
+    for _n in range(4, 400):
+        _d = [d for d in range(2, _n) if _n % d == 0]
+        for _p in _d:
+            for _q in _d:
+                if _p < _q:
+                    _P, _Q = _n // _p, _n // _q
+                    _m = _n - _p * _Q
+                    assert _m == (_q - _p) * _Q == _p * (_P - _Q) and 0 < _m < _n and _m >= _p and _P - _Q >= 1
+    A(True, 'step 6: m = (q - p)Q = p(P - Q), 0 < m < n, m >= p and P - Q >= 1 for every n up to 400')
+    # the theorem itself, by listing every factorization
+    def _facts(n_, lo=2):
+        out = [[n_]] if all(n_ % d for d in range(2, int(n_ ** 0.5) + 1)) and n_ >= lo else []
+        d = lo
+        while d * d <= n_:
+            if n_ % d == 0 and all(d % e for e in range(2, int(d ** 0.5) + 1)):
+                out += [[d] + r_ for r_ in _facts(n_ // d, d)]
+            d += 1
+        return out
+    A(all(len(_facts(n_)) == 1 for n_ in range(2, 3000)), 'every integer from 2 to 2999 has exactly one prime factorization')
+    A('Take $252 = 12 \\cdot 21$. The smaller numbers factor as $12 = 2 \\cdot 2 \\cdot 3$ and $21 = 3 \\cdot 7$. Side by side they give $252 = 2 \\cdot 2 \\cdot 3 \\cdot 3 \\cdot 7$.' in _ft and _facts(12) == [[2, 2, 3]] and _facts(21) == [[3, 7]] and _facts(252) == [[2, 2, 3, 3, 7]] and 12 * 21 == 252, 'the worked numbers in Part 1 (252 = 12 x 21)')
+    _uns = [x for x in range(2, 19, 2) if not any(x == u * w for u in range(2, x, 2) for w in range(2, x, 2))]
+    A(_uns == [2, 6, 10, 14, 18] and 'Then $2$, $6$, $10$, $14$ and $18$ are unsplittable, because a product of two even numbers is a multiple of $4$.' in _ft, 'the unsplittable even numbers up to 18')
+    A('$$36 = 6 \\cdot 6 = 2 \\cdot 18,$$' in _ft and 6 * 6 == 36 == 2 * 18 and sorted([6, 6]) != sorted([2, 18]), '36 = 6 x 6 = 2 x 18 in the even numbers')
+    A('status-pill later' not in _ft and 'needs a tool from Sheet 3' not in tabs_a + body_top + rd('fc_data.txt') + rd('practice.html'), 'no part still says the proof is missing')
+    _m2 = tabs_a[tabs_a.index('Theorem 2: the GCD from prime factorizations <span class="status-pill proved">proved below</span>'):]
+    A(_m2.index('Show why the rule works') < _m2.index('Worked example'), "Theorem 2's proof sits right under the theorem, before the worked example")
+except ValueError as _e:
+    A(False, 'the proof of the fundamental theorem in tab 2: an expected piece of text is missing (%s)' % _e)
+
 # ───────── cross-references: theorem and example numbers run in order, and every reference was read once ─────────
 A(re.findall(r'<div class="fc-title">(Theorem \d[^<]*?) ?<', tabs_a + tabs_b) == ['Theorem 1', 'Theorem 2: the GCD from prime factorizations', "Theorem 3: Euclid's step", 'Theorem 4', 'Theorem 5', 'Theorem 6: two lines halve the remainder'], 'theorems 1 to 6 appear in order')
 A([int(x) for x in re.findall(r'<h3>Example (\d+): ', tabs_b)] == list(range(1, 11)), 'examples 1 to 10 appear in order')
@@ -850,7 +895,7 @@ A(re.findall(r'<strong>(Order|Signs|Zero|When \$b\$ divides \$a\$)\.</strong>', 
 A('By Theorem 1, fact (3), $\\gcd(r_m, 0) = r_m$' in tabs_b and 'by Theorem 1, fact (4), $\\gcd(a, b) = b$' in tabs_b, 'the two uses of Theorem 1 name the right fact')
 # The counts below were recorded after each reference was read against its target. If one changes,
 # read the new reference, then update the count.
-XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1, 'sheet 6': 1, 'sheet 9': 1, 'tab 1': 1, 'tab 2': 1, 'tab 3': 3, 'tab 4': 3},
+XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 1, 'sheet 4': 1, 'sheet 5': 1, 'sheet 6': 1, 'sheet 9': 1, 'tab 1': 1, 'tab 2': 1, 'tab 3': 3, 'tab 4': 3},
  'content_data.py': {'fact 3': 1,
                      'fact 4': 1,
                      'sheet 1': 3,
@@ -864,13 +909,17 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1
                      'theorem 1': 2,
                      'theorem 3': 3,
                      'theorem 5': 1},
- 'fc_data.txt': {'sheet 1': 1, 'sheet 3': 1, 'sheet 9': 1, 'tab 4': 1, 'theorem 3': 1, 'theorem 4': 1, 'theorem 5': 1, 'theorem 6': 1},
+ 'fc_data.txt': {'sheet 1': 1, 'sheet 9': 1, 'tab 2': 1, 'tab 4': 1, 'theorem 3': 1, 'theorem 4': 1, 'theorem 5': 1, 'theorem 6': 1},
  'practice.html': {'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1, 'sheet 6': 1, 'sheet 7': 1, 'sheet 8': 1, 'sheet 9': 1},
- 'tabs_a.html': {'sheet 1': 3,
+ 'tabs_a.html': {'sheet 1': 6,
                  'sheet 3': 1,
+                 'sheet 4': 1,
                  'sheet 5': 1,
                  'step 1': 1,
                  'step 4': 1,
+                 'step 5': 2,
+                 'step 6': 1,
+                 'step 8': 1,
                  'tab 1': 1,
                  'tab 3': 2,
                  'tab 4': 1,
@@ -903,7 +952,7 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 2, 'sheet 4': 1, 'sheet 5': 1
                  'theorem 5': 3,
                  'theorem 6': 3}}
 XREF_RE = re.compile(r'\b(tab|Tab|Sheets?|Theorems?|Examples?|fact|step|Step) \(?(\d+)\)?(?: (?:and|to) (\d+))?')
-LIMIT = {'tab': 5, 'sheet': 10, 'theorem': 6, 'example': 10, 'fact': 4, 'step': 4}
+LIMIT = {'tab': 5, 'sheet': 10, 'theorem': 6, 'example': 10, 'fact': 4, 'step': 9}
 for f_, want in XREF.items():
     t_ = re.sub(r'<[^>]*>', ' ', re.sub(r'<svg.*?</svg>', ' ', rd(f_), flags=re.S))
     got = {}

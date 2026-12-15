@@ -1225,6 +1225,7 @@ body_top.html | S2:gcd | the least common multiple (Sheet 2)
 body_top.html | S1:mod S5:inv | $n \mid (a - b)$ (Sheet 1). Used in the preview of Sheet 5 and in Example 10
 body_top.html | S1:mod | <strong>Used from Sheet 1:</strong> the definition of "divides,"
 body_top.html | S2:gcd | <strong>Used from Sheet 2:</strong> the words prime and composite
+body_top.html | S2:gcd | Sheet 2 also proved unique factorization once
 body_top.html | S3:bez | <strong>Used from Sheet 3:</strong> B&eacute;zout's identity. Sheet 3 also proved Euclid's lemma
 body_top.html | B1:p | a composite $n$ has one with $p^2 \le n$. (tab 1)
 body_top.html | B2:i | there are infinitely many primes. (tab 2)
@@ -1279,7 +1280,8 @@ tabs_b.html | T7:test | <strong>The plan.</strong> By Theorem 7, a divisor is th
 tabs_b.html | T7:test | <strong>Describe the divisors.</strong> By Theorem 7, the positive divisors of $n$ are exactly
 tabs_b.html | T6:fta | By the uniqueness part of Theorem 6 they are different numbers.
 tabs_b.html | S2:gcd E2.T2 | <p>Sheet 2 (Theorem 2) read the GCD from prime factorizations
-tabs_b.html | T7:test S2:gcd | Its proof needed Theorem 7 above, which Sheet 2 had to borrow.
+tabs_b.html | T7:test | which is Theorem 7 above.
+tabs_b.html | S2:gcd | which Sheet 2 proved by a different route
 tabs_b.html | T7:test | <strong>Why, for the GCD.</strong> By Theorem 7, $d$ divides both $a$ and $b$ exactly when
 tabs_b.html | S9:rsa | <p>RSA (Sheet 9) starts with two large primes $p$ and $q$
 tabs_b.html | T3:inf | Primes of any size exist (Theorem 3), and they are common enough to find by test
