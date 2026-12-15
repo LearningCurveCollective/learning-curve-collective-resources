@@ -196,7 +196,7 @@ window.OPEN_LEARNING_CATALOG = {
    "steps": [
     {
      "name": "Foundations",
-     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, then modular inverses and prime moduli, with each main result proved step by step."
+     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, modular inverses and prime moduli, then Euler's totient function, with each main result proved step by step."
     }
    ]
   },
@@ -1587,6 +1587,41 @@ window.OPEN_LEARNING_CATALOG = {
    "content": "theory+practice",
    "builds_on": [
     "number-theory--number-theory-4-primes-and-unique-factorization"
+   ]
+  },
+  {
+   "id": "number-theory--number-theory-6-eulers-totient-function",
+   "path": "number-theory/Number-Theory-6-Eulers-Totient-Function.html",
+   "title": "Number Theory 6: Euler's Totient Function",
+   "description": "Counting the units modulo n: the definition of φ(n), the test that a number is coprime to n exactly when no prime factor of n divides it, the formulas φ(p) = p − 1, φ(p^k) = p^k − p^(k−1) and φ(pq) = (p − 1)(q − 1) proved by counting, the product formula and the rule φ(mn) = φ(m)φ(n) for coprime parts (stated here, proved in Sheet 8), why φ(n) is even for n ≥ 3, sorting 1 to n by the GCD with n, Gauss's sum of φ(d) over the divisors of n, and why knowing n and φ(n) reveals the two primes behind an RSA modulus, with five interactive widgets, ten worked examples, flashcards, a totient drill, a proof builder and two quizzes.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 6,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "Euler's totient function",
+    "phi function",
+    "totient",
+    "units modulo n",
+    "coprime",
+    "relatively prime",
+    "prime powers",
+    "product of two primes",
+    "multiplicative function",
+    "product formula",
+    "inclusion-exclusion",
+    "Gauss's sum",
+    "fractions in lowest terms",
+    "RSA",
+    "number theory"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "number-theory--number-theory-5-modular-inverses-and-prime-moduli"
    ]
   },
   {

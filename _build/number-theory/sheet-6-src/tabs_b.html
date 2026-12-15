@@ -1,0 +1,540 @@
+    <!-- ═══════════════ TAB 3: TWO PRIMES ═══════════════ -->
+    <div id="tab-t3" class="tab-content">
+        <div class="section-header"><div class="section-number">3</div><h2>Two Primes</h2></div>
+        <p>A prime power has one prime factor. This tab takes two. For a product of two different primes the count is $(p - 1)(q - 1)$ (Theorem 4), the number that RSA is built on. The same counting handles every number with two prime factors (Theorem 5), and it points to a formula for every $n$, which this sheet states and uses and Sheet 8 proves. Start with the grid.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Strike the multiples of $p$ and of $q$ from $1$ to $pq$</h3>
+            <div class="preset-row"><span class="pl">Row length $p$</span><span id="tp-p"></span></div>
+            <div class="preset-row"><span class="pl">Number of rows $q$</span><span id="tp-q"></span></div>
+            <div class="ug-grid" id="tp-grid"></div>
+            <div class="sv-key"><span class="sv-k ugu">counted</span><span class="sv-k pkx">multiple of $p$</span><span class="sv-k tpq">multiple of $q$</span><span class="sv-k tpb">multiple of both</span></div>
+            <div class="readout" id="tp-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each row has $p$ numbers, so the multiples of $p$ fill the last column: one per row, $q$ in all. The multiples of $q$ are scattered, $p$ in all. Only the last cell, $pq$, belongs to both families. The page takes two different primes up to $13$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>A product of two different primes</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 4: $\varphi(pq) = (p - 1)(q - 1)$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$, $q$: primes with $p \ne q$.</div>
+                <p style="margin:8px 0 0;">For two different primes $p$ and $q$,</p>
+                $$\boxed{\varphi(pq) = (p - 1)(q - 1)}$$
+                <p class="fc-vars">Examples: $\varphi(15) = 2 \cdot 4 = 8$, $\varphi(35) = 4 \cdot 6 = 24$ and $\varphi(77) = 6 \cdot 10 = 60$. Before factoring, the count reads $pq - q - p + 1$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
+                <div class="givens"><span class="gk">Key</span> $a$: an integer from $1$ to $pq$. $m$: a positive integer with $a = pm$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By Theorem 1, strike the multiples of $p$ and the multiples of $q$. Count each family, find how many numbers are in both, and subtract.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Which numbers are counted.</strong> A prime that divides $pq$ divides $p$ or $q$ (Sheet 4, Theorem 4), and a prime that divides a prime is equal to it. So the prime factors of $pq$ are $p$ and $q$, and by Theorem 1 a number $a$ is counted exactly when $p \nmid a$ and $q \nmid a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Count each family.</strong> The multiples of $p$ from $1$ to $pq$ are $p \cdot 1,\ p \cdot 2,\ \ldots,\ p \cdot q$: there are $q$ of them. The multiples of $q$ are $q \cdot 1,\ q \cdot 2,\ \ldots,\ q \cdot p$: there are $p$ of them.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Only $pq$ is in both families.</strong> Let $a$ be a multiple of $p$ and of $q$ with $1 \le a \le pq$. Write $a = pm$, so $1 \le m \le q$. Then $q \mid pm$. The prime $q$ does not divide the prime $p$, because $q \ne p$. By Euclid's lemma (Sheet 4, Theorem 4), $q \mid m$, so $m \ge q$. Hence $m = q$ and $a = pq$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Subtract.</strong> The two families together contain $q + p - 1$ different numbers, because $pq$ is in both and must be counted once. So $\varphi(pq) = pq - (q + p - 1) = pq - p - q + 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Factor.</strong> Multiplying out, $(p - 1)(q - 1) = pq - p - q + 1$. So $\varphi(pq) = (p - 1)(q - 1)$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>For $15 = 3 \cdot 5$: the multiples of $3$ are $3, 6, 9, 12, 15$, five of them. The multiples of $5$ are $5, 10, 15$, three of them. Only $15$ is in both. So $5 + 3 - 1 = 7$ numbers are struck, and $\varphi(15) = 15 - 7 = 8$.</div>
+                <div><div class="rl">Sheet 5's toy key</div>Sheet 5 previewed RSA with $p = 5$ and $q = 11$ and used the number $(p - 1)(q - 1) = 40$. That number is $\varphi(55) = 4 \cdot 10 = 40$: the number of units modulo $55$.</div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Why each column of the grid holds exactly one multiple of $q$ <span class="beyond-badge">preview of Sheet 8</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $i$, $j$: integers with $1 \le i &lt; j \le p$. Two numbers are in the same column of the grid exactly when they are congruent modulo $p$.</div>
+                <p>Suppose two multiples of $q$, say $iq$ and $jq$, were in the same column. Then $iq \equiv jq \pmod p$. Since $\gcd(q, p) = 1$, the factor $q$ can be cancelled (Sheet 5, Theorem 3), so $i \equiv j \pmod p$. That is impossible for two different numbers from $1$ to $p$. So the $p$ multiples of $q$ lie in $p$ different columns, and there are only $p$ columns: one in each.</p>
+                <p style="margin-bottom:0;">For $p = 5$ and $q = 3$ the multiples $3, 6, 9, 12, 15$ sit in columns $3, 1, 4, 2, 5$. Sheet 8, on the Chinese remainder theorem, turns this observation into a way to describe a number modulo $pq$ by its remainders modulo $p$ and modulo $q$, and uses it to prove the formula for every $n$ below.</p>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Two prime factors, with exponents</h3>
+            <p>The proof of Theorem 4 used only this: the prime factors are $p$ and $q$, and a number divisible by both is divisible by $pq$. Both facts stay true when the primes carry exponents.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 5: the count for $n = p^j q^k$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$, $q$: primes with $p \ne q$. $j$, $k$: integers with $j \ge 1$ and $k \ge 1$. $n = p^j q^k$.</div>
+                <p style="margin:8px 0 0;">For $n = p^j q^k$,</p>
+                $$\boxed{\varphi(n) = n - \frac{n}{p} - \frac{n}{q} + \frac{n}{pq}}$$
+                <p style="margin:0;">and the right side can be written in two more ways:</p>
+                $$\begin{aligned} \varphi(n) &= n\left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right) \\ &= \varphi(p^j)\,\varphi(q^k). \end{aligned}$$
+                <p class="fc-vars">For $j = k = 1$ this is Theorem 4. Example: $\varphi(36) = 36 - 18 - 12 + 6 = 12$, and also $\varphi(4) \cdot \varphi(9) = 2 \cdot 6 = 12$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
+                <div class="givens"><span class="gk">Key</span> $a$: an integer from $1$ to $n$. $m$: a positive integer.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Repeat the count of Theorem 4 with $n$ in place of $pq$, then factor the result and compare it with Theorem 3.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Which numbers are counted.</strong> A prime that divides $p^j q^k$ divides one of the factors of that product (Sheet 4, Theorem 5), so it is $p$ or $q$. By Theorem 1, a number $a$ is counted exactly when $p \nmid a$ and $q \nmid a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Count each family.</strong> Since $p \mid n$, the number $\frac{n}{p}$ is an integer, and the multiples of $p$ from $1$ to $n$ are $p \cdot 1,\ p \cdot 2,\ \ldots,\ p \cdot \frac{n}{p}$: there are $\frac{n}{p}$ of them. In the same way there are $\frac{n}{q}$ multiples of $q$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The numbers in both families are the multiples of $pq$.</strong> If $a = pm$ and $q \mid pm$, then $q \mid m$ by Euclid's lemma, as in step 3 of Theorem 4, so $a$ is a multiple of $pq$. And a multiple of $pq$ is a multiple of $p$ and of $q$. From $1$ to $n$ there are $\frac{n}{pq}$ multiples of $pq$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Subtract.</strong> The two families together contain $\frac{n}{p} + \frac{n}{q} - \frac{n}{pq}$ different numbers. So $\varphi(n) = n - \frac{n}{p} - \frac{n}{q} + \frac{n}{pq}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Factor.</strong> Multiplying out, $\left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right)$ $= 1 - \frac{1}{p} - \frac{1}{q} + \frac{1}{pq}$. Multiply by $n$ to get the line of step 4. So $\varphi(n) = n\left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right)$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>Compare with Theorem 3.</strong> In its third form, Theorem 3 says $\varphi(p^j) = p^j\left(1 - \frac{1}{p}\right)$ and $\varphi(q^k) = q^k\left(1 - \frac{1}{q}\right)$. Their product is $p^j q^k \left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right)$, which is the result of step 5. So $\varphi(n) = \varphi(p^j)\,\varphi(q^k)$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: three routes to one answer</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 100 = 2^2 \cdot 5^2$. Wanted: $\varphi(100)$.</div>
+                <ol>
+                    <li><strong>By the count.</strong> There are $50$ multiples of $2$, $20$ multiples of $5$ and $10$ multiples of $10$. So $\varphi(100) = 100 - 50 - 20 + 10 = 40$.</li>
+                    <li><strong>By shares.</strong> Half of the numbers are odd, and four fifths of those are not multiples of $5$: $100 \cdot \frac{1}{2} \cdot \frac{4}{5} = 40$.</li>
+                    <li><strong>By prime powers.</strong> $\varphi(4) \cdot \varphi(25) = 2 \cdot 20 = 40$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(100) = 40$: of the classes modulo $100$, forty are units. They are the numbers that end in $1$, $3$, $7$ or $9$.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>The one third of tab 1.</strong> For $12 = 2^2 \cdot 3$ and $18 = 2 \cdot 3^2$ the prime factors are $2$ and $3$, so the share that is left is $\left(1 - \frac{1}{2}\right)\left(1 - \frac{1}{3}\right) = \frac{1}{2} \cdot \frac{2}{3} = \frac{1}{3}$ for both. The share depends only on which primes divide $n$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>The formula for every $n$</h3>
+            <p>Theorem 5 ended with $\varphi(p^j q^k) = \varphi(p^j)\,\varphi(q^k)$: the totient of a product of two prime powers is the product of the totients. The same is true for any two coprime numbers. This sheet uses that rule and does not prove it.</p>
+            <div class="formula-card"><div class="fc-title">The multiplicative rule and the product formula <span class="status-pill later">not proved yet: Sheet 8</span></div>
+                <div class="givens"><span class="gk">Key</span> $m$, $n$: positive integers. $n = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$: the prime-power form of $n$. $\prod_{p \mid n}$: a product with one factor for each prime factor $p$ of $n$.</div>
+                <p style="margin:6px 0 0;">If $\gcd(m, n) = 1$, then</p>
+                $$\boxed{\varphi(mn) = \varphi(m)\,\varphi(n)}$$
+                <p style="margin:0;">The prime powers in the prime-power form of $n$ are coprime to each other, so the rule gives</p>
+                $$\begin{aligned} \varphi(n) &= \varphi(p_1^{e_1})\,\varphi(p_2^{e_2}) \cdots \varphi(p_r^{e_r}) \\ &= n \prod_{p \mid n}\left(1 - \frac{1}{p}\right). \end{aligned}$$
+                <p class="fc-vars"><strong>What is proved so far.</strong> One prime factor is Theorem 3, and two prime factors is Theorem 5. For three or more prime factors this sheet checks the formula by counting, and Sheet 8 proves the rule with the Chinese remainder theorem.</p>
+            </div>
+            <ol>
+                <li>Write $n$ in prime-power form (Sheet 4).</li>
+                <li>For each prime power $p^e$ compute $\varphi(p^e) = p^e - p^{e - 1}$.</li>
+                <li>Multiply the results.</li>
+            </ol>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$n$</th><th>Prime-power form</th><th>Product of the parts</th><th>$\varphi(n)$</th><th>The same by shares</th></tr>
+                <tr><td>$60$</td><td>$2^2 \cdot 3 \cdot 5$</td><td>$\varphi(4) \cdot \varphi(3) \cdot \varphi(5) = 2 \cdot 2 \cdot 4$</td><td>$16$</td><td>$60 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} = 16$</td></tr>
+                <tr><td>$72$</td><td>$2^3 \cdot 3^2$</td><td>$\varphi(8) \cdot \varphi(9) = 4 \cdot 6$</td><td>$24$</td><td>$72 \cdot \frac{1}{2} \cdot \frac{2}{3} = 24$</td></tr>
+                <tr><td>$210$</td><td>$2 \cdot 3 \cdot 5 \cdot 7$</td><td>$\varphi(2) \cdot \varphi(3) \cdot \varphi(5) \cdot \varphi(7) = 1 \cdot 2 \cdot 4 \cdot 6$</td><td>$48$</td><td>$210 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} \cdot \frac{6}{7} = 48$</td></tr>
+                <tr><td>$360$</td><td>$2^3 \cdot 3^2 \cdot 5$</td><td>$\varphi(8) \cdot \varphi(9) \cdot \varphi(5) = 4 \cdot 6 \cdot 4$</td><td>$96$</td><td>$360 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} = 96$</td></tr>
+                <tr><td>$1001$</td><td>$7 \cdot 11 \cdot 13$</td><td>$\varphi(7) \cdot \varphi(11) \cdot \varphi(13) = 6 \cdot 10 \cdot 12$</td><td>$720$</td><td>$1001 \cdot \frac{6}{7} \cdot \frac{10}{11} \cdot \frac{12}{13} = 720$</td></tr>
+            </table></div>
+            <div class="step-example"><span class="step-label">Checking the formula by counting: three primes</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 30 = 2 \cdot 3 \cdot 5$. Wanted: $\varphi(30)$ by counting, to compare with $\varphi(2) \cdot \varphi(3) \cdot \varphi(5) = 1 \cdot 2 \cdot 4 = 8$.</div>
+                <ol>
+                    <li><strong>Strike.</strong> From $1$ to $30$ there are $15$ multiples of $2$, $10$ multiples of $3$ and $6$ multiples of $5$. Subtract all three: $30 - 15 - 10 - 6$.</li>
+                    <li><strong>Add back the numbers struck twice.</strong> A multiple of $6$ was struck as a multiple of $2$ and of $3$. There are $5$ multiples of $6$, $3$ multiples of $10$ and $2$ multiples of $15$. Add them: $+\,5 + 3 + 2$.</li>
+                    <li><strong>Correct for the number in all three families.</strong> The number $30$ was subtracted three times in step 1 and added back three times in step 2, so at this point it is not struck at all. Subtract it once more: $-\,1$.</li>
+                    <li><strong>Total.</strong> $\varphi(30) = 30 - 15 - 10 - 6 + 5 + 3 + 2 - 1 = 8$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The count gives $\varphi(30) = 8$, the formula gives $1 \cdot 2 \cdot 4 = 8$, and the list in <a href="#" onclick="goTab('t1'); return false;">tab 1</a> has eight numbers. With more prime factors the counting gets longer, and the formula does not.</p></div>
+            </div>
+            <div class="card ifig" style="margin-bottom:0;">
+                <span class="ifig-tag">Calculator</span>
+                <h3>$\varphi(n)$ from the prime-power form</h3>
+                <div class="ctl-row">
+                    <span class="ctl"><label for="tc-n">n =</label><input type="number" id="tc-n" min="1" max="999999" value="360" aria-label="the number n" onchange="tcRead()"></span>
+                    <button class="quiz-btn" onclick="tcRead()">Compute</button>
+                </div>
+                <div class="preset-row"><span class="pl">Try</span>
+                    <button class="chip-btn" onclick="tcSet(360)">360</button>
+                    <button class="chip-btn" onclick="tcSet(97)">97</button>
+                    <button class="chip-btn" onclick="tcSet(1024)">1024</button>
+                    <button class="chip-btn" onclick="tcSet(221)">221</button>
+                    <button class="chip-btn" onclick="tcSet(1001)">1001</button>
+                    <button class="chip-btn" onclick="tcSet(30030)">30030</button>
+                </div>
+                <div class="readout" id="tc-out"></div>
+                <p class="note-sm" style="margin:10px 0 0;">The page factors $n$ by trial division, applies Theorem 3 to each prime power, and multiplies. When $n$ has three or more prime factors, the multiplying step is the rule that Sheet 8 proves. The page takes $n$ from $1$ to $999{,}999$.</p>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The rule needs coprime parts</h3>
+            <div class="givens"><span class="gk">Key</span> $m$, $n$: the two parts of a product $mn$.</div>
+            <div class="rule-ex">
+                <div><div class="rl">Coprime parts: the rule applies</div>$24 = 3 \cdot 8$ and $\gcd(3, 8) = 1$. So $\varphi(24) = \varphi(3) \cdot \varphi(8) = 2 \cdot 4 = 8$, which the list $1, 5, 7, 11, 13, 17, 19, 23$ confirms.</div>
+                <div><div class="rl ex">Parts that share a factor: it fails</div>$24 = 4 \cdot 6$, but $\gcd(4, 6) = 2$. Here $\varphi(4) \cdot \varphi(6) = 2 \cdot 2 = 4$, which is not $\varphi(24) = 8$. Also $4 = 2 \cdot 2$, and $\varphi(2) \cdot \varphi(2) = 1$, which is not $\varphi(4) = 2$.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;">The safe splitting is the prime-power form: powers of different primes are always coprime. Never split a prime power into smaller powers of the same prime.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Forgetting to add back the number struck twice.</strong> $\varphi(15) = 15 - 5 - 3 + 1 = 8$. Stopping at $15 - 5 - 3 = 7$ removes $15$ twice.</li>
+                <li><strong>Using $(p - 1)(q - 1)$ when the two primes are equal.</strong> $9 = 3 \cdot 3$, and $\varphi(9) = 6$ by Theorem 3. It is not $(3 - 1)(3 - 1) = 4$.</li>
+                <li><strong>Using $(p - 1)(q - 1)$ when a factor is not prime.</strong> $24 = 4 \cdot 6$ does not give $3 \cdot 5 = 15$. The correct value is $\varphi(24) = 8$.</li>
+                <li><strong>Multiplying totients of parts that share a factor.</strong> $\varphi(36)$ is $\varphi(4) \cdot \varphi(9) = 12$. It is not $\varphi(6) \cdot \varphi(6) = 4$.</li>
+                <li><strong>Repeating a prime in the product formula.</strong> $\varphi(72) = 72 \cdot \frac{1}{2} \cdot \frac{2}{3} = 24$. Each prime factor gives one fraction, whatever its exponent.</li>
+                <li><strong>Stopping the three-prime count one step early.</strong> $30 - 15 - 10 - 6 + 5 + 3 + 2 = 9$ still counts the number $30$. Subtracting it gives $\varphi(30) = 8$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find $\varphi(91)$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$91 = 7 \cdot 13$, and $7$ and $13$ are different primes.</li>
+                <li>By Theorem 4, $\varphi(91) = (7 - 1)(13 - 1) = 6 \cdot 12 = 72$.</li>
+                <li>Check by the count: $91 - 13 - 7 + 1 = 72$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Show the factorization, say that the two primes are different, name the theorem, and check the product against the count.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 4: PATTERNS AND USES ═══════════════ -->
+    <div id="tab-t4" class="tab-content">
+        <div class="section-header"><div class="section-number">4</div><h2>Patterns and Uses</h2></div>
+        <p>The first three tabs computed $\varphi(n)$. This tab proves three patterns in its values: $\varphi(n)$ is even from $n = 3$ on (Theorem 6), each possible GCD with $n$ is taken by a totient's worth of numbers (Theorem 7), and the totients of the divisors of $n$ add up to $n$ (Theorem 8). It ends with the fact that makes $\varphi(pq)$ the secret of an RSA key (Theorem 9). Sort some numbers first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Sort $1$ to $n$ by the GCD with $n$</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="sg-n">n =</label><input type="number" id="sg-n" min="1" max="72" value="12" aria-label="the number n" onchange="sgRead()"></span>
+                <button class="quiz-btn" onclick="sgRead()">Sort</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="sgSet(12)">12</button>
+                <button class="chip-btn" onclick="sgSet(18)">18</button>
+                <button class="chip-btn" onclick="sgSet(30)">30</button>
+                <button class="chip-btn" onclick="sgSet(36)">36</button>
+                <button class="chip-btn" onclick="sgSet(49)">49</button>
+                <button class="chip-btn" onclick="sgSet(60)">60</button>
+            </div>
+            <div class="sg-rows" id="sg-rows"></div>
+            <div class="readout" id="sg-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">There is one row for each divisor $d$ of $n$. It lists the numbers $a$ from $1$ to $n$ with $\gcd(a, n) = d$ and compares their number with $\varphi\left(\frac{n}{d}\right)$. Every number from $1$ to $n$ appears in exactly one row. The page takes $n$ from $1$ to $72$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>The counted numbers come in pairs</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 6: $\gcd(n - a, n) = \gcd(a, n)$, so $\varphi(n)$ is even for $n \ge 3$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: a positive integer. $a$: an integer.</div>
+                <p style="margin:8px 0 0;">For every integer $a$,</p>
+                $$\boxed{\gcd(n - a,\ n) = \gcd(a, n)}$$
+                <p style="margin:0;">So for $n \ge 3$ the numbers counted by $\varphi(n)$ split into pairs $\{a,\ n - a\}$, and $\varphi(n)$ is even.</p>
+                <p class="fc-vars">For $n = 10$ the pairs are $\{1, 9\}$ and $\{3, 7\}$. For $n = 12$ they are $\{1, 11\}$ and $\{5, 7\}$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 6</div>
+                <div class="givens"><span class="gk">Key</span> $d$: a positive integer, used as a common divisor.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that the pairs $(a, n)$ and $(n - a, n)$ have the same common divisors, so the same greatest one. Then pair each counted number $a$ with $n - a$ and check that no number is its own partner.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The same common divisors.</strong> If $d \mid a$ and $d \mid n$, then $d$ divides the difference $n - a$, so $d$ is a common divisor of $n - a$ and $n$. If $d \mid (n - a)$ and $d \mid n$, then $d$ divides $n - (n - a) = a$, so $d$ is a common divisor of $a$ and $n$. The two pairs have the same common divisors, so $\gcd(n - a, n) = \gcd(a, n)$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The partner is counted too.</strong> Let $n \ge 3$ and let $a$ be counted: $1 \le a \le n$ and $\gcd(a, n) = 1$. Then $a \ne n$, because $\gcd(n, n) = n$. So $1 \le n - a \le n - 1$, and by step 1, $\gcd(n - a, n) = 1$: the number $n - a$ is counted. Its own partner is $n - (n - a) = a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>No number is its own partner.</strong> If $a = n - a$, then $n = 2a$, so $a \mid n$ and $\gcd(a, n) = a$. Since $\gcd(a, n) = 1$, this forces $a = 1$ and $n = 2$, which $n \ge 3$ rules out.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> The counted numbers split into pairs $\{a,\ n - a\}$ of two different numbers. So there is an even number of them: $\varphi(n)$ is even.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">The pairs for $n = 30$</div>The eight counted numbers $1, 7, 11, 13, 17, 19, 23, 29$ form four pairs with sum $30$: $1 + 29$, $7 + 23$, $11 + 19$ and $13 + 17$.</div>
+                <div><div class="rl ex">The two exceptions</div>$\varphi(1) = 1$ and $\varphi(2) = 1$ are odd. For $n = 2$ the only counted number is $1$, and it is its own partner: $2 - 1 = 1$.</div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A bonus: the sum of the counted numbers <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $n \ge 3$. The counted numbers are the numbers from $1$ to $n$ that are coprime to $n$.</div>
+                <p>Each pair $\{a,\ n - a\}$ has sum $n$, and there are $\frac{\varphi(n)}{2}$ pairs. So the counted numbers add up to $\frac{n\,\varphi(n)}{2}$.</p>
+                <p style="margin-bottom:0;">For $n = 12$: $1 + 5 + 7 + 11 = 24$, and $\frac{12 \cdot 4}{2} = 24$. For $n = 10$: $1 + 3 + 7 + 9 = 20$, and $\frac{10 \cdot 4}{2} = 20$.</p>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>How many numbers have a given GCD with $n$?</h3>
+            <p>$\varphi(n)$ counts the numbers whose GCD with $n$ is $1$. The same function counts the numbers with any other GCD.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 7: exactly $\varphi\left(\frac{n}{d}\right)$ numbers have $\gcd(a, n) = d$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: a positive integer. $d$: a positive divisor of $n$. $a$: an integer from $1$ to $n$.</div>
+                <p style="margin:8px 0 0;">The number of integers $a$ with $1 \le a \le n$ and $\gcd(a, n) = d$ is</p>
+                $$\boxed{\varphi\!\left(\frac{n}{d}\right)}$$
+                <p class="fc-vars">For $d = 1$ this is the definition of $\varphi(n)$. For $n = 12$ and $d = 4$ the numbers are $4, 8$, and $\varphi(3) = 2$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
+                <div class="givens"><span class="gk">Key</span> $b$: the integer with $a = db$. $x$, $y$: integers from B&eacute;zout's identity.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Divide by $d$. A number $a$ with $\gcd(a, n) = d$ becomes a number $b = \frac{a}{d}$ that is coprime to $\frac{n}{d}$, and every such $b$ comes from exactly one $a$. So the two kinds of numbers are equally many.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>From $a$ to $b$.</strong> Let $1 \le a \le n$ and $\gcd(a, n) = d$. Then $d \mid a$, so $a = db$ with $1 \le b \le \frac{n}{d}$. Dividing $a$ and $n$ by their GCD leaves a coprime pair (Sheet 3, tab 4), so $\gcd\left(b, \frac{n}{d}\right) = 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>From $b$ to $a$.</strong> Let $1 \le b \le \frac{n}{d}$ with $\gcd\left(b, \frac{n}{d}\right) = 1$, and put $a = db$, so $1 \le a \le n$. By B&eacute;zout's identity (Sheet 3, Theorem 2) there are integers $x$ and $y$ with $bx + \frac{n}{d}\,y = 1$. Multiply by $d$: $ax + ny = d$. So $d$ is a combination of $a$ and $n$, and $\gcd(a, n)$ divides $d$ (Sheet 3, Theorem 1). Also $d$ is a common divisor of $a = db$ and $n$, so $d \le \gcd(a, n)$. A divisor of $d$ that is at least $d$ equals $d$: $\gcd(a, n) = d$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> By steps 1 and 2, the rule $a = db$ matches the numbers $a$ from $1$ to $n$ with $\gcd(a, n) = d$, one to one, with the numbers $b$ from $1$ to $\frac{n}{d}$ that are coprime to $\frac{n}{d}$. There are $\varphi\left(\frac{n}{d}\right)$ of those.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">The theorem for $n = 12$, divisor by divisor</span>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>$d$</th><th>Numbers $a$ from $1$ to $12$ with $\gcd(a, 12) = d$</th><th>How many</th><th>$\varphi(12 / d)$</th></tr>
+                    <tr><td>$1$</td><td>$1, 5, 7, 11$</td><td>$4$</td><td>$\varphi(12) = 4$</td></tr>
+                    <tr><td>$2$</td><td>$2, 10$</td><td>$2$</td><td>$\varphi(6) = 2$</td></tr>
+                    <tr><td>$3$</td><td>$3, 9$</td><td>$2$</td><td>$\varphi(4) = 2$</td></tr>
+                    <tr><td>$4$</td><td>$4, 8$</td><td>$2$</td><td>$\varphi(3) = 2$</td></tr>
+                    <tr><td>$6$</td><td>$6$</td><td>$1$</td><td>$\varphi(2) = 1$</td></tr>
+                    <tr><td>$12$</td><td>$12$</td><td>$1$</td><td>$\varphi(1) = 1$</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">The second column contains every number from $1$ to $12$ exactly once, and the third column adds up to $1 + 1 + 2 + 2 + 2 + 4 = 12$. That observation is the next theorem.</p>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Gauss's sum</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 8: the totients of the divisors of $n$ add up to $n$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: a positive integer. $d$: runs over the positive divisors of $n$. $\sum_{d \mid n}$: a sum with one term for each divisor.</div>
+                <p style="margin:8px 0 0;">For every positive integer $n$,</p>
+                $$\boxed{\sum_{d \mid n} \varphi(d) = n}$$
+                <p class="fc-vars">For $n = 12$: $\varphi(1) + \varphi(2) + \varphi(3) + \varphi(4) + \varphi(6) + \varphi(12) = 1 + 1 + 2 + 2 + 2 + 4 = 12$. For a prime $p$ the divisors are $1$ and $p$, and $\varphi(1) + \varphi(p) = 1 + (p - 1) = p$. Carl Friedrich Gauss proved this identity in his <em>Disquisitiones Arithmeticae</em> of 1801, and this sheet calls it Gauss's sum. In later courses the name Gauss sum is used for a different object.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
+                <div class="givens"><span class="gk">Key</span> $a$: an integer from $1$ to $n$. A group: the numbers $a$ that share one value of $\gcd(a, n)$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Sort the numbers $1, 2, \ldots, n$ into groups by their GCD with $n$, count each group with Theorem 7, and add.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Every number is in exactly one group.</strong> For each $a$ from $1$ to $n$, the number $\gcd(a, n)$ is a positive divisor of $n$, and it is one definite divisor. So if there is one group for each divisor $d$ of $n$, holding the numbers $a$ with $\gcd(a, n) = d$, then each of the $n$ numbers is in exactly one group.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Count the groups.</strong> By Theorem 7 the group for $d$ has $\varphi\left(\frac{n}{d}\right)$ members. Adding the group sizes counts every number once: $\sum_{d \mid n} \varphi\left(\frac{n}{d}\right) = n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Rename the terms.</strong> When $d$ is a divisor of $n$, so is $\frac{n}{d}$, and different divisors $d$ give different values $\frac{n}{d}$. So as $d$ runs through all the divisors of $n$, the number $\frac{n}{d}$ runs through all of them as well, in the opposite order. The sum in step 2 therefore has the same terms as $\sum_{d \mid n} \varphi(d)$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> $\sum_{d \mid n} \varphi(d) = n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="idea-box" style="margin-top:14px;">
+                <p style="margin-bottom:8px;"><strong>The same count with fractions</strong></p>
+                <p>Write the twelve fractions $\frac{1}{12}, \frac{2}{12}, \ldots, \frac{12}{12}$ and reduce each one to lowest terms. The fraction $\frac{a}{12}$ loses the factor $\gcd(a, 12)$ from top and bottom, so its new denominator is a divisor of $12$. Sorting the fractions by that denominator is the sorting of the proof.</p>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Denominator $d$ in lowest terms</th><th>The fractions $\frac{a}{12}$ that reduce to it</th><th>How many</th><th>$\varphi(d)$</th></tr>
+                    <tr><td>$1$</td><td>$\frac{12}{12} = \frac{1}{1}$</td><td>$1$</td><td>$\varphi(1) = 1$</td></tr>
+                    <tr><td>$2$</td><td>$\frac{6}{12} = \frac{1}{2}$</td><td>$1$</td><td>$\varphi(2) = 1$</td></tr>
+                    <tr><td>$3$</td><td>$\frac{4}{12} = \frac{1}{3}$, $\frac{8}{12} = \frac{2}{3}$</td><td>$2$</td><td>$\varphi(3) = 2$</td></tr>
+                    <tr><td>$4$</td><td>$\frac{3}{12} = \frac{1}{4}$, $\frac{9}{12} = \frac{3}{4}$</td><td>$2$</td><td>$\varphi(4) = 2$</td></tr>
+                    <tr><td>$6$</td><td>$\frac{2}{12} = \frac{1}{6}$, $\frac{10}{12} = \frac{5}{6}$</td><td>$2$</td><td>$\varphi(6) = 2$</td></tr>
+                    <tr><td>$12$</td><td>$\frac{1}{12}$, $\frac{5}{12}$, $\frac{7}{12}$, $\frac{11}{12}$</td><td>$4$</td><td>$\varphi(12) = 4$</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">A denominator $d$ appears $\varphi(d)$ times, because the reduced numerators are the numbers from $1$ to $d$ that are coprime to $d$. Twelve fractions in all: $1 + 1 + 2 + 2 + 2 + 4 = 12$.</p>
+            </div>
+            <p class="note-sm" style="margin:14px 0 0;"><strong>A use: checking a totient.</strong> Move every term except $\varphi(n)$ to the other side: $\varphi(n)$ equals $n$ minus the totients of the smaller divisors. For $n = 30$ the smaller divisors are $1, 2, 3, 5, 6, 10, 15$ with totients $1, 1, 2, 4, 2, 4, 8$, which add up to $22$. So $\varphi(30) = 30 - 22 = 8$, as before.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Why RSA keeps $\varphi(n)$ secret</h3>
+            <p>Theorem 4 computes $\varphi(pq)$ from $p$ and $q$. The next theorem goes the other way.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 9: for $n = pq$, the numbers $n$ and $\varphi(n)$ give $p$ and $q$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$, $q$: primes with $p \ne q$. $n = pq$. $x$: the unknown of a quadratic equation.</div>
+                <p style="margin:8px 0 0;">If $n = pq$, then</p>
+                $$\boxed{p + q = n - \varphi(n) + 1}$$
+                <p style="margin:0;">and $p$ and $q$ are the two solutions of $x^2 - (p + q)\,x + n = 0$.</p>
+                <p class="fc-vars">Example: $n = 221$ and $\varphi(n) = 192$ give $p + q = 221 - 192 + 1 = 30$, and $x^2 - 30x + 221 = 0$ has the solutions $13$ and $17$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 9</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Expand $\varphi(n) = (p - 1)(q - 1)$ and solve for $p + q$. Two numbers whose sum and product are known are the solutions of a quadratic equation.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The sum.</strong> By Theorem 4, $\varphi(n) = (p - 1)(q - 1) = pq - p - q + 1 = n - (p + q) + 1$. Solving for the sum: $p + q = n - \varphi(n) + 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The quadratic.</strong> Multiplying out, $(x - p)(x - q) = x^2 - (p + q)\,x + pq = x^2 - (p + q)\,x + n$. The left side is $0$ exactly when $x = p$ or $x = q$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> Someone who knows $n$ and $\varphi(n)$ knows both coefficients of that quadratic, $p + q$ and $n$. The quadratic formula then gives its two solutions, which are $p$ and $q$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 221$ is a product of two different primes, and $\varphi(n) = 192$. Wanted: the two primes.</div>
+                <ol>
+                    <li>$p + q = 221 - 192 + 1 = 30$.</li>
+                    <li>The primes solve $x^2 - 30x + 221 = 0$.</li>
+                    <li>Quadratic formula: $30^2 - 4 \cdot 221 = 900 - 884 = 16$, so $x = \frac{30 \pm 4}{2}$, that is, $x = 17$ or $x = 13$.</li>
+                    <li>Check: $13 \cdot 17 = 221$ and $12 \cdot 16 = 192$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$221 = 13 \cdot 17$. No trial division was needed: the value of $\varphi(n)$ gave the factors away.</p></div>
+            </div>
+            <p><strong>What this means for RSA.</strong> An RSA public key contains a number $n = pq$, where $p$ and $q$ are two large secret primes. The private key is an inverse modulo $\varphi(n) = (p - 1)(q - 1)$: Sheet 5 previewed it with $p = 5$, $q = 11$ and $\varphi(55) = 40$. Whoever knows $p$ and $q$ gets $\varphi(n)$ from one multiplication (Theorem 4). Theorem 9 is the reverse: whoever knows $\varphi(n)$ gets $p$ and $q$. So for such an $n$, finding $\varphi(n)$ is as hard as factoring $n$, and factoring a large $n$ is slow with the methods known today (Sheet 4). Sheet 9 builds the whole system.</p>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A bound for composite numbers: $\varphi(n) \le n - \sqrt{n}$ <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $n$: a composite number. $p$: its smallest prime factor.</div>
+                <p>A composite $n$ has a prime factor $p$ with $p \le \sqrt{n}$ (Sheet 4, Theorem 2). The $\frac{n}{p}$ multiples of $p$ from $1$ to $n$ are not counted, and $\frac{n}{p} \ge \sqrt{n}$. So $\varphi(n) \le n - \frac{n}{p} \le n - \sqrt{n}$.</p>
+                <p style="margin-bottom:0;">For $n = 49$ the bound is exact: $\varphi(49) = 42 = 49 - 7$. For $n = 221$ it says $\varphi(221) \le 221 - \sqrt{221} \approx 206.1$, and the true value is $192$. Read the other way, the bound is a test: an $n \ge 2$ with $\varphi(n) &gt; n - \sqrt{n}$ must be prime.</p>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Coming up: Euler's theorem <span class="beyond-badge">preview of Sheet 7</span></h3>
+            <div class="givens"><span class="gk">Key</span> $n \ge 2$: the modulus. $a$: a unit modulo $n$, that is, $\gcd(a, n) = 1$. $p$: a prime.</div>
+            <p>Sheet 7 proves that raising a unit to the power $\varphi(n)$ always gives $1$: $a^{\varphi(n)} \equiv 1 \pmod n$. <span class="status-pill later">not proved yet</span></p>
+            <p>Check it modulo $10$, where $\varphi(10) = 4$ and the units are $1, 3, 7, 9$: $3^4 = 81 = 8 \cdot 10 + 1$, $7^4 = 2401 = 240 \cdot 10 + 1$ and $9^4 = 6561 = 656 \cdot 10 + 1$.</p>
+            <p style="margin-bottom:0;">For a prime modulus, $\varphi(p) = p - 1$ and the statement becomes Fermat's little theorem, $a^{p - 1} \equiv 1 \pmod p$. Check with $p = 7$ and $a = 3$: $3^6 = 729 = 104 \cdot 7 + 1$. This is where the count of this sheet turns into a tool for computing powers, and RSA decryption (Sheet 9) is one application of it.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Adding over all numbers instead of over the divisors.</strong> For $n = 6$ Gauss's sum is $\varphi(1) + \varphi(2) + \varphi(3) + \varphi(6) = 1 + 1 + 2 + 2 = 6$. The sum $\varphi(1) + \varphi(2) + \varphi(3) + \varphi(4) + \varphi(5) + \varphi(6) = 12$ is a different quantity.</li>
+                <li><strong>Leaving out $d = 1$ or $d = n$.</strong> Both are divisors of $n$. For $n = 10$: $1 + 1 + 4 + 4 = 10$, and without the first and last terms the sum is only $5$.</li>
+                <li><strong>Using $\varphi(d)$ where Theorem 7 says $\varphi\left(\frac{n}{d}\right)$.</strong> For $n = 12$ and $d = 2$, the numbers with GCD $2$ are $2, 10$. That is two numbers, and $\varphi(6) = 2$, while $\varphi(2) = 1$.</li>
+                <li><strong>Saying that $\varphi(n)$ is always even.</strong> $\varphi(1) = 1$ and $\varphi(2) = 1$. Theorem 6 starts at $n = 3$.</li>
+                <li><strong>Mixing up two pairings.</strong> Theorem 6 pairs $a$ with $n - a$, its negative. Sheet 5 paired $a$ with its inverse $a^{-1}$. Modulo $9$ the negative pairs are $\{1, 8\}$, $\{2, 7\}$ and $\{4, 5\}$. The inverse pairs are different: $2 \cdot 5 = 10 \equiv 1$ and $4 \cdot 7 = 28 \equiv 1$, while $1$ and $8$ are their own inverses, since $8 \cdot 8 = 64 \equiv 1$.</li>
+                <li><strong>Using Theorem 9 for an $n$ that is not a product of two different primes.</strong> For $n = 12$ the recipe gives the sum $12 - 4 + 1 = 9$ and the equation $x^2 - 9x + 12 = 0$, which has no whole-number solutions.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Of the fractions $\frac{1}{20}, \frac{2}{20}, \ldots, \frac{20}{20}$, how many are already in lowest terms, and how many reduce to a fraction with denominator $5$?</p>
+            <ol style="margin-bottom:6px;">
+                <li>$\frac{a}{20}$ is in lowest terms exactly when $\gcd(a, 20) = 1$. Since $20 = 2^2 \cdot 5$, Theorem 5 gives $\varphi(20) = 20 - 10 - 4 + 2 = 8$.</li>
+                <li>$\frac{a}{20}$ reduces to denominator $5$ exactly when $\gcd(a, 20) = 4$. By Theorem 7 with $d = 4$ there are $\varphi(5) = 4$ such numbers.</li>
+                <li>They are $a = 4, 8, 12, 16$, giving $\frac{1}{5}, \frac{2}{5}, \frac{3}{5}, \frac{4}{5}$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Say which GCD the question is about, name the theorem that counts it, and list the numbers when the list is short.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 5: WORKED EXAMPLES ═══════════════ -->
+    <div id="tab-t5" class="tab-content">
+        <div class="section-header"><div class="section-number">5</div><h2>Worked Examples</h2></div>
+        <p>Ten examples, from counting by hand to the numbers behind an RSA key. Try each one before you open its solution. Every solution lists what is given first, then works in numbered steps and ends with a check.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 1: a totient by listing</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 1</span>
+            <p>Find $\varphi(20)$ by listing the numbers it counts.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 20$. Wanted: the numbers from $1$ to $20$ that are coprime to $20$, and how many there are.</div>
+                <ol>
+                    <li>$20 = 2^2 \cdot 5$, so the prime factors of $20$ are $2, 5$.</li>
+                    <li>By Theorem 1, strike the even numbers and the multiples of $5$. The odd numbers from $1$ to $20$ are $1, 3, 5, 7, 9, 11, 13, 15, 17, 19$, and the multiples of $5$ among them are $5$ and $15$.</li>
+                    <li>What is left: $1, 3, 7, 9, 11, 13, 17, 19$.</li>
+                    <li>Check with Theorem 5: $20 - 10 - 4 + 2 = 8$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(20) = 8$. These eight classes are the units modulo $20$, the same eight that Sheet 5's drill counted.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 2: primes and prime powers</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorems 2 and 3</span>
+            <p>Find $\varphi(97)$, $\varphi(81)$, $\varphi(128)$ and $\varphi(125)$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> The four numbers $97$, $81$, $128$, $125$. Wanted: the totient of each.</div>
+                <ol>
+                    <li>$97$ is prime: it is not divisible by $2$, $3$, $5$ or $7$, and those are all the primes up to $\sqrt{97}$, which is less than $10$ (Sheet 4, Theorem 2). By Theorem 2, $\varphi(97) = 96$.</li>
+                    <li>$81 = 3^4$. By Theorem 3, $\varphi(81) = 81 - 27 = 54$.</li>
+                    <li>$128 = 2^7$. By Theorem 3, $\varphi(128) = 128 - 64 = 64$: the odd numbers below $128$.</li>
+                    <li>$125 = 5^3$. By Theorem 3, $\varphi(125) = 125 - 25 = 100$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(97) = 96$, $\varphi(81) = 54$, $\varphi(128) = 64$ and $\varphi(125) = 100$. The first step in every case is to recognize the number as a prime or as a power of one prime.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 3: a product of two primes</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 4</span>
+            <p>Find $\varphi(77)$ and $\varphi(221)$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $77$ and $221$. Wanted: the totient of each.</div>
+                <ol>
+                    <li>$77 = 7 \cdot 11$, two different primes. By Theorem 4, $\varphi(77) = 6 \cdot 10 = 60$.</li>
+                    <li>Check by the count: $77 - 11 - 7 + 1 = 60$.</li>
+                    <li>$221$: trial division by $2, 3, 5, 7, 11$ fails, and $221 = 13 \cdot 17$. By Theorem 4, $\varphi(221) = 12 \cdot 16 = 192$.</li>
+                    <li>Check by the count: $221 - 17 - 13 + 1 = 192$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(77) = 60$ and $\varphi(221) = 192$. The hard part of the second one was the factoring, not the formula. That is the point of <a href="#" onclick="goTab('t4'); return false;">tab 4</a>, Theorem 9.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 4: two prime factors, with exponents</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorem 5</span>
+            <p>Find $\varphi(72)$ and $\varphi(200)$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $72$ and $200$. Wanted: the totient of each, with a check.</div>
+                <ol>
+                    <li>$72 = 2^3 \cdot 3^2$. By the count of Theorem 5: $72 - 36 - 24 + 12 = 24$.</li>
+                    <li>Check with prime powers: $\varphi(8) \cdot \varphi(9) = 4 \cdot 6 = 24$.</li>
+                    <li>$200 = 2^3 \cdot 5^2$. By the count: $200 - 100 - 40 + 20 = 80$.</li>
+                    <li>Check with prime powers: $\varphi(8) \cdot \varphi(25) = 4 \cdot 20 = 80$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(72) = 24$ and $\varphi(200) = 80$. In the count, the three numbers after $n$ are $\frac{n}{p}$, $\frac{n}{q}$ and $\frac{n}{pq}$: for $72$ they are $36$, $24$ and $12$.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 5: three and four prime factors</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.10); color:#8B5E3C;">The formula for every $n$</span>
+            <p>Find $\varphi(60)$ by counting and by the formula. Then find $\varphi(210)$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $60 = 2^2 \cdot 3 \cdot 5$ and $210 = 2 \cdot 3 \cdot 5 \cdot 7$. Wanted: both totients.</div>
+                <ol>
+                    <li><strong>$60$ by counting.</strong> Strike the multiples of $2$, $3$ and $5$: $30$, $20$ and $12$ numbers. Add back the multiples of $6$, $10$ and $15$: $10$, $6$ and $4$ numbers. Subtract the multiples of $30$: $2$ numbers.</li>
+                    <li>$\varphi(60) = 60 - 30 - 20 - 12 + 10 + 6 + 4 - 2 = 16$.</li>
+                    <li><strong>$60$ by the formula.</strong> $\varphi(4) \cdot \varphi(3) \cdot \varphi(5) = 2 \cdot 2 \cdot 4 = 16$. The two agree.</li>
+                    <li><strong>$210$ by the formula.</strong> $\varphi(2) \cdot \varphi(3) \cdot \varphi(5) \cdot \varphi(7) = 1 \cdot 2 \cdot 4 \cdot 6 = 48$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(60) = 16$ and $\varphi(210) = 48$. Sheet 5 said that sixteen classes modulo $60$ are units; this is where the sixteen comes from. For three or more prime factors the formula is the rule that Sheet 8 proves.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 6: which splittings are allowed?</h3>
+            <span class="step-label" style="background:rgba(183,28,28,0.10); color:#B71C1C;">Coprime parts</span>
+            <p>$36$ can be written as $4 \cdot 9$, $6 \cdot 6$, $2 \cdot 18$ and $3 \cdot 12$. For which of these does multiplying the totients of the two parts give $\varphi(36)$?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $36 = 2^2 \cdot 3^2$, and four ways to write it as a product. Wanted: the splittings for which the product of the two totients is $\varphi(36)$.</div>
+                <p><strong>1. The true value.</strong> By Theorem 5, $\varphi(36) = 36 - 18 - 12 + 6 = 12$.</p>
+                <p><strong>2. Each splitting.</strong></p>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Splitting</th><th>GCD of the parts</th><th>Product of the totients</th><th>Equal to $\varphi(36)$?</th></tr>
+                    <tr><td>$4 \cdot 9$</td><td>$\gcd(4, 9) = 1$</td><td>$\varphi(4) \cdot \varphi(9) = 2 \cdot 6 = 12$</td><td>yes</td></tr>
+                    <tr><td>$6 \cdot 6$</td><td>$\gcd(6, 6) = 6$</td><td>$\varphi(6) \cdot \varphi(6) = 2 \cdot 2 = 4$</td><td>no</td></tr>
+                    <tr><td>$2 \cdot 18$</td><td>$\gcd(2, 18) = 2$</td><td>$\varphi(2) \cdot \varphi(18) = 1 \cdot 6 = 6$</td><td>no</td></tr>
+                    <tr><td>$3 \cdot 12$</td><td>$\gcd(3, 12) = 3$</td><td>$\varphi(3) \cdot \varphi(12) = 2 \cdot 4 = 8$</td><td>no</td></tr>
+                </table></div>
+                <div class="highlight-box"><p style="margin-bottom:0;">Only $4 \cdot 9$ works, and it is the only splitting with coprime parts. The other three give $4$, $6$ and $8$, all too small.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 7: Gauss's sum</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 8</span>
+            <p>Verify Gauss's sum for $n = 30$. Then use the sum to find $\varphi(45)$ from the totients of the smaller divisors of $45$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 30$ and $n = 45$. Wanted: the sum of $\varphi(d)$ over the divisors $d$ of $30$, and $\varphi(45)$.</div>
+                <ol>
+                    <li>The divisors of $30$ are $1, 2, 3, 5, 6, 10, 15, 30$: there are $8$ of them.</li>
+                    <li>Their totients, in the same order, are $1, 1, 2, 4, 2, 4, 8, 8$.</li>
+                    <li>$1 + 1 + 2 + 4 + 2 + 4 + 8 + 8 = 30$, as Theorem 8 says.</li>
+                    <li>The divisors of $45$ are $1, 3, 5, 9, 15, 45$. The totients of the smaller ones are $\varphi(1) = 1$, $\varphi(3) = 2$, $\varphi(5) = 4$, $\varphi(9) = 6$ and $\varphi(15) = 8$, which add up to $21$.</li>
+                    <li>By Theorem 8, $\varphi(45) = 45 - 21 = 24$. Check: $\varphi(9) \cdot \varphi(5) = 6 \cdot 4 = 24$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The eight totients for $30$ add up to $30$, and $\varphi(45) = 24$. Gauss's sum is a good check on a table of totients: one wrong entry breaks the sum for every multiple of that number.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 8: fractions with denominator $36$</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorem 7</span>
+            <p>Among the fractions $\frac{1}{36}, \frac{2}{36}, \ldots, \frac{36}{36}$: how many are in lowest terms, how many reduce to a fraction with denominator $9$, and how many reduce to one with denominator $12$?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> The $36$ fractions $\frac{a}{36}$ with $1 \le a \le 36$. Wanted: three counts.</div>
+                <ol>
+                    <li><strong>Lowest terms</strong> means $\gcd(a, 36) = 1$. There are $\varphi(36) = 12$ such numbers.</li>
+                    <li><strong>Denominator $9$</strong> means that the factor $4$ cancels: $\gcd(a, 36) = 4$. By Theorem 7 there are $\varphi(9) = 6$ such numbers. They are $4, 8, 16, 20, 28, 32$.</li>
+                    <li><strong>Denominator $12$</strong> means $\gcd(a, 36) = 3$. By Theorem 7 there are $\varphi(12) = 4$ such numbers. They are $3, 15, 21, 33$.</li>
+                    <li>Check one of each: $\frac{20}{36} = \frac{5}{9}$ and $\frac{21}{36} = \frac{7}{12}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$12$ fractions are in lowest terms, $6$ reduce to ninths and $4$ reduce to twelfths. In each case the count is the totient of the final denominator.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 9: the factors from $n$ and $\varphi(n)$</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.10); color:#8B5E3C;">Theorem 9</span>
+            <p>The number $n = 2021$ is a product of two different primes, and $\varphi(2021) = 1932$. Find the two primes without trial division.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = pq = 2021$ and $\varphi(n) = 1932$. Wanted: $p$ and $q$.</div>
+                <ol>
+                    <li>By Theorem 9, $p + q = 2021 - 1932 + 1 = 90$.</li>
+                    <li>So $p$ and $q$ are the solutions of $x^2 - 90x + 2021 = 0$.</li>
+                    <li>Quadratic formula: $90^2 - 4 \cdot 2021 = 8100 - 8084 = 16$, so $x = \frac{90 \pm 4}{2}$.</li>
+                    <li>$x = 47$ or $x = 43$.</li>
+                    <li>Check: $43 \cdot 47 = 2021$ and $42 \cdot 46 = 1932$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$2021 = 43 \cdot 47$. Three lines of arithmetic replaced the search for a factor. This is why $\varphi(n)$ must stay secret in RSA.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 10: the numbers behind a toy RSA key <span class="beyond-badge">extra depth</span></h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Totients in use</span>
+            <p>Sheet 5 previewed RSA with the primes $p = 5$ and $q = 11$, the exponent $e = 7$ and the private exponent $d = 23$. Find $n$ and $\varphi(n)$, count how many exponents $e$ from $1$ to $\varphi(n)$ have an inverse modulo $\varphi(n)$, and confirm $d$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $p = 5$, $q = 11$, $e = 7$, $d = 23$. Wanted: $n$, $\varphi(n)$, the number of usable exponents $e$, and a check that $d$ is the inverse of $e$ modulo $\varphi(n)$.</div>
+                <ol>
+                    <li>$n = 5 \cdot 11 = 55$, and by Theorem 4, $\varphi(55) = 4 \cdot 10 = 40$.</li>
+                    <li>An exponent $e$ has an inverse modulo $40$ exactly when $\gcd(e, 40) = 1$ (Sheet 5, Theorem 1). The number of such $e$ from $1$ to $40$ is $\varphi(40)$.</li>
+                    <li>$40 = 2^3 \cdot 5$, so by Theorem 5, $\varphi(40) = 40 - 20 - 8 + 4 = 16$. The sixteen exponents are $1, 3, 7, 9, 11, 13, 17, 19, 21, 23, 27, 29, 31, 33, 37, 39$.</li>
+                    <li>$e = 7$ is on the list. Its inverse is $d = 23$: $7 \cdot 23 = 161 = 4 \cdot 40 + 1$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$n = 55$, $\varphi(n) = 40$, and $16$ of the $40$ possible exponents are usable. The count of usable exponents is a totient of a totient, $\varphi(\varphi(n))$. This is a toy: Sheet 9 explains why $e$ and $d$ undo each other, and real keys use primes hundreds of digits long.</p></div>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Factor first. The prime factors of $n$ decide which numbers are struck (Theorem 1), and the prime-power form decides the count: $p - 1$ for a prime, $p^k - p^{k - 1}$ for a prime power, $(p - 1)(q - 1)$ for two primes, and a product over the prime powers in general. Then check: a count against a product, or a table against Gauss's sum. The one step that is hard for a large $n$ is the factoring, and that difficulty is what RSA relies on.</p>
+        </div>
+    </div>

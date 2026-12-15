@@ -1,0 +1,303 @@
+    <!-- ═══════════════ TAB 1: COUNTING UNITS ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Counting Units</h2></div>
+        <p>Sheet 5 proved that a class $a$ has an inverse modulo $n$ exactly when $\gcd(a, n) = 1$, and its tab 3 counted the units for a few moduli. This tab gives the count a name, $\varphi(n)$, proves a quick test for which numbers are counted (Theorem 1), and settles the first case, a prime (Theorem 2). Start with the grid.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Which numbers from $1$ to $n$ are coprime to $n$?</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="ug-n">n =</label><input type="number" id="ug-n" min="1" max="120" value="12" aria-label="the number n" onchange="ugRead()"></span>
+                <button class="quiz-btn" onclick="ugRead()">Show the numbers</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="ugSet(10)">10</button>
+                <button class="chip-btn" onclick="ugSet(12)">12</button>
+                <button class="chip-btn" onclick="ugSet(30)">30</button>
+                <button class="chip-btn" onclick="ugSet(36)">36</button>
+                <button class="chip-btn" onclick="ugSet(37)">37</button>
+                <button class="chip-btn" onclick="ugSet(60)">60</button>
+                <button class="chip-btn" onclick="ugSet(64)">64</button>
+                <button class="chip-btn" onclick="ugSet(97)">97</button>
+            </div>
+            <div class="ug-grid" id="ug-grid"></div>
+            <div class="sv-key"><span class="sv-k ugu">coprime to $n$: counted</span><span class="sv-k ugx">shares a factor with $n$: struck out</span></div>
+            <div class="readout" id="ug-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The grid lists $1$ to $n$ in rows of ten. Tap a number to see its GCD with $n$. Compare a prime such as $37$ or $97$ with a number that has many small prime factors, such as $30$ or $60$, and look at which columns are struck out. The page takes $n$ from $1$ to $120$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>What $\varphi(n)$ counts</h3>
+            <div class="formula-card"><div class="fc-title">Definition: Euler's totient function</div>
+                <div class="givens"><span class="gk">Key</span> $n$: a positive integer. $a$: an integer from $1$ to $n$.</div>
+                <p style="margin:6px 0 0;">The number $\varphi(n)$, read "phi of $n$", is defined by</p>
+                $$\boxed{\begin{aligned} \varphi(n) =\ & \text{how many } a \text{ from } 1 \text{ to } n \\ & \text{have } \gcd(a, n) = 1 \end{aligned}}$$
+                <p class="fc-vars">The function $\varphi$ is called <strong>Euler's totient function</strong>, after Leonhard Euler, and $\varphi(n)$ is also called the <strong>totient</strong> of $n$.</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Counting for $n = 10$</div>From $1$ to $10$, the numbers coprime to $10$ are $1, 3, 7, 9$. So $\varphi(10) = 4$. The struck numbers are $2, 4, 5, 6, 8, 10$.</div>
+                <div><div class="rl">Counting for $n = 9$</div>From $1$ to $9$, the numbers coprime to $9$ are $1, 2, 4, 5, 7, 8$. So $\varphi(9) = 6$. The struck numbers are $3, 6, 9$.</div>
+            </div>
+            <p><strong>Why this is the number of units.</strong> Take $n \ge 2$. By Sheet 5, Theorem 1, the class of $a$ is a unit modulo $n$ exactly when $\gcd(a, n) = 1$. The classes modulo $n$ can be named $0, 1, \ldots, n - 1$ or just as well $1, 2, \ldots, n$, because $n \equiv 0 \pmod n$. So $\varphi(n)$ counts the units modulo $n$. The number $n$ itself is never counted, because $\gcd(n, n) = n$, which is greater than $1$.</p>
+            <p style="margin-bottom:0;"><strong>The case $n = 1$.</strong> The only number from $1$ to $1$ is $1$, and $\gcd(1, 1) = 1$, so $\varphi(1) = 1$. Sheet 5 previewed $\varphi(n)$ by counting from $1$ to $n - 1$. For every $n \ge 2$ that gives the same number, because $n$ is not counted. Counting up to $n$ also gives $\varphi(1) = 1$, the value that Gauss's sum in <a href="#" onclick="goTab('t4'); return false;">tab 4</a> needs.</p>
+        </div>
+
+        <div class="card">
+            <h3>The first values</h3>
+            <div class="givens"><span class="gk">Key</span> $n$: a positive integer. In the second table a prime $n$ has a shaded value.</div>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$n$</th><th>Numbers from $1$ to $n$ that are coprime to $n$</th><th>$\varphi(n)$</th></tr>
+                <tr><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+                <tr><td>$2$</td><td>$1$</td><td>$1$</td></tr>
+                <tr><td>$3$</td><td>$1, 2$</td><td>$2$</td></tr>
+                <tr><td>$4$</td><td>$1, 3$</td><td>$2$</td></tr>
+                <tr><td>$5$</td><td>$1, 2, 3, 4$</td><td>$4$</td></tr>
+                <tr><td>$6$</td><td>$1, 5$</td><td>$2$</td></tr>
+                <tr><td>$7$</td><td>$1, 2, 3, 4, 5, 6$</td><td>$6$</td></tr>
+                <tr><td>$8$</td><td>$1, 3, 5, 7$</td><td>$4$</td></tr>
+                <tr><td>$9$</td><td>$1, 2, 4, 5, 7, 8$</td><td>$6$</td></tr>
+                <tr><td>$10$</td><td>$1, 3, 7, 9$</td><td>$4$</td></tr>
+                <tr><td>$11$</td><td>$1, 2, 3, 4, 5, 6, 7, 8, 9, 10$</td><td>$10$</td></tr>
+                <tr><td>$12$</td><td>$1, 5, 7, 11$</td><td>$4$</td></tr>
+            </table></div>
+            <p style="margin-top:12px;">The same count for $n$ from $1$ to $60$, without the lists:</p>
+            <div class="tbl-wrap"><table class="op-table row pv" aria-label="phi of n for n from 1 to 10">
+                <tr><th class="corner">$n$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr>
+                <tr><th class="corner">$\varphi(n)$</th><td>1</td><td class="one">1</td><td class="one">2</td><td>2</td><td class="one">4</td><td>2</td><td class="one">6</td><td>4</td><td>6</td><td>4</td></tr>
+            </table></div>
+            <div class="tbl-wrap"><table class="op-table row pv" aria-label="phi of n for n from 11 to 20">
+                <tr><th class="corner">$n$</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th></tr>
+                <tr><th class="corner">$\varphi(n)$</th><td class="one">10</td><td>4</td><td class="one">12</td><td>6</td><td>8</td><td>8</td><td class="one">16</td><td>6</td><td class="one">18</td><td>8</td></tr>
+            </table></div>
+            <div class="tbl-wrap"><table class="op-table row pv" aria-label="phi of n for n from 21 to 30">
+                <tr><th class="corner">$n$</th><th>21</th><th>22</th><th>23</th><th>24</th><th>25</th><th>26</th><th>27</th><th>28</th><th>29</th><th>30</th></tr>
+                <tr><th class="corner">$\varphi(n)$</th><td>12</td><td>10</td><td class="one">22</td><td>8</td><td>20</td><td>12</td><td>18</td><td>12</td><td class="one">28</td><td>8</td></tr>
+            </table></div>
+            <div class="tbl-wrap"><table class="op-table row pv" aria-label="phi of n for n from 31 to 40">
+                <tr><th class="corner">$n$</th><th>31</th><th>32</th><th>33</th><th>34</th><th>35</th><th>36</th><th>37</th><th>38</th><th>39</th><th>40</th></tr>
+                <tr><th class="corner">$\varphi(n)$</th><td class="one">30</td><td>16</td><td>20</td><td>16</td><td>24</td><td>12</td><td class="one">36</td><td>18</td><td>24</td><td>16</td></tr>
+            </table></div>
+            <div class="tbl-wrap"><table class="op-table row pv" aria-label="phi of n for n from 41 to 50">
+                <tr><th class="corner">$n$</th><th>41</th><th>42</th><th>43</th><th>44</th><th>45</th><th>46</th><th>47</th><th>48</th><th>49</th><th>50</th></tr>
+                <tr><th class="corner">$\varphi(n)$</th><td class="one">40</td><td>12</td><td class="one">42</td><td>20</td><td>24</td><td>22</td><td class="one">46</td><td>16</td><td>42</td><td>20</td></tr>
+            </table></div>
+            <div class="tbl-wrap"><table class="op-table row pv" aria-label="phi of n for n from 51 to 60">
+                <tr><th class="corner">$n$</th><th>51</th><th>52</th><th>53</th><th>54</th><th>55</th><th>56</th><th>57</th><th>58</th><th>59</th><th>60</th></tr>
+                <tr><th class="corner">$\varphi(n)$</th><td>32</td><td>24</td><td class="one">52</td><td>18</td><td>40</td><td>24</td><td>36</td><td>28</td><td class="one">58</td><td>16</td></tr>
+            </table></div>
+            <ul style="margin:12px 0 0;">
+                <li><strong>At a prime, $\varphi(n) = n - 1$.</strong> For example $\varphi(13) = 12$ and $\varphi(59) = 58$. Theorem 2 below proves it.</li>
+                <li><strong>The values do not grow steadily.</strong> $\varphi(29) = 28$, $\varphi(30) = 8$ and $\varphi(31) = 30$. The value depends on the prime factors of $n$, not on the size of $n$ alone.</li>
+                <li><strong>Different $n$ can share a value.</strong> $\varphi(5) = \varphi(8) = \varphi(10) = \varphi(12) = 4$.</li>
+                <li><strong>From $n = 3$ on, every value is even.</strong> <a href="#" onclick="goTab('t4'); return false;">Tab 4</a> proves it (Theorem 6).</li>
+            </ul>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>A test that uses only the prime factors of $n$</h3>
+            <p>Computing a GCD for every number from $1$ to $n$ is slow. The prime factors of $n$ decide everything at once.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 1: the coprimality test <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$: an integer. A prime factor of $n$ is a prime that divides $n$.</div>
+                <p style="margin:8px 0 0;">The integers $a$ and $n$ satisfy $\gcd(a, n) = 1$ if and only if</p>
+                $$\boxed{\text{no prime factor of } n \text{ divides } a}$$
+                <p class="fc-vars">So to find the numbers that $\varphi(n)$ counts, factor $n$ once and strike every multiple of each prime factor. For $n = 12 = 2^2 \cdot 3$ the prime factors are $2$ and $3$, and the numbers from $1$ to $12$ that are neither even nor a multiple of $3$ are $1, 5, 7, 11$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
+                <div class="givens"><span class="gk">Key</span> $g = \gcd(a, n)$. $p$: a prime.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Prove the same statement with both sides negated: $g &gt; 1$ exactly when some prime factor of $n$ divides $a$. A shared prime factor is a common divisor greater than $1$. In the other direction, a GCD greater than $1$ has a prime divisor (Sheet 4, Theorem 1), and that prime is shared.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>If a prime factor of $n$ divides $a$, then $g &gt; 1$.</strong> Suppose $p$ is prime, $p \mid n$ and $p \mid a$. Then $p$ is a common divisor of $a$ and $n$. The GCD is the greatest common divisor, so $g \ge p \ge 2$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>If $g &gt; 1$, then a prime factor of $n$ divides $a$.</strong> Every integer greater than $1$ has a prime divisor (Sheet 4, Theorem 1), so some prime $p$ divides $g$. Since $p \mid g$ and $g \mid n$, also $p \mid n$: the prime $p$ is a prime factor of $n$. Since $p \mid g$ and $g \mid a$, also $p \mid a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> By steps 1 and 2, $g &gt; 1$ exactly when some prime factor of $n$ divides $a$. A GCD is at least $1$, so $g = 1$ exactly when no prime factor of $n$ divides $a$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>For $n = 12$ and $a = 10$: $g = \gcd(10, 12) = 2$. Its prime divisor $2$ divides both $12$ and $10$, so $10$ is struck when the multiples of $2$ are struck.</div>
+                <div><div class="rl">Using the test</div>Is $35$ coprime to $12$? The prime factors of $12$ are $2$ and $3$. $35$ is odd, and $35 = 11 \cdot 3 + 2$ is not a multiple of $3$. So $\gcd(35, 12) = 1$.</div>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: strike and count</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 30 = 2 \cdot 3 \cdot 5$. Wanted: $\varphi(30)$.</div>
+                <ol>
+                    <li>The prime factors of $30$ are $2, 3, 5$. By Theorem 1, strike every multiple of $2$, of $3$ and of $5$ from the list $1, 2, \ldots, 30$.</li>
+                    <li>Striking the multiples of $2$ leaves the odd numbers $1, 3, 5, \ldots, 29$.</li>
+                    <li>Of those, strike the multiples of $3$, which are $3, 9, 15, 21, 27$, and the multiples of $5$, which are $5, 15, 25$.</li>
+                    <li>What is left: $1, 7, 11, 13, 17, 19, 23, 29$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(30) = 8$. Only eight of the thirty classes modulo $30$ are units. <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> reaches the same number without listing anything.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Same prime factors, same test.</strong> The numbers $12 = 2^2 \cdot 3$ and $18 = 2 \cdot 3^2$ have the same prime factors, $2$ and $3$. So one test serves both: odd, and not a multiple of $3$. From $1$ to $12$ that leaves $4$ numbers, and from $1$ to $18$ it leaves $6$. In both cases one third of the numbers survive: $\frac{4}{12} = \frac{6}{18} = \frac{1}{3}$. Tab 3 explains the one third.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Primes: the largest possible count</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 2: $\varphi(p) = p - 1$, and only a prime reaches $n - 1$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$: a prime. $n$: an integer with $n \ge 2$.</div>
+                <p style="margin:8px 0 0;">For every prime $p$,</p>
+                $$\boxed{\varphi(p) = p - 1}$$
+                <p style="margin:0;">And for an integer $n \ge 2$: $\varphi(n) = n - 1$ if and only if $n$ is prime.</p>
+                <p class="fc-vars">So $\varphi(7) = 6$, $\varphi(13) = 12$ and $\varphi(97) = 96$. A composite $n$ has $\varphi(n) \le n - 2$: for example $\varphi(9) = 6$ and $\varphi(15) = 8$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
+                <div class="givens"><span class="gk">Key</span> $c$, $d$: the two factors of a composite $n = cd$, with $1 &lt; c &lt; n$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> For a prime, Theorem 1 strikes only the multiples of $p$, and the only one from $1$ to $p$ is $p$ itself. For a composite number, a proper factor is struck as well, so the count drops below $n - 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A prime.</strong> The only prime factor of $p$ is $p$. By Theorem 1, a number $a$ is coprime to $p$ exactly when $p \nmid a$. The only multiple of $p$ from $1$ to $p$ is $p$. So the $p - 1$ numbers $1, 2, \ldots, p - 1$ are counted and $p$ is not: $\varphi(p) = p - 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A composite number.</strong> Let $n$ be composite: $n = cd$ with $1 &lt; c &lt; n$ (Sheet 4). Then $c$ divides $n$, so $\gcd(c, n) = c$, which is greater than $1$: the number $c$ is not counted. The number $n$ is not counted either, because $\gcd(n, n) = n$. These are two different numbers from $1$ to $n$, so at most $n - 2$ numbers are counted: $\varphi(n) \le n - 2$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> An integer $n \ge 2$ is prime or composite. If it is prime, $\varphi(n) = n - 1$ by step 1. If it is composite, $\varphi(n) \le n - 2$ by step 2. So $\varphi(n) = n - 1$ exactly when $n$ is prime.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="idea-box" style="margin-top:14px;">
+                <p style="margin-bottom:8px;"><strong>The same fact in Sheet 5's words</strong></p>
+                <p style="margin-bottom:0;">Sheet 5, Theorem 7 says that $n$ is prime exactly when every nonzero class modulo $n$ is a unit. There are $n - 1$ nonzero classes, so that theorem says: $n$ is prime exactly when there are $n - 1$ units. Theorem 2 is the same statement written with $\varphi$. Modulo $7$ the six classes $1, 2, 3, 4, 5, 6$ are all units, and modulo $8$ only $1, 3, 5, 7$ are.</p>
+            </div>
+            <p class="note-sm" style="margin:14px 0 0;"><strong>The range of $\varphi(n)$.</strong> For every $n \ge 2$: $1 \le \varphi(n) \le n - 1$. The number $1$ is always counted and the number $n$ never is. The top value $n - 1$ is reached only by primes.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Counting $n$ itself.</strong> For $n \ge 2$, $\gcd(n, n) = n$, so $n$ is never counted. $\varphi(10)$ counts $1, 3, 7, 9$ and not $10$.</li>
+                <li><strong>Leaving out $1$.</strong> $\gcd(1, n) = 1$ for every $n$, so $1$ is always counted.</li>
+                <li><strong>Counting primes instead of coprime numbers.</strong> The numbers from $1$ to $12$ that are coprime to $12$ are $1, 5, 7, 11$. The primes up to $12$ are $2, 3, 5, 7, 11$, a different list: $2$ and $3$ are prime but share a factor with $12$, and $1$ is coprime to $12$ but not prime.</li>
+                <li><strong>Giving the list when the count is asked for.</strong> $\varphi(12)$ is the number $4$. The list $1, 5, 7, 11$ is what it counts.</li>
+                <li><strong>Using $n - 1$ for a composite $n$.</strong> $\varphi(15) = 8$, not $14$. Theorem 2 gives $n - 1$ only for a prime.</li>
+                <li><strong>Computing a GCD for every number.</strong> Once the prime factors are known, strike their multiples. For $n = 30$ that is the multiples of $2$, $3$ and $5$, with no GCD computed.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find $\varphi(18)$ from the definition.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$18 = 2 \cdot 3^2$, so the prime factors of $18$ are $2$ and $3$.</li>
+                <li>By Theorem 1, a number is coprime to $18$ exactly when it is odd and not a multiple of $3$.</li>
+                <li>The odd numbers from $1$ to $18$ are $1, 3, 5, 7, 9, 11, 13, 15, 17$. Remove the multiples of $3$, which are $3$, $9$ and $15$. Left: $1, 5, 7, 11, 13, 17$.</li>
+                <li>So $\varphi(18) = 6$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Name the prime factors, say which theorem turns them into a test, list what survives, and count.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: PRIME POWERS ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>Prime Powers</h2></div>
+        <p>Theorem 2 handled a prime. The next case is a power of one prime, such as $8 = 2^3$, $9 = 3^2$ or $125 = 5^3$. By Theorem 1 only one family of numbers is struck, the multiples of $p$, so the count is a single subtraction (Theorem 3). Try the grid first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Strike the multiples of $p$ from $1$ to $p^k$</h3>
+            <div class="preset-row"><span class="pl">Prime $p$</span><span id="pk-p"></span></div>
+            <div class="preset-row"><span class="pl">Exponent $k$</span><span id="pk-k"></span></div>
+            <div class="ug-grid" id="pk-grid"></div>
+            <div class="sv-key"><span class="sv-k ugu">not a multiple of $p$: counted</span><span class="sv-k pkx">multiple of $p$: struck out</span></div>
+            <div class="readout" id="pk-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The row length is a multiple of $p$, so the struck numbers line up in columns. Raise the exponent and watch what stays the same: in every run of $p$ numbers in a row, one is struck and $p - 1$ are left. The page takes prime powers up to $128$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Counting for a prime power</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 3: $\varphi(p^k) = p^k - p^{k - 1}$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$: a prime. $k$: an integer with $k \ge 1$.</div>
+                <p style="margin:8px 0 0;">For every prime power $p^k$,</p>
+                $$\boxed{\varphi(p^k) = p^k - p^{k - 1}}$$
+                <p class="fc-vars">For $k = 1$ this is Theorem 2 again, because $p^0 = 1$. Examples: $\varphi(8) = 8 - 4 = 4$, $\varphi(9) = 9 - 3 = 6$ and $\varphi(27) = 27 - 9 = 18$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
+                <div class="givens"><span class="gk">Key</span> $q$: any prime that divides $p^k$. $a$: an integer from $1$ to $p^k$. $m$: a positive integer.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By Theorem 1, the numbers that are not counted are the multiples of the prime factors of $p^k$. Show that $p$ is the only prime factor, count the multiples of $p$ from $1$ to $p^k$, and subtract.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The only prime factor of $p^k$ is $p$.</strong> Let $q$ be a prime that divides $p^k = p \cdot p \cdots p$. A prime that divides a product divides one of the factors (Sheet 4, Theorem 5), so $q \mid p$. The only positive divisors of $p$ are $1$ and $p$, and $q &gt; 1$, so $q = p$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Which numbers are counted.</strong> By Theorem 1 and step 1, a number $a$ is coprime to $p^k$ exactly when $p \nmid a$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Count the multiples of $p$.</strong> A multiple of $p$ is a number $pm$. It lies between $1$ and $p^k$ exactly when $1 \le m \le p^{k - 1}$. So the multiples of $p$ from $1$ to $p^k$ are $p \cdot 1,\ p \cdot 2,\ \ldots,\ p \cdot p^{k - 1}$, and there are $p^{k - 1}$ of them.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Of the $p^k$ numbers from $1$ to $p^k$, exactly $p^{k - 1}$ are not counted. So $\varphi(p^k) = p^k - p^{k - 1}$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>For $27 = 3^3$: the multiples of $3$ from $1$ to $27$ are $3 \cdot 1, 3 \cdot 2, \ldots, 3 \cdot 9$, which is $9$ numbers. So $\varphi(27) = 27 - 9 = 18$.</div>
+                <div><div class="rl">A power of $2$</div>For $32 = 2^5$: the struck numbers are the $16$ even numbers. So $\varphi(32) = 32 - 16 = 16$, the number of odd numbers below $32$.</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Three ways to write the formula</h3>
+            <div class="givens"><span class="gk">Key</span> $p$: a prime. $k \ge 1$. The example column uses $81 = 3^4$, so $p = 3$ and $k = 4$.</div>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Form</th><th>How to read it</th><th>Example: $\varphi(81)$</th></tr>
+                <tr><td>$p^k - p^{k - 1}$</td><td>All the numbers, minus the multiples of $p$. This is the count in the proof.</td><td>$81 - 27 = 54$</td></tr>
+                <tr><td>$p^{k - 1}(p - 1)$</td><td>Factor out $p^{k - 1}$. Usually the quickest form by hand.</td><td>$27 \cdot 2 = 54$</td></tr>
+                <tr><td>$p^k\left(1 - \frac{1}{p}\right)$</td><td>The share $\frac{p - 1}{p}$ of the numbers is left. This form leads to the formula of tab 3.</td><td>$81 \cdot \frac{2}{3} = 54$</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Why the second form is natural.</strong> Cut $1, 2, \ldots, p^k$ into runs of $p$ numbers in a row: $1$ to $p$, then $p + 1$ to $2p$, and so on. There are $p^{k - 1}$ runs. Each run ends in a multiple of $p$ and contains no other, so each run keeps $p - 1$ numbers. That is $p^{k - 1}(p - 1)$ in all, and it is what the grid above shows.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Tables of prime powers</h3>
+            <div class="givens"><span class="gk">Key</span> $k$: the exponent. The third column counts the struck numbers, and the last column subtracts.</div>
+            <p><strong>Powers of $2$.</strong></p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$k$</th><th>$2^k$</th><th>Multiples of $2$ from $1$ to $2^k$</th><th>$\varphi(2^k)$</th></tr>
+                <tr><td>$1$</td><td>$2$</td><td>$1$</td><td>$2 - 1 = 1$</td></tr>
+                <tr><td>$2$</td><td>$4$</td><td>$2$</td><td>$4 - 2 = 2$</td></tr>
+                <tr><td>$3$</td><td>$8$</td><td>$4$</td><td>$8 - 4 = 4$</td></tr>
+                <tr><td>$4$</td><td>$16$</td><td>$8$</td><td>$16 - 8 = 8$</td></tr>
+                <tr><td>$5$</td><td>$32$</td><td>$16$</td><td>$32 - 16 = 16$</td></tr>
+                <tr><td>$6$</td><td>$64$</td><td>$32$</td><td>$64 - 32 = 32$</td></tr>
+                <tr><td>$7$</td><td>$128$</td><td>$64$</td><td>$128 - 64 = 64$</td></tr>
+            </table></div>
+            <p style="margin-top:12px;"><strong>Powers of $3$.</strong></p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$k$</th><th>$3^k$</th><th>Multiples of $3$ from $1$ to $3^k$</th><th>$\varphi(3^k)$</th></tr>
+                <tr><td>$1$</td><td>$3$</td><td>$1$</td><td>$3 - 1 = 2$</td></tr>
+                <tr><td>$2$</td><td>$9$</td><td>$3$</td><td>$9 - 3 = 6$</td></tr>
+                <tr><td>$3$</td><td>$27$</td><td>$9$</td><td>$27 - 9 = 18$</td></tr>
+                <tr><td>$4$</td><td>$81$</td><td>$27$</td><td>$81 - 27 = 54$</td></tr>
+                <tr><td>$5$</td><td>$243$</td><td>$81$</td><td>$243 - 81 = 162$</td></tr>
+            </table></div>
+            <p style="margin-top:12px;"><strong>Powers of $5$.</strong></p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$k$</th><th>$5^k$</th><th>Multiples of $5$ from $1$ to $5^k$</th><th>$\varphi(5^k)$</th></tr>
+                <tr><td>$1$</td><td>$5$</td><td>$1$</td><td>$5 - 1 = 4$</td></tr>
+                <tr><td>$2$</td><td>$25$</td><td>$5$</td><td>$25 - 5 = 20$</td></tr>
+                <tr><td>$3$</td><td>$125$</td><td>$25$</td><td>$125 - 25 = 100$</td></tr>
+                <tr><td>$4$</td><td>$625$</td><td>$125$</td><td>$625 - 125 = 500$</td></tr>
+            </table></div>
+            <ul style="margin:12px 0 0;">
+                <li><strong>For a power of $2$, half of the numbers are left.</strong> $\varphi(2^k) = 2^k - 2^{k - 1} = 2^{k - 1}$: the odd numbers. For example $\varphi(64) = 32$.</li>
+                <li><strong>Each step up multiplies the count by $p$.</strong> $\varphi(p^{k + 1}) = p \cdot \varphi(p^k)$, because $p^{k + 1} - p^k = p\left(p^k - p^{k - 1}\right)$. Down the table for $3$: $2$, $6$, $18$, $54$, $162$.</li>
+                <li><strong>The share that is left does not depend on $k$.</strong> It is $\frac{p - 1}{p}$: one half for powers of $2$, two thirds for powers of $3$, four fifths for powers of $5$.</li>
+            </ul>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Units and zero divisors modulo a prime power</h3>
+            <div class="givens"><span class="gk">Key</span> $n \ge 2$: the modulus. Unit and zero divisor are the words of Sheet 5.</div>
+            <p>Sheet 5, Theorem 6 says that every nonzero class modulo $n$ is a unit or a zero divisor, never both. There are $n - 1$ nonzero classes and $\varphi(n)$ of them are units, so the number of zero divisors is $n - 1 - \varphi(n)$.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Modulus</th><th>Units</th><th>Zero divisors</th><th>Count</th></tr>
+                <tr><td>$8 = 2^3$</td><td>$1, 3, 5, 7$</td><td>$2, 4, 6$</td><td>$4 + 3 = 7$ nonzero classes</td></tr>
+                <tr><td>$9 = 3^2$</td><td>$1, 2, 4, 5, 7, 8$</td><td>$3, 6$</td><td>$6 + 2 = 8$ nonzero classes</td></tr>
+                <tr><td>$25 = 5^2$</td><td>the $20$ classes not ending in $0$ or $5$</td><td>$5, 10, 15, 20$</td><td>$20 + 4 = 24$ nonzero classes</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;">For a prime power the zero divisors are the nonzero multiples of $p$ below $p^k$, and there are $p^{k - 1} - 1$ of them. For a prime, $k = 1$, that number is $0$, which is Sheet 5's Theorem 7 once more.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Subtracting $1$ instead of $p^{k - 1}$.</strong> $\varphi(9) = 9 - 3 = 6$, not $9 - 1 = 8$. The formula $p - 1$ is for a prime, the case $k = 1$.</li>
+                <li><strong>Raising $p - 1$ to the power $k$.</strong> $\varphi(9)$ is not $(3 - 1)^2 = 4$. The numbers $3$ and $6$ are struck, and $9$ itself, and nothing else.</li>
+                <li><strong>Using a base that is not prime.</strong> $81 = 3^4$, so $\varphi(81) = 81 - 27 = 54$. Reading $81$ as $9^2$ and computing $81 - 9 = 72$ uses $9$ as if it were a prime.</li>
+                <li><strong>Using Theorem 3 for a number with two prime factors.</strong> $12 = 2^2 \cdot 3$ is not a prime power. Its count needs the multiples of $2$ and of $3$, and that is tab 3.</li>
+                <li><strong>Treating a power of $2$ like a prime.</strong> $\varphi(16) = 8$, half of $16$. It is not $16 - 1 = 15$: every even number is struck, not only $16$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find $\varphi(343)$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$343 = 7^3$ and $7$ is prime, so Theorem 3 applies with $p = 7$ and $k = 3$.</li>
+                <li>The multiples of $7$ from $1$ to $343$ are $7 \cdot 1, 7 \cdot 2, \ldots, 7 \cdot 49$: there are $49$ of them.</li>
+                <li>$\varphi(343) = 343 - 49 = 294$.</li>
+                <li>Check with the factored form: $7^2 \cdot (7 - 1) = 49 \cdot 6 = 294$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Write the number as a prime power, name the theorem, show the subtraction, and check with a second form of the formula.</p>
+        </div>
+    </div>

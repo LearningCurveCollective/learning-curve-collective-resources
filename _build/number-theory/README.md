@@ -18,6 +18,7 @@ Each sheet in `number-theory/` is one self-contained HTML file built from the so
 - `sheet-3-src/`: Number Theory 3: Bézout's Identity and the Extended Euclidean Algorithm. Three parts are generated: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every Euclid run, back-substitution chain and extended table, computed by `nt3.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints of reviewed numbers that `verify.py` reads.
 - `sheet-4-src/`: Number Theory 4: Primes and Unique Factorization. Built the same way as Sheet 3: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every prime-power form, list of primes or divisors, trial-division run and table, computed by `nt4.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
 - `sheet-5-src/`: Number Theory 5: Modular Inverses and Prime Moduli. Built the same way as Sheet 4: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every row of a times table, Euclid run, extended table, list of solutions, units or zero divisors, and inverse pairing, computed by `nt5.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
+- `sheet-6-src/`: Number Theory 6: Euler's Totient Function. Built the same way as Sheet 5: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every list of units, table of totients, strike-out count and sum over divisors, computed by `nt6.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
 
 ## Rebuild and check, from the repo root
 
@@ -36,6 +37,9 @@ Each sheet in `number-theory/` is one self-contained HTML file built from the so
     python3 -B _build/number-theory/sheet-5-src/assemble.py number-theory/Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html
     python3 -B _build/number-theory/sheet-5-src/verify.py
 
+    python3 -B _build/number-theory/sheet-6-src/assemble.py number-theory/Number-Theory-6-Eulers-Totient-Function.html
+    python3 -B _build/number-theory/sheet-6-src/verify.py
+
 Give `assemble.py` the output path as shown. Without it, the sheet is written into the source folder, and the publish step would upload that second copy. Keep `-B` as well, so Python leaves no `__pycache__` folder to publish.
 
 `assemble.py` prints "lint ok" when the page has no em dash, balanced tags, every tab pane, well-formed flashcard rows and four options per quiz question. `verify.py` recomputes each drill answer, scans the numeric statements printed on the page, and checks the accepted proof orders; it prints "all checks passed" (446 checks for Sheet 1). Neither script needs a package beyond Python 3.
@@ -48,9 +52,11 @@ Sheet 4's `verify.py` runs 1,943 checks. On top of the Sheet 3 pattern it classi
 
 Sheet 5's `verify.py` runs 2,290 checks. On top of the Sheet 4 pattern it reads every congruence, inverse and division with the modulus named nearest to it ("modulo $12$", `\pmod{12}`), classifies every list of numbers (units, zero divisors, square roots of 1, rows of a times table, evenly spaced solutions), checks every sentence that calls a class a unit, a zero divisor or an inverse, rebuilds the eleven tables and the twelve cheat-sheet figures, tests the nine theorems by brute force, and keeps the reference list and the dated note on Wilson's theorem. Its reference list reads the titles of Sheets 1 to 4 from the folders beside it.
 
+Sheet 6's `verify.py` runs 2,833 checks. On top of the Sheet 5 pattern it checks every printed totient against a count from the definition, reads a product of totients as a splitting and a sum of totients as a sum over divisors, rebuilds every strike-and-add-back count and every share such as $n \cdot \frac{1}{2} \cdot \frac{2}{3}$, tests each identity written with letters (such as $(p - 1)(q - 1) = pq - p - q + 1$) by substituting primes and exponents, requires the value of every totient that a question names to appear in a checked statement, rebuilds the sixteen tables and the twelve cheat-sheet figures, tests the nine theorems by brute force, and ties about 230 sentences to computed conditions. Sheet 6's `assemble.py` also cuts a long sum before a plus or minus sign, so the sum can wrap on a phone. Its reference list reads the titles of Sheets 1 to 5 from the folders beside it.
+
 The series has ten sheets (a sheet on primes was added as Sheet 4 on 2026-12-12). The headers, roadmaps and forward references of Sheets 1 to 3 were moved to that numbering on 2026-12-14.
 
-The "Back to the library" links in the header and footer are part of the sources of all five sheets, so a rebuilt page matches the published one and `_build/add_library_links.py` finds nothing to add.
+The "Back to the library" links in the header and footer are part of the sources of all six sheets, so a rebuilt page matches the published one and `_build/add_library_links.py` finds nothing to add.
 
 ## What assemble.py does beyond joining the parts
 
@@ -59,4 +65,4 @@ The "Back to the library" links in the header and footer are part of the sources
 
 ## Starting the next sheet
 
-Copy the newest source folder (now `sheet-5-src/`) to `sheet-N-src/`, replace the content parts, and update the title and output name at the top of `assemble.py` and the checks in `verify.py`. The newest folder has the fullest checker.
+Copy the newest source folder (now `sheet-6-src/`) to `sheet-N-src/`, replace the content parts, and update the title and output name at the top of `assemble.py` and the checks in `verify.py`. The newest folder has the fullest checker.
