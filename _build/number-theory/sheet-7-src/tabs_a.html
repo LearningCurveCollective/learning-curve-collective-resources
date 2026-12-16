@@ -1,0 +1,323 @@
+    <!-- ═══════════════ TAB 1: FERMAT'S LITTLE THEOREM ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Fermat's Little Theorem</h2></div>
+        <p>Sheet 6 ended with a preview: $3^6 = 729 = 104 \cdot 7 + 1$, so $3^6 \equiv 1 \pmod 7$. This tab proves that the same thing happens for every prime modulus (Theorem 2). The proof rests on one observation about multiplying units (Theorem 1), and tab 2 uses that observation again for every modulus. Start with the widget.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Multiply every unit modulo $n$ by $a$</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="mu-n">n =</label><input type="number" id="mu-n" min="2" max="60" value="7" aria-label="the modulus n" onchange="muRead()"></span>
+                <span class="ctl"><label for="mu-a">a =</label><input type="number" id="mu-a" min="1" max="59" value="3" aria-label="the multiplier a" onchange="muRead()"></span>
+                <button class="quiz-btn" onclick="muRead()">Multiply</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="muSet(7, 3)">n = 7, a = 3</button>
+                <button class="chip-btn" onclick="muSet(10, 7)">n = 10, a = 7</button>
+                <button class="chip-btn" onclick="muSet(13, 5)">n = 13, a = 5</button>
+                <button class="chip-btn" onclick="muSet(15, 2)">n = 15, a = 2</button>
+                <button class="chip-btn" onclick="muSet(10, 2)">n = 10, a = 2</button>
+                <button class="chip-btn" onclick="muSet(12, 3)">n = 12, a = 3</button>
+            </div>
+            <div class="rw-grid" id="mu-grid"></div>
+            <div class="sv-key"><span class="sv-k">top: a unit $u$</span><span class="sv-k ugu">bottom: $a \cdot u$ reduced modulo $n$, a unit</span><span class="sv-k rwzero">bottom: not a unit</span></div>
+            <div class="readout" id="mu-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each cell shows a unit $u$ on top and the remainder of $a \cdot u$ below it. When $a$ is a unit, compare the bottom row with the top row: it holds the same numbers in a different order. Then try an $a$ that shares a factor with $n$. The page takes $n$ from $2$ to $60$ and $a$ from $1$ to $n - 1$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The observation, with numbers</h3>
+            <div class="givens"><span class="gk">Key</span> $n$: the modulus. $u$: a unit modulo $n$, written as a number from $1$ to $n - 1$. $a$: the number that every unit is multiplied by.</div>
+            <p>Modulo $7$ every nonzero class is a unit (Sheet 5, Theorem 7), so the units are $1, 2, 3, 4, 5, 6$. Multiply each one by $a = 3$ and reduce modulo $7$.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Unit $u$</th><th>$3 \cdot u$</th><th>Remainder modulo $7$</th></tr>
+                <tr><td>$1$</td><td>$3 \cdot 1 = 3$</td><td>$3$</td></tr>
+                <tr><td>$2$</td><td>$3 \cdot 2 = 6$</td><td>$6$</td></tr>
+                <tr><td>$3$</td><td>$3 \cdot 3 = 9$</td><td>$2$</td></tr>
+                <tr><td>$4$</td><td>$3 \cdot 4 = 12$</td><td>$5$</td></tr>
+                <tr><td>$5$</td><td>$3 \cdot 5 = 15$</td><td>$1$</td></tr>
+                <tr><td>$6$</td><td>$3 \cdot 6 = 18$</td><td>$4$</td></tr>
+            </table></div>
+            <p>The last column is $3, 6, 2, 5, 1, 4$: the six units again, each exactly once. The same happens for a composite modulus, as long as $a$ is a unit. Modulo $10$ the units are $1, 3, 7, 9$. With $a = 7$ the products are $7, 21, 49, 63$, and their remainders are $7, 1, 9, 3$.</p>
+            <p style="margin-bottom:0;">This fails when $a$ is not a unit. Modulo $10$ with $a = 2$ the remainders are $2, 6, 4, 8$, and none of them is a unit. With $a = 5$ they are $5, 5, 5, 5$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Multiplying by a unit rearranges the units</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 1: the rearrangement <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$: an integer with $\gcd(a, n) = 1$. $u_1, u_2, \ldots, u_{\varphi(n)}$: the units modulo $n$, written as numbers from $1$ to $n - 1$.</div>
+                <p style="margin:8px 0 0;">Reduce each of the products</p>
+                $$\boxed{a u_1,\ a u_2,\ \ldots,\ a u_{\varphi(n)}}$$
+                <p style="margin:0;">modulo $n$. The remainders are the units $u_1, u_2, \ldots, u_{\varphi(n)}$ again, each exactly once, in some order.</p>
+                <p class="fc-vars">Modulo $7$ with $a = 3$: $1, 2, 3, 4, 5, 6$ becomes $3, 6, 2, 5, 1, 4$. Modulo $10$ with $a = 3$: $1, 3, 7, 9$ becomes $3, 9, 1, 7$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
+                <div class="givens"><span class="gk">Key</span> $u$, $u_i$, $u_j$: units from the list. "The remainder of $x$" means the remainder of $x$ on division by $n$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that every remainder is a unit, and that two different units give two different remainders. Then the $\varphi(n)$ remainders are $\varphi(n)$ different units, and there are only $\varphi(n)$ units in all.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Every remainder is a unit.</strong> Both $a$ and $u$ are units, and a product of two units is a unit: $a^{-1} u^{-1}$ is an inverse of $au$, since $au \cdot a^{-1} u^{-1} \equiv 1 \pmod n$. A unit is not congruent to $0$, so the remainder of $au$ is a number from $1$ to $n - 1$ that is a unit: it is one of $u_1, \ldots, u_{\varphi(n)}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Different units give different remainders.</strong> Suppose $a u_i$ and $a u_j$ have the same remainder, so $a u_i \equiv a u_j \pmod n$. Since $\gcd(a, n) = 1$, the factor $a$ can be cancelled (Sheet 5, Theorem 3): $u_i \equiv u_j \pmod n$. Both are numbers from $1$ to $n - 1$, so $u_i = u_j$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> By step 2 the $\varphi(n)$ products give $\varphi(n)$ different remainders. By step 1 each of them is one of the $\varphi(n)$ units. A list of $\varphi(n)$ different members of a set with $\varphi(n)$ members contains every member exactly once.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>Modulo $10$ with $a = 3$: the products $3, 9, 21, 27$ have the remainders $3, 9, 1, 7$. Each is a unit (step 1), and no two are equal (step 2).</div>
+                <div><div class="rl ex">Where a non-unit fails</div>Modulo $12$ with $a = 3$: the units $1, 5, 7, 11$ give the remainders $3, 3, 9, 9$. Step 1 fails, because $3$ has no inverse, and step 2 fails, because $3$ cannot be cancelled.</div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Fermat's little theorem</h3>
+            <p>Take a prime modulus $p$. The units are $1, 2, \ldots, p - 1$. Multiply them all together, once as they are and once after multiplying each by $a$. Theorem 1 says the two products contain the same factors modulo $p$.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 2: Fermat's little theorem <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$: a prime. $a$: an integer that is not a multiple of $p$, written $p \nmid a$.</div>
+                <p style="margin:8px 0 0;">If $p$ is prime and $p \nmid a$, then</p>
+                $$\boxed{a^{p - 1} \equiv 1 \pmod p}$$
+                <p class="fc-vars">Examples: $2^6 = 64 = 9 \cdot 7 + 1$, $3^6 = 729 = 104 \cdot 7 + 1$ and $2^{10} = 1024 = 93 \cdot 11 + 1$. The theorem is named after Pierre de Fermat, who stated it in a letter in 1640.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
+                <div class="givens"><span class="gk">Key</span> $P = 1 \cdot 2 \cdot 3 \cdots (p - 1)$: the product of all the units modulo $p$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Multiply all the numbers $a \cdot 1, a \cdot 2, \ldots, a \cdot (p - 1)$ together. On one hand the product is $a^{p - 1} \cdot P$. On the other hand, by Theorem 1, it is congruent to $P$. Then cancel $P$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The units modulo $p$.</strong> Since $p$ is prime, the units modulo $p$ are $1, 2, \ldots, p - 1$ (Sheet 5, Theorem 7), and there are $\varphi(p) = p - 1$ of them. Since $p \nmid a$, the class of $a$ is one of them, so $\gcd(a, p) = 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The same factors in another order.</strong> By Theorem 1, the numbers $a \cdot 1,\ a \cdot 2,\ \ldots,\ a \cdot (p - 1)$ are congruent to $1, 2, \ldots, p - 1$ in some order. Congruent numbers can replace each other in a product (Sheet 1, Theorem 6), and the order of the factors does not matter, so $$\begin{aligned} & (a \cdot 1)(a \cdot 2) \cdots (a \cdot (p - 1)) \\ & \qquad \equiv P \pmod p. \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Collect the factors $a$.</strong> The left side has $p - 1$ factors $a$, and its other factors multiply to $P$. So $a^{p - 1} \cdot P \equiv P \pmod p$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Cancel $P$.</strong> $P$ is a product of units, so it is a unit, and a unit can be cancelled (Sheet 5, Theorem 3). Cancelling $P$ from $a^{p - 1} \cdot P \equiv 1 \cdot P$ leaves $a^{p - 1} \equiv 1 \pmod p$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Reading the proof with numbers</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $p = 7$ and $a = 3$. Then $P = 1 \cdot 2 \cdot 3 \cdot 4 \cdot 5 \cdot 6 = 720$.</div>
+                <ol>
+                    <li>The six products are $3, 6, 9, 12, 15, 18$. Multiplied together they give $3^6 \cdot 720$.</li>
+                    <li>Their remainders modulo $7$ are $3, 6, 2, 5, 1, 4$, and $3 \cdot 6 \cdot 2 \cdot 5 \cdot 1 \cdot 4 = 720$ as well.</li>
+                    <li>So $3^6 \cdot 720 \equiv 720 \pmod 7$.</li>
+                    <li>$720 = 102 \cdot 7 + 6$, so $720 \equiv 6$, a unit. Cancel it: $3^6 \equiv 1 \pmod 7$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The check agrees: $3^6 = 729 = 104 \cdot 7 + 1$. The proof never computed $3^6$. It only compared two ways of writing one product.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>A link to Sheet 5.</strong> Wilson's theorem (Sheet 5, Theorem 9) says that $P = (p - 1)! \equiv -1 \pmod p$, and indeed $720 \equiv 6 \equiv -1 \pmod 7$. The proof above does not need the value of $P$, only that $P$ is a unit.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Two more forms of the theorem</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 3: $a^p \equiv a$ for every integer, and the inverse as a power <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$: a prime. $a$: an integer. In the second statement $p \nmid a$.</div>
+                <p style="margin:8px 0 0;">For every integer $a$,</p>
+                $$\boxed{a^p \equiv a \pmod p}$$
+                <p style="margin:0;">And if $p \nmid a$, then the inverse of $a$ modulo $p$ is a power of $a$:</p>
+                $$\boxed{a^{-1} \equiv a^{p - 2} \pmod p}$$
+                <p class="fc-vars">Examples: $2^7 = 128 = 18 \cdot 7 + 2$, so $2^7 \equiv 2 \pmod 7$. And $3^5 = 243 = 34 \cdot 7 + 5$, so $3^{-1} \equiv 5 \pmod 7$, the value Sheet 5 found.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
+                <div class="givens"><span class="gk">Key</span> The first statement has two cases: $p \nmid a$ and $p \mid a$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> If $p \nmid a$, multiply both sides of Theorem 2 by $a$. If $p \mid a$, both sides are congruent to $0$. For the inverse, split one factor $a$ off $a^{p - 1}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The case $p \nmid a$.</strong> By Theorem 2, $a^{p - 1} \equiv 1$. Multiply both sides by $a$: $a^p = a \cdot a^{p - 1} \equiv a \cdot 1 = a \pmod p$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case $p \mid a$.</strong> Then $a \equiv 0 \pmod p$, so $a^p \equiv 0^p = 0$ (Sheet 1, Theorem 6). Both $a^p$ and $a$ are congruent to $0$, so $a^p \equiv a \pmod p$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The inverse.</strong> Let $p \nmid a$. For $p \ge 3$, split off one factor: $a \cdot a^{p - 2} = a^{p - 1} \equiv 1 \pmod p$. So $a^{p - 2}$ is an inverse of $a$, and the inverse is unique modulo $p$ (Sheet 5, Theorem 2). For $p = 2$ the only unit is $1$, and $a^{0} = 1$ is its inverse.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Way to find $3^{-1}$ modulo $7$</th><th>Working</th><th>Works for</th></tr>
+                <tr><td>Scan the row (Sheet 5, method 1)</td><td>$3 \cdot 1 = 3$, $3 \cdot 2 = 6$, $3 \cdot 3 = 9 \equiv 2$, $3 \cdot 4 = 12 \equiv 5$, $3 \cdot 5 = 15 \equiv 1$. The inverse is $5$.</td><td>A small modulus.</td></tr>
+                <tr><td>Extended Euclidean algorithm (Sheet 5, method 2)</td><td>$7 = 2 \cdot 3 + 1$, so $1 = 7 - 2 \cdot 3$ and $3^{-1} \equiv -2 \equiv 5$.</td><td>Any modulus.</td></tr>
+                <tr><td>A power (Theorem 3)</td><td>$3^{7 - 2} = 3^5 = 243 = 34 \cdot 7 + 5$. The inverse is $5$.</td><td>A prime modulus. Tab 2 gives the version for any modulus.</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Which way to use.</strong> By hand, the extended Euclidean algorithm is usually the shortest. The power $a^{p - 2}$ becomes practical with the fast method of <a href="#" onclick="goTab('t4'); return false;">tab 4</a>, and it is a formula, which is useful in proofs.</p>
+        </div>
+
+        <div class="card">
+            <h3>Using the theorem: a large power modulo a prime</h3>
+            <div class="givens"><span class="gk">Key</span> $p$: a prime. $a$: an integer with $p \nmid a$. $e$: the exponent, split as $e = q(p - 1) + r$ by the division algorithm.</div>
+            <p>Since $a^{p - 1} \equiv 1$, every block of $p - 1$ factors $a$ contributes a factor $1$. Only the remainder $r$ of the exponent matters: $a^e = (a^{p - 1})^q \cdot a^r \equiv a^r \pmod p$.</p>
+            <div class="step-example"><span class="step-label">Worked example: $2^{100}$ modulo $13$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $p = 13$, a prime, and $a = 2$, which is not a multiple of $13$. Wanted: the remainder of $2^{100}$ on division by $13$.</div>
+                <ol>
+                    <li>By Theorem 2, $2^{12} \equiv 1 \pmod{13}$.</li>
+                    <li>Divide the exponent by $12$: $100 = 8 \cdot 12 + 4$.</li>
+                    <li>$2^{100} = (2^{12})^{8} \cdot 2^4 \equiv 1^8 \cdot 2^4 = 16 \pmod{13}$.</li>
+                    <li>$16 = 1 \cdot 13 + 3$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$2^{100} \equiv 3 \pmod{13}$. The number $2^{100}$ has $31$ digits, and the whole computation used one division and one small power. <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> states this step as a rule for every modulus (Theorem 5).</p></div>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Using the exponent $p$ where $p - 1$ is meant.</strong> Modulo $7$: $2^6 = 64 \equiv 1$, and $2^7 = 128 \equiv 2$. The power $a^{p - 1}$ gives $1$, and the power $a^p$ gives $a$ back.</li>
+                <li><strong>Using Theorem 2 when $p$ divides $a$.</strong> $14^6$ is a multiple of $7$, so $14^6 \equiv 0 \pmod 7$, not $1$. Check $p \nmid a$ first.</li>
+                <li><strong>Using the exponent $n - 1$ for a composite modulus.</strong> $2^8 = 256 = 28 \cdot 9 + 4$, so $2^8 \equiv 4 \pmod 9$, not $1$. Tab 2 gives the exponent that works for $9$.</li>
+                <li><strong>Reducing the exponent modulo $p$.</strong> $8 \equiv 1 \pmod 7$, but $2^8 = 256 = 36 \cdot 7 + 4$, so $2^8 \equiv 4$, while $2^1 = 2$. The exponent is reduced modulo $p - 1$: $8 = 1 \cdot 6 + 2$ and $2^8 \equiv 2^2 = 4$.</li>
+                <li><strong>Reading $p - 1$ as the smallest exponent that gives $1$.</strong> Modulo $7$, already $2^3 = 8 \equiv 1$. Theorem 2 says that $p - 1$ works, not that it is the first. Tab 3 studies the first.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find the remainder when $3^{100}$ is divided by $7$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$7$ is prime and $7 \nmid 3$, so by Fermat's little theorem $3^6 \equiv 1 \pmod 7$.</li>
+                <li>$100 = 16 \cdot 6 + 4$.</li>
+                <li>$3^{100} = (3^6)^{16} \cdot 3^4 \equiv 3^4 = 81 \pmod 7$.</li>
+                <li>$81 = 11 \cdot 7 + 4$, so the remainder is $4$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Name the theorem and check its condition, divide the exponent by $p - 1$, split the power, and reduce what is left.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: EULER'S THEOREM ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>Euler's Theorem</h2></div>
+        <p>Fermat's little theorem needs a prime modulus. For a composite modulus the exponent $n - 1$ can fail: $2^8 \equiv 4 \pmod 9$. But the proof of Theorem 2 used only one fact about a prime: its units are $1, 2, \ldots, p - 1$. Run the same proof with the units of any modulus $n$, and the exponent becomes the number of units, $\varphi(n)$. That is Euler's theorem (Theorem 4). It leads to a rule for shrinking exponents (Theorem 5). Look at some powers first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>The powers of $a$ modulo $n$</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="pw-n">n =</label><input type="number" id="pw-n" min="2" max="100" value="10" aria-label="the modulus n" onchange="pwRead()"></span>
+                <span class="ctl"><label for="pw-a">a =</label><input type="number" id="pw-a" min="1" max="99" value="3" aria-label="the base a" onchange="pwRead()"></span>
+                <button class="quiz-btn" onclick="pwRead()">Show the powers</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="pwSet(10, 3)">n = 10, a = 3</button>
+                <button class="chip-btn" onclick="pwSet(9, 2)">n = 9, a = 2</button>
+                <button class="chip-btn" onclick="pwSet(15, 2)">n = 15, a = 2</button>
+                <button class="chip-btn" onclick="pwSet(7, 3)">n = 7, a = 3</button>
+                <button class="chip-btn" onclick="pwSet(10, 2)">n = 10, a = 2</button>
+                <button class="chip-btn" onclick="pwSet(12, 6)">n = 12, a = 6</button>
+            </div>
+            <div class="rw-grid" id="pw-grid"></div>
+            <div class="sv-key"><span class="sv-k">top: the exponent $k$</span><span class="sv-k">bottom: $a^k$ reduced modulo $n$</span><span class="sv-k rwone">a power equal to $1$</span><span class="sv-k">outlined: $k = \varphi(n)$, for a unit $a$</span></div>
+            <div class="readout" id="pw-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each cell shows an exponent $k$ and the remainder of $a^k$. For a unit $a$, find the cell with $k = \varphi(n)$: it holds $1$. Then try a base that shares a factor with $n$ and look for a $1$. The page takes $n$ from $2$ to $100$ and $a$ from $1$ to $n - 1$. It shows the exponents up to $\varphi(n)$, and twice as far when $\varphi(n)$ is at most $6$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Euler's theorem</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 4: Euler's theorem <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$: an integer with $\gcd(a, n) = 1$. $\varphi(n)$: the number of units modulo $n$ (Sheet 6).</div>
+                <p style="margin:8px 0 0;">If $\gcd(a, n) = 1$, then</p>
+                $$\boxed{a^{\varphi(n)} \equiv 1 \pmod n}$$
+                <p class="fc-vars">For a prime $p$, $\varphi(p) = p - 1$ and this is Theorem 2. Examples: $\varphi(10) = 4$ and $3^4 = 81 = 8 \cdot 10 + 1$. $\varphi(9) = 6$ and $2^6 = 64 = 7 \cdot 9 + 1$. The theorem is named after Leonhard Euler, who published it in 1763.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
+                <div class="givens"><span class="gk">Key</span> $u_1, u_2, \ldots, u_{\varphi(n)}$: the units modulo $n$, written as numbers from $1$ to $n - 1$. $U = u_1 u_2 \cdots u_{\varphi(n)}$: their product.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Repeat the proof of Theorem 2 with the units modulo $n$ in place of the numbers $1$ to $p - 1$, and with $U$ in place of $P$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The same factors in another order.</strong> By Theorem 1, the products $a u_1,\ a u_2,\ \ldots,\ a u_{\varphi(n)}$ are congruent to $u_1, u_2, \ldots, u_{\varphi(n)}$ in some order. So their product is congruent to $U$: $$\begin{aligned} & (a u_1)(a u_2) \cdots (a u_{\varphi(n)}) \\ & \qquad \equiv U \pmod n. \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Collect the factors $a$.</strong> The left side has $\varphi(n)$ factors $a$, one for each unit, and its other factors multiply to $U$. So $a^{\varphi(n)} \cdot U \equiv U \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Cancel $U$.</strong> $U$ is a product of units, so it is a unit, and it can be cancelled (Sheet 5, Theorem 3). That leaves $a^{\varphi(n)} \equiv 1 \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Reading the proof with numbers</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 10$ and $a = 3$. The units are $1, 3, 7, 9$, so $\varphi(10) = 4$ and $U = 1 \cdot 3 \cdot 7 \cdot 9 = 189$.</div>
+                <ol>
+                    <li>The four products are $3, 9, 21, 27$. Multiplied together they give $3^4 \cdot 189$.</li>
+                    <li>Their remainders modulo $10$ are $3, 9, 1, 7$, and $3 \cdot 9 \cdot 1 \cdot 7 = 189$ as well.</li>
+                    <li>So $3^4 \cdot 189 \equiv 189 \pmod{10}$.</li>
+                    <li>$189 \equiv 9 \pmod{10}$, a unit. Cancel it: $3^4 \equiv 1 \pmod{10}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The check agrees: $3^4 = 81$, which ends in the digit $1$. The exponent $4$ is not special to the base $3$. It is the number of units modulo $10$, so it works for $7$ and $9$ as well: $7^4 = 2401$ and $9^4 = 6561$.</p></div>
+            </div>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Modulus $n$</th><th>$\varphi(n)$</th><th>Unit $a$</th><th>$a^{\varphi(n)}$</th><th>Check</th></tr>
+                <tr><td>$7$</td><td>$6$</td><td>$3$</td><td>$3^6 = 729$</td><td>$729 = 104 \cdot 7 + 1$</td></tr>
+                <tr><td>$9$</td><td>$6$</td><td>$2$</td><td>$2^6 = 64$</td><td>$64 = 7 \cdot 9 + 1$</td></tr>
+                <tr><td>$12$</td><td>$4$</td><td>$5$</td><td>$5^4 = 625$</td><td>$625 = 52 \cdot 12 + 1$</td></tr>
+                <tr><td>$15$</td><td>$8$</td><td>$2$</td><td>$2^8 = 256$</td><td>$256 = 17 \cdot 15 + 1$</td></tr>
+                <tr><td>$16$</td><td>$8$</td><td>$3$</td><td>$3^8 = 6561$</td><td>$6561 = 410 \cdot 16 + 1$</td></tr>
+                <tr><td>$20$</td><td>$8$</td><td>$3$</td><td>$3^8 = 6561$</td><td>$6561 = 328 \cdot 20 + 1$</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>The inverse as a power, for any modulus.</strong> For a unit $a$, split one factor off: $a \cdot a^{\varphi(n) - 1} = a^{\varphi(n)} \equiv 1$. So $a^{-1} \equiv a^{\varphi(n) - 1} \pmod n$. Example: modulo $10$, $7^{-1} \equiv 7^3 = 343 \equiv 3$, and $7 \cdot 3 = 21 \equiv 1$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Shrinking an exponent</h3>
+            <p>Sheet 1 warned that an exponent cannot be reduced modulo $n$, and promised the correct rule here. This is it: for a unit, the exponent is reduced modulo $\varphi(n)$.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 5: reduce the exponent modulo $\varphi(n)$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$: an integer with $\gcd(a, n) = 1$. $e$, $f$: integers with $e \ge 0$ and $f \ge 0$, used as exponents.</div>
+                <p style="margin:8px 0 0;">If $\gcd(a, n) = 1$ and $e \equiv f \pmod{\varphi(n)}$, then</p>
+                $$\boxed{a^e \equiv a^f \pmod n}$$
+                <p class="fc-vars">In particular $a^e \equiv a^r$, where $r$ is the remainder of $e$ on division by $\varphi(n)$. Example: $\varphi(10) = 4$ and $222 = 55 \cdot 4 + 2$, so $7^{222} \equiv 7^2 = 49 \equiv 9 \pmod{10}$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
+                <div class="givens"><span class="gk">Key</span> $t$: the integer with $e - f = t\,\varphi(n)$. The names are chosen so that $e \ge f$, which makes $t \ge 0$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> The two exponents differ by a multiple of $\varphi(n)$. Split that multiple off as a power of $a^{\varphi(n)}$, which Euler's theorem turns into $1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Write out the hypothesis.</strong> If $e = f$ there is nothing to prove. Otherwise name the larger exponent $e$. Since $e \equiv f \pmod{\varphi(n)}$, the number $\varphi(n)$ divides $e - f$: there is an integer $t \ge 1$ with $e = f + t\,\varphi(n)$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Split the power.</strong> By the laws of exponents, $a^e = a^{f + t\varphi(n)} = a^f \cdot (a^{\varphi(n)})^t$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Use Euler's theorem.</strong> By Theorem 4, $a^{\varphi(n)} \equiv 1 \pmod n$. Raising both sides to the power $t$ (Sheet 1, Theorem 6) gives $(a^{\varphi(n)})^t \equiv 1^t = 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> $a^e = a^f \cdot (a^{\varphi(n)})^t \equiv a^f \cdot 1 = a^f \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Sheet 1's example, settled</div>Modulo $3$: $5 \equiv 2 \pmod 3$, yet $2^5 = 32 \equiv 2$ and $2^2 = 4 \equiv 1$. The exponent must be reduced modulo $\varphi(3) = 2$, not modulo $3$: $5 \equiv 1 \pmod 2$, and $2^5 \equiv 2^1 = 2$.</div>
+                <div><div class="rl">Two reductions, two moduli</div>For $23^{222}$ modulo $10$: reduce the base modulo $10$, $23 \equiv 3$, and the exponent modulo $\varphi(10) = 4$, $222 \equiv 2$. So $23^{222} \equiv 3^2 = 9 \pmod{10}$.</div>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: the last digit of $7^{222}$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 7$ and $e = 222$. The last digit of a number is its remainder modulo $10$, so $n = 10$.</div>
+                <ol>
+                    <li>Check the condition: $\gcd(7, 10) = 1$.</li>
+                    <li>$\varphi(10) = 4$, and $222 = 55 \cdot 4 + 2$.</li>
+                    <li>By Theorem 5, $7^{222} \equiv 7^2 = 49 \pmod{10}$.</li>
+                    <li>$49 \equiv 9 \pmod{10}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The last digit of $7^{222}$ is $9$. The table below shows why only the remainder of the exponent matters: the last digits of the powers of $7$ run through $7, 9, 3, 1$ and start over.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The powers of the units modulo $10$</h3>
+            <div class="givens"><span class="gk">Key</span> The row labeled $3^k$ holds the remainders of $3^1, 3^2, \ldots, 3^8$ on division by $10$, which are the last digits of those powers. The other rows do the same for $1$, $7$ and $9$. A shaded cell holds $1$.</div>
+            <div class="tbl-wrap"><table class="op-table row pv" aria-label="powers of the units modulo 10">
+                <tr><th class="corner">$k$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+                <tr><th class="corner">$1^k$</th><td class="one">1</td><td class="one">1</td><td class="one">1</td><td class="one">1</td><td class="one">1</td><td class="one">1</td><td class="one">1</td><td class="one">1</td></tr>
+                <tr><th class="corner">$3^k$</th><td>3</td><td>9</td><td>7</td><td class="one">1</td><td>3</td><td>9</td><td>7</td><td class="one">1</td></tr>
+                <tr><th class="corner">$7^k$</th><td>7</td><td>9</td><td>3</td><td class="one">1</td><td>7</td><td>9</td><td>3</td><td class="one">1</td></tr>
+                <tr><th class="corner">$9^k$</th><td>9</td><td class="one">1</td><td>9</td><td class="one">1</td><td>9</td><td class="one">1</td><td>9</td><td class="one">1</td></tr>
+            </table></div>
+            <ul style="margin:12px 0 0;">
+                <li><strong>The column $k = 4$ holds only $1$.</strong> That is Euler's theorem for $n = 10$: $\varphi(10) = 4$.</li>
+                <li><strong>After column $4$ each row starts over.</strong> $a^5 = a^4 \cdot a \equiv a$, then $a^6 \equiv a^2$, and so on. That is Theorem 5.</li>
+                <li><strong>Some rows reach $1$ earlier.</strong> The row of $9$ already has a $1$ in column $2$. Tab 3 is about the first $1$ in a row.</li>
+            </ul>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Only for units</h3>
+            <div class="givens"><span class="gk">Key</span> $n \ge 2$: the modulus. $a$: an integer with $\gcd(a, n) &gt; 1$, so $a$ is not a unit. $k$: an integer with $k \ge 1$.</div>
+            <p>Theorems 4 and 5 both ask for $\gcd(a, n) = 1$. The condition cannot be dropped. If $a$ is not a unit, then no power $a^k$ with $k \ge 1$ is congruent to $1$ modulo $n$. The reason is short: $a^k \equiv 1$ would say $a \cdot a^{k - 1} \equiv 1$, so $a^{k - 1}$ would be an inverse of $a$, and a class with $\gcd(a, n) &gt; 1$ has no inverse (Sheet 5, Theorem 1).</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Modulus and base</th><th>The powers $a^1, a^2, a^3, \ldots$ reduced</th><th>What goes wrong</th></tr>
+                <tr><td>$n = 10$, $a = 2$</td><td>$2, 4, 8, 6, 2, 4, 8, 6, \ldots$</td><td>Never $1$. And $2^4 \equiv 6$, while $2^0 = 1$: the exponents $4$ and $0$ are congruent modulo $\varphi(10) = 4$, but the powers are not congruent.</td></tr>
+                <tr><td>$n = 10$, $a = 5$</td><td>$5, 5, 5, 5, 5, 5, \ldots$</td><td>Every power is $5$.</td></tr>
+                <tr><td>$n = 12$, $a = 6$</td><td>$6, 0, 0, 0, 0, 0, \ldots$</td><td>From the second power on, every power is $0$.</td></tr>
+            </table></div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">What does survive for a base that is not a unit <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $a$: any integer. The modulus here is $10 = 2 \cdot 5$, a product of two different primes.</div>
+                <p>Look at fifth powers: $2^5 = 32$, $5^5 = 3125$ and $6^5 = 7776$. Each ends in the digit it started with. In fact $a^5 \equiv a \pmod{10}$ for every integer $a$, unit or not. The exponent is $\varphi(10) + 1 = 5$.</p>
+                <p style="margin-bottom:0;">This is the composite version of $a^p \equiv a$ in Theorem 3. It holds whenever the modulus is a product of different primes, and it can fail otherwise: modulo $12 = 2^2 \cdot 3$, $\varphi(12) + 1 = 5$ and $2^5 = 32 \equiv 8$, not $2$. Sheet 9 proves the case $n = pq$, which is the reason RSA works for every message and not only for the units.</p>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Using $n - 1$ as the exponent for a composite $n$.</strong> Modulo $10$: $3^9 = 19{,}683 \equiv 3$, not $1$. The exponent is $\varphi(10) = 4$: $3^4 = 81 \equiv 1$.</li>
+                <li><strong>Skipping the check $\gcd(a, n) = 1$.</strong> $\gcd(2, 10) = 2$, and $2^4 = 16 \equiv 6 \pmod{10}$. Euler's theorem says nothing about $2$ modulo $10$.</li>
+                <li><strong>Reducing the exponent modulo $n$.</strong> For $7^{12}$ modulo $10$: the exponent is reduced modulo $\varphi(10) = 4$, and $12 = 3 \cdot 4 + 0$, so $7^{12} \equiv 7^0 = 1$. Reducing $12$ modulo $10$ would give $7^2 = 49 \equiv 9$, which is not the last digit of $7^{12}$.</li>
+                <li><strong>Reducing the base modulo $\varphi(n)$.</strong> The base is reduced modulo $n$. For $13^{5}$ modulo $10$: $13 \equiv 3$, so $13^5 \equiv 3^5 = 243 \equiv 3$.</li>
+                <li><strong>A wrong totient.</strong> $\varphi(100) = 40$, not $99$ and not $50$. Find $\varphi(n)$ from the prime-power form (Sheet 6) before anything else.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find the remainder when $11^{50}$ is divided by $18$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$18 = 2 \cdot 3^2$ and $11$ is odd and not a multiple of $3$, so $\gcd(11, 18) = 1$.</li>
+                <li>$\varphi(18) = \varphi(2) \cdot \varphi(9) = 1 \cdot 6 = 6$ (Sheet 6).</li>
+                <li>$50 = 8 \cdot 6 + 2$, so by Theorem 5, $11^{50} \equiv 11^2 = 121 \pmod{18}$.</li>
+                <li>$121 = 6 \cdot 18 + 13$, so the remainder is $13$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Check that the base is a unit, compute $\varphi(n)$, divide the exponent by it, and reduce the small power that is left.</p>
+        </div>
+    </div>
+

@@ -196,7 +196,7 @@ window.OPEN_LEARNING_CATALOG = {
    "steps": [
     {
      "name": "Foundations",
-     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, modular inverses and prime moduli, then Euler's totient function, with each main result proved step by step."
+     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, modular inverses and prime moduli, Euler's totient function, then Fermat's little theorem and Euler's theorem, with each main result proved step by step."
     }
    ]
   },
@@ -1622,6 +1622,41 @@ window.OPEN_LEARNING_CATALOG = {
    "content": "theory+practice",
    "builds_on": [
     "number-theory--number-theory-5-modular-inverses-and-prime-moduli"
+   ]
+  },
+  {
+   "id": "number-theory--number-theory-7-fermats-little-theorem-and-eulers-theorem",
+   "path": "number-theory/Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html",
+   "title": "Number Theory 7: Fermat's Little Theorem and Euler's Theorem",
+   "description": "What the count φ(n) does: multiplying the units modulo n by a unit rearranges them, which proves Fermat's little theorem a^(p−1) ≡ 1 (mod p) and Euler's theorem a^φ(n) ≡ 1 (mod n); a^p ≡ a for every integer, the inverse as the power a^(p−2), reducing an exponent modulo φ(n), the order of a unit (it divides every exponent that gives 1, so it divides φ(n), and the powers repeat with that period), square and multiply for large powers with its count of multiplications, the Fermat test with pseudoprimes and the Carmichael number 561, and a toy RSA round trip, with five interactive widgets, ten worked examples, flashcards, a powers drill, a proof builder and two quizzes.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 7,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "Fermat's little theorem",
+    "Euler's theorem",
+    "multiplicative order",
+    "order of a unit",
+    "primitive root",
+    "modular exponentiation",
+    "square and multiply",
+    "fast exponentiation",
+    "binary exponentiation",
+    "Fermat primality test",
+    "pseudoprime",
+    "Carmichael number",
+    "last digits of powers",
+    "RSA",
+    "number theory"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "number-theory--number-theory-6-eulers-totient-function"
    ]
   },
   {

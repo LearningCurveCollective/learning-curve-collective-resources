@@ -1,0 +1,562 @@
+    <!-- ═══════════════ TAB 3: THE ORDER OF A UNIT ═══════════════ -->
+    <div id="tab-t3" class="tab-content">
+        <div class="section-header"><div class="section-number">3</div><h2>The Order of a Unit</h2></div>
+        <p>Euler's theorem gives one exponent, $\varphi(n)$, that sends every unit to $1$. For a particular unit a smaller exponent may already do it: modulo $7$, $2^3 = 8 \equiv 1$, although $\varphi(7) = 6$. The smallest exponent that works is called the order of the unit. This tab proves that the order divides every exponent that gives $1$ (Theorem 6), so it divides $\varphi(n)$ (Theorem 7), and that the powers of a unit run through a cycle whose length is the order (Theorem 8). Look at all the units of one modulus first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>The order of every unit modulo $n$</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="od-n">n =</label><input type="number" id="od-n" min="2" max="60" value="7" aria-label="the modulus n" onchange="odRead()"></span>
+                <button class="quiz-btn" onclick="odRead()">List the orders</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="odSet(7)">7</button>
+                <button class="chip-btn" onclick="odSet(10)">10</button>
+                <button class="chip-btn" onclick="odSet(13)">13</button>
+                <button class="chip-btn" onclick="odSet(8)">8</button>
+                <button class="chip-btn" onclick="odSet(15)">15</button>
+                <button class="chip-btn" onclick="odSet(17)">17</button>
+                <button class="chip-btn" onclick="odSet(31)">31</button>
+            </div>
+            <div class="sg-rows" id="od-rows"></div>
+            <div class="readout" id="od-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">There is one row for each unit $a$. It lists $a^1, a^2, a^3, \ldots$ reduced modulo $n$, and stops at the first $1$. The number of entries in the row is the order of $a$. Compare the orders with $\varphi(n)$, and look for a row that contains every unit. A highlighted row has order $\varphi(n)$. The page takes $n$ from $2$ to $60$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The first power that is $1$</h3>
+            <div class="formula-card"><div class="fc-title">Definition: the order of a unit</div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$: a unit modulo $n$, that is, $\gcd(a, n) = 1$. $k$: a positive integer, used as an exponent.</div>
+                <p style="margin:6px 0 0;">The <strong>order of $a$ modulo $n$</strong>, written $\operatorname{ord}_n(a)$, is</p>
+                $$\boxed{\begin{aligned} \operatorname{ord}_n(a) =\ & \text{the smallest } k \ge 1 \\ & \text{with } a^k \equiv 1 \pmod n \end{aligned}}$$
+                <p class="fc-vars">The full name is the multiplicative order. Example: modulo $7$ the powers of $2$ are $2^1 = 2$, $2^2 = 4$, $2^3 = 8 \equiv 1$, so $\operatorname{ord}_7(2) = 3$.</p>
+            </div>
+            <p><strong>Why every unit has an order.</strong> By Euler's theorem the exponent $k = \varphi(n)$ gives $a^k \equiv 1$. So the set of positive exponents that give $1$ is not empty, and it has a smallest member. This also shows $\operatorname{ord}_n(a) \le \varphi(n)$.</p>
+            <p><strong>Only units have an order.</strong> If $\gcd(a, n) &gt; 1$, no power $a^k$ with $k \ge 1$ is congruent to $1$ (<a href="#" onclick="goTab('t2'); return false;">tab 2</a>), so there is nothing to take the smallest of.</p>
+            <div class="rule-ex">
+                <div><div class="rl">Finding an order by listing</div>Modulo $10$ the powers of $3$ are $[[CYCLE:3,10]]$. The first $1$ is the fourth entry, so $\operatorname{ord}_{10}(3) = [[ORD:3,10]]$.</div>
+                <div><div class="rl">An order smaller than $\varphi(n)$</div>Modulo $10$ the powers of $9$ are $[[CYCLE:9,10]]$. So $\operatorname{ord}_{10}(9) = [[ORD:9,10]]$, although $\varphi(10) = 4$.</div>
+            </div>
+            <p style="margin-top:12px;"><strong>Every unit modulo $7$.</strong></p>
+            [[ORDTABLE:7]]
+            <p style="margin-top:12px;"><strong>Every unit modulo $10$.</strong></p>
+            [[ORDTABLE:10]]
+            <p class="note-sm" style="margin-bottom:0;">Modulo $7$ the orders are $[[ORDERS:7]]$. Modulo $10$ they are $[[ORDERS:10]]$. In the first list every number divides $6 = \varphi(7)$, and in the second every number divides $4 = \varphi(10)$. No unit modulo $7$ has order $4$ or $5$. Theorems 6 and 7 explain why.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Which exponents give $1$?</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 6: $a^k \equiv 1$ exactly when the order divides $k$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$: a unit modulo $n$. $k$: an integer with $k \ge 0$.</div>
+                <p style="margin:8px 0 0;">The congruence $a^k \equiv 1 \pmod n$ holds if and only if</p>
+                $$\boxed{\operatorname{ord}_n(a) \mid k}$$
+                <p class="fc-vars">Example: $\operatorname{ord}_7(2) = 3$, so $2^k \equiv 1 \pmod 7$ exactly for $k = 0, 3, 6, 9, \ldots$ For instance $2^6 = 64 = [[QR:64,7]]$ and $2^9 = 512 = [[QR:512,7]]$, while $2^4 = 16 \equiv 2$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 6</div>
+                <div class="givens"><span class="gk">Key</span> $d = \operatorname{ord}_n(a)$. $q$, $r$: the quotient and remainder when $k$ is divided by $d$. $m$: an integer.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> One direction is a computation. For the other, divide $k$ by $d$ and show that the remainder is $0$: a positive remainder would be an exponent smaller than $d$ that gives $1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>If $d \mid k$, then $a^k \equiv 1$.</strong> Write $k = dm$. Then $a^k = (a^d)^m \equiv 1^m = 1 \pmod n$, because $a^d \equiv 1$ by the definition of the order.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Divide $k$ by $d$.</strong> Now suppose $a^k \equiv 1$. By the division algorithm (Sheet 1, Theorem 2), $k = qd + r$ with $0 \le r &lt; d$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The remainder gives $1$ too.</strong> $a^k = (a^d)^q \cdot a^r \equiv 1^q \cdot a^r = a^r \pmod n$. Since $a^k \equiv 1$, also $a^r \equiv 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The remainder is $0$.</strong> If $r \ge 1$, then $r$ would be a positive exponent with $a^r \equiv 1$ and $r &lt; d$. That contradicts the choice of $d$ as the smallest such exponent. So $r = 0$, and $k = qd$: $d \mid k$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>Modulo $7$ with $a = 2$, $d = 3$ and $k = 100$: $100 = [[QR:100,3]]$, so $2^{100} \equiv 2^1 = 2$. The remainder is not $0$, and $2^{100} \not\equiv 1 \pmod 7$.</div>
+                <div><div class="rl ex">A common misreading</div>$2^6 \equiv 1 \pmod 7$ does not say that the order of $2$ is $6$. It says that the order divides $6$. The order is $3$.</div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>The order divides $\varphi(n)$</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 7: the order of a unit divides $\varphi(n)$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$: a unit modulo $n$. $p$: a prime.</div>
+                <p style="margin:8px 0 0;">For every unit $a$ modulo $n$,</p>
+                $$\boxed{\operatorname{ord}_n(a) \mid \varphi(n)}$$
+                <p style="margin:0;">In particular, for a prime $p$ and $p \nmid a$, the order of $a$ modulo $p$ divides $p - 1$.</p>
+                <p class="fc-vars">Modulo $13$ every order is one of the divisors of $12$: $[[DIVS:12]]$. Modulo $10$ every order is $1$, $2$ or $4$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
+                <div class="givens"><span class="gk">Key</span> $d = \operatorname{ord}_n(a)$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Euler's theorem supplies one exponent that gives $1$. Theorem 6 says the order divides every such exponent.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>One exponent that works.</strong> By Theorem 4, $a^{\varphi(n)} \equiv 1 \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Apply Theorem 6.</strong> Take $k = \varphi(n)$ in Theorem 6: since $a^k \equiv 1$, the order $d$ divides $k = \varphi(n)$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>A prime modulus.</strong> For a prime $p$, $\varphi(p) = p - 1$ (Sheet 6, Theorem 2), so the order divides $p - 1$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p><strong>A shorter search.</strong> To find $\operatorname{ord}_n(a)$, test only the divisors of $\varphi(n)$, from the smallest up, and stop at the first one that gives $1$.</p>
+            <div class="step-example"><span class="step-label">Worked example: the order of $5$ modulo $13$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 13$, a prime, and $a = 5$. Wanted: $\operatorname{ord}_{13}(5)$.</div>
+                <ol>
+                    <li>$\varphi(13) = 12$, and the divisors of $12$ are $[[DIVS:12]]$. The order is one of these.</li>
+                    <li>$5^1 = 5$, which is not $1$.</li>
+                    <li>$5^2 = 25 = [[QR:25,13]]$, so $5^2 \equiv 12$.</li>
+                    <li>$5^3 \equiv 12 \cdot 5 = 60 = [[QR:60,13]]$, so $5^3 \equiv 8$.</li>
+                    <li>$5^4 \equiv 8 \cdot 5 = 40 = [[QR:40,13]]$, so $5^4 \equiv 1$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\operatorname{ord}_{13}(5) = [[ORD:5,13]]$. The exponents $5$, $7$, $8$, $9$, $10$ and $11$ never had to be tested, because they do not divide $12$.</p></div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>The powers run in a cycle</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 8: the powers repeat with period equal to the order <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $a$: a unit modulo $n$. $d = \operatorname{ord}_n(a)$. $i$, $j$: integers with $i \ge 0$ and $j \ge 0$.</div>
+                <p style="margin:8px 0 0;">The congruence $a^i \equiv a^j \pmod n$ holds if and only if</p>
+                $$\boxed{i \equiv j \pmod d}$$
+                <p style="margin:0;">So the $d$ powers $a^1, a^2, \ldots, a^d$ are $d$ different classes, and after them the list starts over.</p>
+                <p class="fc-vars">Example: $\operatorname{ord}_7(3) = 6$, and the powers of $3$ modulo $7$ are $[[CYCLE:3,7]]$, then $3, 2, 6, \ldots$ again.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
+                <div class="givens"><span class="gk">Key</span> The names are chosen so that $i \ge j$. Then $i - j \ge 0$ is an exponent.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Cancel the smaller power from both sides. What is left is a statement of the form $a^k \equiv 1$, and Theorem 6 decides it.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Split the larger power.</strong> Since $i \ge j$, $a^i = a^j \cdot a^{i - j}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Cancel $a^j$.</strong> The class $a^j$ is a product of units, so it is a unit. If $a^i \equiv a^j$, then $a^j \cdot a^{i - j} \equiv a^j \cdot 1$, and cancelling $a^j$ (Sheet 5, Theorem 3) gives $a^{i - j} \equiv 1$. In the other direction, if $a^{i - j} \equiv 1$, then $a^i = a^j \cdot a^{i - j} \equiv a^j$. So $a^i \equiv a^j$ exactly when $a^{i - j} \equiv 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Apply Theorem 6.</strong> $a^{i - j} \equiv 1$ exactly when $d \mid (i - j)$, and that is the definition of $i \equiv j \pmod d$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The first $d$ powers are different.</strong> Two different exponents from $1$ to $d$ differ by less than $d$, so their difference is not a multiple of $d$. By step 3 their powers are not congruent.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: the last two digits of $3^{2026}$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 3$ and $n = 100$, with $\gcd(3, 100) = 1$. Wanted: $3^{2026}$ modulo $100$.</div>
+                <ol>
+                    <li>$\varphi(100) = 40$ (Sheet 6). By Theorem 7 the order of $3$ is a divisor of $40$: one of $[[DIVS:40]]$.</li>
+                    <li>Test them with squarings: $3^2 = 9$, $3^4 = 81$, $3^5 = 243 \equiv 43$, $3^8 \equiv 81^2 = 6561 \equiv 61$, $3^{10} \equiv 43^2 = 1849 \equiv 49$, $3^{20} \equiv 49^2 = 2401 \equiv 1$.</li>
+                    <li>None of $3^1$, $3^2$, $3^4$, $3^5$, $3^8$, $3^{10}$ is $1$, so $\operatorname{ord}_{100}(3) = [[ORD:3,100]]$.</li>
+                    <li>$2026 = [[QR:2026,20]]$, so by Theorem 8, $3^{2026} \equiv 3^6 \pmod{100}$.</li>
+                    <li>$3^6 = 729 \equiv 29 \pmod{100}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$3^{2026}$ ends in the digits $[[POW:3,2026,100]]$. Theorem 5 alone would reduce the exponent only modulo $40$: $2026 = [[QR:2026,40]]$, leaving $3^{26}$. The order gives the sharper reduction.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Theorem 5 and Theorem 8 side by side.</strong> Theorem 5 says: if two exponents are congruent modulo $\varphi(n)$, the powers are congruent. Theorem 8 says: the powers are congruent exactly when the exponents are congruent modulo the order. The second is sharper because the order divides $\varphi(n)$, and it works in both directions.</p>
+        </div>
+
+        <div class="card" style="border-left-color:#8B5E3C;">
+            <h3>Units of the largest possible order</h3>
+            <div class="givens"><span class="gk">Key</span> $n \ge 2$: the modulus. $a$: a unit modulo $n$. $p$: a prime.</div>
+            <p>A unit whose order is all of $\varphi(n)$ is called a <strong>primitive root</strong> modulo $n$. By Theorem 8 its powers $a^1, a^2, \ldots, a^{\varphi(n)}$ are $\varphi(n)$ different units, so they are all the units: every unit is a power of $a$.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Modulus</th><th>$\varphi(n)$</th><th>Primitive roots</th><th>The powers of one of them</th></tr>
+                <tr><td>$7$</td><td>$[[PHI:7]]$</td><td>$[[PROOTS:7]]$</td><td>Powers of $3$: $[[CYCLE:3,7]]$</td></tr>
+                <tr><td>$10$</td><td>$[[PHI:10]]$</td><td>$[[PROOTS:10]]$</td><td>Powers of $3$: $[[CYCLE:3,10]]$</td></tr>
+                <tr><td>$13$</td><td>$[[PHI:13]]$</td><td>$[[PROOTS:13]]$</td><td>Powers of $2$: $[[CYCLE:2,13]]$</td></tr>
+                <tr><td>$8$</td><td>$[[PHI:8]]$</td><td>none</td><td>$3^2 = 9$, $5^2 = 25$ and $7^2 = 49$ are all congruent to $1$, so every order is $1$ or $2$.</td></tr>
+            </table></div>
+            <p><strong>Every prime has one.</strong> For every prime $p$ there is a unit of order $p - 1$. <span class="status-pill later">stated, not proved here</span> The proof needs tools beyond this series. Composite moduli may or may not have one: $10$ does, and $8$, $12$ and $15$ do not.</p>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">How many units have each order? <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $p$: a prime. $d$: a positive divisor of $p - 1$. $\varphi$: Euler's totient function (Sheet 6).</div>
+                <p>Modulo a prime $p$, for each divisor $d$ of $p - 1$ there are exactly $\varphi(d)$ units of order $d$. <span class="status-pill later">stated, not proved here</span></p>
+                <p>Modulo $13$: order $1$ has $1$ unit, order $2$ has $1$, order $3$ has $2$, namely $[[WITHORD:3,13]]$, order $4$ has $2$, namely $[[WITHORD:4,13]]$, order $6$ has $2$, namely $[[WITHORD:6,13]]$, and order $12$ has $4$, namely $[[WITHORD:12,13]]$.</p>
+                <p style="margin-bottom:0;">The counts are $\varphi(1), \varphi(2), \varphi(3), \varphi(4), \varphi(6), \varphi(12)$, and they add up to $1 + 1 + 2 + 2 + 2 + 4 = 12$: every unit has exactly one order. That total is Gauss's sum for $n = 12$ (Sheet 6, Theorem 8).</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Where orders show up: repeating decimals <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $p$: a prime other than $2$ and $5$, so that $10$ is a unit modulo $p$. $d = \operatorname{ord}_p(10)$.</div>
+                <p>The decimal expansion of $\frac{1}{p}$ repeats, and the length of its repeating block is $\operatorname{ord}_p(10)$. The reason: $10^d \equiv 1 \pmod p$ says that $10^d - 1$, a row of $d$ nines, is a multiple of $p$.</p>
+                <p style="margin-bottom:0;">Modulo $7$: $10 \equiv 3$, and $\operatorname{ord}_7(3) = 6$. Indeed $999{,}999 = 7 \cdot 142{,}857$, and $\frac{1}{7} = 0.142857\,142857\ldots$ with a block of six digits. Modulo $37$: $10^3 = 1000 = [[QR:1000,37]]$, so the order of $10$ is $3$, and $\frac{1}{37} = 0.027\,027\ldots$ with a block of three digits.</p>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Giving $\varphi(n)$ as the order.</strong> $\varphi(7) = 6$, but $\operatorname{ord}_7(2) = 3$. Euler's exponent always works, and the order is the first exponent that works.</li>
+                <li><strong>Reading an order off one congruence.</strong> $9^4 = 6561 \equiv 1 \pmod{10}$ shows that the order of $9$ divides $4$. The order is $2$, because $9^2 = 81 \equiv 1$ already.</li>
+                <li><strong>Testing exponents that cannot be the order.</strong> Modulo $13$ an order is a divisor of $12$. Testing $5^5$ or $5^7$ is wasted work.</li>
+                <li><strong>Asking for the order of a class that is not a unit.</strong> Modulo $10$ the powers of $2$ are $[[POWERSK:2,10,5]], \ldots$ and never reach $1$. The class $2$ has no order.</li>
+                <li><strong>Multiplying orders.</strong> Modulo $7$, $\operatorname{ord}_7(2) = 3$ and $\operatorname{ord}_7(4) = 3$, but $2 \cdot 4 = 8 \equiv 1$ has order $1$, not $9$.</li>
+                <li><strong>Reducing an exponent modulo the order of a different base.</strong> Modulo $7$ the order of $2$ is $3$ and the order of $3$ is $6$. For powers of $3$ the exponent is reduced modulo $6$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find the order of $3$ modulo $11$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$11$ is prime and $11 \nmid 3$, so $3$ is a unit, and by Theorem 7 its order divides $\varphi(11) = 10$.</li>
+                <li>The divisors of $10$ are $[[DIVS:10]]$.</li>
+                <li>$3^1 = 3$ and $3^2 = 9$. Neither is $1$.</li>
+                <li>$3^5 = 243 = [[QR:243,11]]$, so $3^5 \equiv 1 \pmod{11}$.</li>
+                <li>The order is $[[ORD:3,11]]$, the smallest divisor of $10$ that gives $1$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Say why the base is a unit, list the divisors of $\varphi(n)$, test them from the smallest up, and stop at the first $1$.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 4: FAST POWERS AND USES ═══════════════ -->
+    <div id="tab-t4" class="tab-content">
+        <div class="section-header"><div class="section-number">4</div><h2>Fast Powers and Uses</h2></div>
+        <p>Theorems 5 and 8 shrink an exponent, but what is left can still be large, and RSA (Sheet 9) works with exponents that have hundreds of digits. This tab shows how to compute $a^e$ modulo $n$ with a number of multiplications that grows with the number of digits of $e$, not with $e$ itself (Theorem 9). It then uses fast powers twice: for a test that can prove a number composite without finding a factor, and for a first look at why RSA decryption returns the message. Try the method first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Square and multiply, step by step</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="sm-a">a =</label><input type="number" id="sm-a" min="0" max="9999" value="3" aria-label="the base a" onchange="smRead()"></span>
+                <span class="ctl"><label for="sm-e">e =</label><input type="number" id="sm-e" min="1" max="1000000" value="13" aria-label="the exponent e" onchange="smRead()"></span>
+                <span class="ctl"><label for="sm-n">n =</label><input type="number" id="sm-n" min="2" max="9999" value="100" aria-label="the modulus n" onchange="smRead()"></span>
+                <button class="quiz-btn" onclick="smRead()">Compute</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="smSet(3, 13, 100)">3<sup>13</sup> mod 100</button>
+                <button class="chip-btn" onclick="smSet(18, 23, 55)">18<sup>23</sup> mod 55</button>
+                <button class="chip-btn" onclick="smSet(2, 90, 91)">2<sup>90</sup> mod 91</button>
+                <button class="chip-btn" onclick="smSet(2, 340, 341)">2<sup>340</sup> mod 341</button>
+                <button class="chip-btn" onclick="smSet(7, 1000, 13)">7<sup>1000</sup> mod 13</button>
+            </div>
+            <div class="tbl-wrap" id="sm-table"></div>
+            <div class="readout" id="sm-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Each row squares the row above it and reduces modulo $n$. The binary digits of $e$ decide which rows are multiplied into the answer. Compare the number of multiplications with $e - 1$, the number the direct way needs. The page takes $e$ up to $1{,}000{,}000$ and $n$ up to $9999$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Step 1: write the exponent in binary</h3>
+            <div class="givens"><span class="gk">Key</span> $e$: a positive integer. $b$: the number of binary digits of $e$. A subscript $2$ marks a number written in binary digits.</div>
+            <p>Every positive integer is a sum of different powers of $2$, in exactly one way. To find the sum, subtract the largest power of $2$ that fits, and repeat with what is left. The binary form records which powers were used: the digit on the right stands for $2^0 = 1$, the next for $2^1 = 2$, then $2^2 = 4$, and so on.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$e$</th><th>As a sum of powers of $2$</th><th>Binary form</th><th>Binary digits $b$</th></tr>
+                <tr><td>$13$</td><td>$[[BINSUM:13]]$</td><td>$[[BIN:13]]$</td><td>$[[NBITS:13]]$</td></tr>
+                <tr><td>$23$</td><td>$[[BINSUM:23]]$</td><td>$[[BIN:23]]$</td><td>$[[NBITS:23]]$</td></tr>
+                <tr><td>$90$</td><td>$[[BINSUM:90]]$</td><td>$[[BIN:90]]$</td><td>$[[NBITS:90]]$</td></tr>
+                <tr><td>$100$</td><td>$[[BINSUM:100]]$</td><td>$[[BIN:100]]$</td><td>$[[NBITS:100]]$</td></tr>
+                <tr><td>$1000$</td><td>$[[BINSUM:1000]]$</td><td>$[[BIN:1000]]$</td><td>$[[NBITS:1000]]$</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;">A number with $b$ binary digits lies between $2^{b - 1}$ and $2^b - 1$. So $b$ grows slowly: $1000$ has only $10$ binary digits, and a number with $300$ decimal digits has about $1000$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Steps 2 and 3: square, then multiply</h3>
+            <div class="givens"><span class="gk">Key</span> $a$: the base. $e$: the exponent. $n$: the modulus. Every product is reduced modulo $n$ before the next step.</div>
+            <ol>
+                <li><strong>Binary.</strong> Write $e$ as a sum of different powers of $2$.</li>
+                <li><strong>Square.</strong> Starting from $a^1 = a$, square again and again to get $a^2$, $a^4$, $a^8$, and so on, up to the largest power of $2$ in the sum. Reduce modulo $n$ after each squaring.</li>
+                <li><strong>Multiply.</strong> Multiply together the powers $a^{1}, a^{2}, a^{4}, \ldots$ whose exponents appear in the sum. Reduce modulo $n$ after each multiplication.</li>
+            </ol>
+            <p>Step 3 is the law of exponents: $a^{8 + 4 + 1} = a^8 \cdot a^4 \cdot a^1$. Reducing along the way is allowed because congruent numbers can replace each other in a product (Sheet 1, Theorem 6).</p>
+            <div class="step-example"><span class="step-label">Worked example: $3^{13}$ modulo $100$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 3$, $e = 13$ and $n = 100$. Wanted: the last two digits of $3^{13}$.</div>
+                <p style="margin:8px 0 6px;">$13 = [[BINSUM:13]] = [[BIN:13]]$. Read the binary digits from the right: they belong to the exponents $1, 2, 4, 8$.</p>
+                [[SQTABLE:3,13,100]]
+                <p style="margin:8px 0 0;">Multiply the rows marked "yes": [[SQPROD:3,13,100]].</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$3^{13} \equiv [[POW:3,13,100]] \pmod{100}$. Check: $3^{13} = [[VAL:3,13]]$, which ends in $23$. The method used three squarings and two more multiplications, five in all. Multiplying by $3$ twelve times would reach the same answer.</p></div>
+            </div>
+            <div class="formula-card thm"><div class="fc-title">Theorem 9: the cost of square and multiply <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $e$: an integer with $e \ge 1$. $b$: the number of binary digits of $e$. $s$: the number of those digits that are $1$. $a$: an integer. $n$: the modulus.</div>
+                <p style="margin:8px 0 0;">The remainder of $a^e$ modulo $n$ can be computed with $b - 1$ squarings and $s - 1$ further multiplications modulo $n$. Since $s \le b$, the total is</p>
+                $$\boxed{(b - 1) + (s - 1) \le 2b - 2}$$
+                <p class="fc-vars">For $e = 13 = [[BIN:13]]$: $b = 4$ and $s = 3$, so $3 + 2 = 5$ multiplications. The direct way, multiplying by $a$ again and again, takes $e - 1 = 12$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 9</div>
+                <div class="givens"><span class="gk">Key</span> $i_1 &lt; i_2 &lt; \cdots &lt; i_s$: the positions of the binary digits of $e$ that are $1$, counted from $0$ on the right. So $e = 2^{i_1} + 2^{i_2} + \cdots + 2^{i_s}$, and $i_s = b - 1$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Count the squarings needed to reach the largest power of $2$ in the binary form, then count the multiplications that combine the chosen powers.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Squarings.</strong> Squaring $a^{2^i}$ gives $(a^{2^i})^2 = a^{2 \cdot 2^i} = a^{2^{i + 1}}$. Starting from $a = a^{2^0}$, a chain of $b - 1$ squarings produces $a^{2^1}, a^{2^2}, \ldots, a^{2^{b - 1}}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Multiplications.</strong> By the law of exponents, $a^e = a^{2^{i_1}} \cdot a^{2^{i_2}} \cdots a^{2^{i_s}}$. All of these factors are in the chain of step 1, and multiplying $s$ numbers together takes $s - 1$ multiplications.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Reducing is allowed.</strong> Replacing a product by its remainder modulo $n$ replaces it by a congruent number, and that does not change the class of any later product (Sheet 1, Theorem 6). So every number in the computation can be kept below $n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count.</strong> The total is $(b - 1) + (s - 1)$ multiplications modulo $n$. Since $s \le b$, this is at most $2b - 2$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            [[COSTROWS:13,23,90,1000,1000000]]
+            <p class="note-sm" style="margin-bottom:0;"><strong>What the table says.</strong> The direct count grows like $e$. The square-and-multiply count grows like the number of digits of $e$. For an exponent with $2048$ binary digits, a common size for an RSA modulus today, the direct way is out of reach, and square and multiply needs fewer than $4096$ multiplications.</p>
+        </div>
+
+        <div class="card">
+            <h3>Reduce first, then square and multiply</h3>
+            <div class="givens"><span class="gk">Key</span> $a$: a unit modulo $n$. $e$: the exponent. $r$: the remainder of $e$ on division by $\varphi(n)$.</div>
+            <p>When $\varphi(n)$ is known, shrink the exponent with Theorem 5 before any squaring.</p>
+            <div class="step-example"><span class="step-label">Worked example: $7^{1000}$ modulo $13$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 7$, $e = 1000$ and $n = 13$, a prime with $13 \nmid 7$.</div>
+                <ol>
+                    <li>$\varphi(13) = 12$ and $1000 = [[QR:1000,12]]$, so $7^{1000} \equiv 7^4 \pmod{13}$.</li>
+                    <li>$7^2 = 49 = [[QR:49,13]]$, so $7^2 \equiv 10$.</li>
+                    <li>$7^4 \equiv 10^2 = 100 = [[QR:100,13]]$, so $7^4 \equiv 9$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$7^{1000} \equiv [[POW:7,1000,13]] \pmod{13}$, from one division and two squarings. When $\varphi(n)$ is not known, as for an RSA modulus whose factors are secret, square and multiply still works on the full exponent.</p></div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Use 1: a test that proves a number composite</h3>
+            <p>Sheet 4 tested a number for primality by trial division and noted that faster tests start from Fermat's little theorem. Here is the starting point. Theorem 2 says what every prime does. A number that does not do it is not a prime.</p>
+            <div class="formula-card"><div class="fc-title">The Fermat test <span class="status-pill proved">follows from Theorem 2</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 3$, the number being tested. $a$: an integer with $1 &lt; a &lt; n$, called the base of the test.</div>
+                <p style="margin:6px 0 0;">Compute $a^{n - 1}$ modulo $n$.</p>
+                $$\boxed{\begin{aligned} & a^{n - 1} \not\equiv 1 \pmod n \\ & \text{means that } n \text{ is composite} \end{aligned}}$$
+                <p class="fc-vars">Why: if $n$ were prime, then $n \nmid a$ because $1 &lt; a &lt; n$, and Theorem 2 would give $a^{n - 1} \equiv 1$. If the result is $1$, the test says nothing for certain: $n$ may be prime or composite.</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: testing $91$ with the base $2$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 91$ and $a = 2$. Wanted: $2^{90}$ modulo $91$.</div>
+                <p style="margin:8px 0 6px;">$90 = [[BINSUM:90]] = [[BIN:90]]$.</p>
+                [[SQTABLE:2,90,91]]
+                <p style="margin:8px 0 0;">Multiply the rows marked "yes": [[SQPROD:2,90,91]].</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$2^{90} \equiv [[POW:2,90,91]] \pmod{91}$, which is not $1$. So $91$ is composite. The test proved it without finding a factor. Trial division finds one: $91 = 7 \cdot 13$.</p></div>
+            </div>
+            <p><strong>Passing is not a proof.</strong> A composite number can pass the test for some bases.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$n$</th><th>Base $a$</th><th>$a^{n - 1}$ modulo $n$</th><th>What the test says</th><th>The truth</th></tr>
+                <tr><td>$91$</td><td>$2$</td><td>$[[POW:2,90,91]]$</td><td>composite</td><td>$91 = 7 \cdot 13$</td></tr>
+                <tr><td>$91$</td><td>$3$</td><td>$[[POW:3,90,91]]$</td><td>nothing for certain</td><td>$91$ is composite, and it passes for the base $3$</td></tr>
+                <tr><td>$341$</td><td>$2$</td><td>$[[POW:2,340,341]]$</td><td>nothing for certain</td><td>$341 = 11 \cdot 31$ is composite</td></tr>
+                <tr><td>$341$</td><td>$3$</td><td>$[[POW:3,340,341]]$</td><td>composite</td><td>$341 = 11 \cdot 31$</td></tr>
+                <tr><td>$97$</td><td>$2$</td><td>$[[POW:2,96,97]]$</td><td>nothing for certain</td><td>$97$ is prime</td></tr>
+            </table></div>
+            <p class="note-sm"><strong>Why $341$ passes for the base $2$.</strong> $2^{10} = 1024 = [[QR:1024,341]]$, so $2^{10} \equiv 1 \pmod{341}$, and $2^{340} = (2^{10})^{34} \equiv 1$. A composite number that passes the test for the base $a$ is called a pseudoprime to the base $a$. Trying a second base often exposes it, as the base $3$ does for $341$.</p>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A composite number that passes for every base: $561$ <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $a$: any integer with $\gcd(a, 561) = 1$. $561 = [[PF:561]]$.</div>
+                <p>The number $560$ is a multiple of $2$, of $10$ and of $16$: $560 = 2 \cdot 280 = 10 \cdot 56 = 16 \cdot 35$. By Theorem 2, $a^2 \equiv 1 \pmod 3$, $a^{10} \equiv 1 \pmod{11}$ and $a^{16} \equiv 1 \pmod{17}$. Raising these to the powers $280$, $56$ and $35$ gives $a^{560} \equiv 1$ modulo $3$, modulo $11$ and modulo $17$.</p>
+                <p style="margin-bottom:0;">So the three different primes $3$, $11$ and $17$ all divide $a^{560} - 1$, and then their product $561$ divides it (Sheet 4, Theorem 7). Hence $a^{560} \equiv 1 \pmod{561}$ for every base coprime to $561$, although $561$ is composite. Such numbers are called Carmichael numbers, and $561$ is the smallest. The prime tests used in practice add one more check to each round, and no composite number passes that stronger test for every base.</p>
+            </div>
+            <div class="card ifig" style="margin-bottom:0; margin-top:14px;">
+                <span class="ifig-tag">Calculator</span>
+                <h3>Run the Fermat test</h3>
+                <div class="ctl-row">
+                    <span class="ctl"><label for="ft-n">n =</label><input type="number" id="ft-n" min="3" max="9999" value="91" aria-label="the number n to test" onchange="ftRead()"></span>
+                    <span class="ctl"><label for="ft-a">base a =</label><input type="number" id="ft-a" min="2" max="9998" value="2" aria-label="the base a" onchange="ftRead()"></span>
+                    <button class="quiz-btn" onclick="ftRead()">Test</button>
+                </div>
+                <div class="preset-row"><span class="pl">Try</span>
+                    <button class="chip-btn" onclick="ftSet(91, 2)">91, base 2</button>
+                    <button class="chip-btn" onclick="ftSet(91, 3)">91, base 3</button>
+                    <button class="chip-btn" onclick="ftSet(341, 2)">341, base 2</button>
+                    <button class="chip-btn" onclick="ftSet(341, 3)">341, base 3</button>
+                    <button class="chip-btn" onclick="ftSet(561, 2)">561, base 2</button>
+                    <button class="chip-btn" onclick="ftSet(97, 5)">97, base 5</button>
+                    <button class="chip-btn" onclick="ftSet(221, 2)">221, base 2</button>
+                </div>
+                <div class="readout" id="ft-out"></div>
+                <p class="note-sm" style="margin:10px 0 0;">The page computes $a^{n - 1}$ modulo $n$ by square and multiply and reports what the test proves. For comparison it also factors $n$ by trial division, which is only possible because $n$ is small. The page takes $n$ from $3$ to $9999$ and the base $a$ from $2$ to $n - 1$.</p>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Use 2: why a toy RSA key undoes itself <span class="beyond-badge">preview of Sheet 9</span></h3>
+            <div class="givens"><span class="gk">Key</span> $n = 55 = 5 \cdot 11$: the modulus of the toy key from Sheets 5 and 6. $\varphi(55) = 40$. $e = 7$: the public exponent. $d = 23$: the private exponent. $m$: a message, a number from $1$ to $54$ with $\gcd(m, 55) = 1$. $c$: the encrypted message.</div>
+            <p>Sheet 5 found $d = 23$ as the inverse of $e = 7$ modulo $40$: $7 \cdot 23 = 161 = [[QR:161,40]]$. Encryption raises the message to the power $e$, and decryption raises the result to the power $d$:</p>
+            $$\begin{aligned} c &\equiv m^e \pmod n, \\ c^d &\equiv \left(m^e\right)^d = m^{ed} \pmod n. \end{aligned}$$
+            <p>The exponent $ed = 161$ is congruent to $1$ modulo $\varphi(55) = 40$. By Theorem 5, $m^{161} \equiv m^1 = m \pmod{55}$. Decryption returns the message.</p>
+            <div class="step-example"><span class="step-label">Worked example: the message $m = 2$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $m = 2$, with $\gcd(2, 55) = 1$. Wanted: $c \equiv 2^7$ and then $c^{23}$, both modulo $55$.</div>
+                <p style="margin:8px 0 6px;"><strong>Encrypt.</strong> $2^7 = 128 = [[QR:128,55]]$, so $c = [[POW:2,7,55]]$.</p>
+                <p style="margin:0 0 6px;"><strong>Decrypt.</strong> Compute $18^{23}$ modulo $55$ by square and multiply, with $23 = [[BINSUM:23]] = [[BIN:23]]$.</p>
+                [[SQTABLE:18,23,55]]
+                <p style="margin:8px 0 0;">Multiply the rows marked "yes": [[SQPROD:18,23,55]].</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$18^{23} \equiv [[POW:18,23,55]] \pmod{55}$: the message is back. Theorem 5 predicted it without any of the arithmetic. Sheet 9 builds the whole system: how the key is chosen, what happens for a message that shares a factor with $n$, and why the key is hard to break.</p></div>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Not reducing along the way.</strong> $3^{13} = [[VAL:3,13]]$ is still manageable, but $18^{23}$ has $29$ digits. Reduce modulo $n$ after every squaring and every multiplication.</li>
+                <li><strong>Reading the binary digits in the wrong direction.</strong> In $13 = [[BIN:13]]$ the digit on the right belongs to the exponent $1$. From right to left the digits $1, 0, 1, 1$ belong to the exponents $1, 2, 4, 8$.</li>
+                <li><strong>Multiplying every row.</strong> Only the rows whose binary digit is $1$ are used. Multiplying all four rows of the first example gives $3^{1 + 2 + 4 + 8} = 3^{15}$, not $3^{13}$.</li>
+                <li><strong>Squaring the exponent.</strong> Squaring $a^4$ gives $a^8$, not $a^{16}$: squaring a power doubles its exponent.</li>
+                <li><strong>Calling a number prime because it passed.</strong> $341$ passes the Fermat test for the base $2$ and is $11 \cdot 31$. A pass is evidence, not a proof.</li>
+                <li><strong>Doubting a failed test.</strong> If $a^{n - 1} \not\equiv 1$ for a base with $1 &lt; a &lt; n$, then $n$ is composite, even though no factor has been found.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Compute $2^{45}$ modulo $77$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$45 = [[BINSUM:45]] = [[BIN:45]]$.</li>
+                <li>Squares modulo $77$: $2^2 = 4$, $2^4 = 16$, $2^8 = 256 \equiv 25$, $2^{16} \equiv 25^2 = 625 \equiv 9$, $2^{32} \equiv 9^2 = 81 \equiv 4$.</li>
+                <li>$2^{45} = 2^{1} \cdot 2^{4} \cdot 2^{8} \cdot 2^{32} \equiv 2 \cdot 16 \cdot 25 \cdot 4 \pmod{77}$.</li>
+                <li>[[SQPROD:2,45,77]].</li>
+            </ol>
+            <p style="margin-bottom:0;">So $2^{45} \equiv [[POW:2,45,77]] \pmod{77}$. Show the binary form, the chain of squares with each reduction, the rows you use, and the running product.</p>
+        </div>
+    </div>
+
+
+    <!-- ═══════════════ TAB 5: WORKED EXAMPLES ═══════════════ -->
+    <div id="tab-t5" class="tab-content">
+        <div class="section-header"><div class="section-number">5</div><h2>Worked Examples</h2></div>
+        <p>Ten examples, from one use of Fermat's little theorem to a round trip through a toy RSA key. Try each one before you open its solution. Every solution lists what is given first, then works in numbered steps and ends with a check.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 1: a large power modulo a prime</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 2</span>
+            <p>Find the remainder of $2^{2026}$ on division by $19$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $p = 19$, a prime, and $a = 2$, which $19$ does not divide. Wanted: $2^{2026} \bmod 19$.</div>
+                <ol>
+                    <li>By Theorem 2, $2^{18} \equiv 1 \pmod{19}$.</li>
+                    <li>Divide the exponent by $18$: $2026 = [[QR:2026,18]]$.</li>
+                    <li>So $2^{2026} = (2^{18})^{112} \cdot 2^{10} \equiv 2^{10} \pmod{19}$.</li>
+                    <li>$2^{10} = 1024 = [[QR:1024,19]]$.</li>
+                    <li>Check by a second route: $2^5 = 32 = [[QR:32,19]]$, and $13^2 = 169 = [[QR:169,19]]$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$2^{2026} \equiv [[POW:2,2026,19]] \pmod{19}$. The number $2^{2026}$ has $610$ digits, and none of them had to be written down.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 2: an inverse from Fermat's little theorem</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorem 3</span>
+            <p>Find the inverse of $5$ modulo $13$ as a power of $5$, and check it.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $p = 13$, a prime, and $a = 5$. Wanted: the class $5^{-1}$ modulo $13$.</div>
+                <ol>
+                    <li>By Theorem 3, $5^{-1} \equiv 5^{11} \pmod{13}$.</li>
+                    <li>$5^2 = 25 = [[QR:25,13]]$, so $5^2 \equiv 12$.</li>
+                    <li>$5^4 \equiv 12^2 = 144 = [[QR:144,13]]$, so $5^4 \equiv 1$, and then $5^8 \equiv 1$.</li>
+                    <li>$5^{11} = 5^8 \cdot 5^2 \cdot 5 \equiv 1 \cdot 12 \cdot 5 = 60 = [[QR:60,13]]$.</li>
+                    <li>Check: $5 \cdot 8 = 40 = [[QR:40,13]]$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$5^{-1} \equiv [[POW:5,11,13]] \pmod{13}$. Sheet 5's extended Euclidean algorithm gives the same class: $1 = 2 \cdot 13 - 5 \cdot 5$, so the inverse is $-5$, and $-5 \equiv 8$. Step 3 also shows that the order of $5$ modulo $13$ is $4$, as <a href="#" onclick="goTab('t3'); return false;">tab 3</a> found.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 3: Euler's theorem by hand</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 4</span>
+            <p>Check Euler's theorem modulo $15$ for $a = 7$ and for $a = 2$. Then compute the same power of $a = 3$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 15 = 3 \cdot 5$, so $\varphi(15) = 2 \cdot 4 = 8$ (Sheet 6, Theorem 4). Wanted: $7^8$, $2^8$ and $3^8$ modulo $15$.</div>
+                <ol>
+                    <li>$a = 7$ is a unit, since $\gcd(7, 15) = 1$. $7^2 = 49 = [[QR:49,15]]$, so $7^2 \equiv 4$. Then $7^4 \equiv 4^2 = 16 \equiv 1$, and $7^8 \equiv 1$.</li>
+                    <li>$a = 2$ is a unit, since $\gcd(2, 15) = 1$. $2^4 = 16 = [[QR:16,15]]$, so $2^4 \equiv 1$, and $2^8 \equiv 1$.</li>
+                    <li>$a = 3$ is not a unit, since $\gcd(3, 15) = 3$. Its powers modulo $15$ are $[[POWERSK:3,15,8]]$, so $3^8 \equiv 6$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$7^8 \equiv 1$ and $2^8 \equiv 1 \pmod{15}$, as Theorem 4 says. Both units already reach $1$ at the exponent $4$: each has order $4$, a divisor of $8$ (Theorem 7). For $a = 3$ the theorem makes no claim, and $3^8 \equiv [[POW:3,8,15]]$. Every power of $3$ is a multiple of $3$, and $1$ plus a multiple of $15$ is not, so no power of $3$ is congruent to $1$.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 4: the last two digits of a power</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorem 5</span>
+            <p>Find the last two digits of $7^{2026}$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 7$ and $n = 100$. The last two digits of a number are its remainder modulo $100$. Wanted: $7^{2026} \bmod 100$.</div>
+                <ol>
+                    <li>$\gcd(7, 100) = 1$, so $7$ is a unit. $100 = [[PF:100]]$, so $\varphi(100) = 100 - 50 - 20 + 10 = 40$ (Sheet 6, Theorem 5).</li>
+                    <li>$2026 = [[QR:2026,40]]$, so by Theorem 5, $7^{2026} \equiv 7^{26} \pmod{100}$.</li>
+                    <li>$7^2 = 49$ and $7^4 = 49^2 = 2401$, so $7^4 \equiv 1 \pmod{100}$.</li>
+                    <li>$26 = [[QR:26,4]]$, so $7^{26} = (7^4)^{6} \cdot 7^2 \equiv 49$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The last two digits of $7^{2026}$ are $[[POW:7,2026,100]]$. The order of $7$ modulo $100$ is $4$, a divisor of $40$, so the exponent can be reduced modulo $4$ directly: $2026 = [[QR:2026,4]]$.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 5: a base that is not a unit</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.10); color:#8B5E3C;">When the theorems do not apply</span>
+            <p>Find the last digit of $2^{222}$, and explain why Theorem 5 cannot be used.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 2$ and $n = 10$, with $\gcd(2, 10) = 2$. Wanted: $2^{222} \bmod 10$.</div>
+                <ol>
+                    <li>$2$ is not a unit modulo $10$, so Theorems 4 and 5 make no claim about it. Every power of $2$ is even, so no power of $2$ is congruent to $1$ modulo $10$.</li>
+                    <li>List the powers instead: $2^1, 2^2, \dots, 2^8$ leave the remainders $[[POWERSK:2,10,8]]$.</li>
+                    <li>$2^5 = 32 \equiv 2^1$, so the list repeats with period $4$ from the exponent $1$ on: $2^{k + 4} \equiv 2^k$ for every $k \ge 1$.</li>
+                    <li>$222 = [[QR:222,4]]$, so $2^{222} \equiv 2^2 = 4 \pmod{10}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The last digit of $2^{222}$ is $[[POW:2,222,10]]$. The period came from a list, not from a theorem. One caution: the cycle starts at the exponent $1$, not at $0$. An exponent that is a multiple of $4$, such as $224$, lands on $2^4 \equiv 6$, not on $2^0 = 1$.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 6: an order by testing divisors</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 7</span>
+            <p>Find $\operatorname{ord}_{17}(2)$ and $\operatorname{ord}_{17}(3)$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 17$, a prime, so $\varphi(17) = 16$. Wanted: the order of $2$ and the order of $3$ modulo $17$.</div>
+                <ol>
+                    <li>By Theorem 7, each order divides $16$. The divisors of $16$ are $[[DIVS:16]]$, so only these exponents need testing, and each is the double of the one before.</li>
+                    <li>For $a = 2$: $2^2 = 4$, $2^4 = 16$, and $2^8 \equiv 16^2 = 256 = [[QR:256,17]]$, so $2^8 \equiv 1$. The exponents $1$, $2$ and $4$ do not give $1$, so the order is $8$.</li>
+                    <li>For $a = 3$: $3^2 = 9$, $3^4 = 81 = [[QR:81,17]]$, so $3^4 \equiv 13$. Then $3^8 \equiv 13^2 = 169 = [[QR:169,17]]$, so $3^8 \equiv 16$.</li>
+                    <li>None of the exponents $1$, $2$, $4$, $8$ gives $1$ for $a = 3$, so its order is the one divisor left, $16$. Check: $3^{16} \equiv 16^2 = 256 \equiv 1$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\operatorname{ord}_{17}(2) = [[ORD:2,17]]$ and $\operatorname{ord}_{17}(3) = [[ORD:3,17]]$. The powers of $3$ run through all sixteen units modulo $17$, so $3$ is a primitive root modulo $17$, and $2$ is not. Four squarings settled each order. Listing powers one at a time would have taken up to sixteen steps.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 7: which exponents give the same power</h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorems 6 and 8</span>
+            <p>Find every exponent $k \ge 0$ with (a) $2^k \equiv 1 \pmod{17}$, (b) $2^k \equiv 8 \pmod{17}$, (c) $2^k \equiv 3 \pmod{17}$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $\operatorname{ord}_{17}(2) = 8$, from Example 6. Wanted: all exponents $k \ge 0$ in each part.</div>
+                <ol>
+                    <li>(a) By Theorem 6, $2^k \equiv 1$ exactly when $8 \mid k$. So $k = 0, 8, 16, 24, \dots$</li>
+                    <li>(b) $8 = 2^3$. By Theorem 8, $2^k \equiv 2^3$ exactly when $k \equiv 3 \pmod 8$. So $k = 3, 11, 19, 27, \dots$</li>
+                    <li>(c) By Theorem 8, the powers of $2$ take only the eight values $2^1, \dots, 2^8$, which are $[[CYCLE:2,17]]$ modulo $17$. The class $3$ is not among them.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">(a) $k \equiv 0 \pmod 8$. (b) $k \equiv 3 \pmod 8$. (c) No exponent works. The exponents are compared modulo the order, $8$. They are not compared modulo $17$, and $16$ would give only some of the answers.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 8: reduce the exponent, then square and multiply</h3>
+            <span class="step-label" style="background:rgba(66,38,13,0.10); color:#8B5E3C;">Theorems 5 and 9</span>
+            <p>Find $11^{1000} \bmod 37$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 11$, $e = 1000$ and $n = 37$, a prime that does not divide $11$. Wanted: $11^{1000} \bmod 37$.</div>
+                <ol>
+                    <li>$\varphi(37) = 36$ and $1000 = [[QR:1000,36]]$, so by Theorem 5, $11^{1000} \equiv 11^{28} \pmod{37}$.</li>
+                    <li>$28 = [[BINSUM:28]] = [[BIN:28]]$.</li>
+                    <li>Square repeatedly, reducing modulo $37$ each time:</li>
+                </ol>
+                [[SQTABLE:11,28,37]]
+                <ol start="4">
+                    <li>Multiply the rows marked "yes": [[SQPROD:11,28,37]].</li>
+                    <li>Check with the order. The table gives $11^2 \equiv 10$ and $11^4 \equiv 26$, so $11^6 \equiv 10 \cdot 26 = 260 = [[QR:260,37]]$, and $11^6 \equiv 1$. Then $1000 = [[QR:1000,6]]$ gives $11^{1000} \equiv 11^4 \equiv 26$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$11^{1000} \equiv [[POW:11,1000,37]] \pmod{37}$. After the reduction the exponent $28$ has $5$ binary digits and $3$ ones, so the work was $4$ squarings and $2$ more multiplications, as Theorem 9 counts.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 9: the Fermat test on $221$</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 2 as a test</span>
+            <p>Run the Fermat test on $n = 221$ with the base $a = 2$. What does the result show?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 221$ and $a = 2$. Wanted: $2^{220} \bmod 221$, and what it says about $221$.</div>
+                <ol>
+                    <li>$220 = [[BINSUM:220]] = [[BIN:220]]$.</li>
+                    <li>Square repeatedly, reducing modulo $221$ each time:</li>
+                </ol>
+                [[SQTABLE:2,220,221]]
+                <ol start="3">
+                    <li>Multiply the rows marked "yes": [[SQPROD:2,220,221]].</li>
+                    <li>So $2^{220} \equiv 16 \pmod{221}$, which is not $1$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$2^{220} \equiv [[POW:2,220,221]] \pmod{221}$. If $221$ were prime, Theorem 2 would give $1$. So $221$ is composite. The test does not name a factor. Trial division by the primes up to $13$ finds one: $221 = 13 \cdot 17$.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 10: a round trip through the toy RSA key <span class="beyond-badge">extra depth</span></h3>
+            <span class="step-label" style="background:rgba(221,162,94,0.18); color:#8B6914;">Theorem 5 in use</span>
+            <p>Use the toy key from <a href="#" onclick="goTab('t4'); return false;">tab 4</a>: $n = 55$, $e = 7$, $d = 23$. Encrypt the message $m = 3$, then decrypt the result.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 55 = 5 \cdot 11$, $\varphi(55) = 40$, $e = 7$, $d = 23$ and $m = 3$. Wanted: $c = m^e \bmod n$, and then $c^d \bmod n$.</div>
+                <ol>
+                    <li>Encrypt: $3^7 = 2187 = [[QR:2187,55]]$, so $c = [[POW:3,7,55]]$.</li>
+                    <li>Decrypt: compute $42^{23}$ modulo $55$, with $23 = [[BINSUM:23]] = [[BIN:23]]$.</li>
+                </ol>
+                [[SQTABLE:42,23,55]]
+                <ol start="3">
+                    <li>Multiply the rows marked "yes": [[SQPROD:42,23,55]].</li>
+                    <li>Why it had to work: $\gcd(3, 55) = 1$ and $7 \cdot 23 = 161 = [[QR:161,40]]$, so $161 \equiv 1 \pmod{40}$. By Theorem 5, $(3^7)^{23} = 3^{161} \equiv 3^1 \pmod{55}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$3 \to 42 \to 3$: the message is back. Encryption and decryption are each one use of square and multiply, and Theorem 5 is the reason the second undoes the first. This is a toy with a two-digit modulus. Sheet 9 builds the full system.</p></div>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Check first that the base is a unit. Then find the exponent that returns $1$: $p - 1$ for a prime (Theorem 2), $\varphi(n)$ in general (Theorem 4), or the order itself when you know it (Theorem 6). Reduce the exponent by that number, and compute what is left by squaring, with a reduction modulo $n$ after every step. When the base is not a unit, as in Example 5, the theorems make no claim, and a short list of powers shows the pattern.</p>
+        </div>
+    </div>

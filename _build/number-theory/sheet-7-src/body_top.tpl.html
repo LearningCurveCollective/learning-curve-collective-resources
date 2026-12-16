@@ -1,0 +1,228 @@
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="header-logo"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" aria-label="Learning Curve Collective home" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;"><img src="{{LOGO}}" alt="Learning Curve Collective logo"></a></div>
+        <div class="header-text">
+            <h1>Fermat's Little Theorem and Euler's Theorem</h1>
+            <div class="subtitle">NUMBER THEORY AND CRYPTOGRAPHY &bull; SHEET 7 OF 10</div><a href="../index.html" class="lib-back" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--gold, #DDA25E);text-decoration:none;">&larr; Back to the library</a>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: white; text-decoration: none;">Learning Curve Collective</a>
+        <div class="subtitle" style="margin-top: 4px;">Fermat &bull; Euler &bull; Order &bull; Fast powers</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="tab-buttons">
+        <div class="tab-row"><span class="tab-row-label">Reference</span>
+            <button class="tab-button active" data-group="core" onclick="switchTab('cheat', this)">&#9733; Cheat Sheet</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Study guide</span>
+            <button class="tab-button" data-group="study" onclick="switchTab('t1', this)">1 Fermat's Little Theorem</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t2', this)">2 Euler's Theorem</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t3', this)">3 The Order of a Unit</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t4', this)">4 Fast Powers and Uses</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t5', this)">5 Worked Examples</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Practice</span>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('flash', this)">&#9998; Flashcards</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('drill', this)">&#9881; Powers Drill</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('proof', this)">&#9776; Proof Builder</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quiza', this)">Quiz A &middot; Overview</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quizb', this)">Quiz B &middot; Apply It</button>
+            <button class="tab-button" data-group="check" onclick="switchTab('check', this)">&#10003; Mastery Checklist</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+    <div id="tab-cheat" class="tab-content active">
+        <div class="section-header"><div class="section-number">&#9733;</div><h2>One-Page Cheat Sheet</h2></div>
+        <p class="cs-intro">Sheet 6 counted the units modulo $n$ and called the count $\varphi(n)$. This sheet shows what the count does: raise any unit to the power $\varphi(n)$ and the result is $1$ modulo $n$. For a prime modulus that is <strong>Fermat's little theorem</strong>, and for every modulus it is <strong>Euler's theorem</strong>. Both come from one observation: multiplying all the units by one unit only rearranges them. The second half asks for the smallest exponent that gives $1$, called the order of a unit, and shows how to compute a large power with a short chain of squarings. <span class="beyond-badge">extra depth</span> marks material you can skip on a first pass.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Symbol key: read this first</h3>
+            <div class="tbl-wrap"><table class="cmp key">
+                <tr><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
+                <tr><td>$n$</td><td>the modulus</td><td>An integer with $n \ge 2$.</td></tr>
+                <tr><td>$a \equiv b \pmod n$</td><td>$a$ is congruent to $b$ modulo $n$</td><td>$n$ divides $a - b$ (Sheet 1). Example: $81 \equiv 1 \pmod{10}$.</td></tr>
+                <tr><td>unit</td><td></td><td>A class that has an inverse modulo $n$. These are the classes with $\gcd(a, n) = 1$ (Sheet 5, Theorem 1). The units modulo $10$ are $[[UNITS:10]]$.</td></tr>
+                <tr><td>$\varphi(n)$</td><td>phi of $n$</td><td>The number of units modulo $n$ (Sheet 6). Examples: $\varphi(10) = [[PHI:10]]$, and $\varphi(p) = p - 1$ for a prime $p$.</td></tr>
+                <tr><td>$p$</td><td>a prime</td><td>An integer greater than $1$ whose only positive divisors are $1$ and itself (Sheet 4).</td></tr>
+                <tr><td>$p \nmid a$</td><td>$p$ does not divide $a$</td><td>$a$ is not a multiple of $p$. For a prime $p$ this is the same as $\gcd(a, p) = 1$.</td></tr>
+                <tr><td>$a^k$</td><td>$a$ to the power $k$</td><td>The product of $k$ factors $a$, for an integer $k \ge 1$, and $a^0 = 1$. Example: $3^4 = 81$.</td></tr>
+                <tr><td>$a^{-1}$</td><td>the inverse of $a$</td><td>The class with $a \cdot a^{-1} \equiv 1 \pmod n$ (Sheet 5). Only a unit has one.</td></tr>
+                <tr><td>$\operatorname{ord}_n(a)$</td><td>the order of $a$ modulo $n$</td><td>For a unit $a$: the smallest integer $k \ge 1$ with $a^k \equiv 1 \pmod n$. Example: modulo $7$ the powers of $2$ are $[[CYCLE:2,7]]$, so $\operatorname{ord}_7(2) = [[ORD:2,7]]$.</td></tr>
+                <tr><td>$d \mid k$</td><td>$d$ divides $k$</td><td>$k = dm$ for an integer $m$ (Sheet 1).</td></tr>
+                <tr><td>$k \bmod m$</td><td>$k$ mod $m$</td><td>The remainder when $k$ is divided by $m$ (Sheet 1, Theorem 2). Example: $222 \bmod 4 = 2$, because $222 = 55 \cdot 4 + 2$.</td></tr>
+                <tr><td>binary form of $e$</td><td></td><td>$e$ written as a sum of different powers of $2$. Example: $13 = [[BINSUM:13]]$, written $[[BIN:13]]$ in binary digits.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="card">
+            <h3>Where this sheet sits in the series</h3>
+            <div class="roadmap">
+                <span class="rm-chip"><b>1</b>Modular Arithmetic</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>2</b>GCD and Euclid</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>3</b>B&eacute;zout</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>4</b>Primes</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>5</b>Inverses, Prime Moduli</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>6</b>Euler's Totient</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip here"><b>7</b>Fermat and Euler</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>8</b>Chinese Remainder Theorem</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>9</b>RSA</span>
+                <span class="rm-chip side"><b>10</b>Side branch: Probability in Cryptography</span>
+            </div>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> the division algorithm (Theorem 2) and arithmetic with congruences (Theorem 6): congruent numbers can replace each other in sums, products and powers. <strong>Used from Sheet 5:</strong> a class has an inverse exactly when $\gcd(a, n) = 1$ (Theorem 1), a unit can be cancelled from both sides of a congruence (Theorem 3), and modulo a prime every nonzero class is a unit (Theorem 7). <strong>Used from Sheet 6:</strong> the count $\varphi(n)$ of the units, with $\varphi(p) = p - 1$ (Theorem 2) and the formulas for computing it.</p>
+            <div class="rm-cols">
+                <div>
+                    <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
+                    <ul>
+                        <li>Multiplying the units by a unit rearranges them, Fermat's little theorem, and $a^p \equiv a \pmod p$ for every integer $a$. (tab 1)</li>
+                        <li>Euler's theorem, and the rule for reducing an exponent modulo $\varphi(n)$. (tab 2)</li>
+                        <li>$a^k \equiv 1$ exactly when the order of $a$ divides $k$, the order divides $\varphi(n)$, and the powers of $a$ repeat with period equal to the order. (tab 3)</li>
+                        <li>Square and multiply: a power $a^e$ modulo $n$ from fewer than $2b$ multiplications, where $b$ is the number of binary digits of $e$. (tab 4)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Used or coming up <span class="status-pill later">not proved yet</span></h4>
+                    <ul>
+                        <li>Every prime modulus has a unit of order $p - 1$, called a primitive root. Tab 3 states this and shows examples. The proof is beyond this series.</li>
+                        <li>Sheet 8: the Chinese remainder theorem, which also proves the rule $\varphi(mn) = \varphi(m)\,\varphi(n)$ that Sheet 6 used.</li>
+                        <li>Sheet 9: RSA. Decryption works because of Euler's theorem. Tab 4 previews the reason for a toy key.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part A</span><h3>A prime modulus</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:perm]]</svg></div>
+            <div class="cs-body">
+                <h4>Multiplying by a unit rearranges the units</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Let $\gcd(a, n) = 1$. Multiply every unit modulo $n$ by $a$ and reduce: the results are the same units, each exactly once, in a new order. Modulo $7$ with $a = 3$: the units $[[UNITS:7]]$ become $[[ROW:3,7]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>No unit is lost and none appears twice, because the factor $a$ can be cancelled. So the product of all the units is the same before and after.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:fermat]]</svg></div>
+            <div class="cs-body">
+                <h4>Fermat's little theorem</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $p$ is prime and $p \nmid a$, then $a^{p - 1} \equiv 1 \pmod p$. Examples: $2^6 = 64 = [[QR:64,7]]$ and $3^6 = 729 = [[QR:729,7]]$, so both are congruent to $1$ modulo $7$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Modulo a prime $p$, every power $a^{p - 1}$ of a number that is not a multiple of $p$ lands on $1$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:ap]]</svg></div>
+            <div class="cs-body">
+                <h4>For every integer: $a^p \equiv a$. For a unit: $a^{-1} \equiv a^{p - 2}$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For a prime $p$ and every integer $a$, $a^p \equiv a \pmod p$. If $p \nmid a$, then $a \cdot a^{p - 2} \equiv 1$, so $a^{p - 2}$ is the inverse of $a$. Example: $3^5 = 243 = [[QR:243,7]]$, so $3^{-1} \equiv 5 \pmod 7$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The first form has no condition on $a$. The second is the third way to find an inverse that Sheet 5 previewed, after scanning a row of the times table and the extended Euclidean algorithm.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part B</span><h3>Every modulus</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:euler]]</svg></div>
+            <div class="cs-body">
+                <h4>Euler's theorem</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $\gcd(a, n) = 1$, then $a^{\varphi(n)} \equiv 1 \pmod n$. For $n = 10$, $\varphi(10) = 4$: $3^4 = 81$, $7^4 = 2401$ and $9^4 = 6561$ all end in the digit $1$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The exponent is the number of units. For a prime, $\varphi(p) = p - 1$ and this is Fermat's little theorem.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:reduce]]</svg></div>
+            <div class="cs-body">
+                <h4>Reduce the exponent modulo $\varphi(n)$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $\gcd(a, n) = 1$ and $e \equiv f \pmod{\varphi(n)}$ with $e, f \ge 0$, then $a^e \equiv a^f \pmod n$. Example: $222 = 55 \cdot 4 + 2$, so $7^{222} \equiv 7^2 = 49 \equiv 9 \pmod{10}$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The base is reduced modulo $n$, and the exponent is reduced modulo $\varphi(n)$. This is the rule that Sheet 1 promised.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:unitonly]]</svg></div>
+            <div class="cs-body">
+                <h4>Only for units</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $\gcd(a, n) &gt; 1$, no power $a^k$ with $k \ge 1$ is congruent to $1$ modulo $n$. Modulo $10$ the powers of $2$ are $2, 4, 8, 6, 2, 4, 8, 6, \ldots$, and $2^4 = 16 \equiv 6$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Check $\gcd(a, n) = 1$ before you use Euler's theorem or reduce an exponent.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part C</span><h3>The order of a unit</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:order]]</svg></div>
+            <div class="cs-body">
+                <h4>The order: the first power that is $1$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$\operatorname{ord}_n(a)$ is the smallest $k \ge 1$ with $a^k \equiv 1 \pmod n$. Modulo $7$: the powers of $2$ are $[[CYCLE:2,7]]$, so $\operatorname{ord}_7(2) = [[ORD:2,7]]$. The powers of $3$ are $[[CYCLE:3,7]]$, so $\operatorname{ord}_7(3) = [[ORD:3,7]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Euler's theorem says the exponent $\varphi(n)$ always works. The order asks for the first exponent that works, and it can be smaller.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:orddiv]]</svg></div>
+            <div class="cs-body">
+                <h4>The order divides every exponent that gives $1$</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$a^k \equiv 1 \pmod n$ exactly when $\operatorname{ord}_n(a) \mid k$. With $k = \varphi(n)$: the order divides $\varphi(n)$. Modulo $7$ the orders of $[[UNITS:7]]$ are $[[ORDERS:7]]$, and each divides $6$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>To find an order, test only the divisors of $\varphi(n)$. Modulo a prime $p$, test the divisors of $p - 1$.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:cycle]]</svg></div>
+            <div class="cs-body">
+                <h4>The powers repeat with period equal to the order</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Let $d = \operatorname{ord}_n(a)$. Then $a^i \equiv a^j \pmod n$ exactly when $i \equiv j \pmod d$, and $a^1, a^2, \ldots, a^d$ are $d$ different classes. Example: $\operatorname{ord}_{100}(3) = [[ORD:3,100]]$, so $3^{2026} \equiv 3^6 = 729 \equiv 29 \pmod{100}$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Reducing the exponent modulo the order is the sharpest version of the rule in Part B. A unit whose order is all of $\varphi(n)$ is called a primitive root.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part D</span><h3>Fast powers and uses</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:sqmul]]</svg></div>
+            <div class="cs-body">
+                <h4>Square and multiply</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Write $e$ in binary, square repeatedly, and multiply the squares that the binary digits pick. For $3^{13}$ modulo $100$: $13 = [[BINSUM:13]]$, the squares are $3^2 = 9$, $3^4 = 81$, $3^8 \equiv 61$, and $3^{13} = 3^8 \cdot 3^4 \cdot 3^1 \equiv 61 \cdot 81 \cdot 3 \equiv [[POW:3,13,100]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Five multiplications where the direct way takes twelve. For an exponent with $b$ binary digits the method takes fewer than $2b$ multiplications.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:test]]</svg></div>
+            <div class="cs-body">
+                <h4>The Fermat test for a composite number</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $\gcd(a, n) = 1$ and $a^{n - 1} \not\equiv 1 \pmod n$, then $n$ is composite. Example: $2^{90} \equiv [[POW:2,90,91]] \pmod{91}$, so $91$ is composite. Passing proves nothing: $2^{340} \equiv 1 \pmod{341}$, and $341 = 11 \cdot 31$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>A failed test is a proof that $n$ is composite, found without a factor. A passed test is only evidence. This is where the faster prime tests that Sheet 4 mentioned start.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:rsa]]</svg></div>
+            <div class="cs-body">
+                <h4>Why an RSA key undoes itself <span class="beyond-badge">preview of Sheet 9</span></h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $ed \equiv 1 \pmod{\varphi(n)}$ and $\gcd(m, n) = 1$, then $(m^e)^d = m^{ed} \equiv m^1 \pmod n$. Toy key: $n = 55$, $\varphi(55) = 40$, $e = 7$, $d = 23$, and $7 \cdot 23 = 161 = [[QR:161,40]]$. The message $2$ becomes $2^7 \equiv [[POW:2,7,55]]$, and $18^{23} \equiv [[POW:18,23,55]] \pmod{55}$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Raising to the power $e$ and then to the power $d$ multiplies the exponents, and the product $ed$ reduces to $1$ modulo $\varphi(n)$.</p>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Facts to keep straight</strong></p>
+            <ul style="margin-bottom:0;">
+                <li>Fermat's exponent is $p - 1$, not $p$: $a^{p - 1} \equiv 1$ for $p \nmid a$, and $a^p \equiv a$ for every $a$.</li>
+                <li>Euler's exponent is $\varphi(n)$, not $n - 1$: modulo $10$, $3^4 \equiv 1$, while $3^9 = 19{,}683 \equiv 3$.</li>
+                <li>Both theorems need $\gcd(a, n) = 1$. No power of $2$ is congruent to $1$ modulo $10$.</li>
+                <li>Reduce the base modulo $n$ and the exponent modulo $\varphi(n)$. Do not reduce the exponent modulo $n$.</li>
+                <li>The order is the smallest exponent that gives $1$. It divides $\varphi(n)$ and can be smaller: $\operatorname{ord}_{10}(9) = 2$.</li>
+                <li>$a^k \equiv 1$ does not make $k$ the order. It makes $k$ a multiple of the order.</li>
+                <li>In square and multiply, reduce modulo $n$ after every multiplication, so no number grows past $n^2$.</li>
+                <li>A number that fails the Fermat test is composite. A number that passes may be prime or composite.</li>
+            </ul>
+        </div>
+    </div>
+
