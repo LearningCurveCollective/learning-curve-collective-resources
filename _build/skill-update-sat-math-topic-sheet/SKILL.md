@@ -326,7 +326,7 @@ backup flow), the playbooks (no graded practice set), and the Tutor Evaluation.
 - `scripts/results_kit.py` - the autosave + tutor-report kit; patches the shell.
 - `scripts/results_kit_generic.py` - the same kit for the verbal, Words in Context and Desmos sheets.
 - `scripts/build_desmos1.py`, `scripts/build_desmos2.py`, `scripts/build_desmos3.py` - content for the three Desmos sheets (source of truth).
-- `scripts/desmos3_source.json` - snapshot of the retired sheet's 26 practice and 15 timed questions; `scripts/verify_desmos3.py` - 216 answer-key recomputations for D3, including a comparison of every carried answer with that snapshot (needs sympy).
+- `scripts/desmos3_source.json` - snapshot of the retired sheet's 26 practice and 15 timed questions; `scripts/verify_desmos3.py` - 217 answer-key recomputations for D3, including a comparison of every carried answer with that snapshot (needs sympy).
 - `scripts/desmos_common.py` - their shared assembly on the shell; `scripts/desmos_voice.py` - the label table
   that converts the shell's older wording to the style guide's; `scripts/desmos_tools_tab.json` - snapshot of
-  the Bluebook Tools tab source; `scripts/verify_desmos.py` - 193 answer-key recomputations (needs sympy).
+  the Bluebook Tools tab source; `scripts/verify_desmos.py` - 205 answer-key recomputations (needs sympy).

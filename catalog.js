@@ -960,6 +960,33 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "calculus--position-velocity-acceleration-graphs-study-sheet",
+   "path": "calculus/position-velocity-acceleration-graphs-study-sheet.html",
+   "title": "Position, Velocity & Acceleration Graphs Study Sheet",
+   "description": "Read position vs. time and velocity vs. time graphs. Drag a time slider to link height, slope and direction, then practice reversals, speed, and speeding up or slowing down with try-it problems, auto-checked graph practice, and two quizzes.",
+   "subject": "calculus",
+   "topic": "Applications of derivatives",
+   "order": 8.9,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "position vs time graph",
+    "velocity vs time graph",
+    "motion graphs",
+    "acceleration",
+    "speeding up and slowing down",
+    "ap calculus"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "calculus--average-and-instantaneous-rate-of-change",
+    "calculus--derivative-definition-continuity-differentiability-study-sheet"
+   ]
+  },
+  {
    "id": "calculus--related-rates-study-sheet",
    "path": "calculus/related-rates-study-sheet.html",
    "title": "Related Rates Study Sheet",
@@ -3481,7 +3508,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "test-prep--sat--sat-desmos-3-mixed-practice",
    "path": "test-prep/sat/SAT-Desmos-3-Mixed-Practice.html",
    "title": "SAT Desmos 3: Mixed Practice",
-   "description": "Practice for the 17 Desmos skills from SAT Desmos 1 and 2, with no new teaching: quick skill-practice questions, 37 questions grouped by move with a shuffle option, a 15-question timed SAT-style set with Desmos and algebra solutions, and an exit ticket.",
+   "description": "Practice for the 17 Desmos skills from SAT Desmos 1 and 2, with no new teaching: quick skill-practice questions, 38 questions grouped by move with a shuffle option, a 15-question timed SAT-style set with Desmos and algebra solutions, and an exit ticket.",
    "subject": "sat",
    "topic": "Math",
    "group": "Desmos",

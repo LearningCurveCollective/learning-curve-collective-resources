@@ -52,8 +52,8 @@ MOVES = collections.OrderedDict([
               'gives a system of inequalities',
               r'Type each inequality with its symbol and look for the region where the shading overlaps. Points on a solid boundary are solutions; points on a dashed boundary are not.')),
     ('1.8', M(1, 8, 'Let lists do the statistics', False,
-              'asks for the mean or median of a list of numbers',
-              r'Type the values inside ' + kbd('mean(') + ' or ' + kbd('median(') + r', separated by commas. Then reread the question to see which statistic, or which combination, it asks for.')),
+              'asks for the mean or median of a list of numbers, or for a percent of a number',
+              r'Type the values inside ' + kbd('mean(') + ' or ' + kbd('median(') + r', separated by commas. For a percent, type the percent sign and Desmos writes the word “of” for you. Then reread the question to see which value, or which combination, it asks for.')),
     ('1.9', M(1, 9, 'A table and a tilde: the line of best fit', False,
               'gives data points and asks about a line of best fit',
               r'Enter the points in a table, then type $y_1 \sim m x_1 + b$. In the report, $m$ is the slope and $b$ is the $y$-intercept.')),
@@ -305,6 +305,13 @@ ne('P16', '1.8',
          dz([{'x': MEAN + r'(6, 9, 10, 10, 14, 17, 22, 24)', 'val': '14'}, {'x': MEDIAN + r'(6, 9, 10, 10, 14, 17, 22, 24)', 'val': '12'}]) +
          r"$14 + 12 = 26$. By hand: the sum is $112$, so the mean is $\tfrac{112}{8} = 14$. With an even count, the median is the average of the fourth and fifth values: $\tfrac{10 + 14}{2} = 12$."),
    [MEAN + "(6,9,10,10,14,17,22,24)", MEDIAN + "(6,9,10,10,14,17,22,24)"])
+ne('N12', '1.8',
+   r"A survey was sent to $2{,}400$ households. Of those households, $65\%$ returned the survey, and $30\%$ of the returned surveys included a written comment. How many returned surveys included a written comment?",
+   "Surveys $=$", ["468"],
+   given(r"$2{,}400$ households; $65\%$ returned the survey; $30\%$ of the returned surveys had a comment.",
+         dz([{'x': r'30\%\ \operatorname{of}\ 65\%\ \operatorname{of}\ 2400', 'val': '468'}]) +
+         r"Type " + kbd('30%', '65%', '2400') + r": Desmos writes “of” after each percent sign. Leave out the comma in $2{,}400$. By hand: $0.65 \times 2400 = 1560$ surveys were returned, and $0.30 \times 1560 = 468$."),
+   [r"30\%\operatorname{of}65\%\operatorname{of}2400"])
 
 # ----- SAT Desmos 1, Move 9
 mc('P25', '1.9',

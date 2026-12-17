@@ -89,6 +89,9 @@ ok('1.M6 exA', sp.expand((2*x + 3) * (x - 4)), 2*x**2 - 5*x - 12)
 ok('1.M6 exB', ((4*2 + 0 == 8), (0 + 8 == 8), (2*8 + 0 == 16), (0 + 8*2 == 16)), (True, True, True, True))
 ok('1.M7 exA', (5 <= 2*3 + 1, 5 > -3 + 4, 1 == -3 + 4), (True, True, True))
 ok('1.M8 dz', (F(sum([4, 9, 9, 13, 20, 23]), 6), statistics.median([4, 9, 9, 13, 20, 23]), F(15, 100) * 80), (13, 11, 12))
+ok('1.M8 percents', (F(45, 100) * F(60, 100) * 800, 240 - F(35, 100) * 240, F(65, 100) * 240, 80 + F(15, 100) * 80), (216, 156, 156, 92))
+for needle in (r"'val': '216'", r"'val': '156'", 'read $216$', 'read $156$', 'shows $92$', r'$0.65 \times 240 = 156$'):
+    ok('1.M8 percents text ' + needle, open(d1.__file__, encoding='utf-8').read().count(needle) >= 1, True)
 ok('1.M8 exA', (statistics.mean([2, 3, 3, 8, 34]), statistics.median([2, 3, 3, 8, 34]), F(18, 100) * 250), (10, 3, 45))
 mm, bb, r2 = lsq([1, 3, 6, 8], [4, 9, 14, 19]); near('1.M9 m', mm, 2.06897, 6e-6); near('1.M9 b', bb, 2.18966, 6e-6); near('1.M9 R2', r2, 0.9931, 6e-5); near('1.M9 exC', mm * 10 + bb, 22.9, 0.06)
 
@@ -123,6 +126,11 @@ ok('1.F13', 2, val(fl[12]['accept'][0]))
 ok('1.F14', F(sum([12, 15, 15, 18, 25]), 5), val(fl[13]['accept'][0]))
 ok('1.F15', statistics.median([31, 8, 19, 24, 8, 12]), val(fl[14]['accept'][0]))
 ok('1.F16', fl[15]['correct'], 2)
+r = solve2(x + y - 240, 5*x + 8*y - 1500, [x, y]); ok('1.G11', (r[x], r[y]), (140, val(G[10]['accept'][0])))
+ok('1.G12', (sp.maximum(-16*x**2 + 64*x + 5, x), (-16*x**2 + 64*x + 5).subs(x, 2)), (val(G[11]['accept'][0]), 69))
+ok('1.E4', (sp.solve(sp.Eq(sp.Rational(3, 2), x / 6), x), EX[3]['opts'][EX[3]['correct']]), ([9], '$9$'))
+ok('1.E5', (sp.solve(sp.Eq(40 + 25*x, 35*x), x), 35 * 4, EX[4]['opts'][EX[4]['correct']]), ([4], 140, '$4$'))
+ok('1.F17', (F(35, 100) * F(40, 100) * 600, r'$0.35 \times 0.40 \times 600 = 84$' in fl[16]['exp']), (val(fl[16]['accept'][0]), True))
 
 # practice set
 ok('1.G1', sp.minimum(x**2 - 10*x + 16, x), val(G[0]['accept'][0]))

@@ -110,6 +110,7 @@ ok('P9', (3 - 3, len(sp.solve((x - 2)**2 + (0 - 3)**2 - 9, x))), (0, num(CH['P9'
 r10 = sorted(sp.solve((x + 2)**2 + (0 - 1)**2 - 25, x)); ok('P10', len(r10), num(CH['P10'])); near('P10 a', r10[1], 2.90, 6e-3); near('P10 b', r10[0], -6.90, 6e-3)
 v_, n_ = [2, 3, 4, 5, 6], [3, 5, 6, 4, 2]; ok('N10', (sum(n_), sum(u*q for u, q in zip(v_, n_)), F(sum(u*q for u, q in zip(v_, n_)), sum(n_)), statistics.mean(v_)), (20, 77, num(CH['N10']), 4))
 near('N11', 20*math.sin(math.radians(35)), 11.4715, 6e-5); ok('N11 key', CH['N11']['accept'][0], '11.5'); near('N11 rad', 20*math.sin(35), -8.56, 6e-3)
+ok('N12', (F(65, 100) * 2400, F(30, 100) * F(65, 100) * 2400, "'val': '468'" in open(d3.__file__, encoding='utf-8').read()), (1560, num(CH['N12']), True))
 ok('by-move key spread', sorted(set(q['correct'] for q in CH.values() if q['type'] == 'mc')), [0, 1, 2, 3])
 
 # ---------------------------------------------------------------- carried answers vs. the snapshot

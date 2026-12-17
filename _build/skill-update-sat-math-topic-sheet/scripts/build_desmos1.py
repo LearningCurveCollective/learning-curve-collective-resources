@@ -19,6 +19,11 @@ def move(n, name, ess, body):
             '</span><span class="rname">' + name + '</span></div>\n' + body.strip('\n') + '\n</div>\n')
 
 
+def side(tag, name, body):
+    return ('<div class="ref-rule"><div class="ref-rule-line"><span class="rtag">' + tag + '</span><span class="rname">' + name +
+            '</span></div>\n' + body.strip('\n') + '\n</div>\n')
+
+
 def frow(label, math):
     return '<div class="frow"><div class="flabel">' + label + '</div><div class="fmath">' + math + '</div></div>\n'
 
@@ -138,15 +143,25 @@ move(7, 'Shade the inequalities', False, r'''
     note(r'Pay attention to dashed boundaries, especially on greatest- or least-integer questions. A dashed boundary is not included in the solution set.')) + \
 move(8, 'Let lists do the statistics', False, r'''
 <p class="ref-lead">Desmos has the statistics functions built in. Type the numbers in any order: it sorts and counts for you.</p>
-''' + dz([{'x': r'\operatorname{mean}(4, 9, 9, 13, 20, 23)', 'val': '13'}, {'x': r'\operatorname{median}(4, 9, 9, 13, 20, 23)', 'val': '11'}, {'x': r'15\%\ \operatorname{of}\ 80', 'val': '12'}]) + r'''
+''' + dz([{'x': r'\operatorname{mean}(4, 9, 9, 13, 20, 23)', 'val': '13'}, {'x': r'\operatorname{median}(4, 9, 9, 13, 20, 23)', 'val': '11'}]) + r'''
 <div class="fbox">
 ''' + frow('mean', kbd('mean(') + r' then the values, separated by commas') +
     frow('median', kbd('median(') + r': no sorting, and it averages the middle two when the count is even') +
-    frow('percent', r'type ' + kbd('15%') + r' and Desmos writes the word “of” for you') +
     frow('also there', r'min, max, total, count, and stdev (standard deviation)') + r'''</div>
 ''' + ex('A', r'One large value pulls the mean and leaves the median alone: $\text{mean}(2, 3, 3, 8, 34) = 10$, while $\text{median}(2, 3, 3, 8, 34) = 3$.') +
-    ex('B', r'$18\%$ of $250$: type ' + kbd('18%', '250') + r' and read $45$.') +
     note(r'A frequency table needs one more idea, weighting each value by its count. That is covered in SAT Desmos 2: Next Steps.')) + \
+side('Move 8 with percents', 'Type a percent the way the question writes it', r'''
+<p class="ref-lead">Desmos also reads percents. Type the percent sign and Desmos writes the word “of” for you. Then type the number the percent is taken of.</p>
+''' + dz([{'x': r'15\%\ \operatorname{of}\ 80', 'val': '12'}, {'x': r'45\%\ \operatorname{of}\ 60\%\ \operatorname{of}\ 800', 'val': '216'}, {'x': r'240 - 35\%\ \operatorname{of}\ 240', 'val': '156'}]) + r'''
+<div class="fbox">
+''' + frow('percent of', r'type ' + kbd('15%', '80') + r': Desmos fills in “of” between them') +
+    frow('two percents', r'keep typing: each percent sign adds another “of”') +
+    frow('increase or decrease', r'type the starting value, then plus or minus the percent of that value') +
+    frow('a percent needs “of”', r'in our check, ' + kbd('80+15%') + r' showed a warning. Type ' + kbd('80+15%', '80') + r' and Desmos shows $92$') + r'''</div>
+''' + ex('A', r'$18\%$ of $250$: type ' + kbd('18%', '250') + r' and read $45$.') +
+    ex('B', r'Of $800$ students, $60\%$ ride a bus, and $45\%$ of those riders are in grade 9. Type ' + kbd('45%', '60%', '800') + r' and read $216$ riders in grade 9.') +
+    ex('C', r'A $\$240$ price is marked down by $35\%$. Type ' + kbd('240&minus;35%', '240') + r' and read $156$. The multiplier gives the same result: $0.65 \times 240 = 156$.') +
+    note(r'Desmos does the arithmetic. You still decide which number each percent is taken of. A warning triangle beside a percent usually means the line is waiting for the number after “of”. Percent change and working backward to an original value are covered in SAT Math 6: Percentages.')) + \
 move(9, 'A table and a tilde: the line of best fit', False, r'''
 <p class="ref-lead">Given data points, Desmos can fit a line to them. Put the points in a table, then type the model with a tilde ($\sim$) where the equals sign would go. The tilde means “find the constants that fit best.”</p>
 ''' + dz([{'x': r'\text{table: }\ x_1 = 1, 3, 6, 8 \quad y_1 = 4, 9, 14, 19', 'see': 'the plus button, then <em>table</em>'},
@@ -301,6 +316,7 @@ FLUENCY = [
    {"q": r"In Desmos, $\text{median}(31, 8, 19, 24, 8, 12) =$", "accept": ["15.5", "31/2"], "exp": r"Sorted: $8, 8, 12, 19, 24, 31$. The median averages the middle two: $\tfrac{12 + 19}{2} = 15.5$."},
    {"mc": True, "q": r"On the graph of $y < 3x - 2$, the boundary line is", "opts": ["solid, and its points are solutions", "dashed, and its points are solutions", "dashed, and its points are not solutions", "solid, and its points are not solutions"], "correct": 2,
     "exp": r"A strict inequality ($<$ or $>$) draws a dashed edge, and points on that edge do not satisfy it."},
+   {"q": r"Type " + kbd('35%', '40%', '600') + r". Desmos writes “of” after each percent sign and shows", "accept": ["84"], "exp": r"$35\%$ of $40\%$ of $600$ is $0.35 \times 0.40 \times 600 = 84$."},
  ]},
 ]
 
@@ -358,6 +374,19 @@ GAUNTLET = [
   "label": "$c =$", "accept": ["7"], "desmos": ["y=x^2-6x+c", "y=2x-9", slider('c', 0, -10, 10, 1)],
   "sol": r"<strong>Given:</strong> a parabola with a constant and a line; exactly one intersection means the line just touches.<br><br>Type both, add the slider for $c$, and slide until the two crossings merge into one: $c = 7$, touching at $(4, -1)$.<br>Algebra: $x^2 - 8x + (c + 9) = 0$ has one solution when $64 - 4(c + 9) = 0$, so $c = 7$. ✓",
   "trap": r"Stopping one notch early. At $c = 6$ the two crossings sit very close together and can pass for one. Zoom in on the contact point, or use the discriminant to confirm."},
+ # Added 2026-12-14 from tutor Bharath's review (first made in the built sheet). Appended so saved progress keeps its indexes.
+ {"ess": True, "type": "ne", "diff": "Medium",
+  "stem": r"A farm stand sells small baskets of berries for $\$5$ each and large baskets for $\$8$ each. One Saturday it sold $240$ baskets and collected $\$1{,}500$. How many large baskets did it sell?",
+  "label": "Large baskets $=$", "accept": ["100"], "desmos": ["x+y=240", "5x+8y=1500", window(-20, 260, -20, 260)],
+  "sol": r"<strong>Given:</strong> a word problem with two unknowns. Name them, write two equations, and let Desmos find the crossing. Let $x$ be small baskets and $y$ large baskets.<br><br>" + dz([{'x': r'x + y = 240', 'see': 'the number of baskets'}, {'x': r'5x + 8y = 1500', 'see': 'click the crossing: (140, 100)'}]) +
+         r"The question asks for large baskets, the $y$-value: $100$. Check: $140 + 100 = 240$ and $5(140) + 8(100) = 700 + 800 = 1500$. ✓",
+  "trap": r"Entering $140$. That is the number of small baskets. Decide before you graph which letter is the answer."},
+ {"ess": True, "type": "ne", "diff": "Medium",
+  "stem": r"A ball is thrown upward from a balcony. Its height, in feet, $t$ seconds after it is thrown is given by $h(t) = -16t^2 + 64t + 5$. What is the greatest height, in feet, that the ball reaches?",
+  "label": "Height $=$", "accept": ["69"], "desmos": ["y=-16x^2+64x+5", window(-1, 5, -10, 80)],
+  "sol": r"<strong>Given:</strong> a height formula, a parabola that opens down. The greatest height is the top of the curve. Desmos graphs in $x$ and $y$, so retype $t$ as $x$.<br><br>" + dz([{'x': r'y = -16x^2 + 64x + 5', 'see': 'click the highest point: (2, 69)'}]) +
+         r"The greatest height is the $y$-coordinate, $69$ feet. Check: $h(2) = -64 + 128 + 5 = 69$. ✓",
+  "trap": r"Entering $2$. That is when the ball is highest, in seconds; the question asks how high, in feet."},
 ]
 
 # ---------------------------------------------------------------- TAB 5: CHALLENGE
@@ -408,6 +437,13 @@ EXIT = [
   "exp": r"The dots on the $x$-axis are $(-2, 0)$ and $(6, 0)$: $(x - 6)(x + 2) = 0$."},
  {"q": r"You type two different linear equations and only one line appears. The system has", "opts": ["no solution", "exactly one solution", "exactly two solutions", "infinitely many solutions"], "correct": 3,
   "exp": r"One line for two equations means they are the same line, and every point on it is a solution."},
+ # Added 2026-12-14 from tutor Bharath's review.
+ {"q": r"In the system $3x - 2y = 7$ and $kx - 6y = 4$, $k$ is a constant. For which value of $k$ does the system have no solution?",
+  "opts": ["$-9$", "$3$", "$6$", "$9$"], "correct": 3,
+  "exp": r"Add a slider for $k$ and slide until the lines are parallel. At $k = 9$ the second line is $9x - 6y = 4$: three times the first on the left, but not on the right, so the lines never meet."},
+ {"q": r"Gym A charges a $\$40$ sign-up fee plus $\$25$ per month. Gym B has no fee and charges $\$35$ per month. After how many months is the total cost the same at both gyms?",
+  "opts": ["$2$", "$4$", "$8$", "$10$"], "correct": 1,
+  "exp": r"Graph $y = 40 + 25x$ and $y = 35x$. They cross at $(4, 140)$: after 4 months each gym has cost $\$140$."},
 ]
 
 # ---------------------------------------------------------------- FIGURES
@@ -470,7 +506,7 @@ CONFIG = dict(
     bluebook_tools=True,
     tab2_intro=r'The main idea behind these skills is simple: <strong>a graph is a picture of every solution, and Desmos marks the points that matter.</strong> An intercept, a vertex, a crossing: each of these questions asks you to read one of those points, or to count them.',
     fluency_bar='There is no time limit here. Open the calculator and practice entering each expression yourself. Building comfort with the input is part of the goal. You can enter fractions as 7/3 or 2.333; both are accepted.',
-    tab4_intro=r'Ten SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). They move from easier questions through medium to medium-hard at the end, and one includes a scatterplot to read. A <strong>&#9733; starred move</strong> chip means the question uses one of the starred moves from tab 1. Before you compute, identify the question type, then decide whether Desmos or algebra makes more sense. Desmos is available throughout the SAT Math section, so it is available here: the button in the corner opens it. The calculator starts blank, as it will on test day, so type each line yourself. After you finish and score the set, each solution shows the lines to type, with a <em>Load into Desmos</em> button so you can compare them with your own.',
+    tab4_intro=r'Twelve SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). They move from easier questions through medium to medium-hard at the end, and one includes a scatterplot to read. The last two are word problems: name the unknowns, write the equations, and let Desmos do the solving. A <strong>&#9733; starred move</strong> chip means the question uses one of the starred moves from tab 1. Before you compute, identify the question type, then decide whether Desmos or algebra makes more sense. Desmos is available throughout the SAT Math section, so it is available here: the button in the corner opens it. The calculator starts blank, as it will on test day, so type each line yourself. After you finish and score the set, each solution shows the lines to type, with a <em>Load into Desmos</em> button so you can compare them with your own.',
     tab5_intro=r'These six questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each is a move you already have, paired with a second idea (a fraction on every term, a variable on both sides of an absolute value, a sideways shift, a solution that algebra invents and the graph never shows, a line that just touches, a region with a corner). Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred move</strong> use the essential moves; the one marked <em>extra</em> leans on an unstarred move.',
     exit_prompt='Write one sentence you can use the next time you open the calculator. Make it an if-then. (Shape: “When a question gives me two equations, I ______ before I do any algebra.”)',
     exit_links=('<p style="font-size:14px; margin-top:10px;"><strong>Practice in the College Board version of Desmos.</strong> Desmos publishes this version of its graphing calculator, and the examples on this sheet were checked there. <a href="' + CB_DESMOS + '" ' + A_STYLE + '>Open the College Board version of Desmos &#8594;</a></p>\n'

@@ -625,7 +625,7 @@ PAGE = dict(
           'For an answer that is a percent or a dollar amount, enter the number. A percent sign or a dollar sign is optional, so 45 and 45% are both accepted.',
     ask='Before you compute, name the two quantities that the question compares, and decide which one is the whole or the original value. '
         'Then check the units of the answer the question asks for.',
-    calc='These questions can be worked by hand, and the calculator can help with a division or a multiplier.',
+    calc='These questions can be worked by hand, and the calculator can help with a division or a multiplier. Desmos also reads a percent the way the question writes it: type the percent sign, and Desmos writes the word “of” for you.',
     second_ideas='a ratio that changes when a group grows, a discount followed by a coupon, a trip read from a graph, '
                  'a width in inches with a speed in feet per second, a decrease that undoes an increase, a variation with a square',
     shape='When a question gives me a percent change, I ______ before I do anything else.',
