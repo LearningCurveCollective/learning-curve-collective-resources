@@ -848,17 +848,21 @@ A(2 * math.log2(10 ** 20) < 2 * 66.5 and math.log2(10 ** 20 - 1) < 66.5 and math
 try:
     _ft = tabs_a[tabs_a.index('The fundamental theorem of arithmetic <span class="status-pill proved">proved below</span>'):tabs_a.index('How to factor by trial division')]
     A(_ft.index('</div>\n            <button class="example-toggle"') < _ft.index('Show the proof, step by step'), 'the proof toggle of the fundamental theorem sits right under its statement')
-    A(re.findall(r'<div class="step-num">(\d+)</div>', _ft) == [str(i) for i in range(10)], 'the proof of the fundamental theorem has steps 0 to 9 in order')
+    A(re.findall(r'<div class="step-num">(\d+)</div>', _ft) == [str(i) for i in range(11)], 'the proof of the fundamental theorem has steps 0 to 10 in order')
     A(_ft.index('Part 1: every integer') < _ft.index('step-num">0<') < _ft.index('step-num">3<') < _ft.index('Part 2: there is only one way') < _ft.index('step-num">4<'), 'Part 1 holds steps 0 to 3 and Part 2 starts at step 4')
     def _step(k):
         a_ = _ft.index('step-num">%d<' % k)
-        b_ = _ft.index('step-num">%d<' % (k + 1)) if k < 9 else _ft.index('End of proof')
+        b_ = _ft.index('step-num">%d<' % (k + 1)) if k < 10 else _ft.index('End of proof')
         return _ft[a_:b_]
+    A('the <em>first list</em> $p_1, \\ldots, p_r$ and the <em>second list</em> $q_1, \\ldots, q_s$' in _step(4) and 'n &amp;= p_1 p_2 \\cdots p_r' in _step(4) and 'n &amp;= q_1 q_2 \\cdots q_s' in _step(4), 'step 4 names the first and second lists before step 5 uses them')
+    A('The lists were different to begin with, and the same prime came out of each, so they are still different' in _step(5) and 'still has a prime in it' in _step(5) and 'So $\\frac{n}{t} \\ge 2$, which means $1 &lt; \\frac{n}{t} &lt; n$' in _step(5) and 'removes one prime, once' in _step(5), 'step 5 argues forward from two different lists, once, and bounds n/t')
     A('The two lists share no prime' in _step(5), 'step 5 is the step that shows the two lists share no prime')
-    A('Let $m = n - pQ$' in _step(6) and 'm &amp;= qQ - pQ = (q - p)\\,Q' in _step(6) and 'm &amp;= pP - pQ = p\\,(P - Q)' in _step(6), 'step 6 builds m and writes it two ways')
-    A(_step(6).count('By step 5') == 1 and _step(8).count('by step 5') == 1, 'steps 6 and 8 cite step 5')
-    A('built in step 6' in _ft and 'Part 2 breaks at step 8, which uses the fact that $p$ divides $p$' in _ft and 'so it would divide their sum, which is $q$' in _step(8), 'the references to steps 6 and 8 point at the right steps')
-    # the identity in step 6, on every case with pP = qQ and p < q in a small range
+    A('n = pP \\qquad\\text{and}\\qquad n = qQ' in _step(6) and 'Take one prime out of each list' in _step(6), 'step 6 takes p and q out and names P and Q')
+    A('Let $m = n - pQ$' in _step(7) and 'm &amp;= qQ - pQ = (q - p)\\,Q' in _step(7) and 'm &amp;= pP - pQ = p\\,(P - Q)' in _step(7) and 'So $1 &lt; m &lt; n$' in _step(7), 'step 7 builds m, writes it two ways and bounds it')
+    A(_step(6).count('By step 5') == 1 and _step(9).count('by step 5') == 1, 'steps 6 and 9 cite step 5')
+    A('By steps 8 and 9' in _step(10) and 'By step 7, $1 &lt; m &lt; n$' in _step(10), 'step 10 cites steps 7, 8 and 9')
+    A('built in step 7' in _ft and 'Part 2 breaks at step 9, which uses the fact that $p$ divides $p$' in _ft and 'since $p$ also divides $p$' in _step(9) and 'it would divide their sum, which is $q$' in _step(9), 'the references to steps 7 and 9 point at the right steps')
+    # the identity in step 7, on every case with pP = qQ and p < q in a small range
     for _n in range(4, 400):
         _d = [d for d in range(2, _n) if _n % d == 0]
         for _p in _d:
@@ -918,8 +922,8 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 1, 'sheet 4': 1, 'sheet 5': 1
                  'step 1': 1,
                  'step 4': 1,
                  'step 5': 2,
-                 'step 6': 1,
-                 'step 8': 1,
+                 'step 7': 2,
+                 'step 9': 1,
                  'tab 1': 1,
                  'tab 3': 2,
                  'tab 4': 1,
