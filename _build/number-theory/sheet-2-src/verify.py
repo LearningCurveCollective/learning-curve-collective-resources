@@ -163,7 +163,7 @@ def val(expr):
 
 INTENDED_FALSE = set()      # no statement in this sheet is printed false on purpose outside the quiz distractors
 # Purely numeric statements that are left to reading because they are not equalities the scanner can evaluate.
-LEFT_TO_READING = set()
+LEFT_TO_READING = {r'252 = \underbrace{2 \cdot 2 \cdot 3}_{12} \cdot \underbrace{3 \cdot 7}_{21}'}   # checked by the Part 1 worked-numbers check below
 scanned, unparsed = 0, []
 
 def scan(text, where):
@@ -880,10 +880,10 @@ try:
     A('called the <em>factor lists</em> of $n$' in _step(4) and 'the <em>first list</em> $p_1, \\ldots, p_r$ and the <em>second list</em> $q_1, \\ldots, q_s$' in _step(4) and 'n &amp;= p_1 p_2 \\cdots p_r' in _step(4) and 'n &amp;= q_1 q_2 \\cdots q_s' in _step(4), 'step 4 names the first and second lists before step 5 uses them')
     A('The lists were different to begin with, and the same prime came out of each, so they are still different' in _step(5) and 'still has a prime in it' in _step(5) and 'So $\\frac{n}{t} \\ge 2$, which means $1 &lt; \\frac{n}{t} &lt; n$' in _step(5) and 'removes one prime, once' in _step(5), 'step 5 argues forward from two different lists, once, and bounds n/t')
     A('The two factor lists of $n$ share no prime' in _step(5), 'step 5 is the step that shows the two factor lists share no prime')
-    A('n = pP \\qquad\\text{and}\\qquad n = qQ' in _step(6) and 'Take one prime out of each factor list' in _step(6), 'step 6 takes p and q out and names P and Q')
+    A('n &amp;= p \\cdot \\underbrace{p_2 p_3 \\cdots p_r}_{P} = pP' in _step(6) and 'n &amp;= q \\cdot \\underbrace{q_2 q_3 \\cdots q_s}_{Q} = qQ' in _step(6) and 'Take one prime out of each factor list' in _step(6), 'step 6 takes p and q out and names P and Q')
     A('Let $m = n - pQ$' in _step(7) and 'm &amp;= qQ - pQ = (q - p)\\,Q' in _step(7) and 'm &amp;= pP - pQ = p\\,(P - Q)' in _step(7) and 'So $1 &lt; m &lt; n$' in _step(7), 'step 7 builds m, writes it two ways and bounds it')
     A(_step(6).count('By step 5') == 1 and _step(9).count('by step 5') == 1, 'steps 6 and 9 cite step 5')
-    A('By steps 8 and 9' in _step(10) and 'By step 7, $1 &lt; m &lt; n$' in _step(10), 'step 10 cites steps 7, 8 and 9')
+    A('Steps 8 and 9 give two factorizations of $m$' in _step(10) and 'm &amp;= p \\cdot w_1 w_2 \\cdots w_j' in _step(10) and 'm &amp;= z_1 z_2 \\cdots z_k \\cdot q_2 q_3 \\cdots q_s' in _step(10) and 'By step 7, $1 &lt; m &lt; n$' in _step(10), 'step 10 cites steps 7, 8 and 9')
     A('built in step 7' in _ft and '<strong>Where it breaks: step 9.</strong> Step 9 says that if $p$ divided $q - p$, then, since $p$ also divides $p$' in _ft and 'Step 7 builds $m = n - pQ = 36 - 12 = 24$' in _ft and 'Step 8, a factorization that uses $p$' in _ft and 'since $p$ also divides $p$' in _step(9) and 'it would divide their sum, which is $q$' in _step(9), 'the references to steps 7 and 9 point at the right steps')
     # the identity in step 7, on every case with pP = qQ and p < q in a small range
     for _n in range(4, 400):
@@ -905,7 +905,7 @@ try:
             d += 1
         return out
     A(all(len(_facts(n_)) == 1 for n_ in range(2, 3000)), 'every integer from 2 to 2999 has exactly one prime factorization')
-    A('Take $252 = 12 \\cdot 21$. The smaller numbers factor as $12 = 2 \\cdot 2 \\cdot 3$ and $21 = 3 \\cdot 7$. Side by side they give $252 = 2 \\cdot 2 \\cdot 3 \\cdot 3 \\cdot 7$.' in _ft and _facts(12) == [[2, 2, 3]] and _facts(21) == [[3, 7]] and _facts(252) == [[2, 2, 3, 3, 7]] and 12 * 21 == 252, 'the worked numbers in Part 1 (252 = 12 x 21)')
+    A('Take $252 = 12 \\cdot 21$, with $12$ and $21$ in the roles of $x$ and $y$. The smaller numbers factor as $12 = 2 \\cdot 2 \\cdot 3$ and $21 = 3 \\cdot 7$. Side by side they give</p>' in _ft and '$$252 = \\underbrace{2 \\cdot 2 \\cdot 3}_{12} \\cdot \\underbrace{3 \\cdot 7}_{21}$$' in _ft and _facts(12) == [[2, 2, 3]] and _facts(21) == [[3, 7]] and _facts(252) == [[2, 2, 3, 3, 7]] and 12 * 21 == 252, 'the worked numbers in Part 1 (252 = 12 x 21)')
     _uns = [x for x in range(2, 19, 2) if not any(x == u * w for u in range(2, x, 2) for w in range(2, x, 2))]
     A(_uns == [2, 6, 10, 14, 18] and 'Then $2$, $6$, $10$, $14$ and $18$ are unsplittable, because a product of two even numbers is a multiple of $4$.' in _ft, 'the unsplittable even numbers up to 18')
     A('$$36 = 6 \\cdot 6 = 2 \\cdot 18,$$' in _ft and 6 * 6 == 36 == 2 * 18 and sorted([6, 6]) != sorted([2, 18]), '36 = 6 x 6 = 2 x 18 in the even numbers')
@@ -944,7 +944,7 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 1, 'sheet 4': 1, 'sheet 5': 1
                  'sheet 5': 1,
                  'step 1': 1,
                  'step 4': 1,
-                 'step 5': 2,
+                 'step 5': 3,
                  'step 7': 3,
                  'step 8': 1,
                  'step 9': 4,
