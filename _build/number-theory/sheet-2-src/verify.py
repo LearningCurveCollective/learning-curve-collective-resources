@@ -854,10 +854,10 @@ try:
         a_ = _ft.index('step-num">%d<' % k)
         b_ = _ft.index('step-num">%d<' % (k + 1)) if k < 10 else _ft.index('End of proof')
         return _ft[a_:b_]
-    A('the <em>first list</em> $p_1, \\ldots, p_r$ and the <em>second list</em> $q_1, \\ldots, q_s$' in _step(4) and 'n &amp;= p_1 p_2 \\cdots p_r' in _step(4) and 'n &amp;= q_1 q_2 \\cdots q_s' in _step(4), 'step 4 names the first and second lists before step 5 uses them')
+    A('called the <em>factor lists</em> of $n$' in _step(4) and 'the <em>first list</em> $p_1, \\ldots, p_r$ and the <em>second list</em> $q_1, \\ldots, q_s$' in _step(4) and 'n &amp;= p_1 p_2 \\cdots p_r' in _step(4) and 'n &amp;= q_1 q_2 \\cdots q_s' in _step(4), 'step 4 names the first and second lists before step 5 uses them')
     A('The lists were different to begin with, and the same prime came out of each, so they are still different' in _step(5) and 'still has a prime in it' in _step(5) and 'So $\\frac{n}{t} \\ge 2$, which means $1 &lt; \\frac{n}{t} &lt; n$' in _step(5) and 'removes one prime, once' in _step(5), 'step 5 argues forward from two different lists, once, and bounds n/t')
-    A('The two lists share no prime' in _step(5), 'step 5 is the step that shows the two lists share no prime')
-    A('n = pP \\qquad\\text{and}\\qquad n = qQ' in _step(6) and 'Take one prime out of each list' in _step(6), 'step 6 takes p and q out and names P and Q')
+    A('The two factor lists of $n$ share no prime' in _step(5), 'step 5 is the step that shows the two factor lists share no prime')
+    A('n = pP \\qquad\\text{and}\\qquad n = qQ' in _step(6) and 'Take one prime out of each factor list' in _step(6), 'step 6 takes p and q out and names P and Q')
     A('Let $m = n - pQ$' in _step(7) and 'm &amp;= qQ - pQ = (q - p)\\,Q' in _step(7) and 'm &amp;= pP - pQ = p\\,(P - Q)' in _step(7) and 'So $1 &lt; m &lt; n$' in _step(7), 'step 7 builds m, writes it two ways and bounds it')
     A(_step(6).count('By step 5') == 1 and _step(9).count('by step 5') == 1, 'steps 6 and 9 cite step 5')
     A('By steps 8 and 9' in _step(10) and 'By step 7, $1 &lt; m &lt; n$' in _step(10), 'step 10 cites steps 7, 8 and 9')
