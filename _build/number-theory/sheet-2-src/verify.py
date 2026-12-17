@@ -852,7 +852,8 @@ for src, s_ in STRUCT:
 A(2 * math.log2(10 ** 20) < 2 * 66.5 and math.log2(10 ** 20 - 1) < 66.5 and math.log2(10 ** 20 - 1) > 66.4, 'log2 of a 20-digit number is below 66.5')
 
 # ───────── the exponent proof of Theorem 2 (math added 2026-12-17) ─────────
-A(all(x in tabs_a for x in ['a = dc = p_1^{x_1 + y_1} \\cdots p_k^{x_k + y_k}', 'gives $x_i + y_i = e_i$ for each $i$. Since $y_i \\ge 0$, this means $x_i \\le e_i$', '\\frac{a}{d} = p_1^{e_1 - x_1} \\cdots p_k^{e_k - x_k}', 'which is the same as $x_i \\le \\min(e_i, f_i) = m_i$', '\\gcd(a, b) = p_1^{m_1}\\, p_2^{m_2} \\cdots p_k^{m_k}']), 'the exponent proof of Theorem 2 shows its math')
+A(all(x in tabs_a for x in ['G = p_1^{m_1}\\, p_2^{m_2} \\cdots p_k^{m_k}.', 'a = G \\cdot p_1^{e_1 - m_1} \\cdots p_k^{e_k - m_k}.', 'd = p_1^{x_1}\\, p_2^{x_2} \\cdots p_k^{x_k}, \\quad x_i \\le e_i.', 'G = d \\cdot p_1^{m_1 - x_1} \\cdots p_k^{m_k - x_k}.', 'Step 3 is where unique factorization']), 'the shared-list proof of Theorem 2 shows its math')
+A(math.gcd(8, 4) == 4 == 2 * 2 and 8 == 2 ** 3 and 4 == 2 ** 2, 'the 8 and 4 example in the shared-list proof: one shared prime, two shared copies')
 # spot check of steps 1 to 4 on every divisor of a few numbers
 def _fac(n):
     f, d = {}, 2
@@ -942,7 +943,7 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 1, 'sheet 4': 1, 'sheet 5': 1
                  'sheet 3': 1,
                  'sheet 4': 1,
                  'sheet 5': 1,
-                 'step 1': 1,
+                 'step 3': 1,
                  'step 4': 1,
                  'step 5': 3,
                  'step 7': 3,
