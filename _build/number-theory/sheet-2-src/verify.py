@@ -473,6 +473,8 @@ cdata = rd('content_data.py')
 A(common(252, 105) == divisors(g(252, 105)) and common(30, 42) == divisors(g(30, 42)) and common(105, 42) == common(252, 105), 'common divisors are the divisors of the GCD (examples)')
 A(all(8633 % d for d in odds(6)), '8633 is not divisible by the first odd candidates')
 LIST_TIES = [
+    (tabs_a, 'The factor lists of $36$ are $' + ', '.join(str(x) for x in (2, 36 // 2)) + '$ and $' + ', '.join(str(x) for x in (6, 36 // 6)) + '$'),
+    (tabs_a, 'The unsplittable numbers $' + ', '.join(str(x) for x in range(2, 20, 2) if not any(x == a * b for a in range(2, x, 2) for b in range(2, x, 2))) + ', \\ldots$ play the part of the primes'),
     (tabs_a, 'Keep only the even numbers $' + ', '.join(str(x) for x in range(2, 9, 2)) + ', \\ldots$ and multiply them as usual'),
     (body_top, 'For $12$ and $18$ the common divisors are ' + andl(common(12, 18)) + '.'),
     (body_top, 'For $252$ and $105$ they are ' + andl(common(252, 105)) + '.'),
@@ -610,7 +612,12 @@ def claims(label, text, lookback=10 ** 6, coprime_statements=True):
     for m in re.finditer(NUM + r' divides ' + NUM + r'(?! and \$\d)', text):
         claim(int(m.group(2)) % int(m.group(1)) == 0, label, m.group(0))
     for m in re.finditer(NUM + r',? does not divide ' + NUM, text):
-        claim(int(m.group(2)) % int(m.group(1)) != 0, label, m.group(0))
+        _a, _b = int(m.group(1)), int(m.group(2))
+        if 'In this system, "$a$ divides $b$" means $b = a \\cdot k$ with $k$ even' in text[max(0, m.start() - 3000):m.start()]:
+            # the even-numbers drop-down: a divides b there only when b = a * (even k)
+            claim(_b % _a != 0 or (_b // _a) % 2 != 0, label, m.group(0))
+        else:
+            claim(_b % _a != 0, label, m.group(0))
     for m in re.finditer(r'Neither ' + NUM + r' nor ' + NUM + r' is a multiple of ' + NUM, text):
         claim(int(m.group(1)) % int(m.group(3)) and int(m.group(2)) % int(m.group(3)), label, m.group(0))
     for m in re.finditer(r'[Bb]oth are (?:multiples of|divisible by) ' + NUM, text):
@@ -844,6 +851,22 @@ for src, s_ in STRUCT:
     A(s_ in src, 'expected text not found: ' + s_)
 A(2 * math.log2(10 ** 20) < 2 * 66.5 and math.log2(10 ** 20 - 1) < 66.5 and math.log2(10 ** 20 - 1) > 66.4, 'log2 of a 20-digit number is below 66.5')
 
+# ───────── the exponent proof of Theorem 2 (math added 2026-12-17) ─────────
+A(all(x in tabs_a for x in ['a = dc = p_1^{x_1 + y_1} \\cdots p_k^{x_k + y_k}', 'gives $x_i + y_i = e_i$ for each $i$. Since $y_i \\ge 0$, this means $x_i \\le e_i$', '\\frac{a}{d} = p_1^{e_1 - x_1} \\cdots p_k^{e_k - x_k}', 'which is the same as $x_i \\le \\min(e_i, f_i) = m_i$', '\\gcd(a, b) = p_1^{m_1}\\, p_2^{m_2} \\cdots p_k^{m_k}']), 'the exponent proof of Theorem 2 shows its math')
+# spot check of steps 1 to 4 on every divisor of a few numbers
+def _fac(n):
+    f, d = {}, 2
+    while d * d <= n:
+        while n % d == 0: f[d] = f.get(d, 0) + 1; n //= d
+        d += 1
+    if n > 1: f[n] = f.get(n, 0) + 1
+    return f
+for _a, _b in ((252, 105), (360, 84), (1001, 357)):
+    _ps = sorted(set(_fac(_a)) | set(_fac(_b)))
+    _e, _f = [_fac(_a).get(q, 0) for q in _ps], [_fac(_b).get(q, 0) for q in _ps]
+    A(all((_a % _d == 0) == (set(_fac(_d)) <= set(_ps) and all(_fac(_d).get(q, 0) <= e for q, e in zip(_ps, _e))) for _d in range(1, _a + 1)), 'steps 1 and 2 of the exponent proof: the divisors of %d are exactly the exponent-bounded numbers' % _a)
+    A(math.prod(q ** min(e, f) for q, e, f in zip(_ps, _e, _f)) == math.gcd(_a, _b), 'step 4 of the exponent proof for %d, %d' % (_a, _b))
+
 # ───────── the proof of the fundamental theorem of arithmetic in tab 2 (added 2026-12-15) ─────────
 try:
     _ft = tabs_a[tabs_a.index('The fundamental theorem of arithmetic <span class="status-pill proved">proved below</span>'):tabs_a.index('How to factor by trial division')]
@@ -861,7 +884,7 @@ try:
     A('Let $m = n - pQ$' in _step(7) and 'm &amp;= qQ - pQ = (q - p)\\,Q' in _step(7) and 'm &amp;= pP - pQ = p\\,(P - Q)' in _step(7) and 'So $1 &lt; m &lt; n$' in _step(7), 'step 7 builds m, writes it two ways and bounds it')
     A(_step(6).count('By step 5') == 1 and _step(9).count('by step 5') == 1, 'steps 6 and 9 cite step 5')
     A('By steps 8 and 9' in _step(10) and 'By step 7, $1 &lt; m &lt; n$' in _step(10), 'step 10 cites steps 7, 8 and 9')
-    A('built in step 7' in _ft and 'Part 2 breaks at step 9, which uses the fact that $p$ divides $p$' in _ft and 'since $p$ also divides $p$' in _step(9) and 'it would divide their sum, which is $q$' in _step(9), 'the references to steps 7 and 9 point at the right steps')
+    A('built in step 7' in _ft and '<strong>Where it breaks: step 9.</strong> Step 9 says that if $p$ divided $q - p$, then, since $p$ also divides $p$' in _ft and 'Step 7 builds $m = n - pQ = 36 - 12 = 24$' in _ft and 'Step 8, a factorization that uses $p$' in _ft and 'since $p$ also divides $p$' in _step(9) and 'it would divide their sum, which is $q$' in _step(9), 'the references to steps 7 and 9 point at the right steps')
     # the identity in step 7, on every case with pP = qQ and p < q in a small range
     for _n in range(4, 400):
         _d = [d for d in range(2, _n) if _n % d == 0]
@@ -922,13 +945,14 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 1, 'sheet 4': 1, 'sheet 5': 1
                  'step 1': 1,
                  'step 4': 1,
                  'step 5': 2,
-                 'step 7': 2,
-                 'step 9': 1,
-                 'tab 1': 1,
+                 'step 7': 3,
+                 'step 8': 1,
+                 'step 9': 4,
+                 'tab 1': 2,
                  'tab 3': 2,
                  'tab 4': 1,
                  'theorem 1': 2,
-                 'theorem 2': 1},
+                 'theorem 2': 2},
  'tabs_b.html': {'example 1': 1,
                  'example 10': 2,
                  'example 2': 1,
