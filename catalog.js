@@ -196,7 +196,7 @@ window.OPEN_LEARNING_CATALOG = {
    "steps": [
     {
      "name": "Foundations",
-     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, modular inverses and prime moduli, Euler's totient function, then Fermat's little theorem and Euler's theorem, with each main result proved step by step."
+     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, modular inverses and prime moduli, Euler's totient function, Fermat's little theorem and Euler's theorem, then the Chinese remainder theorem, with each main result proved step by step."
     }
    ]
   },
@@ -1684,6 +1684,42 @@ window.OPEN_LEARNING_CATALOG = {
    "content": "theory+practice",
    "builds_on": [
     "number-theory--number-theory-6-eulers-totient-function"
+   ]
+  },
+  {
+   "id": "number-theory--number-theory-8-the-chinese-remainder-theorem",
+   "path": "number-theory/Number-Theory-8-The-Chinese-Remainder-Theorem.html",
+   "title": "Number Theory 8: The Chinese Remainder Theorem",
+   "description": "One number described by its remainders: two congruences with coprime moduli m and n have one solution modulo mn (the Chinese remainder theorem), found by substitution or by a formula with two inverses; three or more pairwise coprime moduli, two moduli with a shared factor (a solution when the remainders agree modulo the GCD, and then one class modulo the LCM), the proof that φ(mn) = φ(m)φ(n) for coprime m and n and the product formula for φ(n) that Sheet 6 stated, and uses: a large power one prime-power modulus at a time, and the faster RSA decryption, with four interactive widgets, ten worked examples, flashcards, a remainders drill, a proof builder and two quizzes.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 8,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "Chinese remainder theorem",
+    "CRT",
+    "simultaneous congruences",
+    "system of congruences",
+    "coprime moduli",
+    "pairwise coprime",
+    "least common multiple",
+    "Euler's totient function",
+    "multiplicative function",
+    "product formula for the totient",
+    "modular exponentiation",
+    "last digits of powers",
+    "RSA",
+    "RSA with CRT",
+    "Sunzi",
+    "number theory"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "number-theory--number-theory-7-fermats-little-theorem-and-eulers-theorem"
    ]
   },
   {

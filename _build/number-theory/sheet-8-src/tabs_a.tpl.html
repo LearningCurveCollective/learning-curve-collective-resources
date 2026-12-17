@@ -1,0 +1,266 @@
+    <!-- ═══════════════ TAB 1: TWO REMAINDERS AT ONCE ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Two Remainders at Once</h2></div>
+        <p>Divide a number by $3$, then divide the same number by $5$. You get two remainders. This tab asks the question in reverse: if someone tells you the two remainders, do you know the number? For coprime moduli the answer is the Chinese remainder theorem (Theorem 2). Its proof rests on one fact about coprime divisors (Theorem 1). Start with the grid.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>The grid of remainders for $m$ and $n$</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="rg-m">m =</label><input type="number" id="rg-m" min="2" max="9" value="3" aria-label="the first modulus m" onchange="rgRead()"></span>
+                <span class="ctl"><label for="rg-n">n =</label><input type="number" id="rg-n" min="2" max="9" value="5" aria-label="the second modulus n" onchange="rgRead()"></span>
+                <button class="quiz-btn" onclick="rgRead()">Draw the grid</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="rgSet(3, 5)">3 and 5</button>
+                <button class="chip-btn" onclick="rgSet(4, 5)">4 and 5</button>
+                <button class="chip-btn" onclick="rgSet(4, 9)">4 and 9</button>
+                <button class="chip-btn" onclick="rgSet(4, 6)">4 and 6</button>
+                <button class="chip-btn" onclick="rgSet(6, 9)">6 and 9</button>
+                <button class="chip-btn" onclick="rgSet(2, 4)">2 and 4</button>
+            </div>
+            <div class="tbl-wrap" id="rg-grid"></div>
+            <div class="sv-key"><span class="sv-k">a number: the smallest $x \ge 0$ with that row and column</span><span class="sv-k crt-empty">shaded: no number has this pair</span><span class="sv-k crt-sel">outlined: the cell you picked</span></div>
+            <div class="readout" id="rg-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The row of a number $x$ is $x \bmod m$ and its column is $x \bmod n$. Tap a cell to ask for that pair of remainders. For coprime moduli every cell is filled. Then try two moduli that share a factor and see which cells stay empty. The page takes $m$ and $n$ from $2$ to $9$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The question, with numbers</h3>
+            <div class="givens"><span class="gk">Key</span> $x$: an integer. $x \bmod 3$ and $x \bmod 5$: its remainders on division by $3$ and by $5$. The pair of remainders of $x$ is written $(x \bmod 3,\ x \bmod 5)$.</div>
+            <p>Here are the numbers from $0$ to $14$ with both remainders.</p>
+            [[WALK:3,5]]
+            <p>Read one column: $8$ has the pair $(2, 3)$, and no other column has that pair. The $15$ columns show $15$ different pairs, and there are only $3 \cdot 5 = 15$ possible pairs. So every pair appears exactly once. The grid below holds the same numbers: $x$ sits in the row $r = x \bmod 3$ and the column $s = x \bmod 5$.</p>
+            [[GRID:3,5]]
+            <p>After $14$ the pattern starts again: $15$ has the pair $(0, 0)$ like $0$, and $23 = 8 + 15$ has the pair $(2, 3)$ like $8$.</p>
+            <p>Now take the moduli $4$ and $6$, which share the factor $2$. The numbers $0$ and $12$ both have the pair $(0, 0)$, so the pairs repeat after $12$ steps, and only $12$ of the $24$ cells are ever reached.</p>
+            [[GRID:4,6]]
+            <p style="margin-bottom:0;">A pair such as $(1, 2)$ is impossible here: a number that leaves $1$ on division by $4$ is odd, and a number that leaves $2$ on division by $6$ is even. <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> returns to moduli that share a factor. Until then the moduli are coprime.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>When do two numbers have the same pair of remainders?</h3>
+            <p>The numbers $8$ and $23$ have the same remainders modulo $3$ and modulo $5$, and they differ by $15$. Theorem 1 says this is the only way it can happen when the moduli are coprime.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 1: coprime moduli combine <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $m$, $n$: integers with $m \ge 2$, $n \ge 2$ and $\gcd(m, n) = 1$. $x$, $y$: any integers.</div>
+                <p style="margin:8px 0 0;">If $\gcd(m, n) = 1$, then the two congruences $x \equiv y \pmod m$ and $x \equiv y \pmod n$ hold together exactly when</p>
+                $$\boxed{x \equiv y \pmod{mn}}$$
+                <p class="fc-vars">Example: $115 - 38 = 77 = 7 \cdot 11$, so $115$ and $38$ agree modulo $7$, modulo $11$ and modulo $77$. Said with divisors: if two coprime numbers $m$ and $n$ both divide a number, then their product $mn$ divides it.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
+                <div class="givens"><span class="gk">Key</span> $D = x - y$: the difference. $c$, $d$: integers with $cm + dn = 1$, from B&eacute;zout's identity. $i$, $j$: integers with $D = mi$ and $D = nj$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By the definition of congruence (Sheet 1), the claim is about the difference $D = x - y$: both $m$ and $n$ divide $D$ exactly when $mn$ divides $D$. One direction is immediate. For the other, write $D = D \cdot 1$ and replace the $1$ by $cm + dn$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>From $mn$ to $m$ and $n$.</strong> If $mn \mid D$, say $D = mn \cdot k$, then $D = m \cdot (nk)$ and $D = n \cdot (mk)$. So $m \mid D$ and $n \mid D$. This direction does not use $\gcd(m, n) = 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>B&eacute;zout's identity.</strong> Since $\gcd(m, n) = 1$, there are integers $c$ and $d$ with $cm + dn = 1$ (Sheet 3, Theorem 2).</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Split $D$ into two terms.</strong> Suppose $m \mid D$ and $n \mid D$, say $D = mi$ and $D = nj$. Multiply the equation of step 2 by $D$: $$D = D \cdot cm + D \cdot dn.$$ In the first term write $D = nj$, and in the second write $D = mi$: $$D = nj \cdot cm + mi \cdot dn.$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Both terms contain the factor $mn$, so $D = mn \cdot (jc + id)$. So $mn \mid D$, which says $x \equiv y \pmod{mn}$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>Take $m = 3$, $n = 5$ and $D = 30$. B&eacute;zout: $2 \cdot 3 + (-1) \cdot 5 = 1$, so $c = 2$ and $d = -1$. Also $30 = 3 \cdot 10 = 5 \cdot 6$, so $i = 10$ and $j = 6$. Step 4 gives $30 = 15 \cdot (6 \cdot 2 + 10 \cdot (-1)) = 15 \cdot 2$.</div>
+                <div><div class="rl ex">Where a shared factor fails</div>Take $m = 4$, $n = 6$ and $D = 12$. Both $4$ and $6$ divide $12$, but $24$ does not. Step 2 is not available: $4c + 6d$ is always even, so it is never $1$.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Seen before.</strong> Sheet 3 proved the "divisors" form of this fact as its Example 10. Sheet 7 used a special case for the primes $3$, $11$ and $17$ to explain why $561$ passes the Fermat test.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>The Chinese remainder theorem</h3>
+            <p>Theorem 1 says that two different numbers from $0$ to $mn - 1$ cannot share a pair of remainders. Counting then shows that every pair is taken.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 2: the Chinese remainder theorem for two moduli <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $m$, $n$: integers with $m \ge 2$, $n \ge 2$ and $\gcd(m, n) = 1$. $a$, $b$: any integers, the wanted remainders. $x$: the unknown.</div>
+                <p style="margin:8px 0 0;">If $\gcd(m, n) = 1$, then the pair of congruences</p>
+                $$\boxed{\begin{aligned} x & \equiv a \pmod m \\ x & \equiv b \pmod n \end{aligned}}$$
+                <p style="margin:0;">has exactly one solution $x$ from $0$ to $mn - 1$. The integers that solve the pair are exactly the members of the class of that solution modulo $mn$.</p>
+                <p class="fc-vars">Example: $x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$ has the one solution $[[CRT:2,3,3,5]]$ from $0$ to $14$. All its solutions are $x \equiv 8 \pmod{15}$: the numbers $[[SOLS:8,15,-1,2]]$ and so on.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
+                <div class="givens"><span class="gk">Key</span> The pair of remainders of $x$ is $(r, s)$ with $r = x \bmod m$ and $s = x \bmod n$. $x_0$: the solution from $0$ to $mn - 1$ that the proof finds.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Look at the $mn$ numbers $0, 1, \ldots, mn - 1$. Show that no two of them have the same pair of remainders. There are only $mn$ possible pairs, so every pair is taken exactly once. Then describe all the integer solutions.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Count the pairs.</strong> A pair $(r, s)$ has $0 \le r &lt; m$ and $0 \le s &lt; n$. That is $m$ choices for $r$ and $n$ choices for $s$: $mn$ pairs in all.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Different numbers have different pairs.</strong> Let $x$ and $y$ be two of the numbers $0, 1, \ldots, mn - 1$ with the same pair. Same remainder means congruent (Sheet 1, Theorem 3), so $x \equiv y \pmod m$ and $x \equiv y \pmod n$. By Theorem 1, $x \equiv y \pmod{mn}$. Both numbers lie from $0$ to $mn - 1$, so $x = y$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Every pair is taken exactly once.</strong> By step 2 the $mn$ numbers have $mn$ different pairs, and by step 1 there are only $mn$ pairs. So each pair belongs to exactly one of the numbers. In particular the pair $(a \bmod m,\ b \bmod n)$ belongs to exactly one number $x_0$ from $0$ to $mn - 1$, and then $x_0 \equiv a \pmod m$ and $x_0 \equiv b \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>All the integer solutions.</strong> An integer $x$ solves the pair exactly when $x \equiv x_0 \pmod m$ and $x \equiv x_0 \pmod n$, because both sides are then congruent to $a$ modulo $m$ and to $b$ modulo $n$. By Theorem 1 that happens exactly when $x \equiv x_0 \pmod{mn}$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>For $3$ and $5$: the numbers $0$ to $14$ have $15$ different pairs (step 2), and there are $15$ pairs (step 1). The pair $(2, 3)$ belongs to $x_0 = 8$ (step 3), and the solutions are $8 + 15k$ (step 4).</div>
+                <div><div class="rl ex">What the proof does not do</div>It shows that a solution exists by counting. It does not say how to find it, other than by looking through the grid. <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> gives two ways to compute it.</div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>The same counting as in Sheet 7.</strong> Step 3 uses the idea from Sheet 7, Theorem 1: a list of $mn$ different members of a set with $mn$ members contains every member exactly once.</p>
+        </div>
+
+        <div class="card">
+            <h3>Finding the solution by listing</h3>
+            <div class="givens"><span class="gk">Key</span> $m$, $n$: coprime moduli. $a$, $b$: the wanted remainders. The method: list the numbers from $0$ to $mn - 1$ that satisfy one congruence, and test each one in the other.</div>
+            <p>For small moduli a list is enough. List along the larger modulus, because that list is shorter.</p>
+            <div class="step-example"><span class="step-label">Worked example: $x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $m = 3$, $n = 5$, with $\gcd(3, 5) = 1$. Wanted: the $x$ from $0$ to $14$ with $x \bmod 3 = 2$ and $x \bmod 5 = 3$.</div>
+                <ol>
+                    <li>The numbers from $0$ to $14$ that are congruent to $3$ modulo $5$ are $[[CLASS:3,5,15]]$.</li>
+                    <li>Their remainders modulo $3$ are $[[CLREM:3,5,15,3]]$.</li>
+                    <li>The remainder $2$ belongs to $8$.</li>
+                    <li>Check: $8 = [[QR:8,3]]$ and $8 = [[QR:8,5]]$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv [[CRT:2,3,3,5]] \pmod{15}$. Listing along the modulus $3$ would have needed the five numbers $[[CLASS:2,3,15]]$, with the remainders $[[CLREM:2,3,15,5]]$ modulo $5$. The answer is the same.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>A shortcut for equal remainders.</strong> If both remainders are the same number $a$, no work is needed: $x \equiv a \pmod m$ and $x \equiv a \pmod n$ hold together exactly when $x \equiv a \pmod{mn}$, by Theorem 1 with $y = a$. Example: $x \equiv 2 \pmod 3$ and $x \equiv 2 \pmod 5$ give $x \equiv 2 \pmod{15}$.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Using the theorem for moduli that share a factor.</strong> For $4$ and $6$ the pair $x \equiv 1 \pmod 4$, $x \equiv 2 \pmod 6$ has no solution. Check $\gcd(m, n) = 1$ first.</li>
+                <li><strong>Giving one number where a class is meant.</strong> "$x = 8$" is one solution. The complete answer is $x \equiv 8 \pmod{15}$, which also contains $23$, $38$ and $-7$.</li>
+                <li><strong>Using $m + n$ as the modulus of the answer.</strong> The solutions are $mn$ apart, not $m + n$ apart. $8 + 8 = 16$ is not a solution of the example: $16 = [[QR:16,3]]$.</li>
+                <li><strong>Attaching a remainder to the wrong modulus.</strong> In the example the remainder $2$ belongs to the modulus $3$, and the remainder $3$ belongs to the modulus $5$. Swapping them asks for $x \equiv 3 \equiv 0 \pmod 3$ and $x \equiv 2 \pmod 5$, which is $x \equiv [[CRT:0,3,2,5]] \pmod{15}$, a different class.</li>
+                <li><strong>Skipping the check.</strong> Two divisions confirm an answer. Do them every time.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find all integers $x$ with $x \equiv 1 \pmod 4$ and $x \equiv 2 \pmod 9$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$\gcd(4, 9) = 1$, so by the Chinese remainder theorem the solutions are exactly one class modulo $36$.</li>
+                <li>The numbers from $0$ to $35$ that are congruent to $2$ modulo $9$ are $[[CLASS:2,9,36]]$. Their remainders modulo $4$ are $[[CLREM:2,9,36,4]]$.</li>
+                <li>The remainder $1$ belongs to $29$.</li>
+                <li>Check: $29 = [[QR:29,4]]$ and $29 = [[QR:29,9]]$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Answer: $x \equiv [[CRT:1,4,2,9]] \pmod{36}$. Name the theorem and check its condition, show how you found the number, check it in both congruences, and give the answer as a class modulo $mn$.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: SOLVING A PAIR ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>Solving a Pair of Congruences</h2></div>
+        <p>Theorem 2 promises exactly one solution modulo $mn$, and a list finds it when the moduli are small. This tab gives two methods that work for moduli of any size. Both use the inverse from Sheet 5: substitution needs one inverse (Theorem 3), and the formula needs two (Theorem 4). Try the solver first.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Solve $x \equiv a \pmod m$ and $x \equiv b \pmod n$, step by step</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="sv-a">a =</label><input type="number" id="sv-a" min="0" max="9999" value="3" aria-label="the first remainder a" onchange="svRead()"></span>
+                <span class="ctl"><label for="sv-m">m =</label><input type="number" id="sv-m" min="2" max="999" value="7" aria-label="the first modulus m" onchange="svRead()"></span>
+                <span class="ctl"><label for="sv-b">b =</label><input type="number" id="sv-b" min="0" max="9999" value="5" aria-label="the second remainder b" onchange="svRead()"></span>
+                <span class="ctl"><label for="sv-n">n =</label><input type="number" id="sv-n" min="2" max="999" value="11" aria-label="the second modulus n" onchange="svRead()"></span>
+                <button class="quiz-btn" onclick="svRead()">Solve</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="svSet(3, 7, 5, 11)">3 mod 7, 5 mod 11</button>
+                <button class="chip-btn" onclick="svSet(2, 3, 3, 5)">2 mod 3, 3 mod 5</button>
+                <button class="chip-btn" onclick="svSet(7, 13, 4, 17)">7 mod 13, 4 mod 17</button>
+                <button class="chip-btn" onclick="svSet(1, 4, 24, 25)">1 mod 4, 24 mod 25</button>
+                <button class="chip-btn" onclick="svSet(1, 4, 3, 6)">1 mod 4, 3 mod 6</button>
+                <button class="chip-btn" onclick="svSet(1, 4, 2, 6)">1 mod 4, 2 mod 6</button>
+            </div>
+            <ol class="rem-list" id="sv-steps"></ol>
+            <div class="readout" id="sv-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The steps are the substitution method of this tab. Follow one example line by line, then change the numbers. The last two presets have moduli that share a factor, which is the subject of tab 3. The page takes $m$ and $n$ from $2$ to $999$, and $a$ and $b$ from $0$ to $9999$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Method 1: substitute</h3>
+            <p>The first congruence fixes the shape of $x$: it is $a$ plus a multiple of $m$. Put that shape into the second congruence. What is left is a congruence $mt \equiv b - a \pmod n$ of the kind Sheet 5 solved.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 3: solving by substitution <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $m$, $n$: integers with $m \ge 2$, $n \ge 2$ and $\gcd(m, n) = 1$. $a$, $b$: any integers. $m^{-1}$: the inverse of $m$ modulo $n$. $t$: an integer.</div>
+                <p style="margin:8px 0 0;">An integer $x$ solves $x \equiv a \pmod m$ and $x \equiv b \pmod n$ exactly when $x = a + mt$ for an integer $t$ with</p>
+                $$\boxed{t \equiv m^{-1}\,(b - a) \pmod n}$$
+                <p class="fc-vars">Example: for $x \equiv 3 \pmod 7$ and $x \equiv 5 \pmod{11}$, the inverse of $7$ modulo $11$ is $[[INV:7,11]]$. So $t \equiv 8 \cdot (5 - 3) = 16 \equiv [[MOD:16,11]] \pmod{11}$, and $x = 3 + 7 \cdot 5 = [[CRT:3,7,5,11]]$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
+                <div class="givens"><span class="gk">Key</span> $t$: the integer that the first congruence leaves free.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Rewrite the first congruence as an equation with a free integer $t$. Put it into the second congruence, and solve the result for $t$ with Sheet 5.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The first congruence.</strong> $x \equiv a \pmod m$ means that $m$ divides $x - a$ (Sheet 1). That is the same as $x = a + mt$ for an integer $t$. So the solutions of the first congruence are exactly the numbers $a + mt$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The second congruence.</strong> For $x = a + mt$, the second congruence reads $a + mt \equiv b \pmod n$. Subtracting $a$ from both sides gives $mt \equiv b - a \pmod n$, and adding $a$ leads back (Sheet 1, Theorem 6).</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Solve for $t$.</strong> Since $\gcd(m, n) = 1$, the congruence $mt \equiv b - a \pmod n$ holds exactly when $t \equiv m^{-1}(b - a) \pmod n$ (Sheet 5, Theorem 4).</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> By steps 1 to 3, $x$ solves both congruences exactly when $x = a + mt$ with $t \equiv m^{-1}(b - a) \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p class="note-sm"><strong>A second proof of Theorem 2.</strong> Theorem 3 builds a solution, so it proves again that one exists, this time without counting. It also shows the solutions are one class modulo $mn$: the values of $t$ are $t_0 + nk$, and then $x = a + m t_0 + mn \cdot k$.</p>
+            <div class="step-example"><span class="step-label">Worked example: $x \equiv 3 \pmod 7$ and $x \equiv 5 \pmod{11}$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 3$, $m = 7$, $b = 5$, $n = 11$, with $\gcd(7, 11) = 1$. Wanted: all integers $x$ that satisfy both congruences.</div>
+                <ol>
+                    <li>From the first congruence, $x = 3 + 7t$.</li>
+                    <li>Put it into the second: $3 + 7t \equiv 5 \pmod{11}$, so $7t \equiv 2 \pmod{11}$.</li>
+                    <li>Find the inverse of $7$ modulo $11$ with the extended Euclidean algorithm (Sheet 5). Divide: $11 = 1 \cdot 7 + 4$, then $7 = 1 \cdot 4 + 3$, then $4 = 1 \cdot 3 + 1$.</li>
+                    <li>Work back: $1 = 4 - 3 = 4 - (7 - 4) = 2 \cdot 4 - 7 = 2 \cdot (11 - 7) - 7 = 2 \cdot 11 - 3 \cdot 7$. So $7^{-1} \equiv -3 \equiv 8 \pmod{11}$. Check: $7 \cdot 8 = 56 = [[QR:56,11]]$.</li>
+                    <li>Multiply $7t \equiv 2$ by $8$: $t \equiv 16 \equiv [[MOD:16,11]] \pmod{11}$.</li>
+                    <li>Take $t = 5$: $x = 3 + 7 \cdot 5 = 38$.</li>
+                    <li>Check: $38 = [[QR:38,7]]$ and $38 = [[QR:38,11]]$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv [[CRT:3,7,5,11]] \pmod{77}$. The next value of $t$ is $5 + 11 = 16$, which gives $x = 3 + 7 \cdot 16 = 115 = 38 + 77$: the same class.</p></div>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Starting from the other congruence</div>Write $x = 5 + 11t$ and put it into the first congruence: $11t \equiv 3 - 5 = -2 \equiv 5 \pmod 7$. Since $11 \equiv 4 \pmod 7$ and $4 \cdot 2 = 8 \equiv 1$, the inverse is $2$, so $t \equiv 2 \cdot 5 = 10 \equiv [[MOD:10,7]] \pmod 7$ and $x = 5 + 11 \cdot 3 = 38$.</div>
+                <div><div class="rl ex">Which one to start from</div>Either order gives the same class. Starting from the congruence with the larger modulus leaves a congruence with the smaller modulus to solve, and its inverse is quicker to find.</div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>Method 2: one formula from two inverses</h3>
+            <p>Suppose you had a number $u$ with the remainders $1$ modulo $m$ and $0$ modulo $n$, and a number $v$ with the remainders $0$ and $1$. Then $au + bv$ would have the remainders $a$ and $b$. Two inverses produce $u$ and $v$.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 4: the formula with two inverses <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $m$, $n$: integers with $m \ge 2$, $n \ge 2$ and $\gcd(m, n) = 1$. $a$, $b$: any integers. $n'$: the inverse of $n$ modulo $m$. $m'$: the inverse of $m$ modulo $n$.</div>
+                <p style="margin:8px 0 0;">The solutions of $x \equiv a \pmod m$ and $x \equiv b \pmod n$ are</p>
+                $$\boxed{x \equiv a\,n\,n' + b\,m\,m' \pmod{mn}}$$
+                <p class="fc-vars">Example: for $m = 7$ and $n = 11$, $n' = [[INV:11,7]]$ because $11 \cdot 2 = 22 = [[QR:22,7]]$, and $m' = [[INV:7,11]]$ because $7 \cdot 8 = 56 = [[QR:56,11]]$. With $a = 3$ and $b = 5$: $x \equiv 3 \cdot 22 + 5 \cdot 56 = 346 = [[QR:346,77]]$, so $x \equiv 38 \pmod{77}$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
+                <div class="givens"><span class="gk">Key</span> $u = n\,n'$ and $v = m\,m'$: the two building blocks. $x_0 = au + bv$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Find the remainders of $u$ and $v$ modulo $m$ and modulo $n$. Use them to check that $x_0 = au + bv$ satisfies both congruences. Theorem 2 then says that the solutions are the class of $x_0$ modulo $mn$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The block $u$.</strong> Modulo $m$: $u = n\,n' \equiv 1$, because $n'$ is the inverse of $n$ modulo $m$. Modulo $n$: $u$ is a multiple of $n$, so $u \equiv 0$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The block $v$.</strong> Modulo $m$: $v = m\,m'$ is a multiple of $m$, so $v \equiv 0$. Modulo $n$: $v \equiv 1$, because $m'$ is the inverse of $m$ modulo $n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Check modulo $m$.</strong> Congruent numbers can replace each other in sums and products (Sheet 1, Theorem 6), so $x_0 = au + bv \equiv a \cdot 1 + b \cdot 0 = a \pmod m$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Check modulo $n$.</strong> In the same way $x_0 = au + bv \equiv a \cdot 0 + b \cdot 1 = b \pmod n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Conclude.</strong> So $x_0$ is a solution. By Theorem 2 the solutions are exactly the integers $x \equiv x_0 \pmod{mn}$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Number</th><th>Remainder modulo $7$</th><th>Remainder modulo $11$</th></tr>
+                <tr><td>$u = 11 \cdot 2 = [[BLOCKU:7,11]]$</td><td>$[[MOD:22,7]]$</td><td>$[[MOD:22,11]]$</td></tr>
+                <tr><td>$v = 7 \cdot 8 = [[BLOCKV:7,11]]$</td><td>$[[MOD:56,7]]$</td><td>$[[MOD:56,11]]$</td></tr>
+                <tr><td>$3u + 5v = 346$</td><td>$[[MOD:346,7]]$</td><td>$[[MOD:346,11]]$</td></tr>
+                <tr><td>$6u + 1v = 188$</td><td>$[[MOD:188,7]]$</td><td>$[[MOD:188,11]]$</td></tr>
+            </table></div>
+            <p>The last row solves a second pair with the same blocks: $x \equiv 6 \pmod 7$ and $x \equiv 1 \pmod{11}$ give $x \equiv 6 \cdot 22 + 1 \cdot 56 = 188 = [[QR:188,77]]$, so $x \equiv [[CRT:6,7,1,11]] \pmod{77}$. Once $u$ and $v$ are known for a pair of moduli, every pair of remainders takes one line. That is the advantage of the formula.</p>
+            <div class="rule-ex">
+                <div><div class="rl">Both inverses from one run of Euclid</div>The worked example above found $2 \cdot 11 - 3 \cdot 7 = 1$. Read it modulo $7$: $2 \cdot 11 \equiv 1$, so $n' = 2$. Read it modulo $11$: $-3 \cdot 7 \equiv 1$, so $m' \equiv -3 \equiv 8$. One B&eacute;zout equation gives both inverses.</div>
+                <div><div class="rl ex">A check for the blocks</div>$u + v$ leaves the remainder $1$ modulo $m$ and modulo $n$, so $u + v \equiv 1 \pmod{mn}$ by Theorem 1. Here $22 + 56 = 78 = [[QR:78,77]]$.</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Three methods, side by side</h3>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Method</th><th>What you compute</th><th>Good for</th></tr>
+                <tr><td>List (tab 1)</td><td>The numbers in one class, each tested in the other congruence.</td><td>Small moduli, and a first look at a problem.</td></tr>
+                <tr><td>Substitute (Theorem 3)</td><td>One inverse, then $t$, then $x = a + mt$.</td><td>One pair of congruences with moduli of any size.</td></tr>
+                <tr><td>Formula (Theorem 4)</td><td>Two inverses, then $x \equiv a\,n\,n' + b\,m\,m'$.</td><td>Many pairs of remainders for the same two moduli, and proofs.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Taking the inverse modulo the wrong modulus.</strong> In $x = 3 + 7t$ the number $7$ must be inverted modulo $11$, the other modulus. Modulo $7$ it is congruent to $0$ and has no inverse.</li>
+                <li><strong>Losing a minus sign in $b - a$.</strong> For $x \equiv 5 \pmod 7$ and $x \equiv 3 \pmod{11}$: $7t \equiv 3 - 5 = -2 \equiv 9 \pmod{11}$, so $t \equiv 8 \cdot 9 = 72 \equiv [[MOD:72,11]]$ and $x = 5 + 7 \cdot 6 = [[CRT:5,7,3,11]]$.</li>
+                <li><strong>Pairing a remainder with the wrong block.</strong> $3 \cdot 56 + 5 \cdot 22 = 278 = [[QR:278,77]]$ gives $47$, which solves the swapped pair $x \equiv 5 \pmod 7$, $x \equiv 3 \pmod{11}$. The remainder $a$ goes with $u = n\,n'$, the block that is $1$ modulo $m$.</li>
+                <li><strong>Reporting $t$ where $x$ is asked for.</strong> In the worked example $t = 5$, and the answer is $x = 3 + 7 \cdot 5 = 38$.</li>
+                <li><strong>Leaving the formula's value unreduced.</strong> $346$ is a solution, but the standard answer is its remainder modulo $77$: $x \equiv 38 \pmod{77}$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Solve $x \equiv 3 \pmod 8$ and $x \equiv 7 \pmod{13}$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$\gcd(8, 13) = 1$, so there is exactly one solution modulo $104$.</li>
+                <li>From the second congruence, $x = 7 + 13t$. Then $7 + 13t \equiv 3 \pmod 8$, so $13t \equiv -4 \equiv 4$, that is $5t \equiv 4 \pmod 8$.</li>
+                <li>$5 \cdot 5 = 25 = [[QR:25,8]]$, so $5^{-1} \equiv 5 \pmod 8$ and $t \equiv 5 \cdot 4 = 20 \equiv [[MOD:20,8]] \pmod 8$.</li>
+                <li>$x = 7 + 13 \cdot 4 = 59$.</li>
+                <li>Check: $59 = [[QR:59,8]]$ and $59 = [[QR:59,13]]$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Answer: $x \equiv [[CRT:3,8,7,13]] \pmod{104}$. Show the substitution, the inverse with its check, the value of $x$, and both divisions.</p>
+        </div>
+    </div>
+

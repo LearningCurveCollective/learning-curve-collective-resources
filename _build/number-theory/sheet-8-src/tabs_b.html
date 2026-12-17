@@ -1,0 +1,566 @@
+    <!-- ═══════════════ TAB 3: MORE MODULI, SHARED FACTORS ═══════════════ -->
+    <div id="tab-t3" class="tab-content">
+        <div class="section-header"><div class="section-number">3</div><h2>More Moduli and Shared Factors</h2></div>
+        <p>Tabs 1 and 2 handled two coprime moduli. Two questions are left. What happens with three or more congruences (Theorem 6)? And what happens when the moduli share a factor, as $4$ and $6$ do (Theorem 7)? The step from two moduli to more needs one fact about coprime numbers (Theorem 5). Start with three congruences.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Three congruences at once</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="ch-a1">x &equiv;</label><input type="number" id="ch-a1" min="0" max="999" value="2" aria-label="the first remainder" onchange="chRead()"></span>
+                <span class="ctl"><label for="ch-n1">mod</label><input type="number" id="ch-n1" min="2" max="99" value="3" aria-label="the first modulus" onchange="chRead()"></span>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl"><label for="ch-a2">x &equiv;</label><input type="number" id="ch-a2" min="0" max="999" value="3" aria-label="the second remainder" onchange="chRead()"></span>
+                <span class="ctl"><label for="ch-n2">mod</label><input type="number" id="ch-n2" min="2" max="99" value="5" aria-label="the second modulus" onchange="chRead()"></span>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl"><label for="ch-a3">x &equiv;</label><input type="number" id="ch-a3" min="0" max="999" value="2" aria-label="the third remainder" onchange="chRead()"></span>
+                <span class="ctl"><label for="ch-n3">mod</label><input type="number" id="ch-n3" min="2" max="99" value="7" aria-label="the third modulus" onchange="chRead()"></span>
+                <button class="quiz-btn" onclick="chRead()">Solve</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="chSet(2, 3, 3, 5, 2, 7)">2 mod 3, 3 mod 5, 2 mod 7</button>
+                <button class="chip-btn" onclick="chSet(1, 3, 2, 4, 3, 5)">1 mod 3, 2 mod 4, 3 mod 5</button>
+                <button class="chip-btn" onclick="chSet(2, 5, 3, 7, 5, 8)">2 mod 5, 3 mod 7, 5 mod 8</button>
+                <button class="chip-btn" onclick="chSet(1, 4, 3, 6, 2, 5)">1 mod 4, 3 mod 6, 2 mod 5</button>
+                <button class="chip-btn" onclick="chSet(1, 4, 2, 6, 2, 5)">1 mod 4, 2 mod 6, 2 mod 5</button>
+            </div>
+            <div class="tbl-wrap" id="ch-table"></div>
+            <div class="readout" id="ch-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">For pairwise coprime moduli the table shows the formula of this tab: one term for each congruence. The last two presets contain the moduli $4$ and $6$, which share a factor. Then the formula does not apply, and the page says whether a solution exists. The page takes moduli from $2$ to $99$ and remainders from $0$ to $999$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Three congruences: solve two at a time</h3>
+            <div class="givens"><span class="gk">Key</span> $x$: the unknown. $t$, $j$: integers introduced by the substitutions.</div>
+            <p>The problem that gave the theorem its name asks for a number that leaves the remainder $2$ on division by $3$, the remainder $3$ on division by $5$, and the remainder $2$ on division by $7$. It appears in the <em>Sunzi Suanjing</em>, a Chinese text written between the 3rd and 5th centuries. In 1247 Qin Jiushao published a general method for such systems.</p>
+            <div class="step-example"><span class="step-label">Worked example: Sunzi's problem</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $x \equiv 2 \pmod 3$, $x \equiv 3 \pmod 5$ and $x \equiv 2 \pmod 7$. Wanted: all integers $x$ that satisfy the three congruences.</div>
+                <ol>
+                    <li>Merge the first two. Tab 1 found that $x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$ hold together exactly when $x \equiv 8 \pmod{15}$.</li>
+                    <li>The system is now a pair: $x \equiv 8 \pmod{15}$ and $x \equiv 2 \pmod 7$. The moduli $15$ and $7$ are coprime.</li>
+                    <li>Substitute $x = 8 + 15j$ into the last congruence: $8 + 15j \equiv 2 \pmod 7$, so $15j \equiv -6 \equiv 1 \pmod 7$.</li>
+                    <li>$15 = 2 \cdot 7 + 1$, so $15 \equiv 1 \pmod 7$ and the congruence reads $j \equiv 1 \pmod 7$.</li>
+                    <li>Take $j = 1$: $x = 8 + 15 = 23$.</li>
+                    <li>Check: $23 = 7 \cdot 3 + 2$, $23 = 4 \cdot 5 + 3$ and $23 = 3 \cdot 7 + 2$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 23 \pmod{105}$. The smallest positive solution is $23$, and the next ones are $128$ and $233$. Step 2 needed $\gcd(15, 7) = 1$. Theorem 5 explains why that always holds for pairwise coprime moduli.</p></div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Coprime to each factor, coprime to the product</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 5: coprime to each factor means coprime to the product <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $m$, $n$: positive integers. $x$: any integer.</div>
+                <p style="margin:8px 0 0;">$\gcd(x, mn) = 1$ exactly when</p>
+                $$\boxed{\gcd(x, m) = 1 \ \text{ and } \ \gcd(x, n) = 1}$$
+                <p class="fc-vars">Example: $7$ is coprime to $3$ and to $5$, so it is coprime to $15$. The number $10$ is not coprime to $15$, because $\gcd(10, 5) = 5$. This theorem does not need $\gcd(m, n) = 1$. In the language of Sheet 5: $x$ is a unit modulo $mn$ exactly when it is a unit modulo $m$ and modulo $n$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
+                <div class="givens"><span class="gk">Key</span> $p$: a prime. $k$: a positive integer, used in step 1 for $m$, $n$ and $mn$ in turn.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> A GCD is greater than $1$ exactly when some prime divides both numbers. So rewrite the claim as a statement about primes, and use the fact that a prime that divides $mn$ divides $m$ or $n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A GCD above $1$ means a common prime.</strong> If $\gcd(x, k) &gt; 1$, then this GCD has a prime divisor $p$ (Sheet 4, Theorem 1), and $p$ divides both $x$ and $k$. In the other direction, a prime $p$ that divides both $x$ and $k$ is a common divisor, so $\gcd(x, k) \ge p &gt; 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A prime divides $mn$ exactly when it divides $m$ or $n$.</strong> If $p \mid mn$, then $p \mid m$ or $p \mid n$ (Sheet 4, Theorem 5). And if $p \mid m$ or $p \mid n$, then $p \mid mn$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Put the two steps together.</strong> $\gcd(x, mn) &gt; 1$ exactly when some prime divides $x$ and $mn$ (step 1). That happens exactly when some prime divides $x$ and $m$, or $x$ and $n$ (step 2). And that happens exactly when $\gcd(x, m) &gt; 1$ or $\gcd(x, n) &gt; 1$ (step 1 again).</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Take the opposite of both sides: $\gcd(x, mn) = 1$ exactly when $\gcd(x, m) = 1$ and $\gcd(x, n) = 1$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Where it is used.</strong> Below, it shows that a new modulus is coprime to the product of the moduli already merged. In <a href="#" onclick="goTab('t4'); return false;">tab 4</a> it shows which numbers are units modulo $mn$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>The theorem for several moduli</h3>
+            <div class="formula-card thm"><div class="fc-title">Theorem 6: the Chinese remainder theorem for several moduli <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $k$: the number of congruences, with $k \ge 2$. $n_1, n_2, \ldots, n_k$: integers that are at least $2$ and pairwise coprime, so $\gcd(n_i, n_j) = 1$ whenever $i \ne j$. $N = n_1 n_2 \cdots n_k$. $a_1, a_2, \ldots, a_k$: any integers.</div>
+                <p style="margin:8px 0 0;">If the moduli are pairwise coprime, then the system</p>
+                $$\boxed{\begin{aligned} x & \equiv a_1 \pmod{n_1} \\ x & \equiv a_2 \pmod{n_2} \\ & \ \ \vdots \\ x & \equiv a_k \pmod{n_k} \end{aligned}}$$
+                <p style="margin:0;">has exactly one solution $x$ from $0$ to $N - 1$. The integers that solve the system are exactly the members of the class of that solution modulo $N$.</p>
+                <p class="fc-vars">Example: $3$, $5$ and $7$ are pairwise coprime and $N = 105$. Sunzi's system has the one solution $23$ from $0$ to $104$, and all its solutions are $x \equiv 23 \pmod{105}$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 6, by induction on $k$</div>
+                <div class="givens"><span class="gk">Key</span> $P(k)$: the statement of the theorem for every list of $k$ pairwise coprime moduli and every list of $k$ remainders. $M = n_1 n_2 \cdots n_k$: the product of the first $k$ moduli. $c$: the solution of the first $k$ congruences from $0$ to $M - 1$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Two congruences are Theorem 2. For one more congruence, replace the first $k$ congruences by the single congruence they amount to, and use Theorem 2 once more. Theorem 5 supplies the coprime moduli that Theorem 2 needs.</p></div></div>
+                <div class="ind-part"><span class="step-label">Base case</span>
+                    <p>$P(2)$ is Theorem 2.</p></div>
+                <div class="ind-part"><span class="step-label">Inductive step</span>
+                    <p>Assume $P(k)$ is true for some integer $k \ge 2$. This is the inductive hypothesis. The goal is to show $P(k + 1)$.</p>
+                    <p>Take pairwise coprime moduli $n_1, \ldots, n_k, n_{k + 1}$ and remainders $a_1, \ldots, a_k, a_{k + 1}$.</p>
+                    <p><strong>Merge the first $k$ congruences.</strong> The first $k$ moduli are pairwise coprime. By the inductive hypothesis, an integer $x$ satisfies the first $k$ congruences exactly when $x \equiv c \pmod M$.</p>
+                    <p><strong>The new modulus is coprime to $M$.</strong> The modulus $n_{k + 1}$ is coprime to $n_1$ and to $n_2$, so by Theorem 5 it is coprime to $n_1 n_2$. It is also coprime to $n_3$, so by Theorem 5 again it is coprime to $n_1 n_2 n_3$. Going on in this way, $\gcd(n_{k + 1}, M) = 1$.</p>
+                    <p><strong>Use Theorem 2.</strong> The whole system is now the pair $x \equiv c \pmod M$ and $x \equiv a_{k + 1} \pmod{n_{k + 1}}$, with coprime moduli. By Theorem 2 it has exactly one solution from $0$ to $M n_{k + 1} - 1$, and its solutions are one class modulo $M n_{k + 1} = n_1 n_2 \cdots n_{k + 1}$. So $P(k + 1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Conclusion</span>
+                    <p>$P(2)$ is true, and whenever $P(k)$ is true, $P(k + 1)$ is true. By induction, $P(k)$ is true for every integer $k \ge 2$.</p></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>For Sunzi's system with $k = 2$ merged congruences: $M = 15$ and $c = 8$. The new modulus $7$ is coprime to $3$ and to $5$, so it is coprime to $15$. Theorem 2 then gives one class modulo $15 \cdot 7 = 105$.</div>
+                <div><div class="rl ex">Pairwise coprime is the condition</div>The moduli $6$, $10$ and $15$ have no factor common to all three, but $\gcd(6, 10) = 2$, $\gcd(6, 15) = 3$ and $\gcd(10, 15) = 5$. The theorem does not apply. For example $x \equiv 1 \pmod 6$ and $x \equiv 2 \pmod{10}$ cannot both hold: the first makes $x$ odd and the second makes it even.</div>
+            </div>
+
+            <div class="formula-card" style="margin-top:14px;"><div class="fc-title">The formula for several moduli</div>
+                <div class="givens"><span class="gk">Key</span> $n_1, \ldots, n_k$: pairwise coprime moduli, with product $N$. $N_i = N / n_i$: the product of all the moduli except $n_i$. $y_i$: the inverse of $N_i$ modulo $n_i$.</div>
+                $$\boxed{\begin{aligned} x \equiv\ & a_1 N_1 y_1 + a_2 N_2 y_2 + \cdots \\ & + a_k N_k y_k \pmod N \end{aligned}}$$
+                <p class="fc-vars"><strong>Why it works.</strong> By Theorem 5, $N_i$ is coprime to $n_i$, so the inverse $y_i$ exists (Sheet 5, Theorem 1) and $N_i y_i \equiv 1 \pmod{n_i}$. Every other modulus $n_j$ divides $N_i$, so $N_i y_i \equiv 0 \pmod{n_j}$. Modulo $n_i$ only the term with $a_i$ is left, and it is congruent to $a_i$. So the sum is a solution, and by Theorem 6 the solutions are its class modulo $N$. For two moduli this is Theorem 4.</p>
+            </div>
+            <p>For Sunzi's system, $N = 3 \cdot 5 \cdot 7 = 105$:</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Congruence</th><th>$N_i = N / n_i$</th><th>$N_i$ reduced modulo $n_i$</th><th>Inverse $y_i$ modulo $n_i$</th><th>Term $a_i N_i y_i$</th></tr>
+                <tr><td>$x \equiv 2 \pmod{3}$</td><td>$35$</td><td>$35 = 11 \cdot 3 + 2$</td><td>$2$, since $2 \cdot 2 = 4 = 1 \cdot 3 + 1$</td><td>$2 \cdot 35 \cdot 2 = 140$</td></tr>
+                <tr><td>$x \equiv 3 \pmod{5}$</td><td>$21$</td><td>$21 = 4 \cdot 5 + 1$</td><td>$1$, since $21 \equiv 1$</td><td>$3 \cdot 21 \cdot 1 = 63$</td></tr>
+                <tr><td>$x \equiv 2 \pmod{7}$</td><td>$15$</td><td>$15 = 2 \cdot 7 + 1$</td><td>$1$, since $15 \equiv 1$</td><td>$2 \cdot 15 \cdot 1 = 30$</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">Add the terms: $140 + 63 + 30 = 233 = 2 \cdot 105 + 23$. So $x \equiv 23 \pmod{105}$, as before. The products $N_i y_i$ are $70$, $21$ and $15$. They are the building blocks for the moduli $3$, $5$ and $7$: $70$ leaves the remainders $1, 0, 0$, then $21$ leaves $0, 1, 0$, and $15$ leaves $0, 0, 1$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
+            <h3>Moduli that share a factor</h3>
+            <p>Tab 1 showed that for $4$ and $6$ only half of the pairs of remainders occur. Theorem 7 says which pairs occur for any two moduli, and how far apart the solutions are.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 7: two moduli with a shared factor <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $m$, $n$: any integers with $m \ge 2$ and $n \ge 2$. $g = \gcd(m, n)$. $L = \operatorname{lcm}(m, n)$, the smallest positive common multiple of $m$ and $n$. $a$, $b$: any integers.</div>
+                <p style="margin:8px 0 0;">The pair $x \equiv a \pmod m$, $x \equiv b \pmod n$ has a solution exactly when</p>
+                $$\boxed{g \mid (b - a)}$$
+                <p style="margin:0;">When it has a solution, the integers that solve it are exactly one class modulo $L$.</p>
+                <p class="fc-vars">Example with $m = 4$, $n = 6$, $g = 2$, $L = 12$: the pair $x \equiv 1 \pmod 4$, $x \equiv 3 \pmod 6$ has $b - a = 2$, and its solutions are $x \equiv 9 \pmod{12}$. The pair $x \equiv 1 \pmod 4$, $x \equiv 2 \pmod 6$ has $b - a = 1$, and no solution. For $g = 1$ this is Theorem 2: $1$ divides every number, and $L = mn$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
+                <div class="givens"><span class="gk">Key</span> $t$: the integer in $x = a + mt$. $w$: a common multiple of $m$ and $n$. $q$, $r$: the quotient and remainder when $w$ is divided by $L$. $x_0$: one solution.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Substitute $x = a + mt$ as in Theorem 3. Sheet 5 says exactly when the congruence for $t$ can be solved. For the second part, show that two solutions differ by a common multiple of $m$ and $n$, and that every common multiple is a multiple of $L$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>When a solution exists.</strong> The solutions of the first congruence are the numbers $x = a + mt$. Such an $x$ satisfies the second congruence exactly when $mt \equiv b - a \pmod n$. This congruence has a solution $t$ exactly when $\gcd(m, n)$ divides $b - a$ (Sheet 5, Theorem 5).</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Every common multiple is a multiple of $L$.</strong> Let $w$ be a common multiple of $m$ and $n$. Divide: $w = qL + r$ with $0 \le r &lt; L$ (Sheet 1, Theorem 2). Both $m$ and $n$ divide $w$ and $L$, so they divide $r = w - qL$. So $r$ is a common multiple that is smaller than $L$. Since $L$ is the smallest positive one, $r = 0$, and $L \mid w$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Two solutions agree modulo $L$.</strong> If $x$ and $x_0$ both solve the pair, then $x \equiv x_0 \pmod m$ and $x \equiv x_0 \pmod n$. So $x - x_0$ is a common multiple of $m$ and $n$, and by step 2, $x \equiv x_0 \pmod L$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Every member of the class is a solution.</strong> If $x \equiv x_0 \pmod L$, then $x - x_0$ is a multiple of $L$, and so of $m$ and of $n$. So $x \equiv x_0 \equiv a \pmod m$ and $x \equiv x_0 \equiv b \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: $x \equiv 1 \pmod 4$ and $x \equiv 3 \pmod 6$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 1$, $m = 4$, $b = 3$, $n = 6$. Then $g = \gcd(4, 6) = 2$ and $L = \operatorname{lcm}(4, 6) = 12$.</div>
+                <ol>
+                    <li>Test: $b - a = 2$, and $2 \mid 2$. A solution exists.</li>
+                    <li>Substitute $x = 1 + 4t$ into the second congruence: $1 + 4t \equiv 3 \pmod 6$, so $4t \equiv 2 \pmod 6$.</li>
+                    <li>Divide the congruence, modulus included, by $g = 2$ (Sheet 5, Theorem 5): $2t \equiv 1 \pmod 3$.</li>
+                    <li>$2 \cdot 2 = 4 \equiv 1 \pmod 3$, so $t \equiv 2 \pmod 3$.</li>
+                    <li>Take $t = 2$: $x = 1 + 4 \cdot 2 = 9$.</li>
+                    <li>Check: $9 = 2 \cdot 4 + 1$ and $9 = 1 \cdot 6 + 3$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 9 \pmod{12}$. The next value $t = 5$ gives $x = 21 = 9 + 12$, in the same class. The modulus of the answer is $\operatorname{lcm}(4, 6) = 12$, not $4 \cdot 6 = 24$.</p></div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Another way to see the test: split a modulus into coprime parts <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> The modulus $6$ is split as $2 \cdot 3$, with $\gcd(2, 3) = 1$.</div>
+                <p>By Theorem 1 with $y = 3$, the congruence $x \equiv 3 \pmod 6$ holds exactly when $x \equiv 3 \pmod 2$ and $x \equiv 3 \pmod 3$, that is $x \equiv 1 \pmod 2$ and $x \equiv 0 \pmod 3$. The other congruence, $x \equiv 1 \pmod 4$, already makes $x$ odd, so it agrees with $x \equiv 1 \pmod 2$. What is left is the pair $x \equiv 1 \pmod 4$ and $x \equiv 0 \pmod 3$ with coprime moduli, and Theorem 2 gives $x \equiv 9 \pmod{12}$.</p>
+                <p style="margin-bottom:0;">For $x \equiv 1 \pmod 4$ and $x \equiv 2 \pmod 6$ the same split gives $x \equiv 0 \pmod 2$ from the second congruence and $x \equiv 1 \pmod 2$ from the first. They disagree about $x$ modulo the shared factor $2$, so there is no solution. The test $g \mid (b - a)$ says exactly that $a$ and $b$ agree modulo $g$.</p>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Checking only that the moduli have no factor common to all.</strong> Theorem 6 needs every two moduli to be coprime. The moduli $6$, $10$ and $15$ fail, although no prime divides all three.</li>
+                <li><strong>Inverting $n_i$ where $N_i$ is meant.</strong> In the formula, $y_i$ is the inverse of $N_i$ modulo $n_i$. For Sunzi's first congruence that is the inverse of $35$ modulo $3$, which is $2$.</li>
+                <li><strong>Leaving the sum unreduced.</strong> $233$ solves Sunzi's system, but the standard answer is its remainder modulo $105$, which is $23$.</li>
+                <li><strong>Saying "no solution" as soon as the moduli share a factor.</strong> A shared factor only adds a test. $x \equiv 1 \pmod 4$, $x \equiv 3 \pmod 6$ passes it and has the solutions $x \equiv 9 \pmod{12}$.</li>
+                <li><strong>Using $mn$ where the least common multiple is meant.</strong> With $m = 4$ and $n = 6$ the solutions are $12$ apart. Writing $x \equiv 9 \pmod{24}$ would leave out $21$, which is a solution: $21 = 5 \cdot 4 + 1$ and $21 = 3 \cdot 6 + 3$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find all integers $x$ with $x \equiv 1 \pmod 3$, $x \equiv 2 \pmod 4$ and $x \equiv 3 \pmod 5$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$3$, $4$ and $5$ are pairwise coprime, so the solutions are exactly one class modulo $60$.</li>
+                <li>First two congruences: $x = 2 + 4t$, and $2 + 4t \equiv 1 \pmod 3$ gives $t \equiv -1 \equiv 2 \pmod 3$, because $4 \equiv 1 \pmod 3$. So $x \equiv 2 + 4 \cdot 2 = 10 \pmod{12}$.</li>
+                <li>Add the third: $x = 10 + 12j$, and $10 + 12j \equiv 3 \pmod 5$ gives $2j \equiv 3 \pmod 5$, because $10 \equiv 0$ and $12 \equiv 2$. Since $2 \cdot 3 = 6 \equiv 1$, $j \equiv 3 \cdot 3 = 9 \equiv 4 \pmod 5$.</li>
+                <li>$x = 10 + 12 \cdot 4 = 58$.</li>
+                <li>Check: $58 = 19 \cdot 3 + 1$, $58 = 14 \cdot 4 + 2$ and $58 = 11 \cdot 5 + 3$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Answer: $x \equiv 58 \pmod{60}$. A shortcut exists here: each remainder is $2$ less than its modulus, so $x + 2$ is a multiple of $3$, $4$ and $5$, and then of $60$. That gives $x \equiv -2 \equiv 58 \pmod{60}$ at once.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 4: UNITS, TOTIENT AND USES ═══════════════ -->
+    <div id="tab-t4" class="tab-content">
+        <div class="section-header"><div class="section-number">4</div><h2>Units, the Totient and Uses</h2></div>
+        <p>For coprime $m$ and $n$, a class modulo $mn$ and a pair of classes modulo $m$ and modulo $n$ carry the same information. This tab uses that in three ways. It counts the units modulo $mn$, which proves the rule $\varphi(mn) = \varphi(m)\,\varphi(n)$ that Sheet 6 used (Theorem 8) and the product formula for every $n$ (Theorem 9). It computes large powers one part at a time. And it previews how RSA decryption uses the two primes of its key. Start with the units in the grid.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Where the units modulo $mn$ sit in the grid</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="ug-m">m =</label><input type="number" id="ug-m" min="2" max="9" value="3" aria-label="the first modulus m" onchange="ugRead()"></span>
+                <span class="ctl"><label for="ug-n">n =</label><input type="number" id="ug-n" min="2" max="9" value="5" aria-label="the second modulus n" onchange="ugRead()"></span>
+                <button class="quiz-btn" onclick="ugRead()">Draw the grid</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="ugSet(3, 5)">3 and 5</button>
+                <button class="chip-btn" onclick="ugSet(4, 5)">4 and 5</button>
+                <button class="chip-btn" onclick="ugSet(4, 9)">4 and 9</button>
+                <button class="chip-btn" onclick="ugSet(7, 8)">7 and 8</button>
+                <button class="chip-btn" onclick="ugSet(2, 4)">2 and 4</button>
+                <button class="chip-btn" onclick="ugSet(4, 6)">4 and 6</button>
+            </div>
+            <div class="tbl-wrap" id="ug-grid"></div>
+            <div class="sv-key"><span class="sv-k crt-unit">a unit modulo $mn$</span><span class="sv-k crt-head">row or column heading that is a unit</span><span class="sv-k">not a unit</span></div>
+            <div class="readout" id="ug-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The grid is the one from tab 1: row $x \bmod m$, column $x \bmod n$. For coprime moduli, look at where the highlighted cells are: they fill the unit rows crossed with the unit columns. Then try two moduli that share a factor and compare the counts. The page takes $m$ and $n$ from $2$ to $9$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Counting the units modulo $mn$</h3>
+            <p>Here is the grid for $3$ and $5$ with the units modulo $15$ marked. The units modulo $15$ are $1, 2, 4, 7, 8, 11, 13, 14$.</p>
+            <div class="tbl-wrap"><table class="op-table crt" aria-label="the grid of remainders modulo 3 and modulo 5">
+                <tr><th class="corner"><i>r</i> \ <i>s</i></th><th>0</th><th class="u">1</th><th class="u">2</th><th class="u">3</th><th class="u">4</th></tr>
+                <tr><th>0</th><td>0</td><td>6</td><td>12</td><td>3</td><td>9</td></tr>
+                <tr><th class="u">1</th><td>10</td><td class="one">1</td><td class="one">7</td><td class="one">13</td><td class="one">4</td></tr>
+                <tr><th class="u">2</th><td>5</td><td class="one">11</td><td class="one">2</td><td class="one">8</td><td class="one">14</td></tr>
+            </table></div>
+            <p>The units sit exactly in the rows $1$ and $2$, the units modulo $3$, crossed with the columns $1, 2, 3, 4$, the units modulo $5$. That is $2 \cdot 4 = 8$ cells. Theorem 8 says this always happens for coprime moduli.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 8: $\varphi(mn) = \varphi(m)\,\varphi(n)$ for coprime $m$ and $n$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $m$, $n$: integers with $m \ge 2$, $n \ge 2$ and $\gcd(m, n) = 1$. $\varphi(k)$: the number of integers from $0$ to $k - 1$ that are coprime to $k$. For $k \ge 2$ this is the count from Sheet 6, because neither $0$ nor $k$ is coprime to $k$.</div>
+                <p style="margin:8px 0 0;">If $\gcd(m, n) = 1$, then</p>
+                $$\boxed{\varphi(mn) = \varphi(m)\,\varphi(n)}$$
+                <p class="fc-vars">Examples: $\varphi(15) = \varphi(3)\,\varphi(5) = 2 \cdot 4 = 8$ and $\varphi(36) = \varphi(4)\,\varphi(9) = 2 \cdot 6 = 12$. Sheet 6 stated this rule and marked it "not proved yet: Sheet 8".</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
+                <div class="givens"><span class="gk">Key</span> $x$: a number from $0$ to $mn - 1$. $(r, s)$: its pair of remainders, $r = x \bmod m$ and $s = x \bmod n$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By Theorem 2 the numbers from $0$ to $mn - 1$ match the pairs $(r, s)$ one to one. Show that $x$ is coprime to $mn$ exactly when $r$ is coprime to $m$ and $s$ is coprime to $n$. Then count those pairs.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>One number for each pair.</strong> Each pair $(r, s)$ with $0 \le r &lt; m$ and $0 \le s &lt; n$ is the pair of remainders of exactly one $x$ from $0$ to $mn - 1$ (Theorem 2).</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Split the condition.</strong> By Theorem 5, $\gcd(x, mn) = 1$ exactly when $\gcd(x, m) = 1$ and $\gcd(x, n) = 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Replace $x$ by its remainders.</strong> Since $x = qm + r$ for an integer $q$, Euclid's step gives $\gcd(x, m) = \gcd(m, r)$ (Sheet 2, Theorem 3). In the same way $\gcd(x, n) = \gcd(n, s)$. So $x$ is coprime to $mn$ exactly when $r$ is coprime to $m$ and $s$ is coprime to $n$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count.</strong> There are $\varphi(m)$ choices of $r$ that are coprime to $m$, and $\varphi(n)$ choices of $s$ that are coprime to $n$. That is $\varphi(m)\,\varphi(n)$ pairs. By steps 1 and 3 they match the numbers $x$ from $0$ to $mn - 1$ that are coprime to $mn$, and there are $\varphi(mn)$ of those.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>For $3$ and $5$: $r$ can be $1$ or $2$, and $s$ can be $1$, $2$, $3$ or $4$. The pair $(2, 3)$ belongs to $8$, and $\gcd(8, 15) = 1$. The pair $(0, 3)$ belongs to $3$, and $\gcd(3, 15) = 3$.</div>
+                <div><div class="rl ex">Why coprime is needed</div>$\varphi(4) = 2$, but $\varphi(2)\,\varphi(2) = 1$. And $\varphi(12) = 4$, but $\varphi(2)\,\varphi(6) = 1 \cdot 2 = 2$. Step 1 fails: for moduli that share a factor the numbers do not match the pairs one to one.</div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
+            <h3>The product formula, now for every $n$</h3>
+            <p>Sheet 6 proved the formula for $\varphi(n)$ when $n$ has one or two prime factors, and checked it by counting for more. Theorem 8 finishes the job.</p>
+            <div class="formula-card thm thm-wide"><div class="fc-title">Theorem 9: the product formula for $\varphi(n)$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: an integer with $n \ge 2$. $n = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$: its prime-power form, with different primes $p_1, \ldots, p_r$ and exponents $e_i \ge 1$ (Sheet 4). $\prod_{p \mid n}$: a product with one factor for each prime factor $p$ of $n$.</div>
+                $$\boxed{\begin{aligned} \varphi(n) & = \left(p_1^{e_1} - p_1^{e_1 - 1}\right) \cdots \left(p_r^{e_r} - p_r^{e_r - 1}\right) \\ & = n \prod_{p \mid n}\left(1 - \frac{1}{p}\right) \end{aligned}}$$
+                <p class="fc-vars">Example: $360 = 2^3 \cdot 3^2 \cdot 5$, so $\varphi(360) = (8 - 4)(9 - 3)(5 - 1) = 4 \cdot 6 \cdot 4 = 96$. The second form gives the same: $360 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} = 96$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 9, by induction on the number of prime factors</div>
+                <div class="givens"><span class="gk">Key</span> $P(r)$: the first line of the formula for every $n$ with exactly $r$ different prime factors. $M = p_1^{e_1} \cdots p_r^{e_r}$. $p^e$: one more prime power, with a prime $p$ that is not among $p_1, \ldots, p_r$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> One prime factor is Sheet 6. To add a prime power, note that it is coprime to the rest and use Theorem 8. The second line of the formula is the first line rewritten.</p></div></div>
+                <div class="ind-part"><span class="step-label">Base case</span>
+                    <p>$P(1)$ says $\varphi(p^e) = p^e - p^{e - 1}$. That is Sheet 6, Theorem 3.</p></div>
+                <div class="ind-part"><span class="step-label">Inductive step</span>
+                    <p>Assume $P(r)$ is true for some integer $r \ge 1$. This is the inductive hypothesis. The goal is to show $P(r + 1)$.</p>
+                    <p>A number with $r + 1$ different prime factors can be written $n = M \cdot p^e$, where $M$ has the $r$ prime factors $p_1, \ldots, p_r$ and $p$ is a different prime.</p>
+                    <p><strong>The two parts are coprime.</strong> The only prime that divides $p^e$ is $p$, and $p$ does not divide $M$. So no prime divides both, and $\gcd(M, p^e) = 1$.</p>
+                    <p><strong>Use Theorem 8.</strong> $\varphi(n) = \varphi(M)\,\varphi(p^e)$. The inductive hypothesis gives $\varphi(M)$ as the product of the $r$ factors $p_i^{e_i} - p_i^{e_i - 1}$, and Sheet 6, Theorem 3 gives $\varphi(p^e) = p^e - p^{e - 1}$. Their product is the formula for $n$. So $P(r + 1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Conclusion</span>
+                    <p>$P(1)$ is true, and whenever $P(r)$ is true, $P(r + 1)$ is true. By induction the first line holds for every $n \ge 2$.</p></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The second line.</strong> Each factor can be written $p^e - p^{e - 1} = p^e \left(1 - \frac{1}{p}\right)$. The prime powers $p_i^{e_i}$ multiply to $n$, and one factor $1 - \frac{1}{p}$ is left for each prime factor $p$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>$n$</th><th>Prime-power form</th><th>Product of the factors $p^e - p^{e - 1}$</th><th>$\varphi(n)$</th></tr>
+                <tr><td>$72$</td><td>$2^3 \cdot 3^2$</td><td>$(8 - 4)(9 - 3) = 4 \cdot 6$</td><td>$24$</td></tr>
+                <tr><td>$100$</td><td>$2^2 \cdot 5^2$</td><td>$(4 - 2)(25 - 5) = 2 \cdot 20$</td><td>$40$</td></tr>
+                <tr><td>$360$</td><td>$2^3 \cdot 3^2 \cdot 5$</td><td>$(8 - 4)(9 - 3)(5 - 1) = 4 \cdot 6 \cdot 4$</td><td>$96$</td></tr>
+                <tr><td>$1001$</td><td>$7 \cdot 11 \cdot 13$</td><td>$(7 - 1)(11 - 1)(13 - 1) = 6 \cdot 10 \cdot 12$</td><td>$720$</td></tr>
+            </table></div>
+        </div>
+
+        <div class="card">
+            <h3>Computing through the parts</h3>
+            <div class="givens"><span class="gk">Key</span> $m$, $n$: coprime moduli. $x$, $y$: integers. "Part" means a remainder modulo $m$ or modulo $n$.</div>
+            <p>If you know the parts of $x$ and of $y$, you know the parts of $x + y$, of $xy$ and of every power $x^k$: add, multiply or raise the parts, and reduce. The reason is Sheet 1, Theorem 6, used once modulo $m$ and once modulo $n$. By Theorem 2 the parts of the result determine the result modulo $mn$.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Number</th><th>Modulo $15$</th><th>Part modulo $3$</th><th>Part modulo $5$</th></tr>
+                <tr><td>$x$</td><td>$7$</td><td>$1$</td><td>$2$</td></tr>
+                <tr><td>$y$</td><td>$8$</td><td>$2$</td><td>$3$</td></tr>
+                <tr><td>$x + y$</td><td>$15 \equiv 0$</td><td>$1 + 2 = 3 \equiv 0$</td><td>$2 + 3 = 5 \equiv 0$</td></tr>
+                <tr><td>$xy$</td><td>$56 \equiv 11$</td><td>$1 \cdot 2 = 2$</td><td>$2 \cdot 3 = 6 \equiv 1$</td></tr>
+                <tr><td>$x^2$</td><td>$49 \equiv 4$</td><td>$1^2 = 1$</td><td>$2^2 = 4$</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">Check the last two rows against the grid above: $11$ sits in row $2$, column $1$, and $4$ sits in row $1$, column $4$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Use 1: a large power, one part at a time</h3>
+            <div class="givens"><span class="gk">Key</span> The modulus is split into coprime parts, $100 = 4 \cdot 25$. In each part the exponent is reduced with Sheet 7.</div>
+            <div class="step-example"><span class="step-label">Worked example: the last two digits of $7^{2026}$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 7$, the exponent $2026$, and the modulus $100 = 4 \cdot 25$ with $\gcd(4, 25) = 1$. Wanted: $7^{2026} \bmod 100$.</div>
+                <ol>
+                    <li>Modulo $4$: $7 \equiv 3 \equiv -1$, so $7^{2026} \equiv (-1)^{2026} = 1 \pmod 4$, because the exponent is even.</li>
+                    <li>Modulo $25$: $\gcd(7, 25) = 1$ and $\varphi(25) = 20$. Since $2026 = 101 \cdot 20 + 6$, Euler's theorem gives $7^{2026} \equiv 7^6 \pmod{25}$ (Sheet 7, Theorem 5).</li>
+                    <li>$7^2 = 49 = 1 \cdot 25 + 24$, so $7^2 \equiv 24 \equiv -1 \pmod{25}$, and $7^6 = (7^2)^3 \equiv (-1)^3 = -1 \equiv 24$.</li>
+                    <li>Combine: $x \equiv 1 \pmod 4$ and $x \equiv 24 \pmod{25}$. Write $x = 24 + 25t$. Modulo $4$ this is $0 + t$, because $24 \equiv 0$ and $25 \equiv 1$. So $t \equiv 1 \pmod 4$.</li>
+                    <li>Take $t = 1$: $x = 24 + 25 = 49$.</li>
+                    <li>Check: $49 = 12 \cdot 4 + 1$ and $49 = 1 \cdot 25 + 24$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$7^{2026} \equiv 49 \pmod{100}$, the value that Sheet 7 found in its Example 4 by another route. Here every computation used a modulus of at most $25$.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>A base that is not a unit.</strong> The parts also handle a base that shares a factor with the modulus, where Euler's theorem says nothing. For $10^7$ modulo $55 = 5 \cdot 11$: modulo $5$ the power is $0$, and modulo $11$ it is $(-1)^7 = -1 \equiv 10$. The pair $x \equiv 0 \pmod 5$, $x \equiv 10 \pmod{11}$ gives $10^7 \equiv 10 \pmod{55}$.</p>
+        </div>
+
+        <div class="card">
+            <h3>Use 2: decrypting with the two primes of the key <span class="beyond-badge">preview of Sheet 9</span></h3>
+            <div class="givens"><span class="gk">Key</span> The toy key of Sheets 5 to 7: $n = 55 = 5 \cdot 11$, $e = 7$, $d = 23$. $m$: a message from $0$ to $54$. $c \equiv m^7 \pmod{55}$: the encrypted message. In this card $m$ is the message, not a modulus.</div>
+            <p>Sheet 7 decrypted by computing $c^{23}$ modulo $55$ with a table of squarings. Someone who knows the primes $5$ and $11$ can work modulo $5$ and modulo $11$ instead, where Fermat's little theorem shrinks the exponent, and combine the two results.</p>
+            <div class="step-example"><span class="step-label">Worked example: decrypt $c = 7$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $c = 7$, $d = 23$, and $55 = 5 \cdot 11$. Wanted: $7^{23} \bmod 55$.</div>
+                <ol>
+                    <li>Modulo $5$: $7 \equiv 2$, and the exponent reduces modulo $4$: $23 = 5 \cdot 4 + 3$. So $7^{23} \equiv 2^3 = 8 \equiv 3 \pmod 5$.</li>
+                    <li>Modulo $11$: the exponent reduces modulo $10$: $23 = 2 \cdot 10 + 3$. So $7^{23} \equiv 7^3 = 343 = 31 \cdot 11 + 2$, which is $2$ modulo $11$.</li>
+                    <li>Combine: $x \equiv 3 \pmod 5$ and $x \equiv 2 \pmod{11}$. Write $x = 2 + 11t$. Modulo $5$ this is $2 + t$, so $t \equiv 1 \pmod 5$.</li>
+                    <li>Take $t = 1$: $x = 2 + 11 = 13$.</li>
+                    <li>Check by encrypting again: $13^2 = 169 = 3 \cdot 55 + 4$, so $13^2 \equiv 4$, then $13^4 \equiv 16$ and $13^7 = 13^4 \cdot 13^2 \cdot 13 \equiv 16 \cdot 4 \cdot 13 = 832 = 15 \cdot 55 + 7$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The message is $13$. The two small powers $2^3$ and $7^3$ replaced one power with the exponent $23$. Many RSA programs decrypt this way. The shortcut needs the primes of the key, which only the owner of the key knows. Sheet 9 builds the whole system.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Two more consequences</h3>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Why no unit modulo $15$ has order $8$ <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $m$, $n$: coprime moduli. $a$: a unit modulo $mn$. $\operatorname{ord}_k(a)$: the order of $a$ modulo $k$ (Sheet 7).</div>
+                <p>By Theorem 1, $a^k \equiv 1 \pmod{mn}$ exactly when $a^k \equiv 1 \pmod m$ and $a^k \equiv 1 \pmod n$. By Sheet 7, Theorem 6, that happens exactly when $k$ is a multiple of both $\operatorname{ord}_m(a)$ and $\operatorname{ord}_n(a)$. The smallest such $k \ge 1$ is their least common multiple: $$\operatorname{ord}_{mn}(a) = \operatorname{lcm}\bigl(\operatorname{ord}_m(a),\ \operatorname{ord}_n(a)\bigr).$$</p>
+                <p style="margin-bottom:0;">Modulo $3$ every order divides $\varphi(3) = 2$, and modulo $5$ every order divides $\varphi(5) = 4$. So modulo $15$ every order divides $\operatorname{lcm}(2, 4) = 4$, and no unit has order $\varphi(15) = 8$. That is why Sheet 7 found no primitive root modulo $15$. For example $\operatorname{ord}_3(2) = 2$ and $\operatorname{ord}_5(2) = 4$, so $\operatorname{ord}_{15}(2) = 4$, and indeed $2^4 = 16 \equiv 1 \pmod{15}$.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Four square roots of $1$ modulo $15$ <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $x$: a number from $0$ to $14$ with $x^2 \equiv 1 \pmod{15}$.</div>
+                <p>Modulo a prime, $x^2 \equiv 1$ only for $x \equiv 1$ and $x \equiv -1$ (Sheet 5, Theorem 8). By Theorem 1, $x^2 \equiv 1 \pmod{15}$ exactly when $x^2 \equiv 1$ modulo $3$ and modulo $5$. So $x \equiv \pm 1 \pmod 3$ and $x \equiv \pm 1 \pmod 5$, with the two signs chosen separately. Four choices give four solutions:</p>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>$x \bmod 3$</th><th>$x \bmod 5$</th><th>$x$</th><th>$x^2$</th></tr>
+                    <tr><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+                    <tr><td>$1$</td><td>$4$</td><td>$4$</td><td>$16 = 1 \cdot 15 + 1$</td></tr>
+                    <tr><td>$2$</td><td>$1$</td><td>$11$</td><td>$121 = 8 \cdot 15 + 1$</td></tr>
+                    <tr><td>$2$</td><td>$4$</td><td>$14$</td><td>$196 = 13 \cdot 15 + 1$</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">The solutions $4$ and $11$ are not $\pm 1$ modulo $15$. Such a square root gives away a factor: $15$ divides $4^2 - 1 = (4 - 1)(4 + 1)$ but divides neither factor, and $\gcd(4 - 1, 15) = 3$.</p>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Using $\varphi(mn) = \varphi(m)\,\varphi(n)$ for parts that share a factor.</strong> $\varphi(36)$ is not $\varphi(6)\,\varphi(6) = 4$. Split into coprime parts: $\varphi(36) = \varphi(4)\,\varphi(9) = 2 \cdot 6 = 12$.</li>
+                <li><strong>Treating a prime power as a prime.</strong> $\varphi(8) = 8 - 4 = 4$, not $8 - 1 = 7$, and $\varphi(9) = 9 - 3 = 6$, not $8$. So $\varphi(72) = 4 \cdot 6 = 24$, not $7 \cdot 8 = 56$.</li>
+                <li><strong>Splitting a modulus into parts that are not coprime.</strong> $100 = 10 \cdot 10$ is of no use: the remainders modulo $10$ and modulo $10$ do not determine a number modulo $100$. Use $100 = 4 \cdot 25$.</li>
+                <li><strong>Adding or multiplying the two parts at the end.</strong> For $7^{2026}$ the parts are $1$ and $24$. Neither $1 + 24 = 25$ nor $1 \cdot 24 = 24$ is the answer. Solve the pair of congruences, which gives $49$.</li>
+                <li><strong>Reducing the exponent with the wrong totient.</strong> In the part modulo $25$ the exponent is reduced modulo $\varphi(25) = 20$. In the part modulo $4$ it is reduced modulo $\varphi(4) = 2$. Each part uses its own modulus.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Find the remainder of $2^{100}$ on division by $35$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$35 = 5 \cdot 7$ with $\gcd(5, 7) = 1$.</li>
+                <li>Modulo $5$: $2^4 \equiv 1$ by Fermat's little theorem, and $100 = 25 \cdot 4$, so $2^{100} \equiv 1 \pmod 5$.</li>
+                <li>Modulo $7$: $2^6 \equiv 1$, and $100 = 16 \cdot 6 + 4$, so $2^{100} \equiv 2^4 = 16 \equiv 2 \pmod 7$.</li>
+                <li>Combine $x \equiv 1 \pmod 5$ and $x \equiv 2 \pmod 7$: $x = 2 + 7t$, and $2 + 7t \equiv 2 + 2t \equiv 1 \pmod 5$ gives $2t \equiv -1 \equiv 4$, so $t \equiv 2 \pmod 5$ and $x = 2 + 7 \cdot 2 = 16$.</li>
+                <li>Check: $16 = 3 \cdot 5 + 1$ and $16 = 2 \cdot 7 + 2$.</li>
+            </ol>
+            <p style="margin-bottom:0;">So $2^{100} \equiv 16 \pmod{35}$. Show the split into coprime parts, the power in each part with the theorem that reduces the exponent, the combination, and the check.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 5: WORKED EXAMPLES ═══════════════ -->
+    <div id="tab-t5" class="tab-content">
+        <div class="section-header"><div class="section-number">5</div><h2>Worked Examples</h2></div>
+        <p>Ten examples, from one pair of congruences solved with a list to a toy RSA decryption done in two halves. Try each one before you open its solution. Every solution lists what is given first, then works in numbered steps and ends with a check.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 1: a pair solved with a list</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 2</span>
+            <p>Find all integers $x$ with $x \equiv 2 \pmod 4$ and $x \equiv 3 \pmod 7$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $m = 4$, $n = 7$, with $\gcd(4, 7) = 1$, and the remainders $a = 2$, $b = 3$. Wanted: the class of solutions modulo $28$.</div>
+                <ol>
+                    <li>By Theorem 2 there is exactly one solution from $0$ to $27$.</li>
+                    <li>List along the larger modulus. The numbers from $0$ to $27$ that are congruent to $3$ modulo $7$ are $3, 10, 17, 24$.</li>
+                    <li>Their remainders modulo $4$ are $3, 2, 1, 0$.</li>
+                    <li>The remainder $2$ belongs to $10$.</li>
+                    <li>Check: $10 = 2 \cdot 4 + 2$ and $10 = 1 \cdot 7 + 3$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 10 \pmod{28}$. The four remainders in step 3 are all different, as Theorem 2 says they must be.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 2: substitution with an inverse from Euclid</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 3</span>
+            <p>Solve $x \equiv 7 \pmod{13}$ and $x \equiv 4 \pmod{17}$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 7$, $m = 13$, $b = 4$, $n = 17$, with $\gcd(13, 17) = 1$. Wanted: the class of solutions modulo $221$.</div>
+                <ol>
+                    <li>From the first congruence, $x = 7 + 13t$.</li>
+                    <li>Put it into the second: $7 + 13t \equiv 4 \pmod{17}$, so $13t \equiv -3 \equiv 14 \pmod{17}$.</li>
+                    <li>Inverse of $13$ modulo $17$: $17 = 1 \cdot 13 + 4$ and $13 = 3 \cdot 4 + 1$. So $1 = 13 - 3 \cdot 4 = 13 - 3 \cdot (17 - 13) = 4 \cdot 13 - 3 \cdot 17$, and $13^{-1} \equiv 4 \pmod{17}$. Check: $13 \cdot 4 = 52 = 3 \cdot 17 + 1$.</li>
+                    <li>$t \equiv 4 \cdot 14 = 56 = 3 \cdot 17 + 5$, so $t \equiv 5 \pmod{17}$.</li>
+                    <li>$x = 7 + 13 \cdot 5 = 72$.</li>
+                    <li>Check: $72 = 5 \cdot 13 + 7$ and $72 = 4 \cdot 17 + 4$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 72 \pmod{221}$. A list along the modulus $17$ would have had $13$ entries. The substitution needed one inverse.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 3: the building blocks for $5$ and $8$</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 4</span>
+            <p>Find the two building blocks for the moduli $5$ and $8$. Use them to solve (a) $x \equiv 3 \pmod 5$, $x \equiv 6 \pmod 8$ and (b) $x \equiv 4 \pmod 5$, $x \equiv 1 \pmod 8$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $m = 5$, $n = 8$, with $\gcd(5, 8) = 1$ and $mn = 40$. $n'$: the inverse of $8$ modulo $5$. $m'$: the inverse of $5$ modulo $8$. $u = n\,n'$ and $v = m\,m'$.</div>
+                <ol>
+                    <li>$8 \equiv 3 \pmod 5$ and $3 \cdot 2 = 6 \equiv 1$, so $n' = 2$ and $u = 8 \cdot 2 = 16$.</li>
+                    <li>$5 \cdot 5 = 25 = 3 \cdot 8 + 1$, so $m' = 5$ and $v = 5 \cdot 5 = 25$.</li>
+                    <li>Check the blocks: $16 = 3 \cdot 5 + 1$ and $16 = 2 \cdot 8$. Also $25 = 5 \cdot 5$ and $25 = 3 \cdot 8 + 1$. And $16 + 25 = 41 \equiv 1 \pmod{40}$.</li>
+                    <li>(a) $x \equiv 3 \cdot 16 + 6 \cdot 25 = 198 = 4 \cdot 40 + 38$, so $x \equiv 38 \pmod{40}$. Check: $38 = 7 \cdot 5 + 3$ and $38 = 4 \cdot 8 + 6$.</li>
+                    <li>(b) $x \equiv 4 \cdot 16 + 1 \cdot 25 = 89 = 2 \cdot 40 + 9$, so $x \equiv 9 \pmod{40}$. Check: $9 = 1 \cdot 5 + 4$ and $9 = 1 \cdot 8 + 1$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The blocks are $16$ and $25$. The answers are (a) $x \equiv 38 \pmod{40}$ and (b) $x \equiv 9 \pmod{40}$. After the blocks were found, each pair took one line.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 4: a number in a given range</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorems 2 and 3</span>
+            <p>A stack of cards has between $50$ and $100$ cards. Dealt into piles of $7$, it leaves $3$ cards over. Dealt into piles of $10$, it leaves $7$ over. How many cards are in the stack?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $x$: the number of cards, with $50 \le x \le 100$. $x \equiv 3 \pmod 7$ and $x \equiv 7 \pmod{10}$, with $\gcd(7, 10) = 1$.</div>
+                <ol>
+                    <li>From the second congruence, $x = 7 + 10t$.</li>
+                    <li>Put it into the first: $7 + 10t \equiv 3 \pmod 7$. Since $7 \equiv 0$ and $10 \equiv 3$, this reads $3t \equiv 3 \pmod 7$.</li>
+                    <li>$\gcd(3, 7) = 1$, so the $3$ can be cancelled (Sheet 5, Theorem 3): $t \equiv 1 \pmod 7$.</li>
+                    <li>$x = 7 + 10 = 17$, and all solutions are $x \equiv 17 \pmod{70}$: the numbers $17, 87, 157$ and so on.</li>
+                    <li>Only $87$ lies between $50$ and $100$.</li>
+                    <li>Check: $87 = 12 \cdot 7 + 3$ and $87 = 8 \cdot 10 + 7$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The stack has $87$ cards. The theorem gives a class, and the range picks one member of it. A range shorter than $70$ can hold at most one solution.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 5: three moduli, two at a time</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 6</span>
+            <p>Solve $x \equiv 1 \pmod 4$, $x \equiv 2 \pmod 5$ and $x \equiv 4 \pmod 9$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> The moduli $4$, $5$, $9$ are pairwise coprime, and $N = 4 \cdot 5 \cdot 9 = 180$. $t$, $j$: integers introduced by the substitutions.</div>
+                <ol>
+                    <li>First two congruences: $x = 2 + 5t$. Modulo $4$ this is $2 + t$, because $5 \equiv 1$. So $2 + t \equiv 1$, and $t \equiv -1 \equiv 3 \pmod 4$.</li>
+                    <li>$x = 2 + 5 \cdot 3 = 17$, so the first two congruences amount to $x \equiv 17 \pmod{20}$.</li>
+                    <li>Add the third: $x = 17 + 20j$. Modulo $9$ this is $8 + 2j$, because $17 \equiv 8$ and $20 \equiv 2$. So $8 + 2j \equiv 4$, and $2j \equiv -4 \equiv 5 \pmod 9$.</li>
+                    <li>$2 \cdot 5 = 10 \equiv 1 \pmod 9$, so $2^{-1} \equiv 5$ and $j \equiv 5 \cdot 5 = 25 \equiv 7 \pmod 9$.</li>
+                    <li>$x = 17 + 20 \cdot 7 = 157$.</li>
+                    <li>Check: $157 = 39 \cdot 4 + 1$, $157 = 31 \cdot 5 + 2$ and $157 = 17 \cdot 9 + 4$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 157 \pmod{180}$. Each merge was one use of Theorem 3, with the product of the merged moduli as the new first modulus.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 6: three moduli with the formula</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 6</span>
+            <p>Use the formula for several moduli to solve $x \equiv 1 \pmod 3$, $x \equiv 3 \pmod 4$ and $x \equiv 4 \pmod 5$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> The moduli $3$, $4$, $5$ are pairwise coprime, and $N = 60$. $N_i = 60 / n_i$, and $y_i$ is the inverse of $N_i$ modulo $n_i$.</div>
+                <ol>
+                    <li>Fill in one row for each congruence.</li>
+                </ol>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Congruence</th><th>$N_i = N / n_i$</th><th>$N_i$ reduced modulo $n_i$</th><th>Inverse $y_i$ modulo $n_i$</th><th>Term $a_i N_i y_i$</th></tr>
+                    <tr><td>$x \equiv 1 \pmod{3}$</td><td>$20$</td><td>$20 = 6 \cdot 3 + 2$</td><td>$2$, since $2 \cdot 2 = 4 = 1 \cdot 3 + 1$</td><td>$1 \cdot 20 \cdot 2 = 40$</td></tr>
+                    <tr><td>$x \equiv 3 \pmod{4}$</td><td>$15$</td><td>$15 = 3 \cdot 4 + 3$</td><td>$3$, since $3 \cdot 3 = 9 = 2 \cdot 4 + 1$</td><td>$3 \cdot 15 \cdot 3 = 135$</td></tr>
+                    <tr><td>$x \equiv 4 \pmod{5}$</td><td>$12$</td><td>$12 = 2 \cdot 5 + 2$</td><td>$3$, since $2 \cdot 3 = 6 = 1 \cdot 5 + 1$</td><td>$4 \cdot 12 \cdot 3 = 144$</td></tr>
+                </table></div>
+                <ol start="2">
+                    <li>Add the terms: $40 + 135 + 144 = 319$.</li>
+                    <li>Reduce: $319 = 5 \cdot 60 + 19$.</li>
+                    <li>Check: $19 = 6 \cdot 3 + 1$, $19 = 4 \cdot 4 + 3$ and $19 = 3 \cdot 5 + 4$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$x \equiv 19 \pmod{60}$. The building blocks for $3$, $4$, $5$ are $20 \cdot 2 = 40$, $15 \cdot 3 = 45$ and $12 \cdot 3 = 36$, and they can be reused for any other remainders.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 7: moduli that share a factor</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 7</span>
+            <p>Decide whether each pair has a solution, and find all solutions if it does. (a) $x \equiv 5 \pmod 6$ and $x \equiv 2 \pmod 9$. (b) $x \equiv 5 \pmod 6$ and $x \equiv 3 \pmod 9$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $m = 6$, $n = 9$, so $g = \gcd(6, 9) = 3$ and $L = \operatorname{lcm}(6, 9) = 18$. In both parts $a = 5$.</div>
+                <ol>
+                    <li>(a) $b - a = 2 - 5 = -3$, and $3 \mid -3$. A solution exists.</li>
+                    <li>Substitute $x = 5 + 6t$: $5 + 6t \equiv 2 \pmod 9$, so $6t \equiv -3 \equiv 6 \pmod 9$.</li>
+                    <li>Divide the congruence, modulus included, by $3$ (Sheet 5, Theorem 5): $2t \equiv 2 \pmod 3$, so $t \equiv 1 \pmod 3$.</li>
+                    <li>$x = 5 + 6 = 11$. Check: $11 = 1 \cdot 6 + 5$ and $11 = 1 \cdot 9 + 2$. The solutions are $x \equiv 11 \pmod{18}$.</li>
+                    <li>(b) $b - a = 3 - 5 = -2$, and $3 \nmid -2$. There is no solution.</li>
+                    <li>Seen directly: $x \equiv 5 \pmod 6$ forces $x \equiv 2 \pmod 3$, and $x \equiv 3 \pmod 9$ forces $x \equiv 0 \pmod 3$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">(a) $x \equiv 11 \pmod{18}$. (b) No solution. The test compares what the two congruences say about $x$ modulo the shared factor $3$.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 8: totients from the product formula</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorems 8 and 9</span>
+            <p>Compute (a) $\varphi(1001)$, (b) $\varphi(2520)$, and (c) $\varphi(600)$. In (c), explain why the split $600 = 20 \cdot 30$ cannot be used with Theorem 8.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> The prime-power forms $1001 = 7 \cdot 11 \cdot 13$, $2520 = 2^3 \cdot 3^2 \cdot 5 \cdot 7$ and $600 = 2^3 \cdot 3 \cdot 5^2$.</div>
+                <ol>
+                    <li>(a) $\varphi(1001) = (7 - 1)(11 - 1)(13 - 1) = 6 \cdot 10 \cdot 12 = 720$.</li>
+                    <li>(b) $\varphi(2520) = (8 - 4)(9 - 3)(5 - 1)(7 - 1) = 4 \cdot 6 \cdot 4 \cdot 6 = 576$.</li>
+                    <li>(c) $\varphi(600) = (8 - 4)(3 - 1)(25 - 5) = 4 \cdot 2 \cdot 20 = 160$.</li>
+                    <li>The split $600 = 20 \cdot 30$ has $\gcd(20, 30) = 10$, so Theorem 8 does not apply. Indeed $\varphi(20)\,\varphi(30) = 8 \cdot 8 = 64$, which is not $160$.</li>
+                    <li>A split that works: $600 = 24 \cdot 25$ with $\gcd(24, 25) = 1$, and $\varphi(24)\,\varphi(25) = 8 \cdot 20 = 160$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(1001) = 720$, $\varphi(2520) = 576$ and $\varphi(600) = 160$. Splitting into prime powers always gives coprime parts.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 9: a power through the parts</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 2 with Sheet 7</span>
+            <p>Find the last two digits of $3^{2026}$ by working modulo $4$ and modulo $25$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $a = 3$, the exponent $2026$, and $100 = 4 \cdot 25$ with $\gcd(4, 25) = 1$. Wanted: $3^{2026} \bmod 100$.</div>
+                <ol>
+                    <li>Modulo $4$: $3 \equiv -1$, and the exponent is even, so $3^{2026} \equiv 1 \pmod 4$.</li>
+                    <li>Modulo $25$: $\gcd(3, 25) = 1$ and $\varphi(25) = 20$. Since $2026 = 101 \cdot 20 + 6$, $3^{2026} \equiv 3^6 \pmod{25}$.</li>
+                    <li>$3^6 = 729 = 29 \cdot 25 + 4$, so $3^{2026} \equiv 4 \pmod{25}$.</li>
+                    <li>Combine $x \equiv 1 \pmod 4$ and $x \equiv 4 \pmod{25}$: write $x = 4 + 25t$. Modulo $4$ this is $0 + t$, so $t \equiv 1 \pmod 4$.</li>
+                    <li>$x = 4 + 25 = 29$.</li>
+                    <li>Check: $29 = 7 \cdot 4 + 1$ and $29 = 1 \cdot 25 + 4$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The last two digits of $3^{2026}$ are $29$. Sheet 7 reached the same value from the order of $3$ modulo $100$. This route never needed that order.</p></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Example 10: a message that shares a factor with the key <span class="beyond-badge">extra depth</span></h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 2, preview of Sheet 9</span>
+            <p>With the toy key $n = 55 = 5 \cdot 11$, $e = 7$, $d = 23$, the message $15$ is encrypted to $c = 5$. Decrypt $c$ by working modulo $5$ and modulo $11$. Why can Euler's theorem for the modulus $55$ not explain the result?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $c = 5$ and $d = 23$. Wanted: $5^{23} \bmod 55$. Note that $\gcd(15, 55) = 5$, so the message is not a unit modulo $55$.</div>
+                <ol>
+                    <li>Modulo $5$: $5 \equiv 0$, so $5^{23} \equiv 0 \pmod 5$.</li>
+                    <li>Modulo $11$: $\gcd(5, 11) = 1$, and the exponent reduces modulo $10$: $23 = 2 \cdot 10 + 3$. So $5^{23} \equiv 5^3 = 125 = 11 \cdot 11 + 4$, which is $4$ modulo $11$.</li>
+                    <li>Combine $x \equiv 0 \pmod 5$ and $x \equiv 4 \pmod{11}$: write $x = 4 + 11t$. Modulo $5$ this is $4 + t$, so $t \equiv 1 \pmod 5$.</li>
+                    <li>$x = 4 + 11 = 15$.</li>
+                    <li>Check: $15 = 3 \cdot 5 + 0$ and $15 = 1 \cdot 11 + 4$. The message is back.</li>
+                    <li>Euler's theorem for the modulus $55$ needs a base that is coprime to $55$, and $\gcd(15, 55) = 5$. So Sheet 7's explanation, which reduces the exponent $7 \cdot 23 = 161$ modulo $\varphi(55) = 40$, does not cover this message.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$5^{23} \equiv 15 \pmod{55}$. The key works for this message too, and the parts show why: modulo $5$ both sides are $0$, and modulo $11$ Fermat's little theorem applies. Sheet 9 turns this into a proof for every message.</p></div>
+            </div>
+        </div>
+    </div>
+
