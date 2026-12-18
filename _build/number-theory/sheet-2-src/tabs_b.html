@@ -1,7 +1,7 @@
     <!-- ═══════════════ TAB 3: EUCLID'S ALGORITHM ═══════════════ -->
     <div id="tab-t3" class="tab-content">
         <div class="section-header"><div class="section-number">3</div><h2>Euclid's Algorithm: The GCD Without Factoring</h2></div>
-        <p>Euclid's algorithm finds a GCD without factoring anything. It repeats one move: replace the pair $(a, b)$ by the pair $(b,\ a \bmod b)$. The numbers shrink, the GCD does not change, and the last nonzero remainder is the answer. Step through the picture first.</p>
+        <p>Euclid's algorithm finds a GCD without factoring either number. It repeats one move: replace the pair $(a, b)$ by the pair $(b,\ a \bmod b)$. Each move makes the numbers smaller and leaves the GCD unchanged, so the last nonzero remainder is the answer. The picture below shows the algorithm as a rectangle being cut into squares, one division line at a time. Step through it before you read the proofs.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -23,7 +23,7 @@
             <div class="nl-wrap"><svg id="eu-svg" class="fig-svg" viewBox="0 0 700 300" role="img" aria-label="A rectangle with sides a and b, cut into squares one line of the algorithm at a time"></svg></div>
             <div class="tbl-wrap"><table class="rep" id="eu-table"></table></div>
             <div class="readout" id="eu-out"></div>
-            <p class="note-sm" style="margin:10px 0 0;">The rectangle has sides $a$ and $b$. Each line of the algorithm cuts off as many of the largest possible squares as fit, and then works on the strip that is left. Whole numbers from $1$ to $999$ work here.</p>
+            <p class="note-sm" style="margin:10px 0 0;">The rectangle has sides $a$ and $b$. Each line of the algorithm cuts off as many of the largest possible squares as will fit, and the next line works on the strip that is left over. The side of the last square is the GCD. You can enter whole numbers from $1$ to $999$.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
@@ -97,12 +97,30 @@
                 <p>The chain in step 2 hides a "$\cdots$". An induction proof replaces it with an argument that covers any number of lines. Call the divisor in the final line the <em>output</em> of the algorithm. Let $P(m)$ be the statement:</p>
                 <p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which the algorithm takes exactly $m$ lines, the output equals $\gcd(a, b)$."</em></p>
                 <div class="ind-part"><span class="step-label">Base case</span>
-                    <p>Show $P(1)$. If the algorithm takes one line, that line is $a = qb + 0$. So $b \mid a$, and by Theorem 1, fact (4), $\gcd(a, b) = b$. The output is the divisor in that line, which is $b$. So $P(1)$ is true.</p></div>
+                    <p>Show $P(1)$. If the algorithm takes one line, that line is</p><p>$$\text{Line 1:}\quad a = q_1 b + 0.$$</p><p>Line 1 says $b \mid a$, so by Theorem 1, fact (4), $\gcd(a, b) = b$. The output is the divisor in Line 1, which is $b$. So $P(1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(m)$ is true for some integer $m \ge 1$. This is the inductive hypothesis. The goal is to show $P(m + 1)$.</p>
-                    <p>Take any pair $(a, b)$ on which the algorithm takes $m + 1$ lines. Its first line is $a = qb + r$ with $r &gt; 0$, because a remainder of $0$ would have stopped it after one line.</p>
-                    <p>Lines $2$ to $m + 1$ are exactly the algorithm run on the pair $(b, r)$. That run takes $m$ lines and has the same output. By the inductive hypothesis, the output equals $\gcd(b, r)$.</p>
-                    <p>By Theorem 3, $\gcd(b, r) = \gcd(a, b)$. So the output equals $\gcd(a, b)$, and $P(m + 1)$ is true.</p></div>
+                    <p>Assume $P(m)$ is true for some integer $m \ge 1$. This is the inductive hypothesis. In words: for a pair that finishes in $m$ lines, you already know the output is the GCD. The goal is $P(m + 1)$, the same fact for a pair that needs one more line.</p>
+                    <p><strong>Write out the run.</strong> Pick a pair $(a, b)$ with $b &gt; 0$ that needs $m + 1$ lines. Nothing else is assumed about it, so what you show for this pair holds for every pair that needs $m + 1$ lines. Keep the names from above, $r_0 = a$ and $r_1 = b$. The run is</p>
+                    <p>$$\begin{aligned} \text{Line 1:}\quad &amp; a = q_1 b + r_2 \\ \text{Line 2:}\quad &amp; b = q_2\, r_2 + r_3 \\ &amp; \;\;\vdots \\ \text{Line } m + 1\text{:}\quad &amp; r_m = q_{m+1}\, r_{m+1} + 0 \end{aligned}$$</p>
+                    <p>The output is the divisor in Line $m + 1$, which is $r_{m+1}$. (When $m = 1$, Line 2 is the final line, and it reads $b = q_2\, r_2 + 0$.)</p>
+                    <p><strong>Line 1: the remainder $r_2$ is positive.</strong> If $r_2$ were $0$, the algorithm would stop at Line 1. This run has $m + 1$ lines, which is at least $2$. So $r_2 &gt; 0$.</p>
+                    <p><strong>Lines 2 to $m + 1$: the run on $(b, r_2)$.</strong> Cover Line 1 with your hand. Line 2 divides $b$ by $r_2$. That is the first line the algorithm writes when it is given the pair $(b, r_2)$, and each line after it is set by the line before. So Lines 2 to $m + 1$ are the whole run on $(b, r_2)$. Read two facts off them:</p>
+                    <ul style="margin:0 0 10px 22px;">
+                        <li>The run on $(b, r_2)$ has $m$ lines: Line 2 up to Line $m + 1$.</li>
+                        <li>It ends at Line $m + 1$ as well, so its output is also $r_{m+1}$.</li>
+                    </ul>
+                    <div class="step-example" style="margin:8px 0 12px;"><span class="step-label">With numbers</span>
+                        <p style="margin-top:8px;">The run on $(252, 105)$ has three lines, so $m + 1 = 3$:</p>
+                        $$\begin{aligned} \text{Line 1:}\quad &amp; 252 = 2(105) + 42 \\ \text{Line 2:}\quad &amp; 105 = 2(42) + 21 \\ \text{Line 3:}\quad &amp; 42 = 2(21) + 0 \end{aligned}$$
+                        <p style="margin-bottom:0;">Here $b = 105$ and $r_2 = 42$. Cover Line 1. Lines 2 and 3 are the run on $(105, 42)$, and it has $m = 2$ lines. Both runs end at Line 3, so both have output $21$.</p>
+                    </div>
+                    <p><strong>Use the inductive hypothesis on Lines 2 to $m + 1$.</strong> The pair $(b, r_2)$ has $r_2 &gt; 0$ and its run has exactly $m$ lines, so $P(m)$ applies to it. Its output is its GCD:</p>
+                    <p>$$r_{m+1} = \gcd(b, r_2).$$</p>
+                    <p><strong>Use Theorem 3 on Line 1.</strong> Line 1 is the division line $a = q_1 b + r_2$, so Theorem 3 gives</p>
+                    <p>$$\gcd(a, b) = \gcd(b, r_2).$$</p>
+                    <p><strong>Join the two equations.</strong> Both have $\gcd(b, r_2)$ on the right, so</p>
+                    <p>$$r_{m+1} = \gcd(b, r_2) = \gcd(a, b).$$</p>
+                    <p>The left side, $r_{m+1}$, is the output of the run on $(a, b)$. So the output equals $\gcd(a, b)$, which is what $P(m + 1)$ says about this pair. The pair stood for any pair that needs $m + 1$ lines, so $P(m + 1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and whenever $P(m)$ is true, $P(m + 1)$ is true as well. By induction, $P(m)$ is true for every integer $m \ge 1$. By part (A) the algorithm always stops after some number of lines, so its output is always $\gcd(a, b)$.</p></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -121,7 +139,11 @@
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Theorem 3 says more than "same GCD." It says each line keeps the whole list of common divisors. Follow that list to the end of the algorithm.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Reduce to the standard case.</strong> By Theorem 1, swapping the two numbers or dropping minus signs changes neither the common divisors nor $g$. So assume $a \ge 0$ and $b &gt; 0$. (If one number is $0$, the common divisors are the divisors of the other number, and $g$ is that number's absolute value, so the claim holds.)</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Follow the list.</strong> By Theorem 3, the pairs $(r_0, r_1)$, $(r_1, r_2)$, and so on, down to $(r_m, 0)$, all have the same common divisors.</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read the last pair.</strong> Every positive integer divides $0$, so the common divisors of $r_m$ and $0$ are the positive divisors of $r_m$. By Theorem 4, $r_m = g$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read the last pair.</strong> Every positive integer divides $0$, so the common divisors of $r_m$ and $0$ are the positive divisors of $r_m$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Tie it back to $a$ and $b$.</strong> The first pair in step 2 is $(r_0, r_1) = (a, b)$, and the last pair is $(r_m, 0)$. Line up what each step gave:</p>
+                    <div class="chain-lines" style="margin:4px 0 12px 14px; line-height:1.9;">the common divisors of $a$ and $b$<br>= the common divisors of $r_m$ and $0$ <span class="note-sm">(step 2)</span><br>= the positive divisors of $r_m$ <span class="note-sm">(step 3)</span><br>= the positive divisors of $g$ <span class="note-sm">(Theorem 4)</span></div>
+                    <p>The last line uses Theorem 4, which says $r_m = g$. The first and last lines together are the first sentence of Theorem 5.</p>
+                    <p>Now the "in particular" line. Suppose $d \mid a$ and $d \mid b$. Then $d$ is a common divisor of $a$ and $b$, so by the chain above $d$ is a positive divisor of $g$. That is, $d \mid g$.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <p class="note-sm" style="margin-bottom:0;">This is what tab 1 pointed out: the common divisors of $252$ and $105$ are $1, 3, 7, 21$, the divisors of $21$. So the GCD is "greatest" in two senses. It is the largest common divisor, and every other common divisor divides it.</p>
@@ -152,7 +174,7 @@
     <!-- ═══════════════ TAB 4: SCALING UP ═══════════════ -->
     <div id="tab-t4" class="tab-content">
         <div class="section-header"><div class="section-number">4</div><h2>Scaling Up: Factoring Compared with Euclid</h2></div>
-        <p>Both methods give the same GCD. They do not cost the same. This tab counts the work for each method on the same pair, and then makes the numbers larger. Run the comparison a few times first.</p>
+        <p>Factoring and Euclid's algorithm give the same GCD, but they do not take the same amount of work. The comparison below runs both methods on the same pair and counts the steps each one needs: trial divisions for factoring, and division lines for Euclid. Run it a few times, then make the numbers longer and see how each count changes.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -168,7 +190,7 @@
             <div class="fa-lines" id="race-pair"></div>
             <div class="tbl-wrap"><table class="rep" id="race-table"></table></div>
             <div class="readout" id="race-out"></div>
-            <p class="note-sm" style="margin:10px 0 0;">"Trial divisions" counts every candidate tested while factoring both numbers: $2$, then the odd numbers, up to the square root of what is left. "Division lines" counts the lines of Euclid's algorithm. Move the slider toward 14 digits with "Products of two primes" selected and watch one count grow much faster than the other.</p>
+            <p class="note-sm" style="margin:10px 0 0;">"Trial divisions" is the number of candidates tested while factoring both numbers: first $2$, then the odd numbers, up to the square root of what is left. "Division lines" is the number of lines Euclid's algorithm writes. Select "Products of two primes" and move the slider toward 14 digits. One count grows much faster than the other.</p>
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
@@ -303,7 +325,7 @@
     <!-- ═══════════════ TAB 5: WORKED EXAMPLES ═══════════════ -->
     <div id="tab-t5" class="tab-content">
         <div class="section-header"><div class="section-number">5</div><h2>Worked Examples</h2></div>
-        <p>Ten examples, from listing divisors to short proofs. Try each one before you open its solution. Every solution lists what is given first, then works in numbered steps.</p>
+        <p>This tab has ten worked examples. They start with listing divisors and end with short proofs. Try each one on your own before you open its solution. Each solution lists what is given first and then works in numbered steps.</p>
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Example 1: list the divisors</h3>

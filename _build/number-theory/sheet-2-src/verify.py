@@ -116,7 +116,7 @@ practice, tabs_a, tabs_b, body_top, fc = rd('practice.html'), rd('tabs_a.html'),
 check(len(C.CHECKLIST) == 12 and '0 of 12 mastered' in practice, 'checklist has 12 items (the tab text says 12)')
 check(len(C.DRILL) == 20 and 'Twenty prompts' in practice and 'All 20' in practice, 'drill has 20 items (the tab text says 20)')
 check(len(C.PROOFS) == 5 and 'Five proofs' in practice, 'five proofs (the tab text says five)')
-check(len(re.findall(r'<h3>Example \d+:', tabs_b)) == 10 and 'Ten examples' in tabs_b, 'ten worked examples')
+check(len(re.findall(r'<h3>Example \d+:', tabs_b)) == 10 and 'ten worked examples' in tabs_b, 'ten worked examples')
 check(len(C.QUIZ['qa']) == 10 and len(C.QUIZ['qb']) == 10, 'two quizzes of ten')
 check(all(c[0] in ('t1', 't2', 't3', 't4', 't5') for c in C.CHECKLIST), 'checklist tabs')
 
@@ -702,9 +702,9 @@ PINS = [
     (tabs_a, '$21 = 3 \\cdot 7$, and $7$ is prime.<br>So $252 = 2^2 \\cdot 3^2 \\cdot 7$'),
     (tabs_a, '$105$ is odd, so $2$ is not a factor.<br>$105 = 3 \\cdot 35$<br>$35 = 5 \\cdot 7$, and $7$ is prime.<br>So $105 = 3 \\cdot 5 \\cdot 7$'),
     (tabs_a, 'The only number on both lists is $1$, so $\\gcd(8, 15) = 1$'),
-    (tabs_a, 'Whole numbers from $1$ to $999$ work here'), (appjs, "readInt('dg-a', 1, 999, 252), b = readInt('dg-b', 1, 999, 105)"),
-    (tabs_a, 'Whole numbers from $2$ to $9999$ work here. Try $8633$ and $7387$'), (appjs, "readInt('fa-a', 2, 9999, 252), b = readInt('fa-b', 2, 9999, 105)"),
-    (tabs_b, 'Whole numbers from $1$ to $999$ work here'), (appjs, "readInt('eu-a', 1, 999, 252); eu.b = readInt('eu-b', 1, 999, 105)"),
+    (tabs_a, 'You can enter whole numbers from $1$ to $999$.'), (appjs, "readInt('dg-a', 1, 999, 252), b = readInt('dg-b', 1, 999, 105)"),
+    (tabs_a, 'You can enter whole numbers from $2$ to $9999$. Try $8633$ and $7387$'), (appjs, "readInt('fa-a', 2, 9999, 252), b = readInt('fa-b', 2, 9999, 105)"),
+    (tabs_b, 'You can enter whole numbers from $1$ to $999$.'), (appjs, "readInt('eu-a', 1, 999, 252); eu.b = readInt('eu-b', 1, 999, 105)"),
     (tabs_b, 'The remainder in the third line is $0$, so the algorithm stops. The last nonzero remainder is $%d$' % E[-1][1]),
     (tabs_b, 'After $252 = 2(105) + 42$, the next line divides $105$ by $42$: the old divisor by the old remainder. The number $252$ is finished'),
     (tabs_b, '$105 = 1(42) + 63$ is true arithmetic, but $63$ is not less than $42$. Take out another copy: $105 = 2(42) + 21$'),
@@ -829,7 +829,7 @@ STRUCT = [
     (practice, 'id="score-qa">Score: 0 / %d</span>' % len(QA)), (practice, 'id="score-qb">Score: 0 / %d</span>' % len(QB)),
     (practice, '(%d questions)' % len(QA)),
     (tabs_b, 'id="race-d" min="2" max="14" step="1" value="6"'), (tabs_b, 'min-width:24px;">6</span>'), (appjs, "readInt('race-d', 2, 14, 6)"),
-    (tabs_b, 'Move the slider toward 14 digits'),
+    (tabs_b, 'move the slider toward 14 digits'),
     (tabs_b, 'For a 20-digit $b$, $\\log_2 b$ is below $66.5$'),
     (tabs_b, 'Reading "20 digits" as "twice as hard as 10 digits."'),
     (tabs_b, 'Case 1: $r_{k+1} \\le \\tfrac12 r_k$'), (tabs_b, 'Case 2: $r_{k+1} &gt; \\tfrac12 r_k$'),
@@ -970,15 +970,16 @@ XREF = {'body_top.html': {'sheet 1': 3, 'sheet 3': 1, 'sheet 4': 1, 'sheet 5': 1
                  'sheet 3': 1,
                  'sheet 9': 1,
                  'step 1': 1,
-                 'step 2': 1,
+                 'step 2': 3,
+                 'step 3': 1,
                  'tab 1': 2,
                  'tab 2': 1,
                  'tab 3': 1,
                  'tab 5': 1,
                  'theorem 1': 4,
-                 'theorem 3': 7,
-                 'theorem 4': 3,
-                 'theorem 5': 3,
+                 'theorem 3': 8,
+                 'theorem 4': 4,
+                 'theorem 5': 4,
                  'theorem 6': 3}}
 XREF_RE = re.compile(r'\b(tab|Tab|Sheets?|Theorems?|Examples?|fact|step|Step) \(?(\d+)\)?(?: (?:and|to) (\d+))?')
 LIMIT = {'tab': 5, 'sheet': 10, 'theorem': 6, 'example': 10, 'fact': 4, 'step': 9}
