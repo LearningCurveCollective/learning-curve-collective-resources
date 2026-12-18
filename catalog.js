@@ -44,7 +44,7 @@ window.OPEN_LEARNING_CATALOG = {
    "key": "math",
    "name": "Mathematics",
    "page": "math.html",
-   "blurb": "Algebra through multivariable calculus, statistics, and number theory, listed in the order you meet it in a course.",
+   "blurb": "Courses from algebra through calculus, statistics, and machine learning, plus explorations like number theory, listed in the order you meet them.",
    "layout": "guided",
    "prompt": "Which course are you in?"
   },
@@ -68,25 +68,9 @@ window.OPEN_LEARNING_CATALOG = {
    "key": "science",
    "name": "Science",
    "page": "science.html",
-   "blurb": "Interactive physics labs, chemistry and biology foundations, and clinical study sheets.",
+   "blurb": "Interactive physics labs, chemistry and biology foundations, psychology, and clinical study sheets.",
    "layout": "guided",
    "prompt": "Which subject are you studying?"
-  },
-  {
-   "key": "ml",
-   "name": "Machine Learning & Data",
-   "page": "machine-learning.html",
-   "blurb": "Algorithms stepped through by hand, plus the math and statistics behind them.",
-   "layout": "guided",
-   "prompt": "Where are you in the sequence?"
-  },
-  {
-   "key": "social",
-   "name": "Social Science",
-   "page": "social-science.html",
-   "blurb": "Psychology research methods and study sheets.",
-   "layout": "guided",
-   "prompt": "Where are you in the sequence?"
   }
  ],
  "subjects": [
@@ -184,6 +168,27 @@ window.OPEN_LEARNING_CATALOG = {
     {
      "name": "Descriptive statistics",
      "blurb": "Variance, standard deviation, standard error, covariance, and correlation, side by side."
+    }
+   ]
+  },
+  {
+   "key": "machine-learning",
+   "name": "Machine Learning & Data",
+   "area": "math",
+   "blurb": "Algorithms stepped through by hand, plus the math behind them.",
+   "tag": "ML",
+   "steps": [
+    {
+     "name": "Math & stats foundations",
+     "blurb": "The probability, statistics, and matrix calculus results everything else leans on."
+    },
+    {
+     "name": "Algorithms, step by step",
+     "blurb": "Decision trees, neural networks, k-means, and EM, each run by hand on real data."
+    },
+    {
+     "name": "Review",
+     "blurb": "A nine-part study guide, how to read a training curve, and a deep learning exam review."
     }
    ]
   },
@@ -355,19 +360,6 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
-   "key": "biology",
-   "name": "Biology",
-   "area": "science",
-   "blurb": "The chemistry of life and beyond.",
-   "tag": "Bio",
-   "steps": [
-    {
-     "name": "Foundations",
-     "blurb": "The chemistry of life: atoms, bonds, and water, with an atom builder, flashcards, and a self-quiz."
-    }
-   ]
-  },
-  {
    "key": "chemistry",
    "name": "Chemistry",
    "area": "science",
@@ -385,36 +377,15 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
-   "key": "machine-learning",
-   "name": "Machine Learning & Data",
-   "area": "ml",
-   "blurb": "Algorithms stepped through by hand, plus the math behind them.",
-   "tag": "ML",
+   "key": "biology",
+   "name": "Biology",
+   "area": "science",
+   "blurb": "The chemistry of life and beyond.",
+   "tag": "Bio",
    "steps": [
     {
-     "name": "Math & stats foundations",
-     "blurb": "The probability, statistics, and matrix calculus results everything else leans on."
-    },
-    {
-     "name": "Algorithms, step by step",
-     "blurb": "Decision trees, neural networks, k-means, and EM, each run by hand on real data."
-    },
-    {
-     "name": "Review",
-     "blurb": "A nine-part study guide, how to read a training curve, and a deep learning exam review."
-    }
-   ]
-  },
-  {
-   "key": "psychology",
-   "name": "Psychology",
-   "area": "social",
-   "blurb": "Research methods and study sheets.",
-   "tag": "Psy",
-   "steps": [
-    {
-     "name": "Research methods",
-     "blurb": "Observational research: types, ethics, sampling, recording, and the classic studies."
+     "name": "Foundations",
+     "blurb": "The chemistry of life: atoms, bonds, and water, with an atom builder, flashcards, and a self-quiz."
     }
    ]
   },
@@ -428,6 +399,19 @@ window.OPEN_LEARNING_CATALOG = {
     {
      "name": "Hematology",
      "blurb": "The five inherited thrombophilias: mechanisms, assay pitfalls, and the 2023 ASH testing recommendations."
+    }
+   ]
+  },
+  {
+   "key": "psychology",
+   "name": "Psychology",
+   "area": "science",
+   "blurb": "Research methods and study sheets.",
+   "tag": "Psy",
+   "steps": [
+    {
+     "name": "Research methods",
+     "blurb": "Observational research: types, ethics, sampling, recording, and the classic studies."
     }
    ]
   }

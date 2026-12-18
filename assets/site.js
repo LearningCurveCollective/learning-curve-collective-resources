@@ -114,22 +114,30 @@
                 ]));
                 box.appendChild(li);
             });
-            /* the Index: every sheet by subject, a table of contents */
-            var ix = el('li');
-            ix.appendChild(el('a', { 'class': 'pill-link gold' + (current === 'sheet-index' ? ' current' : ''), href: 'sheet-index.html', 'aria-current': current === 'sheet-index' ? 'page' : null }, [
-                el('span', { 'class': 'p-ic', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>' }),
-                el('span', null, [el('span', { 'class': 'p-name', text: 'Index' }), el('span', { 'class': 'p-count', text: 'every sheet, by subject' })])
-            ]));
-            box.appendChild(ix);
         });
+        /* jump links, one row per area; a one-subject area lists its steps instead.
+           Subjects in EXPLORE are question-driven series, shown after an "Explorations:" label. */
+        var EXPLORE = ['number-theory'];
         document.querySelectorAll('[data-quick]').forEach(function (q) {
             q.innerHTML = '';
-            q.appendChild(el('span', { text: 'Or jump straight to a subject:' }));
-            C.subjects.forEach(function (s) {
-                var n = count(function (r) { return r.subject === s.key; });
-                if (!n) return;
-                q.appendChild(el('a', { href: subjectHref(s), text: s.name }));
+            q.classList.add('grouped');
+            C.areas.forEach(function (a) {
+                var subs = subjectsIn(a.key).filter(function (s) { return count(function (r) { return r.subject === s.key; }); });
+                if (!subs.length) return;
+                var row = el('span', { 'class': 'q-row' }, [el('a', { 'class': 'q-area', href: a.page, text: a.name })]);
+                var labelled = false;
+                if (subs.length === 1 && (subs[0].steps || []).length > 1) {
+                    subs[0].steps.forEach(function (st) {
+                        if (!count(function (r) { return r.subject === subs[0].key && r.topic === st.name; })) return;
+                        row.appendChild(el('a', { href: a.page + '#st-' + subs[0].key + '-' + slug(st.name), text: st.name.replace(/:.*$/, '') }));
+                    });
+                } else subs.forEach(function (s) {
+                    if (EXPLORE.indexOf(s.key) !== -1 && !labelled) { labelled = true; row.appendChild(el('span', { 'class': 'q-sub', text: 'Explorations:' })); }
+                    row.appendChild(el('a', { href: subjectHref(s), text: s.name }));
+                });
+                q.appendChild(row);
             });
+            q.appendChild(el('span', { 'class': 'q-row q-index' }, [el('a', { href: 'sheet-index.html', text: 'Browse every sheet, A to Z' })]));
         });
     }
     /* ---------- cards (featured and search results) ---------- */
