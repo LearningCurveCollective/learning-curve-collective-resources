@@ -1447,8 +1447,8 @@ window.OPEN_LEARNING_CATALOG = {
    "topic": "Foundations",
    "order": 1,
    "levels": [
-    "Advanced High School",
-    "College"
+    "Advanced College",
+    "Graduate"
    ],
    "format": "Study sheet",
    "tags": [
@@ -1474,8 +1474,8 @@ window.OPEN_LEARNING_CATALOG = {
    "topic": "Foundations",
    "order": 2,
    "levels": [
-    "Advanced High School",
-    "College"
+    "Advanced College",
+    "Graduate"
    ],
    "format": "Study sheet",
    "tags": [
@@ -1505,8 +1505,8 @@ window.OPEN_LEARNING_CATALOG = {
    "topic": "Foundations",
    "order": 3,
    "levels": [
-    "Advanced High School",
-    "College"
+    "Advanced College",
+    "Graduate"
    ],
    "format": "Study sheet",
    "tags": [
@@ -1538,8 +1538,8 @@ window.OPEN_LEARNING_CATALOG = {
    "topic": "Foundations",
    "order": 4,
    "levels": [
-    "Advanced High School",
-    "College"
+    "Advanced College",
+    "Graduate"
    ],
    "format": "Study sheet",
    "tags": [
@@ -1575,8 +1575,8 @@ window.OPEN_LEARNING_CATALOG = {
    "topic": "Foundations",
    "order": 5,
    "levels": [
-    "Advanced High School",
-    "College"
+    "Advanced College",
+    "Graduate"
    ],
    "format": "Study sheet",
    "tags": [
@@ -1609,8 +1609,8 @@ window.OPEN_LEARNING_CATALOG = {
    "topic": "Foundations",
    "order": 6,
    "levels": [
-    "Advanced High School",
-    "College"
+    "Advanced College",
+    "Graduate"
    ],
    "format": "Study sheet",
    "tags": [
@@ -1644,8 +1644,8 @@ window.OPEN_LEARNING_CATALOG = {
    "topic": "Foundations",
    "order": 7,
    "levels": [
-    "Advanced High School",
-    "College"
+    "Advanced College",
+    "Graduate"
    ],
    "format": "Study sheet",
    "tags": [
@@ -1679,8 +1679,8 @@ window.OPEN_LEARNING_CATALOG = {
    "topic": "Foundations",
    "order": 8,
    "levels": [
-    "Advanced High School",
-    "College"
+    "Advanced College",
+    "Graduate"
    ],
    "format": "Study sheet",
    "tags": [
@@ -1715,8 +1715,8 @@ window.OPEN_LEARNING_CATALOG = {
    "topic": "Foundations",
    "order": 9,
    "levels": [
-    "Advanced High School",
-    "College"
+    "Advanced College",
+    "Graduate"
    ],
    "format": "Study sheet",
    "tags": [
