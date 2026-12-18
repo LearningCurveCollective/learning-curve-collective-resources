@@ -201,7 +201,7 @@ window.OPEN_LEARNING_CATALOG = {
    "steps": [
     {
      "name": "Foundations",
-     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, modular inverses and prime moduli, Euler's totient function, Fermat's little theorem and Euler's theorem, then the Chinese remainder theorem, with each main result proved step by step."
+     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, modular inverses and prime moduli, Euler's totient function, Fermat's little theorem and Euler's theorem, the Chinese remainder theorem, then the RSA cryptosystem, with each main result proved step by step."
     }
    ]
   },
@@ -1704,6 +1704,46 @@ window.OPEN_LEARNING_CATALOG = {
    "content": "theory+practice",
    "builds_on": [
     "number-theory--number-theory-7-fermats-little-theorem-and-eulers-theorem"
+   ]
+  },
+  {
+   "id": "number-theory--number-theory-9-rsa",
+   "path": "number-theory/Number-Theory-9-RSA.html",
+   "title": "Number Theory 9: RSA",
+   "description": "The RSA cryptosystem, built from the tools of Sheets 1 to 8: a key from two primes (the modulus n, φ(n), a public exponent e, and the private exponent d found with the extended Euclidean algorithm), encrypting and decrypting with square and multiply, the proof that decryption returns every message (Euler's theorem for messages coprime to n, then one prime at a time with Fermat's little theorem and the Chinese remainder theorem), decrypting one prime at a time, and what keeps a key safe: why factoring matters, how one GCD breaks two keys that share a prime, and why the bare formula is used with padding, with four interactive widgets, ten worked examples, flashcards, an RSA drill, a proof builder and two quizzes.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 9,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "RSA",
+    "public-key cryptography",
+    "public key",
+    "private key",
+    "public exponent",
+    "private exponent",
+    "modular exponentiation",
+    "square and multiply",
+    "extended Euclidean algorithm",
+    "modular inverse",
+    "Euler's theorem",
+    "Fermat's little theorem",
+    "Chinese remainder theorem",
+    "RSA with CRT",
+    "factoring",
+    "shared prime",
+    "padding",
+    "digital signature",
+    "cryptography",
+    "number theory"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "number-theory--number-theory-8-the-chinese-remainder-theorem"
    ]
   },
   {

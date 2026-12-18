@@ -1,0 +1,324 @@
+    <!-- ═══════════════ TAB 1: BUILDING A KEY ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Building a Key</h2></div>
+        <p>An RSA key is made of five numbers: two primes $p$ and $q$, their product $n$, and two exponents $e$ and $d$. This tab shows how the five are chosen, which of them are published, and why the private exponent $d$ exists and is unique (Theorem 1). Each step uses a tool from an earlier sheet. Start by building a few keys.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Build a key from two primes and an exponent</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="kb-p">p =</label><input type="number" id="kb-p" min="2" max="997" value="5" aria-label="the first prime p" onchange="kbRead()"></span>
+                <span class="ctl"><label for="kb-q">q =</label><input type="number" id="kb-q" min="2" max="997" value="11" aria-label="the second prime q" onchange="kbRead()"></span>
+                <span class="ctl"><label for="kb-e">e =</label><input type="number" id="kb-e" min="1" max="999999" value="7" aria-label="the public exponent e" onchange="kbRead()"></span>
+                <button class="quiz-btn" onclick="kbRead()">Build the key</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="kbSet(5, 11, 7)">5, 11, e = 7</button>
+                <button class="chip-btn" onclick="kbSet(43, 47, 17)">43, 47, e = 17</button>
+                <button class="chip-btn" onclick="kbSet(7, 11, 17)">7, 11, e = 17</button>
+                <button class="chip-btn" onclick="kbSet(13, 17, 11)">13, 17, e = 11</button>
+                <button class="chip-btn" onclick="kbSet(5, 11, 5)">5, 11, e = 5</button>
+                <button class="chip-btn" onclick="kbSet(5, 11, 8)">5, 11, e = 8</button>
+            </div>
+            <div class="readout" id="kb-out"></div>
+            <div class="tbl-wrap" id="kb-tab"></div>
+            <div class="readout" id="kb-out2"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The page computes $n$ and $\varphi(n)$, runs the extended Euclidean algorithm on $\varphi(n)$ and $e$, and reads $d$ from the row with remainder $1$. Try $e = 5$ and then $e = 8$ with the primes $5$ and $11$, and read what goes wrong. The page takes primes from $2$ to $997$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The problem RSA solves</h3>
+            <div class="givens"><span class="gk">Key</span> sender: the person who encrypts a message. owner: the person who built the key and who decrypts. public: known to everyone, including an attacker. secret: known to the owner only.</div>
+            <p>Sheet 5 encrypted the word MOD with the rule $E(x) = 7x + 3 \bmod 26$. To decrypt, the receiver needs the numbers $7$ and $3$, and anyone else who has them can decrypt as well. So the two people must agree on those numbers in private before the first message is sent. For two people who have never met, that is a real obstacle.</p>
+            <p>A <strong>public-key</strong> system removes the obstacle. The key has two parts. One part encrypts, and the owner publishes it. The other part decrypts, and the owner keeps it. For this to be safe, knowing the published part must not make it practical to work out the secret part.</p>
+            <p style="margin-bottom:0;">Whitfield Diffie and Martin Hellman described this idea in print in 1976. The first published system that carries it out for encryption came in 1977 from Ron Rivest, Adi Shamir and Leonard Adleman at MIT, and it is known by their initials. Clifford Cocks had found an equivalent system in 1973 at GCHQ, the British signals intelligence agency. His work was kept secret until 1997.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>The recipe</h3>
+            <p>Five steps build a key. The running example uses small primes so that every number can be checked by hand.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Step</th><th>What the owner does</th><th>Running example</th><th>Tool</th></tr>
+                <tr><td>$1$</td><td>Choose two different primes $p$ and $q$.</td><td>$p = 5$, $q = 11$</td><td>Sheet 4</td></tr>
+                <tr><td>$2$</td><td>Multiply them: $n = pq$.</td><td>$n = 5 \cdot 11 = [[KEYN:5,11]]$</td><td></td></tr>
+                <tr><td>$3$</td><td>Compute $\varphi(n) = (p - 1)(q - 1)$.</td><td>$\varphi(55) = 4 \cdot 10 = [[KEYPHI:5,11]]$</td><td>Sheet 6, Theorem 4</td></tr>
+                <tr><td>$4$</td><td>Choose $e$ with $1 &lt; e &lt; \varphi(n)$ and $\gcd(e, \varphi(n)) = 1$.</td><td>$e = 7$, and $\gcd(7, 40) = [[GCD:7,40]]$</td><td>Sheet 2</td></tr>
+                <tr><td>$5$</td><td>Compute $d$, the inverse of $e$ modulo $\varphi(n)$.</td><td>$d = [[KEYD:5,11,7]]$, because $7 \cdot 23 = 161 = [[QR:161,40]]$</td><td>Sheets 3 and 5</td></tr>
+            </table></div>
+            <p>The owner publishes the pair $(n, e) = (55, 7)$ and keeps $d = 23$. The table below sorts the five numbers and $\varphi(n)$.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Number</th><th>Running example</th><th>Public or secret</th><th>Reason</th></tr>
+                <tr><td>$n$</td><td>$55$</td><td>public</td><td>The sender needs it to encrypt.</td></tr>
+                <tr><td>$e$</td><td>$7$</td><td>public</td><td>The sender needs it to encrypt.</td></tr>
+                <tr><td>$d$</td><td>$23$</td><td>secret</td><td>It decrypts.</td></tr>
+                <tr><td>$p$, $q$</td><td>$5$, $11$</td><td>secret</td><td>They give $\varphi(n)$ by step 3.</td></tr>
+                <tr><td>$\varphi(n)$</td><td>$40$</td><td>secret</td><td>It gives $d$ by step 5.</td></tr>
+            </table></div>
+            <div class="rule-ex">
+                <div><div class="rl">Why $\varphi(55) = 40$</div>Sheet 6, Theorem 4 counts the numbers that share a factor with $pq$. From $1$ to $55$ these are the $11$ multiples of $5$ and the $5$ multiples of $11$, with $55$ counted twice. That leaves $55 - 11 - 5 + 1 = 40$ units, and $40 = (5 - 1)(11 - 1)$.</div>
+                <div><div class="rl">Why the primes must be different</div>For $p = q$ the modulus is $p^2$, and $\varphi(p^2) = p^2 - p$ (Sheet 6, Theorem 3), which is not $(p - 1)^2$. <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> shows that decryption then fails for some messages.</div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
+            <h3>Why the private exponent exists</h3>
+            <p>Step 5 asks for an inverse. Sheet 5 settled when a number has an inverse modulo another and how many inverses there are. Theorem 1 restates that answer for the two numbers of an RSA key.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 1: the private exponent exists and is unique <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $p$, $q$: two different primes. $n = pq$. $\varphi(n) = (p - 1)(q - 1)$. $e$: an integer.</div>
+                <p style="margin:8px 0 0;"><strong>(A)</strong> If $\gcd(e, \varphi(n)) = 1$, there is exactly one integer $d$ with $1 \le d &lt; \varphi(n)$ and</p>
+                $$\boxed{ed \equiv 1 \pmod{\varphi(n)}}$$
+                <p style="margin:0;"><strong>(B)</strong> If $\gcd(e, \varphi(n)) &gt; 1$, no integer $d$ satisfies this congruence.</p>
+                <p class="fc-vars">Example: for $\varphi(n) = 40$ and $e = 7$ the one value is $d = 23$. For $e = 5$ there is none, because $\gcd(5, 40) = [[GCD:5,40]]$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
+                <div class="givens"><span class="gk">Key</span> $f = \varphi(n)$: the modulus of this proof. $x$: an inverse of $e$ modulo $f$, from Sheet 5. $d$, $d'$: two candidates for the private exponent. $g = \gcd(e, f)$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> The congruence $ed \equiv 1 \pmod f$ says that $d$ is an inverse of $e$ modulo $f$. Sheet 5 proved that an inverse exists exactly when the GCD is $1$, and that any two inverses are congruent. What is left is to pick the inverse that lies from $1$ to $f - 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The modulus is at least $2$.</strong> The primes $p$ and $q$ are different, so one of them is at least $3$. Then $f = (p - 1)(q - 1) \ge 1 \cdot 2 = 2$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A): a suitable $d$ exists.</strong> Suppose $\gcd(e, f) = 1$. By Sheet 5, Theorem 1, there is an integer $x$ with $ex \equiv 1 \pmod f$. Let $d = x \bmod f$, the remainder of $x$. Then $0 \le d &lt; f$ and $d \equiv x$, so $ed \equiv ex \equiv 1 \pmod f$ (Sheet 1, Theorem 6). And $d \ne 0$, because $e \cdot 0 = 0$ and $0 \not\equiv 1 \pmod f$ when $f \ge 2$. So $1 \le d &lt; f$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(A): there is only one.</strong> Suppose $d$ and $d'$ both lie from $1$ to $f - 1$ and both satisfy the congruence. By Sheet 5, Theorem 2, two inverses of $e$ are congruent: $d \equiv d' \pmod f$. So $f$ divides $d - d'$. But $d - d'$ lies strictly between $-f$ and $f$, and the only multiple of $f$ in that range is $0$. So $d = d'$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>(B): no $d$ when the GCD is larger.</strong> Suppose $g = \gcd(e, f) &gt; 1$ and some integer $d$ had $ed \equiv 1 \pmod f$. Then $f$ divides $ed - 1$. Since $g$ divides $f$, it divides $ed - 1$. It also divides $ed$, because it divides $e$. So $g$ divides the difference $ed - (ed - 1) = 1$, which is impossible for $g &gt; 1$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Reading the proof with numbers</div>Take $f = 40$ and $e = 7$. The table in the next section finds $x = -17$, and $7 \cdot (-17) = -119 = -3 \cdot 40 + 1$. Step 2 takes the remainder: $d = -17 \bmod 40 = 23$.</div>
+                <div><div class="rl">Why $e$ is odd</div>At most one of the two primes is $2$, so at least one of $p - 1$ and $q - 1$ is even, and $\varphi(n)$ is even. An even $e$ shares the factor $2$ with $\varphi(n)$, and part (B) rules it out.</div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Finding $d$ with the extended Euclidean algorithm</h3>
+            <div class="givens"><span class="gk">Key</span> $r_k$: the remainders of Euclid's algorithm on $\varphi(n)$ and $e$. $x_k$, $y_k$: the coefficients of row $k$, with $\varphi(n) \cdot x_k + e \cdot y_k = r_k$ (Sheet 3, Theorem 3).</div>
+            <p>Theorem 1 says that $d$ exists. The table of Sheet 3 computes it. The row with remainder $1$ gives integers $x$ and $y$ with $$\varphi(n) \cdot x + e \cdot y = 1.$$ Modulo $\varphi(n)$ the first term is $0$, so $e \cdot y \equiv 1 \pmod{\varphi(n)}$. The private exponent is $y$, moved into the range from $1$ to $\varphi(n) - 1$.</p>
+            <div class="step-example"><span class="step-label">Worked example: the running key, $\varphi(n) = 40$ and $e = 7$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $\varphi(n) = 40$, $e = 7$. Wanted: $d$ with $1 \le d &lt; 40$ and $7d \equiv 1 \pmod{40}$.</div>
+                [[XTABLE:40,7]]
+                <ol>
+                    <li>The remainders are $40$, $7$, $5$, $2$, $1$, $0$. The last nonzero remainder is $1$, so $\gcd(40, 7) = 1$ and an inverse exists.</li>
+                    <li>The row with remainder $1$ reads $40 \cdot 3 + 7 \cdot (-17) = 1$. So $y = -17$.</li>
+                    <li>$-17$ is negative. Add the modulus once: $d = -17 + 40 = 23$.</li>
+                    <li>Check: $7 \cdot 23 = 161 = [[QR:161,40]]$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$d = [[KEYD:5,11,7]]$. The key is complete: public $(55, 7)$, private $23$.</p></div>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: a larger key, $p = 43$, $q = 47$ and $e = 17$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $p = 43$, $q = 47$, $e = 17$. Wanted: $n$, $\varphi(n)$ and $d$.</div>
+                <ol>
+                    <li>$n = 43 \cdot 47 = [[KEYN:43,47]]$ and $\varphi(n) = 42 \cdot 46 = [[KEYPHI:43,47]]$.</li>
+                    <li>Run the table on $1932$ and $17$.</li>
+                </ol>
+                [[XTABLE:1932,17]]
+                <ol start="3">
+                    <li>The row with remainder $1$ reads $1932 \cdot (-3) + 17 \cdot 341 = 1$. So $y = 341$, which already lies from $1$ to $1931$.</li>
+                    <li>Check: $17 \cdot 341 = [[MUL:17,341]] = [[QR:5797,1932]]$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$d = [[KEYD:43,47,17]]$. This sheet calls this key the second key: public $(2021, 17)$, private $341$.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>How long is the table for a real key?</strong> By Sheet 2, Theorem 6, the remainder at least halves every two lines. A number with $2048$ binary digits can be halved at most $2048$ times, so the table has a few thousand lines at most. A computer fills it in well under a second.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Which exponents can be chosen?</h3>
+            <div class="givens"><span class="gk">Key</span> $e$: a candidate for the public exponent. $d$: its inverse modulo $\varphi(n)$. The table uses the running key, where $\varphi(n) = 40$.</div>
+            <p>By Theorem 1, the usable exponents are the numbers coprime to $\varphi(n)$. From $1$ to $40$ these are $[[USABLE:40]]$. There are $\varphi(40) = [[PHI:40]]$ of them (Sheet 6). The exponent $1$ is left out, because $m^1 = m$ hides nothing. The table shows each of the others with its inverse.</p>
+            [[PAIRS:40]]
+            <p>Read one column: $e = 7$ has $d = 23$, and $e = 23$ has $d = 7$. The two exponents of a key are inverses of each other, so they appear as a pair.</p>
+            <p>A gold number in a row marked $d$ is an exponent that is its own inverse, such as $9$: $9 \cdot 9 = 81 = [[QR:81,40]]$. With such an exponent, encrypting a second time decrypts, so the public key would also be the private key. A small modulus has many of these. A real key avoids them without effort: if $e$ is its own inverse, then $\varphi(n)$ divides $e^2 - 1$, which cannot happen when $e \ge 2$ and $\varphi(n)$ is larger than $e^2 - 1$.</p>
+            <p style="margin-bottom:0;"><strong>What real keys use.</strong> A common choice is $e = 65537 = 2^{16} + 1$. It is prime, and its binary form $[[BIN:65537]]$ has only two ones, so encrypting takes $16$ squarings and $1$ more multiplication (Sheet 7, Theorem 9). The primes are then chosen so that $\gcd(65537, \varphi(n)) = 1$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Where the primes come from</h3>
+            <p>Sheet 4 proved that there are infinitely many primes and said that large primes are rare but not hard to find. Here is what that means for a key with a modulus of $2048$ binary digits, which needs two primes of about $1024$ binary digits each.</p>
+            <ul>
+                <li><strong>Rare.</strong> Near a large number $N$, about one number in $\ln N$ is prime. This is the prime number theorem, which this series states and does not prove. For numbers with $1024$ binary digits, $\ln N$ is about $710$. So about one number in $710$ is prime, and about one odd number in $355$.</li>
+                <li><strong>Not hard to find.</strong> A computer picks a random odd number of the right size and tests it, and repeats until a test succeeds. The prime tests that Sheet 7 pointed to need a few powers modulo the candidate and no factoring. On average a few hundred candidates are enough.</li>
+            </ul>
+            <p style="margin-bottom:0;">The primes must be chosen at random and kept secret. <a href="#" onclick="goTab('t4'); return false;">Tab 4</a> shows what happens when two keys end up with the same prime.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Inverting $e$ modulo $n$.</strong> The private exponent is the inverse of $e$ modulo $\varphi(n)$. For the running key, the inverse of $7$ modulo $55$ is $[[INV:7,55]]$, and it does not decrypt: $7^8 \equiv [[POW:7,8,55]] \pmod{55}$, not $13$.</li>
+                <li><strong>Using $\varphi(n) = n - 1$.</strong> That is the value for a prime $n$. For $n = 55$ the value is $40$, not $54$.</li>
+                <li><strong>Choosing an $e$ that shares a factor with $\varphi(n)$.</strong> With $\varphi(n) = 40$, the exponents $5$ and $8$ have no inverse. Compute $\gcd(e, \varphi(n))$ before anything else.</li>
+                <li><strong>Leaving $d$ negative.</strong> The table may give a negative coefficient, such as $-17$. Add $\varphi(n)$ to bring it into the range from $1$ to $\varphi(n) - 1$: $-17 + 40 = 23$.</li>
+                <li><strong>Reading the wrong coefficient.</strong> In $\varphi(n) \cdot x + e \cdot y = 1$, the inverse of $e$ is $y$, the coefficient of $e$.</li>
+                <li><strong>Skipping the check.</strong> Multiply $e$ by $d$ and divide by $\varphi(n)$. The remainder must be $1$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Build an RSA key from $p = 3$, $q = 11$ and $e = 3$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$n = 3 \cdot 11 = [[KEYN:3,11]]$ and $\varphi(n) = 2 \cdot 10 = [[KEYPHI:3,11]]$.</li>
+                <li>$\gcd(3, 20) = [[GCD:3,20]]$, so $e = 3$ is allowed and $d$ exists (Theorem 1).</li>
+                <li>Euclid: $20 = 6 \cdot 3 + 2$ and $3 = 1 \cdot 2 + 1$. Working back: $1 = 3 - 2 = 3 - (20 - 6 \cdot 3) = 7 \cdot 3 - 20$.</li>
+                <li>So $d = [[KEYD:3,11,3]]$. Check: $3 \cdot 7 = 21 = [[QR:21,20]]$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Answer: public key $(33, 3)$, private exponent $7$. Show $n$ and $\varphi(n)$, the GCD that allows $e$, the lines that produce $d$, and the check.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: ENCRYPTING AND DECRYPTING ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>Encrypting and Decrypting</h2></div>
+        <p>With a key in hand, encrypting and decrypting are each one power modulo $n$. This tab turns a message into a number, encrypts it with the public key and decrypts it with the private exponent. It then proves that the message comes back whenever it is coprime to $n$ (Theorem 2). Tab 3 removes that condition.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Encrypt a message, then decrypt it</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="ed-p">p =</label><input type="number" id="ed-p" min="2" max="997" value="5" aria-label="the first prime p" onchange="edRead()"></span>
+                <span class="ctl"><label for="ed-q">q =</label><input type="number" id="ed-q" min="2" max="997" value="11" aria-label="the second prime q" onchange="edRead()"></span>
+                <span class="ctl"><label for="ed-e">e =</label><input type="number" id="ed-e" min="1" max="999999" value="7" aria-label="the public exponent e" onchange="edRead()"></span>
+                <span class="ctl"><label for="ed-m">m =</label><input type="number" id="ed-m" min="0" max="999999" value="13" aria-label="the message m" onchange="edRead()"></span>
+                <button class="quiz-btn" onclick="edRead()">Encrypt and decrypt</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="edSet(5, 11, 7, 13)">n = 55, m = 13</button>
+                <button class="chip-btn" onclick="edSet(43, 47, 17, 1000)">n = 2021, m = 1000</button>
+                <button class="chip-btn" onclick="edSet(7, 11, 17, 30)">n = 77, m = 30</button>
+                <button class="chip-btn" onclick="edSet(5, 11, 7, 15)">n = 55, m = 15</button>
+                <button class="chip-btn" onclick="edSet(5, 11, 7, 10)">n = 55, m = 10</button>
+            </div>
+            <div class="readout" id="ed-out"></div>
+            <div class="tbl-wrap" id="ed-enc"></div>
+            <div class="readout" id="ed-mid"></div>
+            <div class="tbl-wrap" id="ed-dec"></div>
+            <div class="readout" id="ed-out2"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The first table computes $c = m^e \bmod n$ by square and multiply. The second computes $c^d \bmod n$ the same way. Each row squares the row above and reduces modulo $n$, and the rows marked "yes" are multiplied together. The page takes primes from $2$ to $997$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Messages are numbers</h3>
+            <div class="givens"><span class="gk">Key</span> $m$: the message, an integer from $0$ to $n - 1$. Letters are numbered as in Sheet 5: A is $0$, B is $1$, and so on up to Z, which is $25$.</div>
+            <p>RSA encrypts integers from $0$ to $n - 1$. Anything else is turned into such integers first.</p>
+            <ul>
+                <li>With the running key, $n = 55$, one letter fits in a message. The letter N is the number $13$.</li>
+                <li>With the second key, $n = 2021$, two letters fit. Read them as a two-digit number in base $26$: HI is $7 \cdot 26 + 8 = [[BASE26:7,8]]$. The largest such block is ZZ, which is $25 \cdot 26 + 25 = [[BASE26:25,25]]$, and it is below $2021$.</li>
+                <li>A longer text is cut into blocks, and each block is encrypted on its own.</li>
+            </ul>
+            <p>The message must be below $n$. The numbers $13$ and $13 + 55 = 68$ have the same remainder modulo $55$, so they have the same ciphertext, and decryption can only return one of them.</p>
+            <p style="margin-bottom:0;">In practice RSA is rarely applied to a long text block by block. It usually encrypts one short random key for a faster cipher, and that cipher encrypts the text.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Encrypting with the public key</h3>
+            <div class="formula-card"><div class="fc-title">Encryption</div>
+                <div class="givens"><span class="gk">Key</span> $(n, e)$: the public key. $m$: the message, from $0$ to $n - 1$. $c$: the ciphertext.</div>
+                $$\boxed{c = m^e \bmod n}$$
+                <p class="fc-vars">The sender needs only the public key. The ciphertext is again a number from $0$ to $n - 1$.</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: encrypt $m = 13$ with the public key $(55, 7)$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 55$, $e = 7$, $m = 13$. Wanted: $c = 13^7 \bmod 55$.</div>
+                [[SQTABLE:13,7,55]]
+                <ol>
+                    <li>Each row squares the reduced power of the row above: $13^2 = 169 = [[QR:169,55]]$, then $4^2 = 16$.</li>
+                    <li>$7 = [[BINSUM:7]]$, so all three rows are used: $13^7 = 13^4 \cdot 13^2 \cdot 13^1$.</li>
+                    <li>Multiply the used rows and reduce modulo $55$ after each product: [[SQPROD:13,7,55]].</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$c = [[POW:13,7,55]]$. The sender transmits $7$.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Why reduce along the way?</strong> The full power is $13^7 = [[VAL:13,7]]$, which is still easy to write down. For a real key, the full power $c^d$ in decryption would have more digits than any computer could store. Sheet 1, Theorem 6 allows replacing a number by its remainder at any point in a product, so no number in the work needs to grow past $n^2$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
+            <h3>Decrypting with the private exponent</h3>
+            <div class="formula-card"><div class="fc-title">Decryption</div>
+                <div class="givens"><span class="gk">Key</span> $n$: the modulus. $d$: the private exponent. $c$: the ciphertext. $m$: the message that comes back.</div>
+                $$\boxed{m = c^d \bmod n}$$
+                <p class="fc-vars">This is the same kind of computation as encryption, with $d$ in place of $e$. Theorem 2 below and Theorem 4 in tab 3 prove that the result is the original message.</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: decrypt $c = 7$ with $d = 23$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 55$, $d = 23$, $c = 7$. Wanted: $7^{23} \bmod 55$.</div>
+                [[SQTABLE:7,23,55]]
+                <ol>
+                    <li>$23 = [[BINSUM:23]]$, which is $[[BIN:23]]$ in binary. The row for the exponent $8$ is not used.</li>
+                    <li>Multiply the used rows and reduce modulo $55$ after each product: [[SQPROD:7,23,55]].</li>
+                    <li>Cost (Sheet 7, Theorem 9): $23$ has $[[NBITS:23]]$ binary digits and $[[ONES:23]]$ of them are $1$, so the work is $4$ squarings and $3$ more multiplications, $[[MULS:23]]$ in all.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$m = [[POW:7,23,55]]$. The message $13$, the letter N, is back.</p></div>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: the second key, with the message $1000$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 2021$, $e = 17$, $d = 341$, $m = 1000$. Wanted: the ciphertext $c$, and then the decryption of $c$.</div>
+                <p style="margin:8px 0 4px;"><strong>Encrypt.</strong> $17 = [[BINSUM:17]]$, so two rows are used.</p>
+                [[SQTABLE:1000,17,2021]]
+                <p style="margin:4px 0;">Multiply the two used rows modulo $2021$: [[SQPROD:1000,17,2021]]. So $c = [[POW:1000,17,2021]]$.</p>
+                <p style="margin:8px 0 4px;"><strong>Decrypt.</strong> $341 = [[BINSUM:341]]$, which is $[[BIN:341]]$ in binary, so five rows are used.</p>
+                [[SQTABLE:1159,341,2021]]
+                <p style="margin:4px 0;">Multiply the five used rows modulo $2021$: [[SQPROD:1159,341,2021]].</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">$1000 \to 1159 \to 1000$. Decrypting took $8$ squarings and $4$ more multiplications, $[[MULS:341]]$ in all, where multiplying by $1159$ again and again would take $340$.</p></div>
+            </div>
+            <p>Here are a few more messages under the running key, each encrypted with $e = 7$ and then decrypted with $d = 23$.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Message $m$</th><th>$\gcd(m, 55)$</th><th>Ciphertext $c = m^7 \bmod 55$</th><th>$c^{23} \bmod 55$</th></tr>
+                <tr><td>$2$</td><td>$[[GCD:2,55]]$</td><td>$[[POW:2,7,55]]$</td><td>$[[POW:18,23,55]]$</td></tr>
+                <tr><td>$3$</td><td>$[[GCD:3,55]]$</td><td>$[[POW:3,7,55]]$</td><td>$[[POW:42,23,55]]$</td></tr>
+                <tr><td>$13$</td><td>$[[GCD:13,55]]$</td><td>$[[POW:13,7,55]]$</td><td>$[[POW:7,23,55]]$</td></tr>
+                <tr><td>$54$</td><td>$[[GCD:54,55]]$</td><td>$[[POW:54,7,55]]$</td><td>$[[POW:54,23,55]]$</td></tr>
+                <tr><td>$10$</td><td>$[[GCD:10,55]]$</td><td>$[[POW:10,7,55]]$</td><td>$[[POW:10,23,55]]$</td></tr>
+                <tr><td>$15$</td><td>$[[GCD:15,55]]$</td><td>$[[POW:15,7,55]]$</td><td>$[[POW:5,23,55]]$</td></tr>
+                <tr><td>$22$</td><td>$[[GCD:22,55]]$</td><td>$[[POW:22,7,55]]$</td><td>$[[POW:33,23,55]]$</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">Every message in the table comes back. Two things are worth a second look. The messages $54$ and $10$ are their own ciphertexts, which tab 3 explains. And the last three messages share a factor with $55$, which matters for the proof that follows.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Why the message comes back: the short case</h3>
+            <p>Decrypting an encrypted message computes $(m^e)^d = m^{ed}$. The exponents were chosen so that $ed$ is $1$ more than a multiple of $\varphi(n)$, and Euler's theorem says what a power with exponent $\varphi(n)$ does to a unit.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 2: decryption returns every message that is coprime to $n$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n = pq$: a product of two different primes. $e$, $d$: positive integers with $ed \equiv 1 \pmod{\varphi(n)}$. $m$: an integer with $\gcd(m, n) = 1$.</div>
+                <p style="margin:8px 0 0;">If $\gcd(m, n) = 1$, then</p>
+                $$\boxed{(m^e)^d \equiv m \pmod n}$$
+                <p class="fc-vars">Example: for the running key, $ed = 7 \cdot 23 = 161 = 1 + 4 \cdot 40$. Since $\gcd(13, 55) = 1$, Euler's theorem gives $13^{40} \equiv 1 \pmod{55}$, so $13^{161} = 13 \cdot (13^{40})^4 \equiv 13 \pmod{55}$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
+                <div class="givens"><span class="gk">Key</span> $k$: the integer with $ed = 1 + k\,\varphi(n)$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write the exponent $ed$ as $1$ plus a multiple of $\varphi(n)$. Euler's theorem turns the multiple into a factor $1$, and one copy of $m$ is left.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The exponent.</strong> $ed \equiv 1 \pmod{\varphi(n)}$ says that $\varphi(n)$ divides $ed - 1$. Since $e \ge 1$ and $d \ge 1$, the number $ed - 1$ is not negative. So $ed = 1 + k\,\varphi(n)$ for an integer $k \ge 0$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Split the power.</strong> $$\begin{aligned} (m^e)^d & = m^{ed} = m^{1 + k\varphi(n)} \\ & = m \cdot \bigl(m^{\varphi(n)}\bigr)^k. \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Euler's theorem.</strong> Since $\gcd(m, n) = 1$, Sheet 7, Theorem 4 gives $m^{\varphi(n)} \equiv 1 \pmod n$. So $\bigl(m^{\varphi(n)}\bigr)^k \equiv 1^k = 1$, and step 2 becomes $(m^e)^d \equiv m \cdot 1 = m \pmod n$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p><strong>From the congruence to the decrypted number.</strong> The sender transmits $c = m^e \bmod n$, not the full power $m^e$. That changes nothing: $c \equiv m^e \pmod n$, so $c^d \equiv (m^e)^d \equiv m \pmod n$ by Sheet 1, Theorem 6. The numbers $c^d \bmod n$ and $m$ both lie from $0$ to $n - 1$ and are congruent modulo $n$, so they are equal.</p>
+            <div class="rule-ex">
+                <div><div class="rl">What Theorem 2 does not cover</div>The messages that share a factor with $55$ are the multiples of $5$ and of $11$: $55 - 40 = 15$ of the $55$ messages. For them step 3 fails. For example $5^{40} \equiv [[POW:5,40,55]] \pmod{55}$, not $1$.</div>
+                <div><div class="rl">And yet they come back</div>$5^{161} \equiv [[POW:5,161,55]] \pmod{55}$, and the table above showed $10$, $15$ and $22$ coming back too. <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> proves that every message from $0$ to $n - 1$ comes back.</div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The other order: a first look at signatures</h3>
+            <div class="givens"><span class="gk">Key</span> $s$: the signature of $m$, a number from $0$ to $n - 1$.</div>
+            <p>The exponents can be used in the other order, because $(m^d)^e = m^{de} = m^{ed}$. So raising to the power $d$ first and to the power $e$ second also returns $m$.</p>
+            <p>This gives a way to sign. The owner computes $s = m^d \bmod n$ and sends $m$ together with $s$. Anyone who has the public key checks that $s^e \bmod n = m$. Producing $s$ takes the private exponent. Checking it takes only $n$ and $e$.</p>
+            <p>With the running key and $m = 13$: the signature is $s = 13^{23} \bmod 55 = [[POW:13,23,55]]$, and the check is $52^7 \bmod 55 = [[POW:52,7,55]]$.</p>
+            <p style="margin-bottom:0;">A signature in real use is not computed from the bare message. The message is first reduced to a short fingerprint by a hash function, which Sheet 10 introduces, and the fingerprint is padded. <a href="#" onclick="goTab('t4'); return false;">Tab 4</a> shows one reason why the bare formula is not enough.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Using the wrong exponent.</strong> The sender uses $e$ and the owner uses $d$. Using $e$ a second time does not decrypt: $7^7 \equiv [[POW:7,7,55]] \pmod{55}$, not $13$.</li>
+                <li><strong>Reducing the exponent modulo $n$.</strong> The base and the products are reduced modulo $n$. The exponent is not. For a unit the exponent may be reduced modulo $\varphi(n)$ (Sheet 7, Theorem 5), and only the owner knows $\varphi(n)$.</li>
+                <li><strong>Not reducing after a squaring.</strong> Each row of the table squares the reduced value of the row above. If one reduction is skipped the numbers grow, and the later rows are harder to check.</li>
+                <li><strong>Reading the binary digits in the wrong direction.</strong> The row for the exponent $1$ goes with the last binary digit. For $23$, which is $10111$ in binary, the unused row is the exponent $8$.</li>
+                <li><strong>Sending a message that is not below $n$.</strong> With $n = 55$ the messages $13$ and $68$ have the same ciphertext. Cut the message into smaller blocks.</li>
+                <li><strong>Stopping without a check.</strong> If you know $d$, decrypt your ciphertext. The original message must come back.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> With the public key $(33, 3)$, encrypt $m = 5$. Then decrypt the result with $d = 7$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>Encrypt: $5^3 = 125 = [[QR:125,33]]$, so $c = [[POW:5,3,33]]$.</li>
+                <li>Decrypt: $26^2 = 676 = [[QR:676,33]]$, so $26^2 \equiv 16$. Then $26^4 \equiv 16^2 = 256 = [[QR:256,33]]$, so $26^4 \equiv 25 \pmod{33}$.</li>
+                <li>$7 = [[BINSUM:7]]$, so multiply all three modulo $33$: [[SQPROD:26,7,33]].</li>
+                <li>$26^7 \equiv [[POW:26,7,33]] \pmod{33}$, and the message $5$ is back.</li>
+            </ol>
+            <p style="margin-bottom:0;">Answer: $c = 26$, and decrypting $26$ returns $5$. Show each squaring with its division, the binary form of the exponent, the products, and the check that the message comes back.</p>
+        </div>
+    </div>

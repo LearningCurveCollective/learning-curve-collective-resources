@@ -1,0 +1,119 @@
+key ||| The public key and the private key ||| <strong>Public: the pair $(n, e)$. Private: the exponent $d$.</strong> Running example: public $(55, 7)$, private $23$.
+---
+key ||| The five steps that build an RSA key ||| <strong>Choose two different primes $p$ and $q$. Set $n = pq$. Compute $\varphi(n) = (p - 1)(q - 1)$. Choose $e$ coprime to $\varphi(n)$. Compute $d$, the inverse of $e$ modulo $\varphi(n)$.</strong>
+---
+key ||| $\varphi(n)$ for $n = pq$ ||| <strong>$\varphi(n) = (p - 1)(q - 1)$.</strong> For $n = 55 = 5 \cdot 11$: $\varphi(55) = 4 \cdot 10 = 40$ (Sheet 6, Theorem 4).
+---
+key ||| The condition on the public exponent $e$ ||| <strong>$1 &lt; e &lt; \varphi(n)$ and $\gcd(e, \varphi(n)) = 1$.</strong> For $\varphi(n) = 40$: $7$ is allowed, and $5$ and $8$ are not.
+---
+key ||| The definition of the private exponent $d$ ||| <strong>$d$ is the inverse of $e$ modulo $\varphi(n)$: $1 \le d &lt; \varphi(n)$ and $ed \equiv 1 \pmod{\varphi(n)}$.</strong> Running key: $7 \cdot 23 = 161 = 4 \cdot 40 + 1$.
+---
+key ||| Theorem 1: when does the private exponent exist? ||| <strong>Exactly when $\gcd(e, \varphi(n)) = 1$, and then exactly one $d$ lies from $1$ to $\varphi(n) - 1$.</strong> This is Sheet 5, Theorems 1 and 2, for the modulus $\varphi(n)$.
+---
+key ||| Why must $e$ be odd? ||| <strong>$\varphi(n) = (p - 1)(q - 1)$ is even, so an even $e$ shares the factor $2$ with it.</strong> Then no inverse exists.
+---
+key ||| How is $d$ computed? ||| <strong>Run the extended Euclidean algorithm on $\varphi(n)$ and $e$. The row with remainder $1$ gives $\varphi(n) \cdot x + e \cdot y = 1$, and $d \equiv y$.</strong> If $y$ is negative, add $\varphi(n)$.
+---
+key ||| The table gives $40 \cdot 3 + 7 \cdot (-17) = 1$. What is $d$? ||| <strong>$d = -17 + 40 = 23$.</strong> The coefficient of $e = 7$ is $-17$. Adding the modulus $40$ brings it into the range from $1$ to $39$.
+---
+key ||| Which numbers of a key are public, and which are secret? ||| <strong>Public: $n$ and $e$. Secret: $d$, $p$, $q$ and $\varphi(n)$.</strong> Each of the secret numbers leads to the others.
+---
+key ||| The second key of this sheet ||| <strong>$p = 43$, $q = 47$, $n = 2021$, $\varphi(n) = 1932$, $e = 17$, $d = 341$.</strong> Check: $17 \cdot 341 = 5797 = 3 \cdot 1932 + 1$.
+---
+key ||| A common public exponent in real keys ||| <strong>$e = 65537 = 2^{16} + 1$.</strong> It is prime, and its binary form has two ones, so encrypting takes $16$ squarings and $1$ more multiplication.
+---
+use ||| The encryption formula ||| <strong>$c = m^e \bmod n$.</strong> Running key: $13^7 \bmod 55 = 7$.
+---
+use ||| The decryption formula ||| <strong>$m = c^d \bmod n$.</strong> Running key: $7^{23} \bmod 55 = 13$.
+---
+use ||| What can be a message? ||| <strong>An integer from $0$ to $n - 1$.</strong> Text is turned into such numbers first, and a long text is cut into blocks.
+---
+use ||| Why must a message be below $n$? ||| <strong>$m$ and $m + n$ have the same ciphertext.</strong> With $n = 55$, the numbers $13$ and $68$ encrypt to the same number, and decryption returns $13$.
+---
+use ||| Two letters as one number, with A as $0$ and Z as $25$ ||| <strong>Read them in base $26$: HI is $7 \cdot 26 + 8 = 190$.</strong> The largest block, ZZ, is $675$, so two letters fit below $n = 2021$.
+---
+use ||| How is a power such as $7^{23} \bmod 55$ computed? ||| <strong>Square and multiply (Sheet 7): square repeatedly, reduce each time, and multiply the rows where the binary digit of the exponent is $1$.</strong> Here $23 = 16 + 4 + 2 + 1$, and the result is $7^{23} \bmod 55 = 13$.
+---
+use ||| The cost of $c^d \bmod n$ when $d$ has $b$ binary digits ||| <strong>At most $2b - 2$ multiplications modulo $n$ (Sheet 7, Theorem 9).</strong> For $d = 23$, which is $10111$ in binary: $4$ squarings and $3$ more multiplications.
+---
+use ||| Why reduce modulo $n$ after every multiplication? ||| <strong>It keeps every number below $n^2$, and it does not change the answer (Sheet 1, Theorem 6).</strong> The full power $13^7$ is $62{,}748{,}517$.
+---
+use ||| Who uses which exponent? ||| <strong>The sender encrypts with the public $e$. The owner decrypts with the private $d$.</strong> Using $e$ twice does not decrypt: $7^7 \equiv 28 \pmod{55}$.
+---
+use ||| The idea of an RSA signature ||| <strong>The owner computes $s = m^d \bmod n$. Anyone checks that $s^e \bmod n = m$.</strong> Running key: $13^{23} \equiv 52$ and $52^7 \equiv 13 \pmod{55}$.
+---
+use ||| Why does using $d$ first and $e$ second also return $m$? ||| <strong>$(m^d)^e = m^{de} = m^{ed}$.</strong> It is the same power as in decryption, so Theorem 4 applies.
+---
+use ||| Encrypt $m = 5$ with the public key $(33, 3)$ ||| <strong>$5^3 = 125 = 3 \cdot 33 + 26$, so $c = 26$.</strong> Decrypting $26$ with $d = 7$ returns $5$.
+---
+why ||| What does $ed \equiv 1 \pmod{\varphi(n)}$ say about the number $ed$? ||| <strong>$ed = 1 + k\,\varphi(n)$ for an integer $k \ge 0$.</strong> Running key: $161 = 1 + 4 \cdot 40$.
+---
+why ||| Theorem 2: the short case ||| <strong>If $\gcd(m, n) = 1$, then $(m^e)^d \equiv m \pmod n$.</strong> Proof: $m^{ed} = m \cdot (m^{\varphi(n)})^k \equiv m$ by Euler's theorem.
+---
+why ||| Which messages does Theorem 2 leave out? ||| <strong>The messages that share a factor with $n$: the multiples of $p$ and of $q$.</strong> Modulo $55$ there are $15$ of them, and $5^{40} \equiv 45$, not $1$.
+---
+why ||| Theorem 3: one prime at a time ||| <strong>For a prime $p$, an integer $k \ge 0$ and every integer $m$: $m^{1 + k(p - 1)} \equiv m \pmod p$.</strong> Example: $m^{161} \equiv m \pmod 5$, because $161 = 1 + 40 \cdot 4$.
+---
+why ||| The two cases in the proof of Theorem 3 ||| <strong>If $p \nmid m$, Fermat's little theorem gives $m^{p - 1} \equiv 1$. If $p \mid m$, both sides are congruent to $0$.</strong>
+---
+why ||| Theorem 4: decryption returns every message ||| <strong>$m^{ed} \equiv m \pmod n$ for every integer $m$.</strong> So $c^d \bmod n = m$ for every message from $0$ to $n - 1$.
+---
+why ||| The three steps of the proof of Theorem 4 ||| <strong>$m^{ed} \equiv m$ modulo $p$ by Theorem 3. The same modulo $q$. Then Sheet 8, Theorem 1 combines them, since $\gcd(p, q) = 1$.</strong>
+---
+why ||| Where does the proof of Theorem 4 need two different primes? ||| <strong>In the last step: Sheet 8, Theorem 1 needs $\gcd(p, q) = 1$.</strong> For $n = 9$ and $e = d = 5$, the message $3$ encrypts to $0$ and is lost.
+---
+why ||| Theorem 5: encryption is one-to-one ||| <strong>Different messages have different ciphertexts, and every number from $0$ to $n - 1$ is the ciphertext of exactly one message.</strong>
+---
+why ||| What happens with an exponent that is not coprime to $\varphi(n)$? ||| <strong>Different messages share a ciphertext, so decryption is impossible.</strong> With $n = 55$ and $e = 5$, the messages $1, 16, 26, 31, 36$ all encrypt to $1$.
+---
+why ||| Theorem 6: decrypting one prime at a time ||| <strong>Compute $m_p = c^{d_p} \bmod p$ with $d_p = d \bmod (p - 1)$, and $m_q$ in the same way. Then $m$ is the number from $0$ to $n - 1$ with those two remainders.</strong>
+---
+why ||| The small exponents for the second key: $d = 341$, $p = 43$, $q = 47$ ||| <strong>$d_p = 341 \bmod 42 = 5$ and $d_q = 341 \bmod 46 = 19$.</strong> Reduce modulo $p - 1$ and $q - 1$, not modulo $p$ and $q$.
+---
+safe ||| What does an attacker know? ||| <strong>The public key $(n, e)$, the ciphertext $c$, and the method.</strong> Only $d$, $p$, $q$ and $\varphi(n)$ are secret.
+---
+safe ||| What does the safety of RSA rest on? ||| <strong>No fast method for factoring a large $n$ is known.</strong> That describes present knowledge. Nobody has proved that no such method exists.
+---
+safe ||| Why must $\varphi(n)$ stay secret? ||| <strong>$n$ and $\varphi(n)$ give the primes: $p + q = n - \varphi(n) + 1$ and $(p - q)^2 = (p + q)^2 - 4n$.</strong> This is Sheet 6, Theorem 9.
+---
+safe ||| From $n = 3127$ and $\varphi(n) = 3016$ to the primes ||| <strong>$p + q = 112$ and $(p - q)^2 = 12{,}544 - 12{,}508 = 36$, so $p = 59$ and $q = 53$.</strong>
+---
+safe ||| The owner's work for a modulus with $b$ binary digits ||| <strong>At most $2b - 2$ multiplications to decrypt.</strong> For $b = 2048$ that is $4094$.
+---
+safe ||| The work of trial division for a modulus $n$ ||| <strong>Up to about $\sqrt{n}$ candidates.</strong> For $2048$ binary digits that is about $2 \times 10^{308}$. Faster methods are known, and this size is still out of their reach.
+---
+safe ||| Theorem 7: two moduli that share a prime ||| <strong>If $n_1 = p\,q_1$ and $n_2 = p\,q_2$ with $q_1 \ne q_2$, then $\gcd(n_1, n_2) = p$.</strong> Euclid's algorithm finds it without factoring.
+---
+safe ||| $\gcd(8633, 7387)$, and what it gives ||| <strong>The GCD is $89$, so $8633 = 89 \cdot 97$ and $7387 = 89 \cdot 83$.</strong> Four lines of Euclid's algorithm break both keys.
+---
+safe ||| Theorem 8: products pass through ||| <strong>$E(a) \cdot E(b) \equiv E(ab) \pmod n$, where $E(m) = m^e \bmod n$.</strong> Running key: $18 \cdot 42 = 756 \equiv 41 = E(6)$.
+---
+safe ||| Why is a small message with a small exponent not hidden? ||| <strong>If $m^e &lt; n$, nothing is reduced, and $m$ is the ordinary $e$-th root of $c$.</strong> Example: $12^3 = 1728 &lt; 3127$.
+---
+safe ||| Theorem 9: one message under $e$ different moduli ||| <strong>The Chinese remainder theorem recovers the integer $m^e$ from the $e$ ciphertexts, and $m$ is its ordinary $e$-th root.</strong> The moduli must be pairwise coprime and larger than $m$.
+---
+safe ||| What is padding, and what does it prevent? ||| <strong>Random digits combined with the message by a fixed rule before encrypting.</strong> Equal messages then give different ciphertexts, and the number that is encrypted is not small.
+---
+pre ||| Sheet 5: when does $a$ have an inverse modulo $n$? ||| <strong>Exactly when $\gcd(a, n) = 1$, and the inverse is unique modulo $n$.</strong> RSA uses this with $a = e$ and the modulus $\varphi(n)$.
+---
+pre ||| Sheet 3: what does a row of the extended Euclidean table say? ||| <strong>$a \cdot x_k + b \cdot y_k = r_k$.</strong> The row with remainder $1$ gives the inverse of $b$ modulo $a$.
+---
+pre ||| Sheet 7: Fermat's little theorem ||| <strong>If $p$ is prime and $p \nmid a$, then $a^{p - 1} \equiv 1 \pmod p$.</strong> Example: $4^{10} \equiv 1 \pmod{11}$.
+---
+pre ||| Sheet 7: Euler's theorem ||| <strong>If $\gcd(a, n) = 1$, then $a^{\varphi(n)} \equiv 1 \pmod n$.</strong> Example: $13^{40} \equiv 1 \pmod{55}$.
+---
+pre ||| Sheet 8, Theorem 1: coprime moduli combine ||| <strong>If $\gcd(m, n) = 1$, two numbers that are congruent modulo $m$ and modulo $n$ are congruent modulo $mn$.</strong>
+---
+pre ||| Sheet 8: the Chinese remainder theorem for two moduli ||| <strong>If $\gcd(m, n) = 1$, exactly one number from $0$ to $mn - 1$ has a given pair of remainders.</strong>
+---
+pre ||| Sheet 4: the divisors of a product of two different primes $pq$ ||| <strong>$1$, $p$, $q$ and $pq$.</strong> That is why $\gcd(p\,q_1,\ p\,q_2) = p$ when $q_1 \ne q_2$.
+---
+pre ||| Sheet 2: how fast is Euclid's algorithm? ||| <strong>The remainder at least halves every two lines.</strong> For numbers with $2048$ binary digits the algorithm takes a few thousand lines at most.
+---
+pre ||| Sheet 1, Theorem 6: arithmetic with congruences ||| <strong>In a sum or a product, a number may be replaced by any number congruent to it.</strong> This is why reducing along the way is allowed.
+---
+pre ||| Sheet 6: how many exponents from $1$ to $\varphi(n)$ are coprime to $\varphi(n)$? ||| <strong>$\varphi(\varphi(n))$ of them.</strong> For $\varphi(n) = 40$: $\varphi(40) = 16$.
+---
+pre ||| Unit or zero divisor modulo $55$: what is $15$? ||| <strong>A zero divisor: $\gcd(15, 55) = 5$, and $15 \cdot 11 = 165 \equiv 0 \pmod{55}$.</strong> Euler's theorem says nothing about it.
+---
+pre ||| Why does the proof for RSA work modulo a prime first? ||| <strong>Modulo a prime, every number is a unit or congruent to $0$ (Sheet 5, Theorem 7).</strong> Both cases are short.

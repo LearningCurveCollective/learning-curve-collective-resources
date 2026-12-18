@@ -21,6 +21,7 @@ Each sheet in `number-theory/` is one self-contained HTML file built from the so
 - `sheet-6-src/`: Number Theory 6: Euler's Totient Function. Built the same way as Sheet 5: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every list of units, table of totients, strike-out count and sum over divisors, computed by `nt6.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
 - `sheet-7-src/`: Number Theory 7: Fermat's Little Theorem and Euler's Theorem. Built the same way as Sheet 6: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every list of units, list of powers, order, table of products, table of orders and square-and-multiply table, computed by `nt7.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
 - `sheet-8-src/`: Number Theory 8: The Chinese Remainder Theorem. Built the same way as Sheet 7: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every solution of a system, class, pair of building blocks, grid of remainders, grid of units and table for the formula, computed by `nt8.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
+- `sheet-9-src/`: Number Theory 9: RSA. Built the same way as Sheet 8: `assemble.py` first runs `build_parts.py`, which fills `body_top.tpl.html`, `tabs_a.tpl.html` and `tabs_b.tpl.html` (the cheat-sheet figures, and every extended Euclidean table, square-and-multiply table, table of exponents with their inverses and table of messages with their ciphertexts, computed by `nt9.py`) and writes `body_top.html`, `tabs_a.html` and `tabs_b.html`. Edit the templates, never those three files. `reviewed_numbers.txt` holds the fingerprints for this sheet.
 
 ## Rebuild and check, from the repo root
 
@@ -48,6 +49,9 @@ Each sheet in `number-theory/` is one self-contained HTML file built from the so
     python3 -B _build/number-theory/sheet-8-src/assemble.py number-theory/Number-Theory-8-The-Chinese-Remainder-Theorem.html
     python3 -B _build/number-theory/sheet-8-src/verify.py
 
+    python3 -B _build/number-theory/sheet-9-src/assemble.py number-theory/Number-Theory-9-RSA.html
+    python3 -B _build/number-theory/sheet-9-src/verify.py
+
 Give `assemble.py` the output path as shown. Without it, the sheet is written into the source folder, and the publish step would upload that second copy. Keep `-B` as well, so Python leaves no `__pycache__` folder to publish.
 
 `assemble.py` prints "lint ok" when the page has no em dash, balanced tags, every tab pane, well-formed flashcard rows and four options per quiz question. `verify.py` recomputes each drill answer, scans the numeric statements printed on the page, and checks the accepted proof orders; it prints "all checks passed" (446 checks for Sheet 1). Neither script needs a package beyond Python 3.
@@ -66,9 +70,11 @@ Sheet 7's `verify.py` runs 3,105 checks. On top of the Sheet 6 pattern it reads 
 
 Sheet 8's `verify.py` runs 3,777 checks. On top of the Sheet 7 pattern it solves every system of congruences on the page by search and requires each one to be closed and answered: a modulus is a given one, a restated one, or the least common multiple of the moduli before it, and a solvable system has its class or its smallest solution printed. It reads every substitution line such as $x = 3 + 7t$ against the congruence it starts from and the value of $t$ it leads to, checks every division that reads off a class, requires the value of every power and totient that a question names, checks the numbers in statements written with letters (ranges, indices, exponents, conditions such as $\gcd(m, n) = 1$), rebuilds the twelve tables and the twelve cheat-sheet figures, tests the nine theorems by brute force, and ties about 280 sentences to computed conditions. Its reference list reads the titles of Sheets 1 to 7 from the folders beside it.
 
+Sheet 9's `verify.py` runs 3,250 checks. On top of the Sheet 8 pattern it knows every key on the page (two primes, the modulus, φ(n) and both exponents, each private exponent found by trying every candidate) and requires a sentence that names parts of a key to fit one of them. It recomputes every extended Euclidean table, every square-and-multiply table with its binary digits and used rows, every ciphertext, decryption and signature, the costs in squarings and multiplications, the table of the 55 messages and the lists of messages that do not change, the growth table for trial division, and the three attacks (a shared prime, the product rule and one message sent to three keys). It checks that a question and the givens under it name the same numbers, that a proof step cited by number is the step that says it, that the proof builder and the checklist open the tab that holds what they name, tests the nine theorems by brute force, rebuilds the twelve cheat-sheet figures, and ties the remaining sentences, including the dated facts, to computed conditions. Its reference list reads the titles of Sheets 1 to 8 from the folders beside it.
+
 The series has ten sheets (a sheet on primes was added as Sheet 4 on 2026-12-12). The headers, roadmaps and forward references of Sheets 1 to 3 were moved to that numbering on 2026-12-14.
 
-The "Back to the library" links in the header and footer are part of the sources of all eight sheets, so a rebuilt page matches the published one and `_build/add_library_links.py` finds nothing to add.
+The "Back to the library" links in the header and footer are part of the sources of all nine sheets, so a rebuilt page matches the published one and `_build/add_library_links.py` finds nothing to add.
 
 ## What assemble.py does beyond joining the parts
 
@@ -77,4 +83,4 @@ The "Back to the library" links in the header and footer are part of the sources
 
 ## Starting the next sheet
 
-Copy the newest source folder (now `sheet-8-src/`) to `sheet-N-src/`, replace the content parts, and update the title and output name at the top of `assemble.py` and the checks in `verify.py`. The newest folder has the fullest checker.
+Copy the newest source folder (now `sheet-9-src/`) to `sheet-N-src/`, replace the content parts, and update the title and output name at the top of `assemble.py` and the checks in `verify.py`. The newest folder has the fullest checker.
