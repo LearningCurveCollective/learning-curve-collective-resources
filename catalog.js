@@ -3395,6 +3395,33 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-words-in-context-strategy",
+   "path": "test-prep/sat/SAT-Words-in-Context-Strategy.html",
+   "title": "SAT Words in Context: Strategy",
+   "description": "Teaches a five-step method for SAT Words in Context questions: cover the choices, find the clue, say your own word, match, and reread. Covers Same, So and Switch clues, choices you do not know, and familiar words with a second meaning, with tap-the-clue and type-your-own-word skill practice, a 20-question practice section, and an exit ticket. Every answer choice is a different word from the 120 study words in the three Words in Context sets.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 7.5,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "vocabulary",
+    "words in context",
+    "strategy",
+    "context clues",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--sat--sat-words-in-context-1-words-1-40",
    "path": "test-prep/sat/SAT-Words-in-Context-1-Words-1-40.html",
    "title": "SAT Words in Context: Set 1 (Words 1–40)",
