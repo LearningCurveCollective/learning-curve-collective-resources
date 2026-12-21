@@ -253,7 +253,7 @@ window.OPEN_LEARNING_CATALOG = {
    "key": "act",
    "name": "ACT",
    "area": "test-prep",
-   "blurb": "Grammar, math, and science practice for the ACT.",
+   "blurb": "Grammar, math, reading, and science practice for the ACT.",
    "tag": "ACT",
    "steps": [
     {
@@ -270,6 +270,10 @@ window.OPEN_LEARNING_CATALOG = {
     {
      "name": "Math",
      "blurb": "Formula and concept reviews with interactive diagrams and a mixed review, then topic sheets with rules, worked examples, and ACT-style practice."
+    },
+    {
+     "name": "Reading",
+     "blurb": "One passage and its nine questions worked three ways, so you can find the order of work that suits you."
     },
     {
      "name": "Science",
@@ -3501,6 +3505,42 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-reading-2-three-strategies-mixed-review",
+   "path": "test-prep/sat/SAT-Reading-2-Three-Strategies-Mixed-Review.html",
+   "title": "SAT Reading 2: Three Strategies, Mixed Review",
+   "description": "A mixed review of SAT Reading and Writing: 12 short SAT-style texts with one question each, covering words in context, purpose, main idea, evidence, inference, sentence boundaries, commas, transitions, and student notes. The same 12 questions appear on three strategy tabs (Text First, Question First, Check Each Choice). On each question you tap the proof and compare it with the model highlight, and a Compare tab shows which strategy suited you on each question type.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 10.5,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "mixed review",
+    "reading strategies",
+    "evidence",
+    "grammar",
+    "words in context",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-reading-1-student-notes",
+    "test-prep--sat--sat-grammar-1-transitions",
+    "test-prep--sat--sat-grammar-2-sentence-boundaries",
+    "test-prep--sat--sat-grammar-3-commas-1-extra-information",
+    "test-prep--sat--sat-grammar-4-commas-2-essential-or-extra",
+    "test-prep--sat--sat-grammar-5-commas-3-every-comma-needs-a-job",
+    "test-prep--sat--sat-words-in-context-strategy"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-desmos-strategies",
    "path": "test-prep/sat/SAT-Desmos-Strategies.html",
    "title": "SAT Math: Desmos Strategies",
@@ -4588,13 +4628,42 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": []
   },
   {
+   "id": "test-prep--act--act-reading-one-passage-three-strategies",
+   "path": "test-prep/act/ACT-Reading-One-Passage-Three-Strategies.html",
+   "title": "ACT Reading: One Passage, Three Strategies",
+   "description": "One original ACT-style passage and its nine questions, worked three ways: passage first, questions first, and paragraph by paragraph. For each question you tap the sentences that prove the answer, compare them with a model, and see why each other choice does not work. A Compare tab sets your time, score, and rating for each strategy side by side so you can choose an order of work.",
+   "subject": "act",
+   "topic": "Reading",
+   "order": 17,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "ACT",
+    "reading",
+    "reading strategies",
+    "evidence",
+    "main idea",
+    "inference",
+    "words in context",
+    "test strategy"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "theory+practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--act--act-science-1-chart-core-data-skills",
    "path": "test-prep/act/ACT-Science-1-CHART-Core-Data-Skills.html",
    "title": "ACT Science 1: Core Data Skills (CHART)",
    "description": "Teaches the CHART method for reading ACT Science passages, graphs, and tables, with a game plan, strategy tips, a timed practice section, and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 17,
+   "order": 18,
    "levels": [
     "High School"
    ],
@@ -4621,7 +4690,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Covers harder ACT Science question types with the IMPACT method, including missing data, inference, counting, plugging in, and averages, plus timed practice and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 18,
+   "order": 19,
    "levels": [
     "High School"
    ],
