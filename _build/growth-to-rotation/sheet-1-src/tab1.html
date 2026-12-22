@@ -1,0 +1,249 @@
+
+    <!-- ═══════════════ TAB 1: PROPORTIONAL GROWTH ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Proportional Growth</h2></div>
+        <div class="q-banner">
+            <span class="qb-k">The question</span>
+            <p>What happens when growth is proportional to the current quantity?</p>
+            <p class="qb-sub">A quantity grows in proportion to itself when each hour's increase is a fixed fraction of the amount already there. This tab compares that rule with adding a fixed amount each hour.</p>
+        </div>
+        <div class="givens"><span class="gk">Key</span> $N(t)$: the amount after $t$ hours. $N_0 = N(0)$: the starting amount. $r$: the growth rate per hour as a decimal, so $20\%$ is $r = 0.2$. $b = 1 + r$: the growth factor per hour. $d$: the length of a step in time.</div>
+
+        <!-- explore -->
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>Two rules, one starting amount</h3>
+            <p>A culture starts with $100$ bacteria. <strong>Rule A</strong> adds the same number of bacteria every hour. <strong>Rule B</strong> adds the same percent of the current amount every hour. Both rules add the same number in the first hour.</p>
+            <div class="predict" id="pr-t1a">
+                <p><strong>Predict first.</strong> Take $20\%$. Rule A adds $20$ each hour. Rule B adds $20\%$ of whatever is there. After $10$ hours, how do the two amounts compare?</p>
+                <div class="pr-opts">
+                    <button class="chip-btn" onclick="predictPick(this)">They are about the same</button>
+                    <button class="chip-btn" onclick="predictPick(this)">Rule B is ahead, by less than 50</button>
+                    <button class="chip-btn" onclick="predictPick(this)">Rule B is more than double Rule A</button>
+                </div>
+                <p class="pr-fb">Keep your choice in mind. Set the figure to $10$ hours and check it.</p>
+            </div>
+            <div class="ctl-row">
+                <span class="pl" style="font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-medium);">Rate</span>
+                <span id="ga-rates" style="display:inline-flex; flex-wrap:wrap; gap:6px;">
+                    <button class="chip-btn" data-r="0.1" onclick="gaRate(0.1)">10%</button>
+                    <button class="chip-btn on" data-r="0.2" onclick="gaRate(0.2)">20%</button>
+                    <button class="chip-btn" data-r="0.5" onclick="gaRate(0.5)">50%</button>
+                    <button class="chip-btn" data-r="1" onclick="gaRate(1)">100%</button>
+                </span>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="ga-t">Hours shown</label><input type="range" id="ga-t" min="1" max="12" step="1" value="6" aria-label="Number of hours shown" oninput="gaDraw()"><span class="val" id="ga-t-out">6</span></span>
+            </div>
+            <svg id="ga-svg" class="fig-svg" role="img" aria-label="Graph of the amount under Rule A and under Rule B, hour by hour"></svg>
+            <div class="legend"><span><i class="dot" style="background:#DDA25E;"></i>Rule A: add a fixed amount</span><span><i class="dot" style="background:#21442B;"></i>Rule B: add a fixed percent</span></div>
+            <div class="readout" id="ga-out"></div>
+            <div class="tbl-wrap" id="ga-tab"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Things to try. Compare the two rules after $1$ hour, then after $10$. Read down the last column of the table. Then change the rate and read it again.</p>
+        </div>
+
+        <!-- your turn -->
+        <div class="card turn">
+            <span class="stage-tag turn">Your turn</span>
+            <h3>Work out Rule B by hand</h3>
+            <p>Start with $N_0 = 100$ and add $20\%$ of the current amount each hour. Find the next three amounts, then look for the pattern.</p>
+            <div class="ask" data-ans="120" data-tol="0.0005">
+                <span class="ask-q">Amount after $1$ hour:</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Amount after 1 hour" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$100 + 0.2 \cdot 100 = 120$.</span><span class="ask-no">Add $20\%$ of $100$ to $100$.</span></div>
+            </div>
+            <div class="ask" data-ans="144" data-tol="0.0005">
+                <span class="ask-q">Amount after $2$ hours:</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Amount after 2 hours" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$120 + 0.2 \cdot 120 = 144$.</span><span class="ask-no">The second increase is $20\%$ of $120$. It is no longer $20\%$ of $100$.</span></div>
+            </div>
+            <div class="ask" data-ans="172.8" data-tol="0.0005">
+                <span class="ask-q">Amount after $3$ hours:</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Amount after 3 hours" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$144 + 0.2 \cdot 144 = 172.8$.</span><span class="ask-no">Add $20\%$ of the amount after $2$ hours to that amount.</span></div>
+            </div>
+            <div class="ask" data-ans="1.2" data-tol="0.0005">
+                <span class="ask-q">Divide each amount by the one before it. What number do you get each time?</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The ratio of each amount to the one before" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\dfrac{120}{100} = \dfrac{144}{120} = \dfrac{172.8}{144} = 1.2$.</span><span class="ask-no">Compute $120 \div 100$, then $144 \div 120$.</span></div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show what the numbers say</button>
+            <div class="example-body">
+                <p><strong>Adding $20\%$ is multiplying by $1.2$.</strong> For any amount $N$: $N + 0.2N = 1.2N$. So each hour multiplies the amount by the same factor $b = 1.2$, and after $t$ hours</p>
+                <p>$$\begin{aligned} N(t) &= 100 \cdot 1.2^{t}, \\ \text{in general} \quad N(t) &= N_0\, b^{t}. \end{aligned}$$</p>
+                <p>Here $N_0$ is the starting amount and $b = 1 + r$ is the growth factor for a rate $r$.</p>
+                <p><strong>The increase is proportional to the amount.</strong> During each hour the amount rises by $0.2$ times its value at the start of that hour:</p>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Hour $t$</th><th>Amount $N(t)$</th><th>Increase during the next hour</th><th>Increase $\div$ amount</th></tr>
+                    <tr><td>$0$</td><td>$100$</td><td>$20$</td><td>$0.2$</td></tr>
+                    <tr><td>$1$</td><td>$120$</td><td>$24$</td><td>$0.2$</td></tr>
+                    <tr><td>$2$</td><td>$144$</td><td>$28.8$</td><td>$0.2$</td></tr>
+                    <tr><td>$3$</td><td>$172.8$</td><td>$34.56$</td><td>$0.2$</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">This is what <strong>proportional growth</strong> means: the larger the amount, the larger its next increase, in a fixed ratio. A function of the form $N_0\,b^t$ is called an <strong>exponential function</strong>, because the variable $t$ sits in the exponent.</p>
+            </div>
+        </div>
+
+        <!-- explore 2 -->
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>How long does it take to double?</h3>
+            <p>The curve shows $N(t) = 100 \cdot b^t$. Choose a starting moment anywhere on it. The figure marks the moment when the amount has doubled, then doubled again.</p>
+            <div class="predict" id="pr-t1b">
+                <p><strong>Predict first.</strong> With $20\%$ growth per hour, the amount goes from $100$ to $200$ in about $3.8$ hours. How long does it take to go from $200$ to $400$?</p>
+                <div class="pr-opts">
+                    <button class="chip-btn" onclick="predictPick(this)">About 7.6 hours: there is twice as much to add</button>
+                    <button class="chip-btn" onclick="predictPick(this)">About 3.8 hours again</button>
+                    <button class="chip-btn" onclick="predictPick(this)">About 1.9 hours: the growth has sped up</button>
+                </div>
+                <p class="pr-fb">Keep your choice in mind. Slide the starting moment and watch the spacing of the marks.</p>
+            </div>
+            <div class="ctl-row">
+                <span class="pl" style="font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-medium);">Rate</span>
+                <span id="dt-rates" style="display:inline-flex; flex-wrap:wrap; gap:6px;">
+                    <button class="chip-btn on" data-b="1.2" onclick="dtBase(1.2)">20% per hour</button>
+                    <button class="chip-btn" data-b="1.5" onclick="dtBase(1.5)">50% per hour</button>
+                </span>
+                <span class="pl" style="font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-medium); margin-left:8px;">Mark each</span>
+                <span id="dt-facs" style="display:inline-flex; flex-wrap:wrap; gap:6px;">
+                    <button class="chip-btn on" data-f="2" onclick="dtFac(2)">doubling</button>
+                    <button class="chip-btn" data-f="3" onclick="dtFac(3)">tripling</button>
+                </span>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="dt-t0">Starting moment</label><input type="range" id="dt-t0" min="0" max="40" step="1" value="0" aria-label="Starting moment" oninput="dtDraw()"><span class="val" id="dt-t0-out">t = 0.0</span></span>
+            </div>
+            <svg id="dt-svg" class="fig-svg" role="img" aria-label="Graph of exponential growth with marks where the amount has doubled"></svg>
+            <div class="readout" id="dt-out"></div>
+        </div>
+
+        <!-- derive it -->
+        <div class="card derive">
+            <span class="stage-tag derive">Derive it</span>
+            <h3>Why equal steps in time multiply by equal factors</h3>
+            <p>The figure suggests that the factor over a step depends only on how long the step is. It does not depend on when the step starts. Test that with $N(t) = 100 \cdot 1.2^t$.</p>
+            <div class="ask" data-ans="1.44" data-tol="0.0005">
+                <span class="ask-q">Compute $\dfrac{N(5)}{N(3)}$, the factor over the $2$ hours from $t = 3$ to $t = 5$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="N of 5 divided by N of 3" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\dfrac{100 \cdot 1.2^5}{100 \cdot 1.2^3} = 1.2^2 = 1.44$.</span><span class="ask-no">The $100$ cancels. Use $\dfrac{b^5}{b^3} = b^{2}$.</span></div>
+            </div>
+            <div class="ask" data-ans="1.44" data-tol="0.0005">
+                <span class="ask-q">Compute $\dfrac{N(9)}{N(7)}$, the factor over the $2$ hours from $t = 7$ to $t = 9$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="N of 9 divided by N of 7" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\dfrac{100 \cdot 1.2^9}{100 \cdot 1.2^7} = 1.2^2 = 1.44$, the same factor as before.</span><span class="ask-no">Subtract the exponents: $9 - 7 = 2$.</span></div>
+            </div>
+            <p style="margin-bottom:0;">Now do the same with letters. Write $N(t + d)$, use the rule $b^{m+n} = b^m \cdot b^n$ to split the exponent, and look for $N(t)$ inside the result. Then compare with the proof below.</p>
+        </div>
+
+        <!-- the result -->
+        <div class="card result">
+            <span class="stage-tag result">The result</span>
+            <div class="formula-card thm">
+                <div class="fc-title">Theorem 1: equal steps, equal factors <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $N(t) = N_0\,b^t$ with $b &gt; 0$. $t$: any time. $d$: the length of a step.</div>
+                <p>For every time $t$ and every step $d$:</p>
+                <p>$$\boxed{N(t + d) = b^{d} \cdot N(t)}$$</p>
+                <p style="margin-bottom:0;">So the change over the step is $N(t + d) - N(t) = (b^d - 1)\,N(t)$, a fixed multiple of the current amount.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 1</button>
+            <div class="example-body">
+                <div class="proof">
+                    <div class="proof-head">Proof of Theorem 1</div>
+                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write the amount at the later time, split its exponent into two parts, and recognize the amount at the earlier time inside it.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Write the later amount.</strong> By the formula for $N$, with $t + d$ in place of $t$:</p><p>$$N(t + d) = N_0\, b^{t + d}.$$</p></div></div>
+                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Split the exponent.</strong> By the exponent rule $b^{m+n} = b^m \cdot b^n$:</p><p>$$N_0\, b^{t + d} = N_0\, b^{t} \cdot b^{d}.$$</p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Recognize $N(t)$.</strong> The product $N_0\,b^t$ is $N(t)$, so $N(t + d) = b^d \cdot N(t)$. The factor $b^d$ contains $d$ and does not contain $t$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Subtract.</strong> $N(t + d) - N(t) = b^d\,N(t) - N(t) = (b^d - 1)\,N(t)$.</p></div></div>
+                    <p class="qed">This proves Theorem 1. &#9632;</p>
+                </div>
+            </div>
+            <div class="idea-box">
+                <p><strong>Doubling time.</strong> The amount doubles over a step of length $d$ exactly when $b^d = 2$. Taking logarithms of both sides gives</p>
+                <p>$$d = \frac{\log 2}{\log b}.$$</p>
+                <p style="margin-bottom:0;">Any base of logarithm gives the same $d$. For $b = 1.2$ this is $\dfrac{\log 2}{\log 1.2} \approx 3.80$ hours. By Theorem 1 the same $3.80$ hours doubles the amount from any starting moment: from $100$ to $200$, and from $200$ to $400$. The same reasoning gives a fixed tripling time, $\dfrac{\log 3}{\log b}$.</p>
+            </div>
+        </div>
+
+        <!-- practice -->
+        <div class="card practice">
+            <span class="stage-tag practice">Practice</span>
+            <h3>Use the growth factor</h3>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example 1: a growing town</button>
+            <div class="example-body">
+                <p class="we-head">A town of $8000$ people grows by $5\%$ each year. Find the population after $10$ years.</p>
+                <div class="givens"><span class="gk">Given</span> $N_0 = 8000$, $r = 0.05$ per year, $t = 10$ years. <span class="gk" style="margin-left:10px;">Wanted</span> $N(10)$.</div>
+                <ol class="steps-3">
+                    <li><strong>Growth factor.</strong> $b = 1 + r = 1.05$.</li>
+                    <li><strong>Formula.</strong> $N(t) = N_0\,b^t$, so $N(10) = 8000 \cdot 1.05^{10}$.</li>
+                    <li><strong>Compute.</strong> $1.05^{10} \approx 1.6289$, so $N(10) \approx 13{,}031$ people.</li>
+                </ol>
+                <p style="margin-bottom:0;">Adding $5\%$ of the starting population ten times would give only $8000 + 10 \cdot 400 = 12{,}000$. The difference comes from growth on the earlier growth.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example 2: decay is the same rule with a factor below 1</button>
+            <div class="example-body">
+                <p class="we-head">A sample loses $12\%$ of its mass each day. What fraction of the mass is left after $7$ days?</p>
+                <div class="givens"><span class="gk">Given</span> $r = -0.12$ per day, $t = 7$ days. <span class="gk" style="margin-left:10px;">Wanted</span> $\dfrac{N(7)}{N_0}$.</div>
+                <ol class="steps-3">
+                    <li><strong>Growth factor.</strong> $b = 1 + r = 1 - 0.12 = 0.88$. Each day multiplies the mass by $0.88$.</li>
+                    <li><strong>Formula.</strong> $\dfrac{N(7)}{N_0} = b^7 = 0.88^{7}$.</li>
+                    <li><strong>Compute.</strong> $0.88^{7} \approx 0.4087$, so about $40.9\%$ of the mass is left.</li>
+                </ol>
+                <p style="margin-bottom:0;">Theorem 1 holds for every $b &gt; 0$. A factor below $1$ gives proportional decay: equal steps in time remove equal fractions.</p>
+            </div>
+            <div class="ask" data-ans="1.08" data-tol="0.0005">
+                <span class="ask-q">An account grows by $8\%$ per year. Enter the growth factor $b$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The growth factor b" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$b = 1 + 0.08 = 1.08$.</span><span class="ask-no">Write $8\%$ as a decimal and add it to $1$.</span></div>
+            </div>
+            <div class="ask" data-ans="1518.75" data-tol="0.0005">
+                <span class="ask-q">A quantity has $N_0 = 300$ and $b = 1.5$ per day. Enter $N(4)$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="N of 4" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$300 \cdot 1.5^4 = 300 \cdot 5.0625 = 1518.75$.</span><span class="ask-no">Multiply $300$ by $1.5$ four times.</span></div>
+            </div>
+            <div class="ask" data-ans="27" data-tol="0.0005">
+                <span class="ask-q">A population triples every $5$ years. By what factor does it grow in $15$ years?</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Growth factor over 15 years" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">Three steps of $5$ years, each a factor of $3$: $3^3 = 27$.</span><span class="ask-no">Fifteen years is three steps of $5$ years, and the factors multiply.</span></div>
+            </div>
+            <div class="ask" data-ans="1.70951129135" data-tol="0.015">
+                <span class="ask-q">Find the doubling time for $b = 1.5$ per hour, in hours, to two decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Doubling time in hours" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\dfrac{\log 2}{\log 1.5} \approx 1.71$ hours.</span><span class="ask-no">Solve $1.5^d = 2$ by dividing $\log 2$ by $\log 1.5$.</span></div>
+            </div>
+        </div>
+
+        <!-- think about it -->
+        <div class="card think">
+            <span class="stage-tag think">Think about it</span>
+            <h3>Two questions about doubling</h3>
+            <p><strong>The lily pond.</strong> A patch of lily pads doubles in area every day. It covers the whole pond on day $30$.</p>
+            <div class="ask" data-ans="29" data-tol="0.0005">
+                <span class="ask-q">On which day does the patch cover half the pond?</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The day the patch covers half the pond" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">Day $29$. One more doubling takes the patch from half the pond to all of it. On day $25$ it covers only $\dfrac{1}{2^5} = \dfrac{1}{32}$ of the pond, about $3.1\%$.</span><span class="ask-no">Work backward from day $30$. What was the area one doubling earlier?</span></div>
+            </div>
+            <p><strong>Two hours at $20\%$.</strong> Is $20\%$ growth per hour for $2$ hours the same as $40\%$ growth over the two hours?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show the answer</button>
+            <div class="solution-body">
+                <p style="margin-bottom:0;">No. Two hours multiply the amount by $1.2^2 = 1.44$, which is growth of $44\%$. The second hour's $20\%$ is taken on $120$, so it adds $24$ where the first hour added $20$. Percent increases over successive steps multiply. They do not add.</p>
+            </div>
+        </div>
+
+        <!-- next question -->
+        <div class="card next">
+            <span class="stage-tag next">Next question</span>
+            <h3>What if the growth does not wait for the hour to end?</h3>
+            <p style="margin-bottom:0;">This tab added $20\%$ once, at the end of each hour. A quantity that grows in proportion to itself does not wait: the new bacteria start dividing right away. Suppose the same $20\%$ per hour is paid as $10\%$ each half hour, or $5\%$ each quarter hour. Does the total change? Does it keep rising as the steps shrink, or does it level off? <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> follows that question, starting with money.</p>
+        </div>
+    </div>

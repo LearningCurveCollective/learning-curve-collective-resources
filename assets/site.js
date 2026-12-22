@@ -117,7 +117,7 @@
         });
         /* jump links, one row per area; a one-subject area lists its steps instead.
            Subjects in EXPLORE are question-driven series, shown after an "Explorations:" label. */
-        var EXPLORE = ['number-theory'];
+        var EXPLORE = ['number-theory', 'growth-to-rotation'];
         document.querySelectorAll('[data-quick]').forEach(function (q) {
             q.innerHTML = '';
             q.classList.add('grouped');

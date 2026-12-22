@@ -1,0 +1,234 @@
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="header-logo"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" aria-label="Learning Curve Collective home" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;"><img src="{{LOGO}}" alt="Learning Curve Collective logo"></a></div>
+        <div class="header-text">
+            <h1>Probability in Cryptography</h1>
+            <div class="subtitle">NUMBER THEORY AND CRYPTOGRAPHY &bull; SHEET 10 OF 10</div><a href="../index.html" class="lib-back" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--gold, #DDA25E);text-decoration:none;">&larr; Back to the library</a>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; color: white; text-decoration: none;">Learning Curve Collective</a>
+        <div class="subtitle" style="margin-top: 4px;">Counting &bull; Hash functions &bull; Birthday problem &bull; Random bits</div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="tab-buttons">
+        <div class="tab-row"><span class="tab-row-label">Reference</span>
+            <button class="tab-button active" data-group="core" onclick="switchTab('cheat', this)">&#9733; Cheat Sheet</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Study guide</span>
+            <button class="tab-button" data-group="study" onclick="switchTab('t1', this)">1 Probability by Counting</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t2', this)">2 Hash Functions and Pigeonholes</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t3', this)">3 The Birthday Problem</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t4', this)">4 Random Bits and Generators</button>
+            <button class="tab-button" data-group="study" onclick="switchTab('t5', this)">5 Worked Examples</button>
+        </div>
+        <div class="tab-row"><span class="tab-row-label">Practice</span>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('flash', this)">&#9998; Flashcards</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('drill', this)">&#9881; Probability Drill</button>
+            <button class="tab-button" data-group="sprint" onclick="switchTab('proof', this)">&#9776; Proof Builder</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quiza', this)">Quiz A &middot; Overview</button>
+            <button class="tab-button" data-group="practice" onclick="switchTab('quizb', this)">Quiz B &middot; Apply It</button>
+            <button class="tab-button" data-group="check" onclick="switchTab('check', this)">&#10003; Mastery Checklist</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHEAT SHEET ═══════════════ -->
+    <div id="tab-cheat" class="tab-content active">
+        <div class="section-header"><div class="section-number">&#9733;</div><h2>One-Page Cheat Sheet</h2></div>
+        <p class="cs-intro">Sheets 1 to 9 were about exact arithmetic: congruences, inverses and powers. This sheet is a side branch about <strong>chance</strong>. Sheet 9 left two questions open. Keys are built from random primes, so what makes a source of random numbers good enough? And a signature is computed from a short fingerprint of the message, so how likely is it that two messages share a fingerprint? The sheet starts with probability by counting, then covers hash functions, the pigeonhole principle and the birthday problem, and ends with random bits and the generators that produce them. <span class="beyond-badge">extra depth</span> marks material you can skip on a first pass.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Symbol key: read this first</h3>
+            <div class="tbl-wrap"><table class="cmp key">
+                <tr><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
+                <tr><td>$N$</td><td>the number of outcomes</td><td>How many results an experiment can have. This sheet treats them as equally likely. Example: one random number from $0$ to $54$ has $N = 55$ outcomes.</td></tr>
+                <tr><td>$A$, $B$</td><td>events</td><td>An event is a set of outcomes. $|A|$ is the number of outcomes in $A$. Example: "the number is coprime to $55$" has $|A| = \varphi(55) = [[PHI:55]]$.</td></tr>
+                <tr><td>$P(A)$</td><td>the probability of $A$</td><td>$P(A) = \frac{|A|}{N}$, a number from $0$ to $1$. Example: $\frac{40}{55} = [[FR:40,55]] \approx [[DEC:40,55,4]]$.</td></tr>
+                <tr><td>not $A$</td><td></td><td>The outcomes that are not in $A$. "$A$ or $B$": the outcomes in at least one of the two. "$A$ and $B$": the outcomes in both.</td></tr>
+                <tr><td>$k$</td><td>the number of draws</td><td>A draw picks one of $N$ values. Draws are independent and uniform when all $N^k$ sequences of $k$ draws are equally likely.</td></tr>
+                <tr><td>$H$</td><td>a hash function</td><td>A rule that turns an input of any length into an output of one fixed length. The output is called the fingerprint of the input.</td></tr>
+                <tr><td>$T$</td><td>the toy hash</td><td>This sheet's small hash function for words. It has $101$ fingerprints, from $0$ to $100$. Example: $T(\text{NO}) = [[TH:NO]]$.</td></tr>
+                <tr><td>collision</td><td></td><td>Two different inputs with the same fingerprint. Example: $T(\text{ER}) = [[TH:ER]]$ as well.</td></tr>
+                <tr><td>$\lceil x \rceil$</td><td>the ceiling of $x$</td><td>The smallest integer that is at least $x$. Example: $\lceil 6.7 \rceil = 7$.</td></tr>
+                <tr><td>$\binom{k}{j}$</td><td>$k$ choose $j$</td><td>The number of ways to choose $j$ of $k$ positions: $\binom{k}{j} = \frac{k!}{j!\,(k - j)!}$. Example: $\binom{10}{2} = [[BINOM:10,2]]$.</td></tr>
+                <tr><td>$e$, $\ln$</td><td></td><td>$e \approx 2.718$ is the base of the natural logarithm $\ln$. In Sheet 9 the letter $e$ was the public exponent. This sheet does not use it that way.</td></tr>
+                <tr><td>bit</td><td>binary digit</td><td>A $0$ or a $1$. A fair bit is each with probability $\frac{1}{2}$. There are $2^k$ strings of $k$ bits.</td></tr>
+                <tr><td>$x_i$</td><td>the state at step $i$</td><td>The numbers a generator produces, starting from the seed $x_0$.</td></tr>
+            </table></div>
+        </div>
+
+        <div class="card">
+            <h3>Where this sheet sits in the series</h3>
+            <div class="roadmap">
+                <span class="rm-chip"><b>1</b>Modular Arithmetic</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>2</b>GCD and Euclid</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>3</b>B&eacute;zout</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>4</b>Primes</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>5</b>Inverses, Prime Moduli</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>6</b>Euler's Totient</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>7</b>Fermat and Euler</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>8</b>Chinese Remainder Theorem</span><span class="rm-arrow">&rarr;</span>
+                <span class="rm-chip"><b>9</b>RSA</span>
+                <span class="rm-chip side here"><b>10</b>Side branch: Probability in Cryptography</span>
+            </div>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> there are $n$ residue classes modulo $n$ (Theorem 5), and arithmetic with congruences (Theorem 6). <strong>Used from Sheet 5:</strong> an inverse modulo $n$ exists exactly when the GCD is $1$ (Theorem 1), and modulo a prime every nonzero class has one (Theorem 7). <strong>Used from Sheet 6:</strong> $\varphi(n)$ counts the units modulo $n$. <strong>Used from Sheet 7:</strong> Fermat's little theorem (Theorem 2). <strong>Used from Sheet 8:</strong> coprime moduli combine (Theorem 1), the Chinese remainder theorem (Theorem 2), and coprime to each factor means coprime to the product (Theorem 5). <strong>Used from Sheet 9:</strong> a power with exponent $1 + k(p - 1)$ returns the base modulo $p$ (Theorem 3), two moduli that share a prime (Theorem 7), and the second key, $n = 2021$.</p>
+            <div class="rm-cols">
+                <div>
+                    <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
+                    <ul>
+                        <li>The rules for probabilities when outcomes are equally likely, and the product rule for repeated draws. (tab 1)</li>
+                        <li>The pigeonhole principle, and with it: a hash function has collisions. (tab 2)</li>
+                        <li>The birthday formula, and two bounds that put the chance of a repeat between $1 - e^{-x}$ and $x$, where $x = \frac{k(k - 1)}{2N}$. (tab 3)</li>
+                        <li>Three outputs of the toy generator give away its rule. Squaring is one-to-one on the squares modulo a suitable $n = pq$. (tab 4)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Used or stated without proof <span class="status-pill later">not proved here</span></h4>
+                    <ul>
+                        <li>No practical method is known for finding a collision of SHA-256. This is a statement about what is known today. It is not a theorem.</li>
+                        <li>The birthday computation treats fingerprints as independent uniform draws. For a real hash function that is a model.</li>
+                        <li>With success probability $p$ on each try, the average number of tries up to the first success is $\frac{1}{p}$. The average number of draws up to the first repeat is about $1.25\sqrt{N}$.</li>
+                        <li>Theorem 7 uses two facts from calculus: the derivative of $e^{-x}$ is $-e^{-x}$, and a function with a derivative that is never negative does not decrease.</li>
+                        <li>There are more than $2^{1013}$ primes with $1024$ binary digits (from the prime number theorem). Draws that are not uniform make a repeat more likely.</li>
+                        <li>A linear congruential generator with a secret modulus can usually be predicted from a few more outputs.</li>
+                        <li>A fast way to predict the bits of the generator in tab 4's extra depth would give a fast way to factor its modulus.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part A</span><h3>Probability by counting</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:count]]</svg></div>
+            <div class="cs-body">
+                <h4>Count the outcomes in the event, divide by all outcomes</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If an experiment has $N$ equally likely outcomes, then $P(A) = \frac{|A|}{N}$. Example: one random number from $0$ to $54$ is coprime to $55$ with probability $\frac{\varphi(55)}{55} = \frac{40}{55} = [[FR:40,55]] \approx [[DEC:40,55,4]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The formula needs equally likely outcomes. That is an assumption about the source of the numbers, and tab 4 asks when it is justified.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:rules]]</svg></div>
+            <div class="cs-body">
+                <h4>Three rules: complement, addition, union bound</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$P(\text{not } A) = 1 - P(A)$. If $A$ and $B$ share no outcome, $P(A \text{ or } B) = P(A) + P(B)$. In every case $P(A \text{ or } B) \le P(A) + P(B)$. Example: a random message modulo $55$ shares a factor with $55$ with probability $1 - \frac{8}{11} = [[FR:15,55]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>"At least one" is usually easiest through its complement, "none". The union bound never needs the events to be separate, which is why it is used so often.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:product]]</svg></div>
+            <div class="cs-body">
+                <h4>Repeated draws multiply</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$k$ independent uniform draws from $N$ values give $N^k$ equally likely sequences. If draw $i$ must land in a set of $a_i$ values, the probability is $\frac{a_1}{N} \cdot \frac{a_2}{N} \cdots \frac{a_k}{N}$. Example: $3$ fair bits are all $0$ with probability $\left(\frac{1}{2}\right)^3 = \frac{1}{8}$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>With success probability $p$ on each of $t$ independent tries, the chance of at least one success is $1 - (1 - p)^t$, and it is at most $tp$.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part B</span><h3>Hash functions and pigeonholes</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:hash]]</svg></div>
+            <div class="cs-body">
+                <h4>A hash function gives every input a short fingerprint</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>The toy hash $T$ starts with $h = 7$. For each letter it adds the letter's number to $h$ and replaces $h$ by the cube modulo $101$. For NO: $(7 + 13)^3 = 8000 \equiv [[POW:20,3,101]]$, then $(21 + 14)^3 = [[VAL:35,3]] \equiv [[POW:35,3,101]] \pmod{101}$. So $T(\text{NO}) = [[TH:NO]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The same input gives the same fingerprint every time. SHA-256, a hash function in wide use, produces fingerprints of $256$ binary digits.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:pigeon]]</svg></div>
+            <div class="cs-body">
+                <h4>The pigeonhole principle</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $k$ objects are placed in $N$ boxes and $k &gt; N$, some box holds at least two. More exactly, some box holds at least $\left\lceil \frac{k}{N} \right\rceil$ objects. Example: $5$ objects in $4$ boxes.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The principle says that a crowded box exists. It does not say which box it is.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:collide]]</svg></div>
+            <div class="cs-body">
+                <h4>Every hash function has collisions</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>More inputs than fingerprints forces two inputs to share one. There are $26^2 = 676$ two-letter words and $101$ fingerprints, and $\left\lceil \frac{676}{101} \right\rceil = [[CEIL:676,101]]$, so at least $7$ two-letter words share a fingerprint. One such group: [[THSAME:NO]] all have the fingerprint $51$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Collisions always exist. What a cryptographic hash function has to offer is that nobody can find one in practice.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part C</span><h3>The birthday problem</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:bday]]</svg></div>
+            <div class="cs-body">
+                <h4>The chance that $k$ draws are all different</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>For $k$ independent uniform draws from $N$ values, $$P(\text{all different}) = \frac{N}{N} \cdot \frac{N - 1}{N} \cdots \frac{N - k + 1}{N}.$$ For $N = 365$ and $k = 23$ this is about $[[BD:365,23,4]]$, so a repeat has probability about $[[BR:365,23,4]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Among $23$ people, two share a birthday more often than not, if all $365$ days are equally likely. For $k &gt; N$ the product contains the factor $0$: the pigeonhole principle again.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:pairs]]</svg></div>
+            <div class="cs-body">
+                <h4>Count pairs, not draws</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>$k$ draws contain $\frac{k(k - 1)}{2}$ pairs, and each pair matches with probability $\frac{1}{N}$. With $x = \frac{k(k - 1)}{2N}$: $$1 - e^{-x} \le P(\text{a repeat}) \le x.$$ For $N = 365$, $k = 23$: $253$ pairs, $x \approx [[XU:365,23,4]]$, and the bounds are $[[XL:365,23,4]]$ and $[[XU:365,23,4]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>$23$ people are only $23$ draws, but they form $253$ pairs. That is the reason a repeat comes so early.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:sqrt]]</svg></div>
+            <div class="cs-body">
+                <h4>The square-root rule</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>If $k(k - 1) \ge 2N \ln 2$, a repeat has probability at least $\frac{1}{2}$. That is about $k = 1.18\sqrt{N}$ draws. For fingerprints of $b$ binary digits, $N = 2^b$, and a repeat is likely after about $2^{b/2}$ draws. For $b = 256$: $2^{128} \approx [[SCI2:128]]$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Finding an input with one given fingerprint by guessing takes about $N$ tries. Finding any two inputs that agree takes only about $\sqrt{N}$. So a fingerprint has to be twice as long as one might first expect.</p>
+            </div>
+        </div>
+
+        <div class="cs-part"><span class="cs-part-tag">Part D</span><h3>Random bits and generators</h3></div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:bits]]</svg></div>
+            <div class="cs-body">
+                <h4>Fair bits: every string is equally likely</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>Each of the $2^k$ strings of $k$ fair bits has probability $\frac{1}{2^k}$. The number with $j$ ones is $\binom{k}{j}$. For $k = 10$: the string $0000000000$ has probability $\frac{1}{1024}$, the same as any other string, and $\binom{10}{5} = [[BINOM:10,5]]$ strings have five ones.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>No single string is more random than another. What can be measured is how often a source produces strings of each kind.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:test]]</svg></div>
+            <div class="cs-body">
+                <h4>A statistical test can reject a source, not certify one</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>The frequency test on $100$ bits accepts a count of ones from $40$ to $60$. Fair bits pass with probability about $[[BINR:100,40,60,4]]$. The pattern $0101\ldots$ has $50$ ones and passes every time.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Passing a test shows that one kind of flaw is absent. A source can pass many tests and still be predictable.</p>
+            </div>
+        </div>
+
+        <div class="cs-row">
+            <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">[[FIG:lcg]]</svg></div>
+            <div class="cs-body">
+                <h4>A generator must be unpredictable, not only balanced</h4>
+                <p class="cs-econ"><span class="cs-k">Math</span>The toy generator $x_{i+1} = (12x_i + 5) \bmod 101$ with seed $10$ gives $[[LCG:12,5,101,10,1]]$, $[[LCG:12,5,101,10,2]]$, $[[LCG:12,5,101,10,3]]$, $\ldots$ From $10$, $24$, $91$ alone: $91 - 24 \equiv a \cdot (24 - 10)$, so $a \equiv 67 \cdot 14^{-1} \equiv 12$ and $c \equiv 24 - 12 \cdot 10 \equiv 5 \pmod{101}$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Three outputs and one inverse from Sheet 5 reveal the whole future of this generator. A generator for cryptography is built so that no fast method of this kind is known.</p>
+            </div>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Facts to keep straight</strong></p>
+            <ul style="margin-bottom:0;">
+                <li>$P(A) = \frac{|A|}{N}$ holds when the $N$ outcomes are equally likely. Check that before you count.</li>
+                <li>Add probabilities only for events that cannot happen together. Otherwise the sum is an upper bound.</li>
+                <li>Multiply probabilities only for independent draws.</li>
+                <li>A chance of $\frac{1}{N}$ per try does not make success certain after $N$ tries. The chance of at least one success is $1 - \left(1 - \frac{1}{N}\right)^N$, which is about $0.63$ for a large $N$.</li>
+                <li>The pigeonhole principle gives certainty and needs more objects than boxes. The birthday problem gives likelihood and needs only about $\sqrt{N}$ draws.</li>
+                <li>A repeat among $k$ draws is not the same event as a match with one chosen value. The first involves $\frac{k(k - 1)}{2}$ pairs, the second only $k$ comparisons.</li>
+                <li>Collisions exist for every hash function. Security is about the work needed to find one.</li>
+                <li>A fingerprint of $b$ binary digits resists a collision search by guessing up to about $2^{b/2}$ tries, not $2^b$.</li>
+                <li>A generator's output is fixed by its seed. It can be no harder to guess than the seed is.</li>
+                <li>The numbers on this sheet are small so the arithmetic fits on a page. Real fingerprints have $256$ binary digits or more.</li>
+            </ul>
+        </div>
+    </div>

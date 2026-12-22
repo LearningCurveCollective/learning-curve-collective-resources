@@ -1,0 +1,664 @@
+    <!-- ═══════════════ TAB 3: THE BIRTHDAY PROBLEM ═══════════════ -->
+    <div id="tab-t3" class="tab-content">
+        <div class="section-header"><div class="section-number">3</div><h2>The Birthday Problem</h2></div>
+        <p>Theorem 4 says that collisions exist. This tab asks how many inputs you have to try before one turns up by chance. The answer is far fewer than the number of fingerprints: about its square root. The tab proves the exact formula (Theorem 5) and two bounds that are easier to use (Theorems 6 and 7). The same computation says how long a fingerprint has to be, and it sheds light on a study of RSA keys that Sheet 9 mentioned.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Draw k values and look for a repeat</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="bd-n">values N =</label><input type="number" id="bd-n" min="2" max="1000000" value="365" aria-label="the number of values N" onchange="bdRead()"></span>
+                <span class="ctl"><label for="bd-k">draws k =</label><input type="number" id="bd-k" min="1" max="2000" value="23" aria-label="the number of draws k" onchange="bdRead()"></span>
+            </div>
+            <div class="ctl-row">
+                <button class="quiz-btn" onclick="bdOnce()">Draw once</button>
+                <button class="quiz-btn" onclick="bdRun()">Run 1,000 trials</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="bdSet(365, 23)">birthdays: 365, 23</button>
+                <button class="chip-btn" onclick="bdSet(101, 13)">toy hash: 101, 13</button>
+                <button class="chip-btn" onclick="bdSet(365, 40)">365, 40</button>
+                <button class="chip-btn" onclick="bdSet(1000, 38)">1000, 38</button>
+                <button class="chip-btn" onclick="bdSet(65536, 302)">65,536 and 302</button>
+            </div>
+            <div class="readout" id="bd-out"></div>
+            <div class="bd-bars" id="bd-bars" aria-hidden="true"></div>
+            <div class="readout" id="bd-out2"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The first box gives the exact probability of a repeat among $k$ draws from $N$ values. The bars compare it with the two bounds of this tab, and the line marks $\frac{1}{2}$. "Draw once" shows one experiment, and "Run 1,000 trials" counts how many of $1000$ experiments contain a repeat. The page takes $N$ from $2$ to $1{,}000{,}000$ and $k$ from $1$ to $2000$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The question</h3>
+            <div class="givens"><span class="gk">Key</span> $N$: the number of values. $k$: the number of draws, independent and uniform. repeat: two draws with the same value.</div>
+            <p>Draw $k$ times from $N$ values. What is the probability that at least two of the draws give the same value? The classic version is about birthdays: $N = 365$ days and $k$ people in a room, with every day equally likely and leap days left out. For a hash function, the values are the $N$ fingerprints and each draw is the fingerprint of a new input.</p>
+            <p style="margin-bottom:0;">Two cases are settled already. For $k = 1$ there is nothing to repeat. For $k &gt; N$ a repeat is certain, by the pigeonhole principle (Theorem 3). The question is what happens in between.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
+            <h3>The exact formula</h3>
+            <p>"At least one repeat" is the opposite of "all different", and the second event can be counted one draw at a time.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 5: the birthday formula <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $N \ge 1$: the number of values. $k \ge 1$: the number of draws, independent and uniform.</div>
+                <p style="margin:8px 0 0;"><strong>(A)</strong> The number of sequences of $k$ draws in which all values are different is the product of the $k$ factors $N(N - 1)(N - 2) \cdots (N - k + 1)$. For $k &gt; N$ it is $0$.</p>
+                <p style="margin:6px 0 0;"><strong>(B)</strong> The probability that all $k$ draws are different is</p>
+                $$\boxed{\begin{aligned} &amp;P(\text{all different}) \\ &amp;= \frac{N}{N} \cdot \frac{N - 1}{N} \cdots \frac{N - k + 1}{N} \\ &amp;= \left(1 - \tfrac{1}{N}\right)\left(1 - \tfrac{2}{N}\right) \cdots \left(1 - \tfrac{k - 1}{N}\right) \end{aligned}}$$
+                <p style="margin:6px 0 0;"><strong>(C)</strong> $P(\text{at least one repeat}) = 1 - P(\text{all different})$.</p>
+                <p class="fc-vars">Example: for $N = 365$ and $k = 23$, the product is about $0.4927$. So among $23$ people, two share a birthday with probability about $0.5073$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Count the sequences without a repeat as in the proof of Theorem 2. The difference is that each draw has one choice fewer than the draw before it.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Count draw by draw.</strong> The first draw can be any of the $N$ values. Suppose the first $j$ draws are all different. They use up $j$ values, so the next draw keeps all values different for $N - j$ choices, or for none if $j \ge N$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A).</strong> For $k \le N$, multiplying the numbers of choices gives $N(N - 1) \cdots (N - k + 1)$, with one factor for each of the $k$ draws. For $k &gt; N$, draw $N + 1$ has no choice left, so the count is $0$. The product says the same, because it then contains the factor $N - N = 0$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B).</strong> By Theorem 2 (A) there are $N^k$ equally likely sequences. Divide the count of step 2 by $N^k$ and give each factor one $N$: the factor for draw $j + 1$ is $\frac{N - j}{N} = 1 - \frac{j}{N}$. The first factor is $\frac{N}{N} = 1$ and can be left out.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>(C).</strong> A sequence has a repeat when its values are not all different. So the complement rule, Theorem 1 (B), gives (C).</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: a PIN with a repeated digit</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> A PIN of $k = 4$ random digits, so $N = 10$. Wanted: the probability that some digit appears more than once.</div>
+                <ol>
+                    <li>All four digits are different in $10 \cdot 9 \cdot 8 \cdot 7 = 5040$ of the $10^4 = 10{,}000$ sequences.</li>
+                    <li>$P(\text{all different}) = \frac{5040}{10{,}000} = 0.504$.</li>
+                    <li>$P(\text{a repeat}) = 1 - 0.504 = 0.496$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">Almost half of all four-digit PINs contain a repeated digit. With five digits the probability of a repeat is $1 - \frac{30{,}240}{100{,}000} = 0.6976$.</p></div>
+            </div>
+            <p>For $N = 365$ the table shows how fast the probability grows.</p>
+            <div class="tbl-wrap"><table class="cmp bd">
+                <tr><th>Draws $k$</th><th>Pairs $\frac{k(k - 1)}{2}$</th><th>All different</th><th>At least one repeat</th></tr>
+                <tr><td>$5$</td><td>$10$</td><td>$0.9729$</td><td>$0.0271$</td></tr>
+                <tr><td>$10$</td><td>$45$</td><td>$0.8831$</td><td>$0.1169$</td></tr>
+                <tr><td>$15$</td><td>$105$</td><td>$0.7471$</td><td>$0.2529$</td></tr>
+                <tr><td>$20$</td><td>$190$</td><td>$0.5886$</td><td>$0.4114$</td></tr>
+                <tr><td>$22$</td><td>$231$</td><td>$0.5243$</td><td>$0.4757$</td></tr>
+                <tr><td>$23$</td><td>$253$</td><td>$0.4927$</td><td>$0.5073$</td></tr>
+                <tr><td>$30$</td><td>$435$</td><td>$0.2937$</td><td>$0.7063$</td></tr>
+                <tr><td>$40$</td><td>$780$</td><td>$0.1088$</td><td>$0.8912$</td></tr>
+                <tr><td>$50$</td><td>$1225$</td><td>$0.0296$</td><td>$0.9704$</td></tr>
+                <tr><td>$57$</td><td>$1596$</td><td>$0.0099$</td><td>$0.9901$</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">With $22$ people a repeat is a little less likely than not. With $23$ it is a little more likely than not. With $57$ people it has probability above $0.99$, although $57$ is far below the $366$ people that make a repeat certain.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Why so early: count the pairs</h3>
+            <div class="givens"><span class="gk">Key</span> pair: two of the $k$ draws. A pair matches when its two draws give the same value.</div>
+            <p>A repeat is a pair of draws that match. Among $k$ draws there are $\frac{k(k - 1)}{2}$ pairs, and that number grows much faster than $k$: $23$ people form $\frac{23 \cdot 22}{2} = 253$ pairs. Each pair is a chance for a match.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 6: the pair bound <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $N \ge 1$ values. $k \ge 2$ draws, independent and uniform.</div>
+                $$\boxed{P(\text{at least one repeat}) \le \frac{k(k - 1)}{2N}}$$
+                <p class="fc-vars">Example: for $N = 365$ and $k = 10$ there are $45$ pairs, so a repeat has probability at most $\frac{45}{365} \approx 0.1233$. The exact value is about $0.1169$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 6</div>
+                <div class="givens"><span class="gk">Key</span> $M_{ij}$: the event "draw $i$ and draw $j$ give the same value", for two positions $i &lt; j$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Make one event for each pair of draws, find its probability, and add the probabilities with the union bound.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Count the pairs.</strong> Choose the first draw of a pair in $k$ ways and the second in $k - 1$ ways. That lists every pair twice, once in each order. So there are $\frac{k(k - 1)}{2}$ pairs.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>One pair.</strong> Fix a value $v$. By Theorem 2 (B), draws $i$ and $j$ both give $v$ with probability $\frac{1}{N} \cdot \frac{1}{N}$. These events for the $N$ different values $v$ cannot happen together, so the addition rule gives $P(M_{ij}) = N \cdot \frac{1}{N^2} = \frac{1}{N}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Union bound.</strong> A sequence has a repeat when at least one of the events $M_{ij}$ happens. By Theorem 1 (D), the probability is at most the sum of the $\frac{k(k - 1)}{2}$ probabilities, each equal to $\frac{1}{N}$. The sum is $\frac{k(k - 1)}{2N}$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p>The pair bound is an upper bound. It shows that a repeat is unlikely while the number of pairs is small next to $N$. The next theorem bounds the same probability from below.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 7: the exponential bound <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $N \ge 1$ values. $k \ge 1$ draws, independent and uniform. $e \approx 2.718$: the base of the natural logarithm $\ln$. $\ln 2 \approx 0.6931$.</div>
+                <p style="margin:8px 0 0;"><strong>(A)</strong> The probability that all draws are different is at most $e^{-k(k - 1)/(2N)}$. So</p>
+                $$\boxed{\begin{aligned} &amp;P(\text{at least one repeat}) \\ &amp;\quad \ge 1 - e^{-\frac{k(k - 1)}{2N}} \end{aligned}}$$
+                <p style="margin:6px 0 0;"><strong>(B)</strong> If $k(k - 1) \ge 2N \ln 2$, a repeat has probability at least $\frac{1}{2}$.</p>
+                <p class="fc-vars">Example: for $N = 365$ and $k = 23$: $23 \cdot 22 = 506$ and $2 \cdot 365 \cdot \ln 2 \approx 505.997$. So part (B) applies, and a repeat has probability at least $\frac{1}{2}$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
+                <div class="givens"><span class="gk">Key</span> $x$: a real number with $x \ge 0$. $f(x) = e^{-x} - (1 - x)$.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Each factor $1 - \frac{j}{N}$ of the birthday formula is at most $e^{-j/N}$. Powers of $e$ multiply by adding their exponents, and the exponents add up to $\frac{k(k - 1)}{2N}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>An inequality from calculus: $1 - x \le e^{-x}$ for $x \ge 0$.</strong> The function $f$ has $f(0) = 1 - 1 = 0$ and the derivative $f'(x) = 1 - e^{-x}$, which is at least $0$ for $x \ge 0$. A function with a derivative that is never negative does not decrease. So $f(x) \ge f(0) = 0$, which is the inequality.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case $k \le N$.</strong> By Theorem 5 (B), $P(\text{all different})$ is the product of the factors $1 - \frac{j}{N}$ for $j = 1, \ldots, k - 1$. Each factor is at least $0$, and by step 1 it is at most $e^{-j/N}$. So the product is at most $$\begin{aligned} &amp;e^{-1/N} \cdot e^{-2/N} \cdots e^{-(k - 1)/N} \\ &amp;\quad = e^{-(1 + 2 + \cdots + (k - 1))/N}. \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Add the exponents.</strong> $1 + 2 + \cdots + (k - 1) = \frac{k(k - 1)}{2}$. So $P(\text{all different}) \le e^{-k(k - 1)/(2N)}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The case $k &gt; N$.</strong> By Theorem 5 (A), $P(\text{all different}) = 0$, and $0$ is below every power of $e$. So the bound of step 3 holds in every case, and the complement rule turns it into (A).</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>(B).</strong> If $k(k - 1) \ge 2N \ln 2$, then $\frac{k(k - 1)}{2N} \ge \ln 2$, so $e^{-k(k - 1)/(2N)} \le e^{-\ln 2} = \frac{1}{2}$. By (A), a repeat has probability at least $1 - \frac{1}{2} = \frac{1}{2}$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p><strong>The two bounds together.</strong> Write $x = \frac{k(k - 1)}{2N}$, the number of pairs divided by $N$. Theorems 6 and 7 say $$1 - e^{-x} \le P(\text{at least one repeat}) \le x.$$ For $N = 365$:</p>
+            <div class="tbl-wrap"><table class="cmp bd">
+                <tr><th>Draws $k$</th><th>$x = \frac{k(k - 1)}{2N}$</th><th>Lower bound $1 - e^{-x}$</th><th>Exact $P(\text{a repeat})$</th><th>Upper bound $x$</th></tr>
+                <tr><td>$5$</td><td>$\frac{10}{365} \approx 0.0274$</td><td>$0.0270$</td><td>$0.0271$</td><td>$0.0274$</td></tr>
+                <tr><td>$10$</td><td>$\frac{45}{365} \approx 0.1233$</td><td>$0.1160$</td><td>$0.1169$</td><td>$0.1233$</td></tr>
+                <tr><td>$15$</td><td>$\frac{105}{365} \approx 0.2877$</td><td>$0.2500$</td><td>$0.2529$</td><td>$0.2877$</td></tr>
+                <tr><td>$20$</td><td>$\frac{190}{365} \approx 0.5205$</td><td>$0.4058$</td><td>$0.4114$</td><td>$0.5205$</td></tr>
+                <tr><td>$23$</td><td>$\frac{253}{365} \approx 0.6932$</td><td>$0.5000$</td><td>$0.5073$</td><td>$0.6932$</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">While $x$ is small, the two bounds are close together and either one is a good estimate. As $x$ grows, the lower bound stays close to the exact value and the upper bound drifts away. For $k = 40$ the upper bound is $\frac{780}{365} \approx 2.14$, which says nothing, because every probability is at most $1$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
+            <h3>The square-root rule</h3>
+            <div class="givens"><span class="gk">Key</span> "an even chance": probability at least $\frac{1}{2}$. $\sqrt{2 \ln 2} \approx 1.18$.</div>
+            <p>How many draws give an even chance of a repeat? The two bounds answer from both sides.</p>
+            <ul>
+                <li><strong>About $1.18\sqrt{N}$ draws are enough.</strong> By Theorem 7 (B) it is enough that $k(k - 1) \ge 2N \ln 2$. Since $k(k - 1)$ is close to $k^2$, that happens near $k = \sqrt{2 \ln 2} \cdot \sqrt{N} \approx 1.18\sqrt{N}$.</li>
+                <li><strong>$\sqrt{N}$ draws or fewer are not enough.</strong> If $k \le \sqrt{N}$, then $k(k - 1) &lt; k^2 \le N$, and Theorem 6 gives $P(\text{a repeat}) \le \frac{k(k - 1)}{2N} &lt; \frac{1}{2}$.</li>
+            </ul>
+            <div class="tbl-wrap"><table class="cmp bd">
+                <tr><th>Values $N$</th><th>Smallest $k$ with $P(\text{a repeat}) \ge \frac{1}{2}$</th><th>Smallest $k$ with $k(k - 1) \ge 2N \ln 2$</th><th>Estimate $1.18\sqrt{N}$</th></tr>
+                <tr><td>$101$</td><td>$13$</td><td>$13$</td><td>$11.9$</td></tr>
+                <tr><td>$365$</td><td>$23$</td><td>$23$</td><td>$22.5$</td></tr>
+                <tr><td>$1000$</td><td>$38$</td><td>$38$</td><td>$37.3$</td></tr>
+                <tr><td>$65{,}536$</td><td>$302$</td><td>$302$</td><td>$302.1$</td></tr>
+                <tr><td>$1{,}000{,}000$</td><td>$1178$</td><td>$1178$</td><td>$1180.0$</td></tr>
+            </table></div>
+            <p>In all five rows the smallest $k$ that Theorem 7 (B) accepts is also the true smallest $k$. The rough estimate $1.18\sqrt{N}$ is within about two draws of it.</p>
+            <p class="note-sm" style="margin-bottom:0;"><strong>The average wait.</strong> A different question is how long it takes on average until the first repeat. The answer is close to $1.25\sqrt{N}$ draws. This sheet states that without proof. For $N = 365$ the exact average is about $24.6$ draws.</p>
+            <div class="step-example" style="margin-top:14px;"><span class="step-label">Worked example: a collision of the toy hash among ten words</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> The toy hash $T$ with $N = 101$ fingerprints, and the words ONE, TWO, THREE, and so on. Wanted: the first collision.</div>
+                <ol>
+                    <li>Compute the fingerprints in order: ONE $33$, TWO $1$, THREE $93$, FOUR $89$, FIVE $42$, SIX $80$, SEVEN $83$, EIGHT $95$, NINE $29$, TEN $89$.</li>
+                    <li>The tenth word repeats an earlier fingerprint: $T(\text{TEN}) = 89 = T(\text{FOUR})$.</li>
+                    <li>How unusual is that? Model the ten fingerprints as independent uniform draws. By Theorem 5, ten draws from $101$ values contain a repeat with probability about $0.3688$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">A collision among only ten words is not a surprise: it happens in more than a third of such experiments. With $13$ words it is more likely than not, as the table above shows.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>What this means for hash functions</h3>
+            <div class="givens"><span class="gk">Key</span> $b$: the number of binary digits of a fingerprint, so $N = 2^b$. The model: the fingerprints of different inputs behave like independent uniform draws.</div>
+            <p>Under the model, hashing about $1.18 \cdot 2^{b/2}$ different inputs gives an even chance of a collision. Finding an input with one given fingerprint takes about $2^b$ tries. So the fingerprint length sets two very different amounts of work.</p>
+            <div class="tbl-wrap"><table class="cmp bd">
+                <tr><th>Binary digits $b$</th><th>Fingerprints $N = 2^b$</th><th>A repeat is likely after about $2^{b/2}$ draws</th><th>Example</th></tr>
+                <tr><td>$16$</td><td>$2^{16} = 65{,}536$</td><td>$2^{8} = 256$</td><td>a toy size</td></tr>
+                <tr><td>$32$</td><td>$2^{32} = 4{,}294{,}967{,}296$</td><td>$2^{16} = 65{,}536$</td><td>a toy size</td></tr>
+                <tr><td>$64$</td><td>$2^{64} \approx 1.8 \times 10^{19}$</td><td>$2^{32} = 4{,}294{,}967{,}296$</td><td>too short for a fingerprint</td></tr>
+                <tr><td>$128$</td><td>$2^{128} \approx 3.4 \times 10^{38}$</td><td>$2^{64} \approx 1.8 \times 10^{19}$</td><td>MD5</td></tr>
+                <tr><td>$160$</td><td>$2^{160} \approx 1.5 \times 10^{48}$</td><td>$2^{80} \approx 1.2 \times 10^{24}$</td><td>SHA-1</td></tr>
+                <tr><td>$256$</td><td>$2^{256} \approx 1.2 \times 10^{77}$</td><td>$2^{128} \approx 3.4 \times 10^{38}$</td><td>SHA-256</td></tr>
+            </table></div>
+            <p>This search works against every hash function, however well it is designed, because it uses nothing but the number of fingerprints. It is called the <strong>birthday attack</strong>. A design is considered broken when someone finds a method that is much faster than this search.</p>
+            <ul>
+                <li><strong>MD5</strong> has fingerprints of $128$ binary digits. In 2004 Xiaoyun Wang and co-authors showed collisions, found by a method far faster than the $2^{64}$ steps of the birthday attack.</li>
+                <li><strong>SHA-1</strong> has $160$ binary digits. In February 2017 a team at CWI Amsterdam and Google announced the first collision. It took about $2^{63}$ SHA-1 computations, where the birthday attack needs about $2^{80}$. That is $2^{17} = 131{,}072$ times fewer.</li>
+                <li><strong>SHA-256</strong> has $256$ binary digits. As of late 2026 no collision has been published. The birthday attack would need about $2^{128} \approx 3.4 \times 10^{38}$ fingerprints. Even at $10^{18}$ fingerprints per second, that takes about $10^{13}$ years.</li>
+            </ul>
+            <p style="margin-bottom:0;"><strong>The lesson for design.</strong> A fingerprint of $b$ binary digits can resist a collision search for about $2^{b/2}$ steps at most. To make $2^{128}$ steps the least an attacker must do, a hash function needs fingerprints of at least $256$ binary digits. That is the reason for the length of SHA-256.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Shared primes, looked at again</h3>
+            <div class="givens"><span class="gk">Key</span> $N$: the number of primes with $1024$ binary digits. $k$: the number of primes drawn by all key owners together.</div>
+            <p>Sheet 9, Theorem 7 showed that two RSA moduli with a shared prime are both broken by one GCD. How likely is a shared prime if every owner draws primes uniformly?</p>
+            <ol>
+                <li>There are more than $2^{1013}$ primes with $1024$ binary digits. This follows from the prime number theorem, which this series states without proof. So $N &gt; 2^{1013}$.</li>
+                <li>Suppose $10^{10}$ keys are built, more than one for every person alive. That is $k = 2 \cdot 10^{10}$ primes.</li>
+                <li>By Theorem 6, the probability that any two of these primes are equal is at most $\frac{k(k - 1)}{2N} &lt; \frac{k^2}{2N} = \frac{2 \cdot 10^{20}}{N}$.</li>
+                <li>Since $2 \cdot 10^{20} &lt; 2^{68}$, this is below $\frac{2^{68}}{2^{1013}} = 2^{-945}$.</li>
+            </ol>
+            <p style="margin-bottom:0;">So with uniform draws a shared prime would not happen in practice. Yet the 2012 study that Sheet 9 cited found shared primes in keys that were in use on the internet. The computation above is correct, so its assumption must have failed for those keys: their primes were not uniform draws. Tab 4 takes up where such draws come from.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Mixing up "two people share a birthday" with "someone shares mine".</strong> With $23$ people, the chance that one of the other $22$ has your birthday is $1 - \left(\frac{364}{365}\right)^{22} \approx 0.0586$. An even chance of that needs $253$ other people.</li>
+                <li><strong>Counting draws where pairs matter.</strong> $23$ draws look few next to $365$ values. The $253$ pairs are what to compare with $365$.</li>
+                <li><strong>One factor too many or too few.</strong> The product for $k$ draws has $k$ factors and ends at $N - k + 1$. For $N = 10$ and $k = 4$ it is $10 \cdot 9 \cdot 8 \cdot 7$.</li>
+                <li><strong>Reading the pair bound as the answer.</strong> $\frac{k(k - 1)}{2N}$ is an upper bound. It is close to the exact value only while it is small.</li>
+                <li><strong>Reading an even chance as a certainty.</strong> At $k = 23$ the probability is about $0.51$. Certainty needs $k &gt; N$.</li>
+                <li><strong>Applying the formula to draws that are not uniform.</strong> Real birthdays are not spread evenly over the year, and real random sources can be flawed. Uneven draws make a repeat more likely. This sheet states that without proof.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> $13$ different words are hashed with a hash function that has $101$ fingerprints. Model the fingerprints as independent uniform draws. Bound the probability of a collision from both sides.</p>
+            <ol style="margin-bottom:6px;">
+                <li>There are $\frac{13 \cdot 12}{2} = 78$ pairs, so $x = \frac{78}{101} \approx 0.7723$.</li>
+                <li>Upper bound, by Theorem 6: $P(\text{a collision}) \le 0.7723$.</li>
+                <li>Lower bound, by Theorem 7: $P(\text{a collision}) \ge 1 - e^{-x} \approx 0.5380$.</li>
+                <li>Check against the exact value from Theorem 5: about $0.5535$, which lies between the two bounds.</li>
+            </ol>
+            <p style="margin-bottom:0;">Answer: the probability of a collision is between $0.53$ and $0.78$. State the model, count the pairs, and name the theorem behind each bound.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 4: RANDOM BITS AND GENERATORS ═══════════════ -->
+    <div id="tab-t4" class="tab-content">
+        <div class="section-header"><div class="section-number">4</div><h2>Random Bits and Generators</h2></div>
+        <p>Every probability on this sheet assumed draws that are independent and uniform. A computer follows fixed rules, so where do such draws come from? This tab describes what fair bits are, shows what a statistical test can and cannot tell you about a source of bits, and proves that a simple generator gives itself away after three outputs (Theorem 8). It ends with what a generator for cryptography has to offer.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Test a source of bits</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="bt-src">source:</label><select id="bt-src" aria-label="the source of the bits" onchange="btDraw()">
+                    <option value="gen">a general-purpose generator</option>
+                    <option value="lcg">the toy generator of this tab</option>
+                    <option value="alt">the pattern 0101...</option>
+                    <option value="bias">a biased source: 1 six times in ten</option>
+                </select></span>
+                <span class="ctl"><label for="bt-seed">seed =</label><input type="number" id="bt-seed" min="0" max="9999" value="2026" aria-label="the seed" onchange="btDraw()"></span>
+                <button class="quiz-btn" onclick="btNew()">New seed</button>
+            </div>
+            <div class="bits" id="bt-bits" aria-label="one hundred bits from the source"></div>
+            <div class="readout" id="bt-out"></div>
+            <div class="readout" id="bt-out2"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The page draws $100$ bits from the source and runs two tests. Test 1 counts the ones and accepts a count from $40$ to $60$. Test 2 counts the places where a bit differs from the bit before it and accepts a count from $40$ to $59$. Find a source that passes both tests and is still easy to predict. The seed can be any whole number from $0$ to $9999$.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Where cryptography needs random numbers</h3>
+            <ul style="margin-bottom:0;">
+                <li><strong>Keys.</strong> The primes $p$ and $q$ of an RSA key are random numbers of the required size that pass a primality test (Sheet 9).</li>
+                <li><strong>Padding.</strong> Sheet 9 fixed the weaknesses of the bare formula by adding random padding to a message before encrypting.</li>
+                <li><strong>Every argument of the form "a guess succeeds with probability $\frac{1}{N}$".</strong> Tab 1 found that $10^{18}$ guesses at a key of $128$ fair bits almost surely fail. If the key comes from a source with only $2^{20}$ possible outputs, about a million guesses find it.</li>
+            </ul>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Fair bits</h3>
+            <div class="givens"><span class="gk">Key</span> bit: a $0$ or a $1$. $k$ fair bits: $k$ independent uniform draws from the two values $0$ and $1$. $P(A \text{ given } B)$: the probability of $A$ when $B$ is known to have happened.</div>
+            <p>By Theorem 2 with $N = 2$, there are $2^k$ strings of $k$ fair bits and each has probability $\frac{1}{2^k}$. The string $0000000000$ is as likely as $0110100111$: each has probability $\frac{1}{1024}$. No single string is more random than another.</p>
+            <p><strong>Fair bits have no memory.</strong> When an event $B$ is known to have happened, only its outcomes remain, and they are still equally likely. So $$P(A \text{ given } B) = \frac{|A \text{ and } B|}{|B|}.$$ Take three fair bits and let $B$ be "the first two bits are $0$". Then $B$ has two outcomes, $000$ and $001$, and the third bit is $1$ in one of them. So the third bit is $1$ with probability $\frac{1}{2}$, the same as without the knowledge. The same count works for every string of earlier bits: what came before does not help to guess the next bit. That is the property a key needs.</p>
+            <div class="formula-card"><div class="fc-title">Counting strings by their number of ones</div>
+                <div class="givens"><span class="gk">Key</span> $k$: the number of bits. $j$: the number of ones, from $0$ to $k$. $j! = 1 \cdot 2 \cdots j$, and $0! = 1$.</div>
+                <p style="margin:8px 0 0;">The number of strings of $k$ bits with exactly $j$ ones is</p>
+                $$\boxed{\binom{k}{j} = \frac{k!}{j!\,(k - j)!}}$$
+                <p class="fc-vars">Why: choose the positions of the ones one after another, in $k(k - 1) \cdots (k - j + 1)$ ways. Each set of $j$ positions is then listed $j!$ times, once for every order. So $k$ fair bits hold exactly $j$ ones with probability $\binom{k}{j} / 2^k$.</p>
+            </div>
+            <p>For $k = 10$ bits there are $2^{10} = 1024$ strings:</p>
+            <div class="tbl-wrap"><table class="cmp bd">
+                <tr><th>Ones $j$</th><th>Strings $\binom{10}{j}$</th><th>Probability</th></tr>
+                <tr><td>$0$</td><td>$1$</td><td>$\frac{1}{1024} \approx 0.0010$</td></tr>
+                <tr><td>$1$</td><td>$10$</td><td>$\frac{10}{1024} \approx 0.0098$</td></tr>
+                <tr><td>$2$</td><td>$45$</td><td>$\frac{45}{1024} \approx 0.0439$</td></tr>
+                <tr><td>$3$</td><td>$120$</td><td>$\frac{120}{1024} \approx 0.1172$</td></tr>
+                <tr><td>$4$</td><td>$210$</td><td>$\frac{210}{1024} \approx 0.2051$</td></tr>
+                <tr><td>$5$</td><td>$252$</td><td>$\frac{252}{1024} \approx 0.2461$</td></tr>
+                <tr><td>$6$</td><td>$210$</td><td>$\frac{210}{1024} \approx 0.2051$</td></tr>
+                <tr><td>$7$</td><td>$120$</td><td>$\frac{120}{1024} \approx 0.1172$</td></tr>
+                <tr><td>$8$</td><td>$45$</td><td>$\frac{45}{1024} \approx 0.0439$</td></tr>
+                <tr><td>$9$</td><td>$10$</td><td>$\frac{10}{1024} \approx 0.0098$</td></tr>
+                <tr><td>$10$</td><td>$1$</td><td>$\frac{1}{1024} \approx 0.0010$</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">Exactly five ones is the most likely count, and still it happens in fewer than a quarter of all draws. From four to six ones covers $\frac{210 + 252 + 210}{1024} = \frac{672}{1024} \approx 0.656$. Counts near the middle are common because many strings have them, and not because the source corrects itself.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
+            <h3>What a statistical test can tell you</h3>
+            <div class="givens"><span class="gk">Key</span> statistical test: a rule that looks at a string of bits and accepts or rejects it. The rule is chosen so that fair bits are accepted most of the time.</div>
+            <p><strong>Test 1: count the ones.</strong> Take $100$ bits and accept when the number of ones is from $40$ to $60$. Adding $\binom{100}{j}$ for $j$ from $40$ to $60$ and dividing by $2^{100}$ shows that fair bits are accepted with probability about $0.9648$. So this test rejects a fair source in about $3.5\%$ of all runs, and it rejects a source that produces mostly zeros nearly every time.</p>
+            <p><strong>Test 2: count the changes.</strong> A change is a place where a bit differs from the bit before it. A string of $100$ bits has $99$ such places. For fair bits each one is a change with probability $\frac{1}{2}$, independently, so the number of changes behaves like the number of ones in $99$ fair bits. Accept when it is from $40$ to $59$: fair bits pass with probability about $0.9561$.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Source</th><th>Test 1: ones</th><th>Test 2: changes</th><th>Can the next bit be predicted?</th></tr>
+                <tr><td>Fair bits</td><td>passes about $96\%$ of the time</td><td>passes about $96\%$ of the time</td><td>No: each guess is right with probability $\frac{1}{2}$.</td></tr>
+                <tr><td>The pattern $0101\ldots$</td><td>passes: $50$ ones</td><td>fails: $99$ changes</td><td>Yes, from the second bit on.</td></tr>
+                <tr><td>A biased source, $1$ six times in ten</td><td>passes a little more than half the time</td><td>usually passes</td><td>Partly: the guess "$1$" is right six times in ten.</td></tr>
+                <tr><td>The toy generator below, seed $10$</td><td>passes: $49$ ones</td><td>passes: $50$ changes</td><td>Yes, by Theorem 8.</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;"><strong>What the table shows.</strong> A test looks for one kind of flaw. Failing it is evidence against a source. Passing it shows only that this flaw was not seen in this sample. The last row passes both tests, and three of its outputs reveal all the others. The United States standards body NIST publishes a set of statistical tests for random bit sources, and its own text warns that statistical testing cannot serve as a substitute for cryptanalysis.</p>
+        </div>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Try it</span>
+            <h3>Predict the toy generator from three outputs</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="pg-m">modulus m =</label><input type="number" id="pg-m" min="2" max="9999" value="101" aria-label="the modulus m" onchange="pgRead()"></span>
+                <span class="ctl"><label for="pg-0">three outputs in a row:</label><input type="number" id="pg-0" min="0" max="9998" value="10" aria-label="the first output" onchange="pgRead()"></span>
+                <span class="ctl"><input type="number" id="pg-1" min="0" max="9998" value="24" aria-label="the second output" onchange="pgRead()"></span>
+                <span class="ctl"><input type="number" id="pg-2" min="0" max="9998" value="91" aria-label="the third output" onchange="pgRead()"></span>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="pgSet(101, 10, 24, 91)">101: 10, 24, 91</button>
+                <button class="chip-btn" onclick="pgSet(101, 29, 50, 100)">101: 29, 50, 100</button>
+                <button class="chip-btn" onclick="pgSet(1000, 5, 112, 359)">1000: 5, 112, 359</button>
+                <button class="chip-btn" onclick="pgSet(100, 10, 30, 70)">100: 10, 30, 70</button>
+            </div>
+            <div class="readout" id="pg-out"></div>
+            <div class="readout" id="pg-out2"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Enter three outputs in a row of a generator of the form $x_{i+1} = (a x_i + c) \bmod m$. The page finds $a$ and $c$ by Theorem 8 and lists the next five outputs. The last preset shows what happens when the theorem does not apply. The page takes $m$ from $2$ to $9999$ and outputs from $0$ to $m - 1$.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Generators and seeds</h3>
+            <div class="givens"><span class="gk">Key</span> seed: the starting value $x_0$, chosen at random. generator: a fixed rule that turns the seed into a long sequence $x_1, x_2, \ldots$. $m$: the modulus. $a$, $c$: the two constants of the rule, from $0$ to $m - 1$.</div>
+            <p>A computer cannot make fair bits by computation alone, because a computation gives the same result every time. What it can do is collect a short random <strong>seed</strong> from events outside the program, such as the timing of key presses or electrical noise, and then stretch the seed with a <strong>generator</strong>. The generator is deterministic: the same seed gives the same sequence.</p>
+            <p>The simplest generators are <strong>linear congruential</strong>: $$x_{i+1} = (a\,x_i + c) \bmod m.$$ This sheet's toy generator has $m = 101$, $a = 12$ and $c = 5$. From the seed $x_0 = 10$:</p>
+            <div class="tbl-wrap"><table class="cmp bd">
+                <tr><th>Step $i$</th><th>Work modulo $101$</th><th>$x_i$</th><th>Bit: $x_i \bmod 2$</th></tr>
+                <tr><td>$0$</td><td>the seed</td><td>$10$</td><td>$0$</td></tr>
+                <tr><td>$1$</td><td>$12 \cdot 10 + 5 = 125$, and $125 = 1 \cdot 101 + 24$</td><td>$24$</td><td>$0$</td></tr>
+                <tr><td>$2$</td><td>$12 \cdot 24 + 5 = 293$, and $293 = 2 \cdot 101 + 91$</td><td>$91$</td><td>$1$</td></tr>
+                <tr><td>$3$</td><td>$12 \cdot 91 + 5 = 1097$, and $1097 = 10 \cdot 101 + 87$</td><td>$87$</td><td>$1$</td></tr>
+                <tr><td>$4$</td><td>$12 \cdot 87 + 5 = 1049$, and $1049 = 10 \cdot 101 + 39$</td><td>$39$</td><td>$1$</td></tr>
+                <tr><td>$5$</td><td>$12 \cdot 39 + 5 = 473$, and $473 = 4 \cdot 101 + 69$</td><td>$69$</td><td>$1$</td></tr>
+                <tr><td>$6$</td><td>$12 \cdot 69 + 5 = 833$, and $833 = 8 \cdot 101 + 25$</td><td>$25$</td><td>$1$</td></tr>
+            </table></div>
+            <p>The sequence looks irregular, and the widget above showed that its last binary digits pass two tests. It has two weaknesses that no test of that kind sees.</p>
+            <p><strong>Weakness 1: few seeds.</strong> There are only $101$ seeds, so there are only $101$ possible sequences. An observer who knows the rule can try every seed. A generator can stretch a seed, but it cannot add to the number of possibilities: with a seed of $s$ fair bits, at most $2^s$ different output sequences can ever appear, however long the output is.</p>
+            <p><strong>Weakness 2: the rule gives itself away.</strong> An observer who knows only the modulus can find $a$ and $c$ from three outputs in a row.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 8: three outputs reveal a linear congruential generator <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $m \ge 2$: the modulus. $a$, $c$: integers from $0$ to $m - 1$. $x_0, x_1, x_2$: three outputs in a row of the rule $x_{i+1} = (a\,x_i + c) \bmod m$.</div>
+                <p style="margin:8px 0 0;">If $\gcd(x_1 - x_0, m) = 1$, then, modulo $m$,</p>
+                $$\boxed{\begin{aligned} a &amp;\equiv (x_2 - x_1)(x_1 - x_0)^{-1} \\ c &amp;\equiv x_1 - a\,x_0 \end{aligned}}$$
+                <p style="margin:6px 0 0;">So $a$ and $c$ are determined by the three outputs, and every later output can be computed.</p>
+                <p class="fc-vars">Example: $m = 101$ and the outputs $10$, $24$, $91$. Then $x_1 - x_0 = 14$ and $x_2 - x_1 = 67$. The inverse of $14$ modulo $101$ is $65$, so $a \equiv 67 \cdot 65 = 4355 \equiv 12$ and $c \equiv 24 - 12 \cdot 10 = -96 \equiv 5 \pmod{101}$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write the rule for two steps in a row and subtract. The unknown $c$ drops out, and $a$ is left with a factor that has an inverse.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Two steps.</strong> By the rule, $x_1 \equiv a\,x_0 + c$ and $x_2 \equiv a\,x_1 + c \pmod m$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Subtract.</strong> Congruences can be subtracted (Sheet 1, Theorem 6): $x_2 - x_1 \equiv a\,(x_1 - x_0) \pmod m$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Solve for $a$.</strong> Since $\gcd(x_1 - x_0, m) = 1$, the number $x_1 - x_0$ has an inverse modulo $m$ (Sheet 5, Theorem 1). Multiply both sides of step 2 by it. Modulo $m$: $a \equiv (x_2 - x_1)(x_1 - x_0)^{-1}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Solve for $c$.</strong> The first congruence of step 1 gives $c \equiv x_1 - a\,x_0 \pmod m$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Determined.</strong> Each of $a$ and $c$ lies from $0$ to $m - 1$, and that range holds one number of each class modulo $m$. So steps 3 and 4 give $a$ and $c$ themselves, and the rule then gives $x_3, x_4, \ldots$</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: predict the next output</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $m = 101$ and three outputs in a row: $10$, $24$, $91$. Wanted: $a$, $c$ and the next output.</div>
+                <ol>
+                    <li>$x_1 - x_0 = 24 - 10 = 14$ and $x_2 - x_1 = 91 - 24 = 67$. Since $101$ is prime and does not divide $14$, $\gcd(14, 101) = 1$.</li>
+                    <li>The inverse of $14$ modulo $101$ is $65$, because $14 \cdot 65 = 910 = 9 \cdot 101 + 1$.</li>
+                    <li>$a \equiv 67 \cdot 65 = 4355 = 43 \cdot 101 + 12$, so $a = 12$.</li>
+                    <li>$c \equiv 24 - 12 \cdot 10 = -96 \equiv 5 \pmod{101}$, so $c = 5$.</li>
+                    <li>The next output is $12 \cdot 91 + 5 = 1097 = 10 \cdot 101 + 87$, so $x_3 = 87$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The observer never saw the rule, and now knows it: $a = 12$, $c = 5$, and the next output is $87$, as in the table above.</p></div>
+            </div>
+            <p class="note-sm"><strong>When the condition fails.</strong> If $x_1 - x_0$ shares a factor with $m$, step 3 has no inverse to use, and several pairs $(a, c)$ can fit the three outputs. The widget above lists them. They all predict the same later outputs: if $a$ and $a'$ both fit, then $(a - a')(x_1 - x_0) \equiv 0 \pmod{m}$, and every later difference $x_{i+1} - x_i$ is a multiple of $x_1 - x_0$ modulo $m$. A modulus that is kept secret does not help much either: it can usually be found from a few more outputs. This sheet does not show how.</p>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Why the toy generator returns to its seed after 100 steps <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $y_i = x_i - 73$. The order of $12$ modulo $101$: the smallest positive exponent $t$ with $12^t \equiv 1 \pmod{101}$ (Sheet 7).</div>
+                <p>The value $73$ is a fixed point of the rule: $12 \cdot 73 + 5 = 881 = 8 \cdot 101 + 73$. Measure every state from there. Subtracting $73 \equiv 12 \cdot 73 + 5$ from $x_{i+1} \equiv 12\,x_i + 5$ gives $y_{i+1} \equiv 12\,y_i$, so $$x_i - 73 \equiv 12^i\,(x_0 - 73) \pmod{101}.$$</p>
+                <p>For a seed other than $73$, the factor $x_0 - 73$ is a unit modulo $101$, so the state returns to the seed exactly when $12^i \equiv 1$. The first time is the order of $12$ modulo $101$. That order divides $100$ (Sheet 7), so it is $100$ unless it divides $50$ or $20$. Square and multiply gives $12^{50} \equiv 100$ and $12^{20} \equiv 95 \pmod{101}$. Neither is $1$, so the order is $100$.</p>
+                <p style="margin-bottom:0;">So from every seed except $73$ the generator runs through all $100$ other states before it repeats. A long period is necessary for a generator. Theorem 8 shows that it is far from enough.</p>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>What a generator for cryptography has to offer</h3>
+            <div class="givens"><span class="gk">Key</span> efficient method: one that a real attacker could run, with the computers and the time available. next-bit prediction: guessing output bit $i + 1$ from the output bits $1$ to $i$, without the seed.</div>
+            <p>A generator is called <strong>cryptographically secure</strong> when no efficient method predicts its next bit with a probability noticeably better than $\frac{1}{2}$. Three things follow from the way this is worded.</p>
+            <ul>
+                <li><strong>It is a statement about every efficient method.</strong> No finite list of tests can establish it. A design earns trust through a proof that ties it to a hard problem, or through years of failed attacks by specialists, and usually both are wanted.</li>
+                <li><strong>It allows for the pigeonhole principle.</strong> A generator with a seed of $s$ bits has at most $2^s$ output sequences, so someone who could try all seeds would predict it. The definition asks only that no <em>efficient</em> method exists. That is why a seed should hold at least $128$ fair bits.</li>
+                <li><strong>It depends on the seed.</strong> The best generator is predictable when its seed can be guessed.</li>
+            </ul>
+            <p><strong>The shared primes of 2012.</strong> Nadia Heninger and three co-authors collected the RSA keys of servers across the internet and computed GCDs of the moduli. They could compute the private keys of $0.50\%$ of the servers that used the TLS protocol, because those moduli shared a prime with another modulus (Sheet 9, Theorem 7). Tab 3 showed that uniform draws would not produce a single shared prime. The study traced most of the weak keys to network devices that built their keys right after being switched on for the first time, before they had collected enough unpredictable input for a seed. Two devices of the same model could then start from the same seed and draw the same first prime.</p>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A generator tied to factoring: Blum Blum Shub <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="givens"><span class="gk">Key</span> $p$, $q$: two different primes that are both $3$ more than a multiple of $4$. $n = pq$. $s$: a seed coprime to $n$. unit square: a class $y^2$ modulo $n$ with $\gcd(y, n) = 1$.</div>
+                <p>In 1986 Lenore Blum, Manuel Blum and Michael Shub proposed a generator built from the arithmetic of Sheet 9. Start with $x_0 = s^2 \bmod n$. At each step, square: $$x_{i+1} = x_i^2 \bmod n.$$ The output is one bit per step, the last binary digit of $x_i$. For $p = 11$, $q = 23$, so $n = 253$, and the seed $s = 3$:</p>
+                <div class="tbl-wrap"><table class="cmp bd">
+                    <tr><th>Step $i$</th><th>Work modulo $253$</th><th>$x_i$</th><th>Bit: $x_i \bmod 2$</th></tr>
+                    <tr><td>$0$</td><td>$3^2 = 9$</td><td>$9$</td><td>$1$</td></tr>
+                    <tr><td>$1$</td><td>$9^2 = 81$</td><td>$81$</td><td>$1$</td></tr>
+                    <tr><td>$2$</td><td>$81^2 = 6561$, and $6561 = 25 \cdot 253 + 236$</td><td>$236$</td><td>$0$</td></tr>
+                    <tr><td>$3$</td><td>$236^2 = 55{,}696$, and $55{,}696 = 220 \cdot 253 + 36$</td><td>$36$</td><td>$0$</td></tr>
+                    <tr><td>$4$</td><td>$36^2 = 1296$, and $1296 = 5 \cdot 253 + 31$</td><td>$31$</td><td>$1$</td></tr>
+                    <tr><td>$5$</td><td>$31^2 = 961$, and $961 = 3 \cdot 253 + 202$</td><td>$202$</td><td>$0$</td></tr>
+                    <tr><td>$6$</td><td>$202^2 = 40{,}804$, and $40{,}804 = 161 \cdot 253 + 71$</td><td>$71$</td><td>$1$</td></tr>
+                </table></div>
+                <p>The generator comes with a proof, not given here, that an efficient method for predicting its bits would lead to an efficient method for factoring $n$. So predicting it is at least as hard as factoring $n$. It needs one squaring modulo $n$ for every bit, which is slow, so it is studied more than it is used.</p>
+                <p>One fact about it can be proved with the tools of this series: the squaring step never merges two states, so the sequence always returns to $x_0$.</p>
+                <div class="formula-card thm"><div class="fc-title">Theorem 9: squaring rearranges the unit squares <span class="status-pill proved">proved below</span></div>
+                    <div class="givens"><span class="gk">Key</span> $p$, $q$: different primes with $p \equiv 3$ and $q \equiv 3 \pmod 4$. $n = pq$. unit square: a class $y^2$ modulo $n$ with $\gcd(y, n) = 1$.</div>
+                    <p style="margin:8px 0 0;">For every unit square $x$ modulo $n$ there is exactly one unit square $z$ with</p>
+                    $$\boxed{z^2 \equiv x \pmod n}$$
+                    <p class="fc-vars">Example: modulo $253$, the unit square $81$ has four square roots: $9$, $101$, $152$ and $244$. Only $9 = 3^2$ is itself a unit square.</p>
+                </div>
+                <div class="proof"><div class="proof-head">Proof of Theorem 9</div>
+                    <div class="givens"><span class="gk">Key</span> $u$, $v$: two unit squares. $w$, $y$: integers. A nonzero square modulo $p$: a class $y^2$ with $p \nmid y$.</div>
+                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show first that $-1$ is not a square modulo $p$. Then two different nonzero squares modulo $p$ cannot have the same square. Sheet 8 carries this from the two primes to $n$, and a count finishes the proof.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>$-1$ is not a square modulo $p$.</strong> Suppose $w^2 \equiv -1 \pmod p$. Write $p = 4t + 3$, so $\frac{p - 1}{2} = 2t + 1$ is odd. Then $w^{p - 1} = (w^2)^{2t + 1} \equiv (-1)^{2t + 1} = -1$. But $p \nmid w$, so Fermat's little theorem (Sheet 7, Theorem 2) gives $w^{p - 1} \equiv 1$. Then $1 \equiv -1 \pmod p$, so $p$ divides $2$. That is impossible for an odd prime.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Modulo $p$.</strong> Let $u$ and $v$ be nonzero squares modulo $p$ with $u^2 \equiv v^2$. Then $(u\,v^{-1})^2 \equiv 1$, so $u\,v^{-1} \equiv 1$ or $u\,v^{-1} \equiv -1$ (Sheet 5, Theorem 8). The quotient of two nonzero squares is a square, so by step 1 it is not $-1$. So $u \equiv v \pmod p$. The same holds modulo $q$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Modulo $n$.</strong> Let $u$ and $v$ be unit squares modulo $n$ with $u^2 \equiv v^2 \pmod n$. Modulo $p$ and modulo $q$ they are nonzero squares with the same square, so step 2 gives $u \equiv v \pmod p$ and $u \equiv v \pmod q$. Since $\gcd(p, q) = 1$, this gives $u \equiv v \pmod n$ (Sheet 8, Theorem 1). So squaring sends different unit squares to different results.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count.</strong> The square of a unit square is a unit square. So squaring sends the finite set of unit squares into itself, and by step 3 no two of them land on the same result. If some unit square $x$ were not reached, the unit squares would be placed into fewer boxes than there are objects, and two would share a box (Theorem 3). So every $x$ is reached, and by step 3 it is reached exactly once.</p></div></div>
+                    <p class="qed">End of proof &#9632;</p>
+                </div>
+                <p style="margin-bottom:0;">Modulo $253$ there are $55$ unit squares, and squaring moves them around in cycles. The seed $3$ starts a cycle of length $20$: after $20$ steps the state is $9$ again. The condition on the primes matters. For $n = 5 \cdot 13 = 65$, both $4$ and $9$ are unit squares, and $4^2 = 16$ while $9^2 = 81 \equiv 16 \pmod{65}$: two states merge into one.</p>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Two kinds of statements</h3>
+            <p>Sheets 1 to 9 and this sheet answer different questions about the same systems.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Compare</th><th>Sheets 1 to 9: algebra</th><th>This sheet: probability</th></tr>
+                <tr><td>A typical statement</td><td>$m^{ed} \equiv m \pmod n$ for every message $m$.</td><td>A repeat among $k$ draws has probability at most $\frac{k(k - 1)}{2N}$.</td></tr>
+                <tr><td>What a proof gives</td><td>Certainty in every case.</td><td>An exact count, or a bound on a chance.</td></tr>
+                <tr><td>The question it answers</td><td>Does the system work?</td><td>How much work does it take to break, and how must keys be chosen?</td></tr>
+                <tr><td>Typical tools</td><td>Congruences, the GCD, inverses, Euler's theorem.</td><td>Counting, the complement, the union bound, pigeonholes.</td></tr>
+                <tr><td>Where it shows up in RSA</td><td>Decryption returns the message.</td><td>The primes must be unpredictable, and fingerprints must be long.</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">A cryptosystem needs both. The algebra of Sheet 9 is correct for every key, and it protected nothing for the keys that were built from predictable primes.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>"After five zeros, a one is due."</strong> Fair bits have no memory. The next bit is $1$ with probability $\frac{1}{2}$ whatever came before.</li>
+                <li><strong>Expecting half ones on the dot.</strong> $100$ fair bits hold exactly $50$ ones with probability about $0.0796$. Most fair strings miss $50$.</li>
+                <li><strong>Calling one string more random than another.</strong> Every string of $k$ fair bits has probability $\frac{1}{2^k}$. Randomness is a property of the source.</li>
+                <li><strong>Treating a passed test as proof.</strong> The pattern $0101\ldots$ passes test 1, and the toy generator passes both tests.</li>
+                <li><strong>Expecting more randomness out than went in.</strong> A generator with $101$ seeds has $101$ possible sequences, however long they are.</li>
+                <li><strong>Forgetting the condition of Theorem 8.</strong> Check $\gcd(x_1 - x_0, m) = 1$ before you invert. Modulo a prime it holds whenever $x_1 \ne x_0$.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> A generator $x_{i+1} = (a\,x_i + c) \bmod 101$ outputs $29$, $50$, $100$ in a row. Find $a$ and $c$ and the next output.</p>
+            <ol style="margin-bottom:6px;">
+                <li>$x_1 - x_0 = 21$ and $x_2 - x_1 = 50$. $101$ is prime and does not divide $21$, so $\gcd(21, 101) = 1$ and Theorem 8 applies.</li>
+                <li>The inverse of $21$ modulo $101$ is $77$, because $21 \cdot 77 = 1617 = 16 \cdot 101 + 1$.</li>
+                <li>$a \equiv 50 \cdot 77 = 3850 = 38 \cdot 101 + 12$, so $a = 12$.</li>
+                <li>$c \equiv 50 - 12 \cdot 29 = -298 \equiv 5 \pmod{101}$, so $c = 5$.</li>
+                <li>Next output: $12 \cdot 100 + 5 = 1205 = 11 \cdot 101 + 94$, so it is $94$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Answer: $a = 12$, $c = 5$, and the next output is $94$. Check the GCD condition first, show the inverse with its check, and reduce each product with a division line.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 5: WORKED EXAMPLES ═══════════════ -->
+    <div id="tab-t5" class="tab-content">
+        <div class="section-header"><div class="section-number">5</div><h2>Worked Examples</h2></div>
+        <p>Ten examples, from counting units to a generator built on squaring. Examples 1 to 3 use the rules of tab 1, Examples 4 and 5 use pigeonholes, Examples 6 and 7 are birthday computations, and Examples 8 to 10 are about bits and generators. Try each one before you open its solution. Every solution lists what is given first, then works in numbered steps and ends with a check.</p>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 1: a random number and the modulus $77$</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 1</span>
+            <p>One number is drawn at random from $0$ to $76$. Find the probability that it is coprime to $77$, and the probability that it shares a factor with $77$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $N = 77$ equally likely outcomes, and $77 = 7 \cdot 11$. Wanted: $P(\text{coprime to } 77)$ and $P(\text{shares a factor with } 77)$.</div>
+                <ol>
+                    <li>The numbers from $0$ to $76$ that are coprime to $77$ are counted by $\varphi(77) = 6 \cdot 10 = 60$ (Sheet 6, Theorem 4).</li>
+                    <li>$P(\text{coprime}) = \frac{60}{77} \approx 0.7792$.</li>
+                    <li>By the complement rule, $P(\text{shares a factor}) = 1 - \frac{60}{77} = \frac{17}{77} \approx 0.2208$.</li>
+                    <li>Check by counting: from $0$ to $76$ there are $11$ multiples of $7$ and $7$ multiples of $11$, and they share only the number $0$. That makes $11 + 7 - 1 = 17$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The probabilities are $\frac{60}{77}$ and $\frac{17}{77}$. The count $17 = 7 + 11 - 1$ is the formula $p + q - 1$ of tab 1.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 2: at least one of three draws</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 2</span>
+            <p>Three numbers are drawn independently and uniformly from $0$ to $54$. Find the probability that at least one of them shares a factor with $55$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $N = 55$ values, $k = 3$ draws, and $\varphi(55) = 40$. Wanted: the probability that at least one draw shares a factor with $55$.</div>
+                <ol>
+                    <li>One draw is coprime to $55$ with probability $\frac{40}{55} = \frac{8}{11}$.</li>
+                    <li>By Theorem 2, all three draws are coprime to $55$ with probability $\left(\frac{8}{11}\right)^3 = \frac{512}{1331}$.</li>
+                    <li>By the complement rule, at least one shares a factor with probability $1 - \frac{512}{1331} = \frac{819}{1331} \approx 0.6153$.</li>
+                    <li>Check with the union bound: the answer is at most $3 \cdot \frac{3}{11} = \frac{9}{11} \approx 0.8182$, and it is.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The probability is $\frac{819}{1331}$, about $0.62$. The complement turned "at least one" into a single product.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 3: enough candidates for a $99\%$ chance</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">At least one success</span>
+            <p>In a search for a prime, each candidate is prime with probability $\frac{1}{355}$, independently. How many candidates are needed so that at least one of them is prime with probability at least $0.99$?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $p = \frac{1}{355}$ for each try. Wanted: the smallest $t$ with $1 - \left(\frac{354}{355}\right)^t \ge 0.99$.</div>
+                <ol>
+                    <li>The condition is the same as $\left(\frac{354}{355}\right)^t \le 0.01$.</li>
+                    <li>Take logarithms: $t \cdot \ln\frac{354}{355} \le \ln 0.01$. Here $\ln\frac{354}{355} \approx -0.0028209$ and $\ln 0.01 \approx -4.6052$.</li>
+                    <li>Dividing by a negative number turns the inequality around: $t \ge \frac{-4.6052}{-0.0028209} \approx 1632.5$.</li>
+                    <li>So $t = 1633$. Check: $\left(\frac{354}{355}\right)^{1633} \approx 0.00999$, and $\left(\frac{354}{355}\right)^{1632} \approx 0.01002$, which is still above $0.01$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$1633$ candidates are needed, about $4.6$ times the average of $355$. A program with a fixed limit on its search needs a generous one.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 4: pigeonholes and remainders</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 3</span>
+            <p>(a) Show that among any $12$ integers, two have a difference that is a multiple of $11$. (b) Show that among any $30$ integers, at least $5$ are congruent to one another modulo $7$.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> (a) $12$ integers and the modulus $11$. (b) $30$ integers and the modulus $7$. Wanted: a shared residue class in (a), and a class with at least $5$ of the integers in (b).</div>
+                <ol>
+                    <li>(a) The boxes are the $11$ residue classes modulo $11$ (Sheet 1, Theorem 5). Each integer goes in the box of its class.</li>
+                    <li>There are $12$ objects and $11$ boxes, and $12 &gt; 11$. By Theorem 3 (A), two of the integers are in the same class. Their difference is then a multiple of $11$.</li>
+                    <li>(b) The boxes are the $7$ residue classes modulo $7$. By Theorem 3 (B), some class holds at least $\left\lceil \frac{30}{7} \right\rceil$ of the integers.</li>
+                    <li>$30 = 4 \cdot 7 + 2$, so $\frac{30}{7}$ lies between $4$ and $5$, and $\left\lceil \frac{30}{7} \right\rceil = 5$.</li>
+                    <li>Check with the integers from $1$ to $30$: the class of $1$ holds $1$, $8$, $15$, $22$ and $29$, which are five numbers.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">Both claims hold for every choice of the integers. The principle gives no hint which class is the crowded one.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 5: a fingerprint and a count</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 4</span>
+            <p>Compute the toy fingerprint $T(\text{KEY})$. Then show that at least $175$ three-letter words share one fingerprint.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> The toy hash $T$: start with $h = 7$, and for each letter replace $h$ by $(h + a)^3 \bmod 101$. K is $10$, E is $4$, Y is $24$. Wanted: $T(\text{KEY})$, and a lower bound for the largest group of three-letter words with one fingerprint.</div>
+                <div class="tbl-wrap"><table class="cmp th">
+                    <tr><th>Letter</th><th>Its number $a$</th><th>Add: $h + a$</th><th>Cube</th><th>Reduce modulo $101$: the new $h$</th></tr>
+                    <tr><td>K</td><td>$10$</td><td>$7 + 10 = 17$</td><td>$17^3 = 4913$</td><td>$4913 = 48 \cdot 101 + 65$, so $h = 65$</td></tr>
+                    <tr><td>E</td><td>$4$</td><td>$65 + 4 = 69$</td><td>$69^3 = 328{,}509$</td><td>$328{,}509 = 3252 \cdot 101 + 57$, so $h = 57$</td></tr>
+                    <tr><td>Y</td><td>$24$</td><td>$57 + 24 = 81$</td><td>$81^3 = 531{,}441$</td><td>$531{,}441 = 5261 \cdot 101 + 80$, so $h = 80$</td></tr>
+                </table></div>
+                <ol>
+                    <li>The last row gives $T(\text{KEY}) = 80$.</li>
+                    <li>There are $26^3 = 17{,}576$ three-letter words and $101$ fingerprints.</li>
+                    <li>$17{,}576 = 174 \cdot 101 + 2$, so $\left\lceil \frac{17{,}576}{101} \right\rceil = 175$.</li>
+                    <li>By Theorem 4 (B), some fingerprint belongs to at least $175$ three-letter words.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$T(\text{KEY}) = 80$, and some fingerprint is shared by at least $175$ three-letter words. A count by computer finds $186$ words for the most used fingerprint and $165$ for the least used.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 6: months of birth</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 5</span>
+            <p>Five people each name the month they were born in. Treat the months as independent uniform draws from $12$ values. Find the probability that two of the five share a month. Is five the smallest group for which this is at least $\frac{1}{2}$?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $N = 12$ values and $k = 5$ draws. Wanted: $P(\text{at least one repeat})$ for $k = 5$ and for $k = 4$.</div>
+                <ol>
+                    <li>Sequences with five different months: $12 \cdot 11 \cdot 10 \cdot 9 \cdot 8 = 95{,}040$.</li>
+                    <li>All sequences: $12^5 = 248{,}832$.</li>
+                    <li>$P(\text{all different}) = \frac{95{,}040}{248{,}832} = \frac{55}{144} \approx 0.3819$.</li>
+                    <li>$P(\text{a repeat}) = 1 - \frac{55}{144} = \frac{89}{144} \approx 0.6181$.</li>
+                    <li>For four people: $12 \cdot 11 \cdot 10 \cdot 9 = 11{,}880$ and $12^4 = 20{,}736$, so $P(\text{a repeat}) = 1 - \frac{11{,}880}{20{,}736} \approx 0.4271$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">With five people the probability is about $0.62$, and with four it is about $0.43$. So five is the smallest group with an even chance. The rough estimate $1.18\sqrt{12} \approx 4.1$ points to the same answer.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 7: short fingerprints for a billion files</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorems 6 and 7</span>
+            <p>A storage system labels each file with a fingerprint of $64$ binary digits and holds $10^9$ files. Model the fingerprints as independent uniform draws. Bound the probability that two files have the same fingerprint.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $N = 2^{64} \approx 1.8 \times 10^{19}$ values and $k = 10^9$ draws. Wanted: bounds for $P(\text{at least one repeat})$.</div>
+                <ol>
+                    <li>The number of pairs is $\frac{k(k - 1)}{2} \approx 5.0 \times 10^{17}$.</li>
+                    <li>Since $k(k - 1) \approx 10^{18}$ and $2N = 2^{65}$, $x = \frac{k(k - 1)}{2N} \approx \frac{10^{18}}{2^{65}} \approx 0.0271$.</li>
+                    <li>By Theorem 6, $P(\text{a repeat}) \le 0.0271$.</li>
+                    <li>By Theorem 7, $P(\text{a repeat}) \ge 1 - e^{-0.0271} \approx 0.0267$.</li>
+                    <li>An even chance comes near $1.18 \cdot 2^{32} \approx 5.1 \times 10^{9}$ files.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The probability is about $0.027$, close to one chance in $37$. That is far too high for a system that relies on fingerprints being different. With $128$ binary digits the same computation gives $x \approx 1.5 \times 10^{-21}$.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 8: eight fair bits</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Fair bits</span>
+            <p>Eight fair bits are drawn. Find the probability of (a) exactly four ones, (b) from three to five ones. (c) You learn that the first four bits are all $0$. What is the probability that the last four are all $1$?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $k = 8$ fair bits, so $2^8 = 256$ equally likely strings. Wanted: three probabilities.</div>
+                <ol>
+                    <li>(a) $\binom{8}{4} = \frac{8 \cdot 7 \cdot 6 \cdot 5}{4 \cdot 3 \cdot 2 \cdot 1} = 70$ strings have exactly four ones. The probability is $\frac{70}{256} = \frac{35}{128} \approx 0.2734$.</li>
+                    <li>(b) $\binom{8}{3} = 56$ and $\binom{8}{5} = 56$. Together with (a): $56 + 70 + 56 = 182$ strings, so the probability is $\frac{182}{256} = \frac{91}{128} \approx 0.7109$.</li>
+                    <li>(c) The event "the first four bits are $0$" has $2^4 = 16$ outcomes, one for each choice of the last four bits. In one of them the last four bits are all $1$: the string $00001111$.</li>
+                    <li>So the probability is $\frac{1}{16} = 0.0625$. That is the probability that four fair bits are all $1$ when nothing else is known.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">(a) about $0.27$. (b) about $0.71$. (c) $\frac{1}{16}$: the first four bits tell you nothing about the last four.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 9: predict a generator with the modulus $1000$</h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 8</span>
+            <p>A generator $x_{i+1} = (a\,x_i + c) \bmod 1000$ outputs $5$, $112$, $359$ in a row. Find $a$ and $c$, and predict the next output.</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $m = 1000$, $x_0 = 5$, $x_1 = 112$, $x_2 = 359$. Wanted: $a$, $c$ and $x_3$.</div>
+                <ol>
+                    <li>$x_1 - x_0 = 107$ and $x_2 - x_1 = 247$.</li>
+                    <li>The modulus is not prime, so check the condition with Euclid's algorithm: $1000 = 9 \cdot 107 + 37$, then $107 = 2 \cdot 37 + 33$, then $37 = 1 \cdot 33 + 4$, then $33 = 8 \cdot 4 + 1$, then $4 = 4 \cdot 1 + 0$. The last nonzero remainder is $1$, so $\gcd(107, 1000) = 1$ and Theorem 8 applies.</li>
+                    <li>Find the inverse of $107$ modulo $1000$ with the extended table of Sheet 3.</li>
+                </ol>
+                <div class="tbl-wrap"><table class="rep xt">
+                    <tr><th>$k$</th><th>$q_k$</th><th>$r_k$</th><th>$x_k$</th><th>$y_k$</th><th class="chk">check: $1000\,x_k + 107\,y_k$</th></tr>
+                    <tr><td>$0$</td><td></td><td>$1000$</td><td>$1$</td><td>$0$</td><td class="chk">$1000(1) + 107(0) = 1000$</td></tr>
+                    <tr><td>$1$</td><td>$9$</td><td>$107$</td><td>$0$</td><td>$1$</td><td class="chk">$1000(0) + 107(1) = 107$</td></tr>
+                    <tr><td>$2$</td><td>$2$</td><td>$37$</td><td>$1$</td><td>$-9$</td><td class="chk">$1000(1) + 107(-9) = 37$</td></tr>
+                    <tr><td>$3$</td><td>$1$</td><td>$33$</td><td>$-2$</td><td>$19$</td><td class="chk">$1000(-2) + 107(19) = 33$</td></tr>
+                    <tr><td>$4$</td><td>$8$</td><td>$4$</td><td>$3$</td><td>$-28$</td><td class="chk">$1000(3) + 107(-28) = 4$</td></tr>
+                    <tr class="ans"><td>$5$</td><td>$4$</td><td>$1$</td><td>$-26$</td><td>$243$</td><td class="chk">$1000(-26) + 107(243) = 1$</td></tr>
+                    <tr class="zero"><td>$6$</td><td></td><td>$0$</td><td>$107$</td><td>$-1000$</td><td class="chk">$1000(107) + 107(-1000) = 0$</td></tr>
+                </table></div>
+                <ol start="4">
+                    <li>The row with remainder $1$ reads $1000 \cdot (-26) + 107 \cdot 243 = 1$. So the inverse of $107$ is $243$. Check: $107 \cdot 243 = 26{,}001 = 26 \cdot 1000 + 1$.</li>
+                    <li>$a \equiv 247 \cdot 243 = 60{,}021 \equiv 21 \pmod{1000}$, so $a = 21$.</li>
+                    <li>$c \equiv 112 - 21 \cdot 5 = 7 \pmod{1000}$, so $c = 7$.</li>
+                    <li>Check with the third output: $21 \cdot 112 + 7 = 2359 = 2 \cdot 1000 + 359$, which gives $359$.</li>
+                    <li>Next output: $21 \cdot 359 + 7 = 7546 = 7 \cdot 1000 + 546$, so $x_3 = 546$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$a = 21$, $c = 7$, and the next output is $546$. With a modulus that is not prime, the GCD condition needs a real check.</p></div>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Example 10: a generator that squares <span class="beyond-badge">extra depth</span></h3>
+            <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorem 9</span>
+            <p>Run the generator of tab 4's extra depth with $p = 7$, $q = 19$ and the seed $s = 2$. Find the states, the output bits and the length of the cycle. Which square root of $4$ comes just before $4$ in the cycle?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
+            <div class="solution-body">
+                <div class="givens"><span class="gk">Given</span> $n = 7 \cdot 19 = 133$, with $7 = 4 \cdot 1 + 3$ and $19 = 4 \cdot 4 + 3$. $x_0 = s^2 \bmod n$ and $x_{i+1} = x_i^2 \bmod n$. Wanted: the states, the bits, the cycle length, and the state before $4$.</div>
+                <div class="tbl-wrap"><table class="cmp bd">
+                    <tr><th>Step $i$</th><th>Work modulo $133$</th><th>$x_i$</th><th>Bit: $x_i \bmod 2$</th></tr>
+                    <tr><td>$0$</td><td>$2^2 = 4$</td><td>$4$</td><td>$0$</td></tr>
+                    <tr><td>$1$</td><td>$4^2 = 16$</td><td>$16$</td><td>$0$</td></tr>
+                    <tr><td>$2$</td><td>$16^2 = 256$, and $256 = 1 \cdot 133 + 123$</td><td>$123$</td><td>$1$</td></tr>
+                    <tr><td>$3$</td><td>$123^2 = 15{,}129$, and $15{,}129 = 113 \cdot 133 + 100$</td><td>$100$</td><td>$0$</td></tr>
+                    <tr><td>$4$</td><td>$100^2 = 10{,}000$, and $10{,}000 = 75 \cdot 133 + 25$</td><td>$25$</td><td>$1$</td></tr>
+                    <tr><td>$5$</td><td>$25^2 = 625$, and $625 = 4 \cdot 133 + 93$</td><td>$93$</td><td>$1$</td></tr>
+                    <tr><td>$6$</td><td>$93^2 = 8649$, and $8649 = 65 \cdot 133 + 4$</td><td>$4$</td><td>$0$</td></tr>
+                </table></div>
+                <ol>
+                    <li>The states are $4$, $16$, $123$, $100$, $25$, $93$, and then $4$ again. The cycle has length $6$.</li>
+                    <li>The bits of $x_0$ to $x_5$ are $0$, $0$, $1$, $0$, $1$, $1$.</li>
+                    <li>The state before $4$ is $93$. Check: $93^2 = 8649 = 65 \cdot 133 + 4$.</li>
+                    <li>Modulo $133$ the number $4$ has four square roots: $2$, $40$, $93$ and $131$. By Theorem 9, exactly one of them is a unit square. It is $93$, because $93 \equiv 25^2 \pmod{133}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The cycle is $4 \to 16 \to 123 \to 100 \to 25 \to 93 \to 4$. The seed $2$ is a square root of $4$ as well, but it is not a unit square, so the generator never returns to it.</p></div>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,360 @@
+    <!-- ═══════════════ TAB 1: PROBABILITY BY COUNTING ═══════════════ -->
+    <div id="tab-t1" class="tab-content">
+        <div class="section-header"><div class="section-number">1</div><h2>Probability by Counting</h2></div>
+        <p>Every question on this sheet has the same form: an experiment has a known number of outcomes, and you count how many of them belong to the event you care about. This tab sets up that way of working. It proves the rules for combining probabilities (Theorem 1) and the product rule for repeated draws (Theorem 2), and it answers a question that Sheet 9 left open: how likely is a random message to share a factor with the modulus? Start with an experiment.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Draw random numbers modulo n and count the units</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="rd-n">n =</label><input type="number" id="rd-n" min="2" max="9999" value="55" aria-label="the modulus n" onchange="rdRead()"></span>
+                <span class="ctl"><label for="rd-k">draws per trial =</label><input type="number" id="rd-k" min="1" max="3" value="1" aria-label="the number of draws in one trial" onchange="rdRead()"></span>
+                <button class="quiz-btn" onclick="rdRun()">Run 1,000 trials</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="rdSet(55, 1)">n = 55, one draw</button>
+                <button class="chip-btn" onclick="rdSet(55, 2)">n = 55, two draws</button>
+                <button class="chip-btn" onclick="rdSet(2021, 1)">n = 2021</button>
+                <button class="chip-btn" onclick="rdSet(30, 3)">n = 30, three draws</button>
+                <button class="chip-btn" onclick="rdSet(101, 1)">n = 101</button>
+            </div>
+            <div class="readout" id="rd-out"></div>
+            <div class="readout" id="rd-out2"></div>
+            <p class="note-sm" style="margin:10px 0 0;">A trial draws numbers from $0$ to $n - 1$ and succeeds when every number drawn is coprime to $n$. The first box gives the exact probability by counting. The second box reports what happened in $1000$ trials. Run it several times and compare the two. The page takes $n$ from $2$ to $9999$ and up to three draws per trial.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Outcomes, events and probability</h3>
+            <div class="givens"><span class="gk">Key</span> experiment: something with a result that is not known in advance. outcome: one possible result. $N$: the number of outcomes. event: a set of outcomes. $|A|$: the number of outcomes in the event $A$.</div>
+            <p>Suppose an experiment has $N$ possible outcomes and each one is equally likely. The <strong>probability</strong> of an event $A$ is the share of the outcomes that lie in $A$: $$P(A) = \frac{|A|}{N}.$$ So a probability question becomes a counting question, and Sheets 1 to 9 have already done much of the counting.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Experiment</th><th>Outcomes $N$</th><th>Event $A$</th><th>Count $|A|$</th><th>$P(A)$</th></tr>
+                <tr><td>One random number from $0$ to $54$</td><td>$55$</td><td>It is coprime to $55$</td><td>$\varphi(55) = 40$</td><td>$\frac{40}{55} = \frac{8}{11}$</td></tr>
+                <tr><td>One random number from $0$ to $54$</td><td>$55$</td><td>It shares a factor with $55$</td><td>$55 - 40 = 15$</td><td>$\frac{15}{55} = \frac{3}{11}$</td></tr>
+                <tr><td>One random digit from $0$ to $9$</td><td>$10$</td><td>It is a prime</td><td>$4$: the digits $2$, $3$, $5$, $7$</td><td>$\frac{4}{10} = \frac{2}{5}$</td></tr>
+                <tr><td>Three fair bits</td><td>$2^3 = 8$</td><td>One bit is $1$ and two are $0$</td><td>$3$: the strings $100$, $010$, $001$</td><td>$\frac{3}{8}$</td></tr>
+                <tr><td>A random PIN of four digits</td><td>$10^4 = 10{,}000$</td><td>It is $2026$</td><td>$1$</td><td>$\frac{1}{10{,}000}$</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;"><strong>Equally likely is an assumption.</strong> The formula describes a fair coin, a well-mixed draw, or a good source of random numbers. It says nothing about a source that favours some outcomes. Throughout this sheet, "a random number from $0$ to $n - 1$" means that each of the $n$ numbers has probability $\frac{1}{n}$. <a href="#" onclick="goTab('t4'); return false;">Tab 4</a> asks what it takes for a computer to produce numbers like that.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
+            <h3>The rules for combining events</h3>
+            <p>Three rules cover most of what follows. Each is a statement about counting.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 1: the rules for probabilities <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> An experiment with $N$ equally likely outcomes. $A$, $B$, $A_1, \ldots, A_t$: events. "not $A$": the outcomes outside $A$. "$A$ or $B$": the outcomes in at least one of $A$ and $B$.</div>
+                <p style="margin:8px 0 0;"><strong>(A)</strong> $0 \le P(A) \le 1$.</p>
+                <p style="margin:6px 0 0;"><strong>(B) The complement rule.</strong> $P(\text{not } A) = 1 - P(A)$.</p>
+                <p style="margin:6px 0 0;"><strong>(C) The addition rule.</strong> If no outcome lies in both $A$ and $B$, then $P(A \text{ or } B) = P(A) + P(B)$.</p>
+                <p style="margin:6px 0 0;"><strong>(D) The union bound.</strong> For any events $A_1, \ldots, A_t$,</p>
+                $$\boxed{\begin{aligned} &amp;P(A_1 \text{ or } \cdots \text{ or } A_t) \\ &amp;\quad \le P(A_1) + \cdots + P(A_t) \end{aligned}}$$
+                <p class="fc-vars">Example: one random number from $0$ to $54$ shares a factor with $55$ with probability $1 - \frac{40}{55} = \frac{15}{55} = \frac{3}{11}$, by (B).</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
+                <div class="givens"><span class="gk">Key</span> $U$: the event "$A_1$ or $\cdots$ or $A_t$", the outcomes that lie in at least one of the $t$ events.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Every probability here is a count divided by $N$. So each rule is proved for the counts, and then both sides are divided by $N$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>(A).</strong> $A$ is a set of outcomes, so $0 \le |A| \le N$. Dividing by $N$ gives $0 \le P(A) \le 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(B).</strong> Every outcome lies in $A$ or outside it, and never both. So the number of outcomes outside $A$ is $N - |A|$, and $P(\text{not } A) = \frac{N - |A|}{N} = 1 - P(A)$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(C).</strong> If no outcome lies in both events, listing the outcomes of $A$ and then those of $B$ lists each outcome of "$A$ or $B$" once. So the count is $|A| + |B|$, and dividing by $N$ gives $P(A) + P(B)$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>(D).</strong> List the outcomes of $A_1$, then those of $A_2$, and so on up to $A_t$. The list has $|A_1| + \cdots + |A_t|$ entries. Every outcome of $U$ lies in at least one of the events, so it appears in the list at least once. So $|U| \le |A_1| + \cdots + |A_t|$, and dividing by $N$ gives the bound.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">The rules with numbers</div>Draw one number from $0$ to $54$. Let $A$ be "a multiple of $5$" and $B$ be "a multiple of $11$". Then $|A| = 11$ and $|B| = 5$, and the two events share the outcome $0$. So "$A$ or $B$" has $11 + 5 - 1 = 15$ outcomes: $P(A \text{ or } B) = \frac{15}{55}$, which is less than $P(A) + P(B) = \frac{16}{55}$.</div>
+                <div><div class="rl">Why the union bound is useful</div>The bound asks nothing about how the events overlap. When each of $t$ events has a small probability $p$, at least one of them happens with probability at most $tp$. Tab 3 uses this with one event for every pair of draws.</div>
+            </div>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Repeated draws</h3>
+            <div class="givens"><span class="gk">Key</span> draw: one choice out of $N$ values. sequence: the values of $k$ draws, in order. independent and uniform: every sequence of $k$ draws is equally likely.</div>
+            <p>Cryptography rarely draws once. A key is many bits, and a search tries many candidates. Draw $k$ times from the same $N$ values, and allow a value to come up again. The outcome of the experiment is now the whole sequence of draws.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 2: the product rule for repeated draws <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $N$: the number of values. $k$: the number of draws, independent and uniform. $S_i$: a set of values allowed for draw $i$. $a_i = |S_i|$.</div>
+                <p style="margin:8px 0 0;"><strong>(A)</strong> There are $N^k$ sequences of $k$ draws, so each sequence has probability $\frac{1}{N^k}$.</p>
+                <p style="margin:6px 0 0;"><strong>(B)</strong> The probability that draw $1$ lies in $S_1$, draw $2$ lies in $S_2$, and so on up to draw $k$ in $S_k$, is</p>
+                $$\boxed{\frac{a_1}{N} \cdot \frac{a_2}{N} \cdots \frac{a_k}{N}}$$
+                <p class="fc-vars">Example: two random numbers from $0$ to $54$ are both coprime to $55$ with probability $\frac{40}{55} \cdot \frac{40}{55} = \frac{64}{121} \approx 0.5289$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
+                <div class="givens"><span class="gk">Key</span> a sequence of length $j$: the values of the first $j$ draws, in order.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Count the sequences one draw at a time. The same count, with fewer choices at each draw, gives the number of sequences in the event.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Count all sequences.</strong> There are $N$ sequences of length $1$. Each sequence of length $j$ can be continued by any of the $N$ values, and two continuations are the same only if they continue the same sequence with the same value. So there are $N$ times as many sequences of length $j + 1$ as of length $j$. After $k$ draws the count is $N \cdot N \cdots N = N^k$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A).</strong> The $N^k$ sequences are equally likely. That is what independent and uniform means. So each has probability $\frac{1}{N^k}$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Count the sequences in the event.</strong> Repeat step 1 with the allowed values only. There are $a_1$ choices for the first draw, and each allowed sequence of length $j$ can be continued in $a_{j+1}$ ways. So the event contains $a_1 \cdot a_2 \cdots a_k$ sequences.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>(B).</strong> Divide the count of step 3 by the count of step 1: $$\frac{a_1 \cdot a_2 \cdots a_k}{N^k} = \frac{a_1}{N} \cdot \frac{a_2}{N} \cdots \frac{a_k}{N}.$$</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p><strong>Independent events.</strong> In part (B), let every set except $S_i$ be the full set of $N$ values. Then the product has one factor that is not $1$: the event "draw $i$ lies in $S_i$" has probability $\frac{a_i}{N}$. So part (B) says that for events about different draws, the probability that all of them happen is the product of their probabilities. Two events $A$ and $B$ with $P(A \text{ and } B) = P(A) \cdot P(B)$ are called <strong>independent</strong>.</p>
+            <div class="formula-card"><div class="fc-title">At least one success in $t$ tries</div>
+                <div class="givens"><span class="gk">Key</span> $p$: the probability that one try succeeds. $t$: the number of tries, each an independent draw.</div>
+                $$\boxed{\begin{aligned} &amp;P(\text{at least one success}) \\ &amp;\quad = 1 - (1 - p)^t \le tp \end{aligned}}$$
+                <p class="fc-vars">By Theorem 2, all $t$ tries fail with probability $(1 - p)^t$. The complement rule gives the formula. The bound $tp$ is the union bound for the $t$ events "try $i$ succeeds".</p>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: how many candidates until a prime?</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> Sheet 9 said that about one odd number in $355$ is prime near $2^{1024}$. Model each candidate as a try that succeeds with probability $p = \frac{1}{355}$. Wanted: the chance that $t$ candidates contain no prime, for $t = 355$, $1000$ and $2000$.</div>
+                <ol>
+                    <li>By Theorem 2, $t$ candidates are all composite with probability $\left(\frac{354}{355}\right)^t$.</li>
+                    <li>For $t = 355$ this is about $0.3674$. For $t = 1000$ it is about $0.0596$, and for $t = 2000$ about $0.0035$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">On average a prime turns up after $355$ candidates. Still, more than a third of all searches need more than $355$. A program that builds a key keeps drawing candidates until a test succeeds. It does not stop after a fixed number.</p></div>
+            </div>
+            <div class="step-example"><span class="step-label">Worked example: guessing a key</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> A key of $128$ fair bits, so $N = 2^{128} \approx 3.4 \times 10^{38}$ keys are equally likely. An attacker tries $t = 10^{18}$ different keys. Wanted: the probability that the key is among them.</div>
+                <ol>
+                    <li>For each guess, the event "the key is this guess" has probability $\frac{1}{N}$, and no two of these events can happen together.</li>
+                    <li>By the addition rule, the probability is $\frac{t}{N} = \frac{10^{18}}{2^{128}} \approx 2.9 \times 10^{-21}$.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">At one billion guesses per second, $10^{18}$ guesses take about $32$ years, and the chance of success is still far below one in a billion billion. This holds only if all $2^{128}$ keys really are equally likely.</p></div>
+            </div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>The average number of tries.</strong> If each try succeeds with probability $p$, independently, the average number of tries up to and including the first success is $\frac{1}{p}$. This sheet states that fact and does not prove it. For $p = \frac{1}{355}$ the average is $355$ tries, and for one key out of $N$ it is about $N$ guesses when guesses may repeat.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>A question from Sheet 9: messages that share a factor with $n$</h3>
+            <div class="givens"><span class="gk">Key</span> $n = pq$: an RSA modulus with two different primes. $m$: a random message from $0$ to $n - 1$.</div>
+            <p>Sheet 9 needed two proofs that decryption works: a short one for messages coprime to $n$ and a longer one for all messages. How often does the second kind of message occur by chance? The messages that share a factor with $n$ are the ones that are not units, and there are $$\begin{aligned} n - \varphi(n) &amp;= pq - (p - 1)(q - 1) \\ &amp;= p + q - 1 \end{aligned}$$ of them. So a random message shares a factor with $n$ with probability $\frac{p + q - 1}{pq}$.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Modulus</th><th>Messages that share a factor</th><th>Probability</th></tr>
+                <tr><td>$n = 55 = 5 \cdot 11$</td><td>$5 + 11 - 1 = 15$</td><td>$\frac{15}{55} \approx 0.2727$</td></tr>
+                <tr><td>$n = 2021 = 43 \cdot 47$</td><td>$43 + 47 - 1 = 89$</td><td>$\frac{89}{2021} \approx 0.0440$</td></tr>
+                <tr><td>Two primes of $1024$ binary digits each</td><td>fewer than $2^{1025}$</td><td>less than $2^{-1021}$</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">For the last row: each prime is at least $2^{1023}$ and below $2^{1024}$, so $p + q - 1 &lt; 2^{1025}$ and $pq \ge 2^{2046}$. The number $2^{-1021}$ has more than $300$ zeros after the decimal point. Nobody should expect such a message to turn up by chance. If one ever did, it would give away a prime, because $\gcd(m, n)$ would be $p$ or $q$.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Counting outcomes that are not equally likely.</strong> Two fair bits can hold $0$, $1$ or $2$ ones, but these three results have probabilities $\frac{1}{4}$, $\frac{1}{2}$ and $\frac{1}{4}$. Count the four strings $00$, $01$, $10$, $11$.</li>
+                <li><strong>Adding probabilities of events that overlap.</strong> The multiples of $5$ and the multiples of $11$ from $0$ to $54$ share the number $0$. Add only when no outcome is in both events. Otherwise the sum is an upper bound.</li>
+                <li><strong>Multiplying when the draws are not independent.</strong> Theorem 2 is about draws that can repeat a value. If the second number must differ from the first, the second draw depends on the first, and tab 3 counts such sequences separately.</li>
+                <li><strong>Reading "one in $N$" as "certain after $N$ tries".</strong> With $p = \frac{1}{355}$, the chance of at least one success in $355$ tries is $1 - 0.3674 = 0.6326$.</li>
+                <li><strong>Computing "at least one" directly.</strong> Use the complement. "At least one success" is the opposite of "every try fails", and the second one is a single product.</li>
+                <li><strong>Treating a tiny probability as zero.</strong> An event with probability $2^{-1021}$ is possible. The claim is only that it is far too unlikely to plan for.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Two numbers are drawn independently and uniformly from $0$ to $54$. What is the probability that at least one of them shares a factor with $55$?</p>
+            <ol style="margin-bottom:6px;">
+                <li>One draw is coprime to $55$ with probability $\frac{\varphi(55)}{55} = \frac{40}{55} = \frac{8}{11}$.</li>
+                <li>By Theorem 2, both draws are coprime to $55$ with probability $\frac{8}{11} \cdot \frac{8}{11} = \frac{64}{121}$.</li>
+                <li>By the complement rule, at least one shares a factor with probability $1 - \frac{64}{121} = \frac{57}{121} \approx 0.4711$.</li>
+                <li>Check with the union bound: the answer must be at most $\frac{3}{11} + \frac{3}{11} = \frac{6}{11} \approx 0.5455$, and it is.</li>
+            </ol>
+            <p style="margin-bottom:0;">Answer: $\frac{57}{121}$, about $0.47$. Show the count behind each probability, name the rule you use at each step, and check the result against a bound.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: HASH FUNCTIONS AND PIGEONHOLES ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>Hash Functions and Pigeonholes</h2></div>
+        <p>A hash function turns an input of any length into a short fingerprint. Sheet 9 said that a signature is computed from such a fingerprint. This tab defines a toy hash function that can be computed by hand, says what a real one has to offer, and proves that every hash function has two inputs with the same fingerprint (Theorems 3 and 4). Whether such a pair can be found is a different question, and tab 3 measures it.</p>
+
+        <div class="card ifig">
+            <span class="ifig-tag">Play first, read second</span>
+            <h3>Fingerprint a word with the toy hash</h3>
+            <div class="ctl-row">
+                <span class="ctl"><label for="th-w">word =</label><input type="text" id="th-w" maxlength="8" value="NO" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="a word of one to eight letters" onchange="thRead()" onkeydown="if(event.key==='Enter'){thRead();}"></span>
+                <button class="quiz-btn" onclick="thRead()">Fingerprint</button>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="thSet('NO')">NO</button>
+                <button class="chip-btn" onclick="thSet('ON')">ON</button>
+                <button class="chip-btn" onclick="thSet('NOW')">NOW</button>
+                <button class="chip-btn" onclick="thSet('ER')">ER</button>
+                <button class="chip-btn" onclick="thSet('KEY')">KEY</button>
+                <button class="chip-btn" onclick="thSet('PRIME')">PRIME</button>
+            </div>
+            <div class="readout" id="th-out"></div>
+            <div class="tbl-wrap" id="th-tab"></div>
+            <div class="readout" id="th-out2"></div>
+            <p class="note-sm" style="margin:10px 0 0;">The table follows the toy hash one letter at a time. The last box lists the two-letter words that have the same fingerprint as your word, and counts the three-letter words that do. Try NO and then ER. The page takes words of one to eight letters.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>What a hash function is</h3>
+            <div class="givens"><span class="gk">Key</span> input: a text, a file, or any string of bits, of any length. fingerprint: the output, which always has the same length. $N$: the number of possible fingerprints.</div>
+            <p>A <strong>hash function</strong> $H$ is a fixed, public rule that turns every input into a fingerprint. The rule has no key and no randomness: the same input gives the same fingerprint every time. Some books call the fingerprint a hash value or a digest.</p>
+            <p>A hash function in wide use is <strong>SHA-256</strong>, first published in 2001 as part of a United States standard. Its fingerprints have $256$ binary digits, so there are $N = 2^{256} \approx 1.2 \times 10^{77}$ of them. A fingerprint is usually written with $64$ hexadecimal digits, because $64 \cdot 4 = 256$.</p>
+            <p style="margin-bottom:6px;">Fingerprints are used wherever a short stand-in for a long input is needed:</p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Checking a file.</strong> A site publishes the fingerprint of a file. After a download you compute the fingerprint yourself and compare.</li>
+                <li><strong>Storing passwords.</strong> A system can store the fingerprint of a password in place of the password, and compare fingerprints at each sign-in.</li>
+                <li><strong>Signing.</strong> A signature is computed from the fingerprint of the message. The last section of this tab does that with the key from Sheet 9.</li>
+            </ul>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>The toy hash $T$</h3>
+            <div class="givens"><span class="gk">Key</span> Letters are numbered as in Sheets 5 and 9: A is $0$, B is $1$, and so on up to Z, which is $25$. $h$: the running value, a number from $0$ to $100$. $a$: the number of the current letter.</div>
+            <p>Real hash functions are too long to run by hand. This sheet uses a small one, called $T$, that works on words.</p>
+            <ol>
+                <li>Start with $h = 7$.</li>
+                <li>For each letter of the word, from left to right: add the letter's number $a$ to $h$, cube the result, and reduce modulo $101$. The remainder is the new $h$.</li>
+                <li>After the last letter, $h$ is the fingerprint $T(\text{word})$.</li>
+            </ol>
+            <p>So $T$ has $N = 101$ fingerprints, the numbers from $0$ to $100$.</p>
+            <div class="step-example"><span class="step-label">Worked example: the fingerprint of NO</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> The word NO. N is $13$ and O is $14$. Wanted: $T(\text{NO})$.</div>
+                <div class="tbl-wrap"><table class="cmp th">
+                    <tr><th>Letter</th><th>Its number $a$</th><th>Add: $h + a$</th><th>Cube</th><th>Reduce modulo $101$: the new $h$</th></tr>
+                    <tr><td>N</td><td>$13$</td><td>$7 + 13 = 20$</td><td>$20^3 = 8000$</td><td>$8000 = 79 \cdot 101 + 21$, so $h = 21$</td></tr>
+                    <tr><td>O</td><td>$14$</td><td>$21 + 14 = 35$</td><td>$35^3 = 42{,}875$</td><td>$42{,}875 = 424 \cdot 101 + 51$, so $h = 51$</td></tr>
+                </table></div>
+                <div class="highlight-box"><p style="margin-bottom:0;">$T(\text{NO}) = 51$. Each row needs one addition, one cube and one division by $101$.</p></div>
+            </div>
+            <p>The order of the letters matters, and a small change in the word changes the fingerprint in a way that is hard to see coming:</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Word</th><th>Fingerprint</th><th>What changed, compared with NO</th></tr>
+                <tr><td>NO</td><td>$51$</td><td></td></tr>
+                <tr><td>ON</td><td>$26$</td><td>the same letters in the other order</td></tr>
+                <tr><td>NP</td><td>$95$</td><td>the last letter moved one step</td></tr>
+                <tr><td>MO</td><td>$24$</td><td>the first letter moved one step</td></tr>
+                <tr><td>NOW</td><td>$66$</td><td>one letter added</td></tr>
+                <tr><td>ER</td><td>$51$</td><td>a different word with the same fingerprint</td></tr>
+            </table></div>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Why a cube?</strong> Cubing modulo $101$ is one-to-one, because $\gcd(3, 100) = 1$: this is the argument that made RSA encryption one-to-one in Sheet 9, with one prime in place of two. So two different values of $h + a$ never give the same new $h$. The last section but one of this tab shows that this also makes $T$ easy to undo.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>What a cryptographic hash function should offer</h3>
+            <div class="givens"><span class="gk">Key</span> $H$: a hash function with $N$ possible fingerprints. collision: two different inputs with the same fingerprint.</div>
+            <p>A hash function for cryptography is fast to compute, and a small change in the input changes the fingerprint in a way that looks unrelated. Beyond that it should resist three searches.</p>
+            <div class="tbl-wrap"><table class="cmp">
+                <tr><th>Property</th><th>What nobody should be able to find in practice</th><th>Work by guessing alone</th></tr>
+                <tr><td>Preimage resistance</td><td>Given a fingerprint, an input that has it.</td><td>about $N$ tries on average</td></tr>
+                <tr><td>Second-preimage resistance</td><td>Given one input, a different input with the same fingerprint.</td><td>about $N$ tries on average</td></tr>
+                <tr><td>Collision resistance</td><td>Any two different inputs with the same fingerprint.</td><td>about $1.18\sqrt{N}$ tries for an even chance (tab 3)</td></tr>
+            </table></div>
+            <p style="margin-bottom:0;">The last column treats fingerprints as independent uniform draws, so that one guess hits a given fingerprint with probability $\frac{1}{N}$. For a hash function such as SHA-256, the statement "no practical method is known" describes what is known today. It is not a theorem. As of late 2026, no two inputs with the same SHA-256 fingerprint have been published.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
+            <h3>The pigeonhole principle</h3>
+            <p>A hash function accepts more inputs than it has fingerprints. One counting fact says what must follow. It is named after pigeons that share the holes of a pigeon loft.</p>
+            <div class="formula-card thm"><div class="fc-title">Theorem 3: the pigeonhole principle <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $k$ objects are placed in $N$ boxes, with $N \ge 1$. Every object is in one box. $\lceil x \rceil$: the smallest integer that is at least $x$.</div>
+                <p style="margin:8px 0 0;"><strong>(A)</strong> If $k &gt; N$, some box holds at least two objects.</p>
+                <p style="margin:6px 0 0;"><strong>(B)</strong> In every case, some box holds at least</p>
+                $$\boxed{\left\lceil \frac{k}{N} \right\rceil \text{ objects}}$$
+                <p class="fc-vars">Example: place $5$ objects in $4$ boxes. Some box holds at least $2$. Place $676$ objects in $101$ boxes. Since $676 = 6 \cdot 101 + 70$, some box holds at least $\left\lceil \frac{676}{101} \right\rceil = 7$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
+                <div class="givens"><span class="gk">Key</span> $c_1, \ldots, c_N$: the number of objects in each box. Their sum is $k$, because every object is in one box.</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Both parts are proved by contradiction. If every box held too few objects, the boxes together would hold fewer than $k$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>(A).</strong> Suppose $k &gt; N$ and every box holds at most one object. Then $c_1 + \cdots + c_N \le N &lt; k$. But the sum is $k$. So some box holds at least two.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(B): some box holds at least $\frac{k}{N}$.</strong> Suppose every box holds fewer than $\frac{k}{N}$ objects. Then $c_1 + \cdots + c_N &lt; N \cdot \frac{k}{N} = k$. But the sum is $k$. So some box holds at least $\frac{k}{N}$ objects.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B): round up.</strong> The number of objects in that box is an integer that is at least $\frac{k}{N}$. The smallest such integer is $\left\lceil \frac{k}{N} \right\rceil$, so the box holds at least that many.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <div class="rule-ex">
+                <div><div class="rl">Pigeonholes in number theory</div>Take any $n + 1$ integers. There are $n$ residue classes modulo $n$ (Sheet 1, Theorem 5), so two of the integers lie in the same class: they are congruent modulo $n$. For example, any $8$ integers include two whose difference is a multiple of $7$.</div>
+                <div><div class="rl">Why powers repeat</div>Fix an integer $a$ and a modulus $n$. The $n + 1$ powers $a^0, a^1, \ldots, a^n$ fall into $n$ classes, so two of them are congruent. From that point on the remainders of the powers repeat.</div>
+            </div>
+            <div class="formula-card thm"><div class="fc-title">Theorem 4: every hash function has collisions <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $H$: a rule that gives each of $M$ inputs one of $N$ fingerprints. collision: two different inputs with the same fingerprint.</div>
+                <p style="margin:8px 0 0;"><strong>(A)</strong> If $M &gt; N$, then $H$ has a collision.</p>
+                <p style="margin:6px 0 0;"><strong>(B)</strong> Some fingerprint belongs to at least $\left\lceil \frac{M}{N} \right\rceil$ of the inputs.</p>
+                <p class="fc-vars">Example: there are $26^2 = 676$ two-letter words and $101$ toy fingerprints. So at least $7$ two-letter words share one fingerprint. The words CN, ER, FY, HS, NO, VA and XC all have the fingerprint $51$.</p>
+            </div>
+            <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Make the inputs the objects and the fingerprints the boxes. Then Theorem 3 applies as it stands.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Boxes.</strong> Take one box for each of the $N$ fingerprints, and place each input in the box of its fingerprint. The rule $H$ gives every input one fingerprint, so every input is in one box.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A).</strong> There are $M$ objects and $N$ boxes with $M &gt; N$. By Theorem 3 (A), some box holds two inputs. They are different inputs with the same fingerprint.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B).</strong> By Theorem 3 (B), some box holds at least $\left\lceil \frac{M}{N} \right\rceil$ inputs, and all of them have the fingerprint of that box.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+            </div>
+            <p>A hash function accepts inputs of every length, so it has more inputs than fingerprints, and part (A) applies. For SHA-256, look only at the inputs of $257$ bits. There are $2^{257}$ of them and $2^{256}$ fingerprints, so collisions exist among these inputs alone.</p>
+            <p style="margin-bottom:0;"><strong>Exists is not the same as found.</strong> Theorem 4 proves that collisions exist. It gives no method for finding one. For the toy hash a search finds one within seconds. For SHA-256 none has been published. The security of a hash function is about the work needed to find what the pigeonhole principle says must exist.</p>
+        </div>
+
+        <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
+            <h3>Why the toy hash is weak</h3>
+            <div class="givens"><span class="gk">Key</span> $t$: a fingerprint to be reached. $y$: any integer. The cube root of $t$ modulo $101$: the class $y$ with $y^3 \equiv t \pmod{101}$.</div>
+            <p>$T$ fails all three tests of the table above. Two reasons come first, and a third follows the worked example.</p>
+            <p><strong>Reason 1: too few fingerprints.</strong> With $101$ fingerprints, trying words one after another reaches a given fingerprint after about $101$ tries on average, and <a href="#" onclick="goTab('t3'); return false;">tab 3</a> shows that $13$ random words already contain a collision more often than not.</p>
+            <p><strong>Reason 2: every step can be undone.</strong> Since $3 \cdot 67 = 201 = 1 + 2 \cdot 100$, Sheet 9, Theorem 3 with the prime $101$ gives, for every integer $y$, $$\left(y^3\right)^{67} = y^{201} \equiv y \pmod{101}.$$ So raising to the power $67$ is the cube root modulo $101$. Someone who knows the fingerprint and the last letter can compute the value of $h$ before the last letter.</p>
+            <div class="step-example"><span class="step-label">Worked example: a second word with the fingerprint $51$</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> The fingerprint $t = 51$ of the word NO. Wanted: a different two-letter word with the same fingerprint, found without a search.</div>
+                <ol>
+                    <li>The last step of $T$ cubes $h + a$ and gets $51$. So $h + a \equiv 51^{67} \pmod{101}$, where $h$ is the value after the first letter and $a$ is the number of the second letter.</li>
+                    <li>Compute $51^{67}$ modulo $101$ by square and multiply (Sheet 7). $67 = 64 + 2 + 1$, so three rows are used.</li>
+                </ol>
+                <div class="tbl-wrap"><table class="cmp sq">
+                    <tr><th>Exponent</th><th>Power of $51$, reduced modulo $101$</th><th>Binary digit of $67$</th><th>Used</th></tr>
+                    <tr class="used"><td>$1$</td><td>$51^1 = 51$</td><td>$1$</td><td>yes</td></tr>
+                    <tr class="used"><td>$2$</td><td>$51^2 = 2601 \equiv 76$</td><td>$1$</td><td>yes</td></tr>
+                    <tr><td>$4$</td><td>$51^4 \equiv 76^2 = 5776 \equiv 19$</td><td>$0$</td><td>no</td></tr>
+                    <tr><td>$8$</td><td>$51^8 \equiv 19^2 = 361 \equiv 58$</td><td>$0$</td><td>no</td></tr>
+                    <tr><td>$16$</td><td>$51^{16} \equiv 58^2 = 3364 \equiv 31$</td><td>$0$</td><td>no</td></tr>
+                    <tr><td>$32$</td><td>$51^{32} \equiv 31^2 = 961 \equiv 52$</td><td>$0$</td><td>no</td></tr>
+                    <tr class="used"><td>$64$</td><td>$51^{64} \equiv 52^2 = 2704 \equiv 78$</td><td>$1$</td><td>yes</td></tr>
+                </table></div>
+                <ol start="3">
+                    <li>Multiply the used rows modulo $101$: $51 \cdot 76 = 3876 \equiv 38$, then $38 \cdot 78 = 2964 \equiv 35$. So $h + a \equiv 35 \pmod{101}$. Check: $35^3 = 42{,}875 = 424 \cdot 101 + 51$.</li>
+                    <li>Choose the first letter E, which is $4$. Then $h = (7 + 4)^3 \bmod 101$, and $11^3 = 1331 = 13 \cdot 101 + 18$, so $h = 18$.</li>
+                    <li>The second letter must have $a \equiv 35 - 18 = 17 \pmod{101}$. The letter with the number $17$ is R.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">$T(\text{ER}) = 51 = T(\text{NO})$. Not every first letter works: the first letter A gives $h = 40$, and then $a \equiv 35 - 40 \equiv 96 \pmod{101}$, which is not the number of a letter.</p></div>
+            </div>
+            <p><strong>A third weakness: a letter that changes nothing.</strong> The letter B is $1$, and $(7 + 1)^3 = 512 = 5 \cdot 101 + 7$. So after a leading B the value of $h$ is $7$ again, as if the B were not there: $T(\text{BNO}) = 51 = T(\text{NO})$. Putting B in front of any word gives a second word with the same fingerprint.</p>
+            <p style="margin-bottom:0;">A real hash function mixes its input through many rounds of operations that are chosen so that no shortcut of this kind is known. The toy hash keeps the shape of a hash function and none of the strength.</p>
+        </div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>Fingerprints and signatures</h3>
+            <div class="givens"><span class="gk">Key</span> The second key of Sheet 9: $n = 2021$, public exponent $17$, private exponent $341$. $s$: a signature, a number from $0$ to $n - 1$.</div>
+            <p>Sheet 9 signed a message $m$ below $n$ by raising it to the private exponent. A real message is far longer than $n$. So the owner of a key signs the fingerprint of the message, which is short:</p>
+            <ul>
+                <li><strong>To sign</strong> a message, compute its fingerprint and raise it to the private exponent modulo $n$. The result is the signature $s$.</li>
+                <li><strong>To check</strong> a signature, compute the fingerprint of the message yourself, raise $s$ to the public exponent modulo $n$, and compare the two numbers.</li>
+            </ul>
+            <div class="step-example"><span class="step-label">Worked example: sign the word NO, then check the signature</span>
+                <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 2021$, private exponent $341$, public exponent $17$, and $T(\text{NO}) = 51$. Wanted: the signature $s$ and the check.</div>
+                <ol>
+                    <li>The owner computes $s = 51^{341} \bmod 2021 = 432$ by square and multiply, as in Sheet 9.</li>
+                    <li>A reader receives the word NO with the signature $432$, computes $T(\text{NO}) = 51$, and then computes $432^{17}$ modulo $2021$. Since $17 = 16 + 1$, two rows are used.</li>
+                </ol>
+                <div class="tbl-wrap"><table class="cmp sq">
+                    <tr><th>Exponent</th><th>Power of $432$, reduced modulo $2021$</th><th>Binary digit of $17$</th><th>Used</th></tr>
+                    <tr class="used"><td>$1$</td><td>$432^1 = 432$</td><td>$1$</td><td>yes</td></tr>
+                    <tr><td>$2$</td><td>$432^2 = 186{,}624 \equiv 692$</td><td>$0$</td><td>no</td></tr>
+                    <tr><td>$4$</td><td>$432^4 \equiv 692^2 = 478{,}864 \equiv 1908$</td><td>$0$</td><td>no</td></tr>
+                    <tr><td>$8$</td><td>$432^8 \equiv 1908^2 = 3{,}640{,}464 \equiv 643$</td><td>$0$</td><td>no</td></tr>
+                    <tr class="used"><td>$16$</td><td>$432^{16} \equiv 643^2 = 413{,}449 \equiv 1165$</td><td>$1$</td><td>yes</td></tr>
+                </table></div>
+                <ol start="3">
+                    <li>Multiply the two used rows modulo $2021$: $432 \cdot 1165 = 503{,}280 \equiv 51$. The result is the fingerprint $51$, so the signature is accepted.</li>
+                </ol>
+                <div class="highlight-box"><p style="margin-bottom:0;">The signature of NO is $s = 432$. The same signature is accepted for the word ER, because the check only ever sees the fingerprint, and $T(\text{ER}) = 51$ too.</p></div>
+            </div>
+            <p class="note-sm">Real systems also pad the fingerprint before they raise it to the private exponent, as Sheet 9 said. This example leaves the padding out.</p>
+            <p style="margin-bottom:0;"><strong>Why collisions matter.</strong> A signature belongs to a fingerprint. If someone can find two messages with the same fingerprint, a signature given for one of them is valid for the other. That is the reason a hash function used for signatures must be collision resistant, and the reason its fingerprints must be long. Tab 3 shows how long.</p>
+        </div>
+
+        <div class="warning-box">
+            <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
+            <ul style="margin-bottom:0;">
+                <li><strong>Expecting a good hash function to have no collisions.</strong> Theorem 4 rules that out for every hash function. What a good one offers is that no collision can be found in practice.</li>
+                <li><strong>Using the pigeonhole principle with too few objects.</strong> More objects than boxes forces a shared box. With $k \le N$ the principle says nothing: the objects may share a box or may not.</li>
+                <li><strong>Forgetting to round up.</strong> $\frac{676}{101}$ is about $6.7$. A box cannot hold $6.7$ words, so some box holds at least $7$.</li>
+                <li><strong>Ignoring the order of the letters.</strong> $T(\text{NO}) = 51$ and $T(\text{ON}) = 26$. Work through the letters from left to right.</li>
+                <li><strong>Cubing before adding.</strong> Each step adds the letter's number to $h$ first and cubes the sum.</li>
+                <li><strong>Confusing hashing with encryption.</strong> Encryption has a key and can be undone by the owner of the key. A hash function has no key, and many inputs share each fingerprint, so there is no single input to return to.</li>
+            </ul>
+        </div>
+
+        <div class="idea-box">
+            <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
+            <p style="margin-bottom:6px;"><em>Question.</em> Show that among any $102$ words, two have the same toy fingerprint. Then compute $T(\text{HI})$.</p>
+            <ol style="margin-bottom:6px;">
+                <li>The objects are the $102$ words and the boxes are the $101$ fingerprints. Since $102 &gt; 101$, Theorem 4 (A) gives two words with the same fingerprint.</li>
+                <li>H is $7$: $7 + 7 = 14$ and $14^3 = 2744 = 27 \cdot 101 + 17$, so $h = 17$.</li>
+                <li>I is $8$: $17 + 8 = 25$ and $25^3 = 15{,}625 = 154 \cdot 101 + 71$, so $h = 71$.</li>
+            </ol>
+            <p style="margin-bottom:0;">Answer: $T(\text{HI}) = 71$. For a pigeonhole argument, say what the objects and the boxes are and compare their numbers. For a fingerprint, show the sum, the cube and the division for each letter.</p>
+        </div>
+    </div>

@@ -1,0 +1,274 @@
+
+    <!-- ═══════════════ TAB 2: COMPOUNDING ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>Compounding</h2></div>
+        <div class="q-banner">
+            <span class="qb-k">The question</span>
+            <p>What happens when the same yearly rate is applied in smaller and smaller steps?</p>
+            <p class="qb-sub">The answer leads to one of the most widely used numbers in mathematics. This tab is set up so that you find the number before it is named.</p>
+        </div>
+        <div class="givens"><span class="gk">Key</span> $n$: the number of compounding periods in one year. $r$: the yearly interest rate as a decimal. $P$: the starting balance. $A$: the balance at the end. $t$: the time in years. <strong>Compounding</strong>: adding interest to the balance, so that later interest is paid on it too.</div>
+
+        <div class="card" style="border-left-color:var(--green-dark);">
+            <h3>The setup: one dollar at 100% per year</h3>
+            <p>An account holds [[$]]1 and pays $100\%$ interest per year. No bank pays this rate. The round numbers keep the pattern easy to see.</p>
+            <ul>
+                <li><strong>Once a year.</strong> The full $100\%$ is added at the end: [[$]]1 becomes [[$]]2.</li>
+                <li><strong>Twice a year.</strong> Half the rate, $50\%$, is added after six months, and $50\%$ again at the end. The second payment is $50\%$ of [[$]]1.50, so [[$]]1 becomes [[$]]1.50 and then [[$]]2.25.</li>
+            </ul>
+            <p style="margin-bottom:0;">The yearly rate is the same in both cases. The second account ends higher because its first interest payment earned interest of its own. With $n$ periods in the year, each period pays $\dfrac{100\%}{n}$, so each period multiplies the balance by $1 + \dfrac{1}{n}$.</p>
+        </div>
+
+        <!-- explore -->
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>Split the year into more and more periods</h3>
+            <div class="predict" id="pr-t2a">
+                <p><strong>Predict first.</strong> The yearly rate stays at $100\%$. As the number of periods grows from $1$ to $2$ to $12$ to $365$ and beyond, what happens to the balance after one year?</p>
+                <div class="pr-opts">
+                    <button class="chip-btn" onclick="predictPick(this)">It stays at 2 dollars: the yearly rate has not changed</button>
+                    <button class="chip-btn" onclick="predictPick(this)">It rises without any ceiling</button>
+                    <button class="chip-btn" onclick="predictPick(this)">It rises but levels off below some ceiling</button>
+                </div>
+                <p class="pr-fb">Keep your choice in mind. Click through the buttons below from left to right and watch the right-hand edge of the graph.</p>
+            </div>
+            <div class="preset-row" id="cp-chips"><span class="pl">Periods per year</span>
+                <button class="chip-btn on" data-n="1" onclick="cpSet(1)">1</button>
+                <button class="chip-btn" data-n="2" onclick="cpSet(2)">2</button>
+                <button class="chip-btn" data-n="4" onclick="cpSet(4)">4</button>
+                <button class="chip-btn" data-n="12" onclick="cpSet(12)">12 (monthly)</button>
+                <button class="chip-btn" data-n="52" onclick="cpSet(52)">52 (weekly)</button>
+                <button class="chip-btn" data-n="365" onclick="cpSet(365)">365 (daily)</button>
+                <button class="chip-btn" data-n="8760" onclick="cpSet(8760)">8760 (hourly)</button>
+                <button class="chip-btn" data-n="525600" onclick="cpSet(525600)">525,600 (each minute)</button>
+            </div>
+            <svg id="cp-svg" class="fig-svg" role="img" aria-label="Graph of the account balance through one year for the chosen number of compounding periods"></svg>
+            <div class="legend"><span><i style="background:#21442B;"></i>balance through the year</span><span><i class="dot" style="background:#DDA25E;"></i>balances after one year for the choices you have tried</span></div>
+            <div class="readout" id="cp-out"></div>
+        </div>
+
+        <!-- your turn -->
+        <div class="card turn">
+            <span class="stage-tag turn">Your turn</span>
+            <h3>Compute the balance after one year</h3>
+            <p>With $n$ periods, [[$]]1 is multiplied by $1 + \dfrac{1}{n}$ a total of $n$ times, so it becomes $\left(1 + \dfrac{1}{n}\right)^{n}$ dollars. Compute it for four values of $n$. Give four decimal places.</p>
+            <div class="ask" data-ans="[[A:(1+1/2)**2]]" data-tol="0.0005">
+                <span class="ask-q">$n = 2$:</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Balance for n = 2" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$1.5^2 = [[X:1.5**2]]$.</span><span class="ask-no">Each half-year multiplies by $1.5$. Do that twice.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:(1+1/4)**4]]" data-tol="0.00015">
+                <span class="ask-q">$n = 4$:</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Balance for n = 4" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$1.25^4 = [[X:1.25**4]]$, about $[[D:1.25**4:4]]$.</span><span class="ask-no">Each quarter multiplies by $1.25$. Do that four times.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:(1+1/12)**12]]" data-tol="0.00015">
+                <span class="ask-q">$n = 12$:</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Balance for n = 12" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\left(1 + \dfrac{1}{12}\right)^{12} \approx [[D:(1+1/12)**12:4]]$.</span><span class="ask-no">Compute $1 + 1 \div 12$ first, then raise the result to the power $12$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:(1+1/365)**365]]" data-tol="0.00015">
+                <span class="ask-q">$n = 365$:</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Balance for n = 365" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\left(1 + \dfrac{1}{365}\right)^{365} \approx [[D:(1+1/365)**365:4]]$.</span><span class="ask-no">Compute $1 + 1 \div 365$ first, then raise the result to the power $365$.</span></div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the full table and what it says</button>
+            <div class="example-body">
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Compounded</th><th>Periods $n$</th><th>Balance after one year, $\left(1 + \frac{1}{n}\right)^{n}$</th></tr>
+                    <tr><td>once a year</td><td>$1$</td><td>$[[D:(1+1/1)**1:6]]$</td></tr>
+                    <tr><td>twice a year</td><td>$2$</td><td>$[[D:(1+1/2)**2:6]]$</td></tr>
+                    <tr><td>each quarter</td><td>$4$</td><td>$[[D:(1+1/4)**4:6]]$</td></tr>
+                    <tr><td>each month</td><td>$12$</td><td>$[[D:(1+1/12)**12:6]]$</td></tr>
+                    <tr><td>each week</td><td>$52$</td><td>$[[D:(1+1/52)**52:6]]$</td></tr>
+                    <tr><td>each day</td><td>$365$</td><td>$[[D:(1+1/365)**365:6]]$</td></tr>
+                    <tr><td>each hour</td><td>$8760$</td><td>$[[D:(1+1/8760)**8760:6]]$</td></tr>
+                    <tr><td>each minute</td><td>$[[X:365*24*60]]$</td><td>$[[D:(1+1/525600)**525600:6]]$</td></tr>
+                    <tr><td>each second</td><td>$[[X:365*24*60*60]]$</td><td>$[[D:(1+1/31536000)**31536000:6]]$</td></tr>
+                </table></div>
+                <p><strong>The balances rise, but by less each time.</strong> Going from one period to two adds $25$ cents. Going from compounding each minute to compounding each second adds less than a thousandth of a cent. The balances never reach $2.72$.</p>
+                <p style="margin-bottom:0;"><strong>They approach a ceiling.</strong> The ceiling is a specific number, about $2.71828$. It has a name, and the next card states it.</p>
+            </div>
+        </div>
+
+        <!-- derive it -->
+        <div class="card derive">
+            <span class="stage-tag derive">Derive it</span>
+            <h3>Why the balances cannot pass 3</h3>
+            <p>The table suggests a ceiling. To see why there must be one, multiply out $\left(1 + \dfrac{1}{n}\right)^{n}$ for small $n$ and compare the pieces.</p>
+            <div class="work">
+                <p>$n = 2$: $\left(1 + \dfrac{1}{2}\right)^{2} = 1 + 1 + \dfrac{1}{4}$</p>
+                <p>$n = 3$: $\left(1 + \dfrac{1}{3}\right)^{3} = 1 + 1 + \dfrac{1}{3} + \dfrac{1}{27}$</p>
+                <p>$n = 4$: $\left(1 + \dfrac{1}{4}\right)^{4}$ $= 1 + 1 + \dfrac{3}{8} + \dfrac{1}{16} + \dfrac{1}{256}$</p>
+            </div>
+            <div class="ask" data-ans="[[A:(1+1/3)**3]]" data-tol="0.00015">
+                <span class="ask-q">Add the pieces for $n = 3$. Give four decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The sum for n = 3" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$1 + 1 + \dfrac{1}{3} + \dfrac{1}{27} = \dfrac{64}{27} \approx [[D:64/27:4]]$.</span><span class="ask-no">Write each piece as a decimal and add: $1 + 1 + 0.3333 + 0.0370$.</span></div>
+            </div>
+            <p style="margin-bottom:0;">Every line starts with $1 + 1$. The third piece is $\dfrac{1}{4}$, then $\dfrac{1}{3}$, then $\dfrac{3}{8}$: it grows with $n$ but stays below $\dfrac{1}{2}$. The fourth piece stays below $\dfrac{1}{4}$, the fifth below $\dfrac{1}{8}$. So each total is less than $1 + 1 + \dfrac{1}{2} + \dfrac{1}{4} + \dfrac{1}{8} + \cdots$, and that sum never passes $3$. Theorem 2 makes this exact.</p>
+        </div>
+
+        <!-- the result -->
+        <div class="card result">
+            <span class="stage-tag result">The result</span>
+            <div class="formula-card thm">
+                <div class="fc-title">Theorem 2: the compounding sequence rises and stays below 3 <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: a positive whole number. $a_n = \left(1 + \dfrac{1}{n}\right)^{n}$: the balance after one year with $n$ periods.</div>
+                <p>$$\boxed{\begin{gathered} a_1 &lt; a_2 &lt; a_3 &lt; \cdots \\ \text{and} \quad a_n &lt; 3 \ \text{ for every } n \end{gathered}}$$</p>
+                <p style="margin-bottom:0;">A sequence that keeps rising and stays below a fixed number approaches a limit. This fact about real numbers is used here without proof.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> <span class="tl">Show the proof of Theorem 2 <span class="beyond-badge">extra depth</span></span></button>
+            <div class="example-body">
+                <div class="proof">
+                    <div class="proof-head">Proof of Theorem 2</div>
+                    <div class="givens"><span class="gk">Key</span> $k!$ (k factorial): the product $1 \cdot 2 \cdot 3 \cdots k$, with $0! = 1$. $\dbinom{n}{k}$: the binomial coefficient $\dfrac{n(n-1)\cdots(n-k+1)}{k!}$, the number in front of $x^k$ when $(1 + x)^n$ is multiplied out.</div>
+                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Multiply out $a_n$ with the binomial theorem. Write each piece as $\dfrac{1}{k!}$ times a product of factors that lie between $0$ and $1$. Those factors grow with $n$, which shows the sequence rises. Dropping them leaves a sum that is easy to bound.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Multiply out.</strong> By the binomial theorem with $x = \dfrac{1}{n}$:</p><p>$$a_n = \left(1 + \frac{1}{n}\right)^{n} = \sum_{k=0}^{n} \binom{n}{k} \frac{1}{n^{k}}.$$</p></div></div>
+                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Rewrite one piece.</strong> The top of $\dbinom{n}{k}$ has $k$ factors and so does $n^k$. Pair them off:</p><p>$$\begin{aligned} &amp;\binom{n}{k} \frac{1}{n^{k}} \\ &amp;= \frac{1}{k!} \cdot \frac{n}{n} \cdot \frac{n-1}{n} \cdots \frac{n-k+1}{n} \\ &amp;= \frac{1}{k!}\left(1 - \frac{1}{n}\right) \cdots \left(1 - \frac{k-1}{n}\right). \end{aligned}$$</p><p>The factors after $\dfrac{1}{k!}$ are $1 - \dfrac{j}{n}$ for $j = 1, 2, \ldots, k - 1$. For $k = 0$ and $k = 1$ the piece is $1$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The sequence rises.</strong> Replace $n$ by $n + 1$. Each factor $1 - \dfrac{j}{n}$ becomes $1 - \dfrac{j}{n+1}$, which is larger. So every piece with $k \ge 2$ gets larger, the pieces with $k = 0$ and $k = 1$ stay equal to $1$, and one new positive piece is added at the end. Therefore $a_n &lt; a_{n+1}$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Bound each piece.</strong> Every factor $1 - \dfrac{j}{n}$ is at most $1$, so the piece for $k$ is at most $\dfrac{1}{k!}$. For $k \ge 1$, $k! = 1 \cdot 2 \cdot 3 \cdots k$ is a product of $1$ and $k - 1$ factors that are each at least $2$, so $k! \ge 2^{k-1}$ and $\dfrac{1}{k!} \le \dfrac{1}{2^{k-1}}$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Add the bounds.</strong> The piece for $k = 0$ is $1$. By step 4 the pieces for $k = 1, 2, 3, \ldots, n$ are at most $1$, $\dfrac{1}{2}$, $\dfrac{1}{4}$, $\ldots$, $\dfrac{1}{2^{n-1}}$, the terms of a geometric sum:</p><p>$$\begin{aligned} a_n &amp;\le 1 + \left(1 + \frac{1}{2} + \cdots + \frac{1}{2^{n-1}}\right) \\ &amp;= 1 + \left(2 - \frac{1}{2^{n-1}}\right) &lt; 3. \end{aligned}$$</p></div></div>
+                    <p class="qed">This proves Theorem 2. &#9632;</p>
+                </div>
+            </div>
+            <div class="formula-card" style="margin-top:16px;">
+                <div class="fc-title">Definition: the number e</div>
+                <p>The limit of the compounding sequence is called $e$:</p>
+                <p>$$\boxed{\begin{aligned} e &amp;= \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^{n} \\ &amp;= 2.718281828\ldots \end{aligned}}$$</p>
+                <p class="fc-vars" style="margin-bottom:0;">By Theorem 2, $e$ lies between $a_1 = 2$ and $3$. Jacob Bernoulli met this limit in 1683 while studying compound interest. Leonhard Euler later gave it the letter $e$. The number $e$ is irrational: its decimal digits do not end or repeat. That fact is not proved on this sheet.</p>
+            </div>
+        </div>
+
+        <!-- explore 2 -->
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>Change the yearly rate</h3>
+            <p>A rate of $100\%$ is unusual. With a yearly rate $r$ and $n$ periods, each period pays $\dfrac{r}{n}$, and [[$]]1 becomes $\left(1 + \dfrac{r}{n}\right)^{n}$ dollars after one year. Choose a rate and watch the ceiling move.</p>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="cr-r">Yearly rate</label><input type="range" id="cr-r" min="1" max="200" step="1" value="50" aria-label="Yearly rate in percent" oninput="crDraw()"><span class="val" id="cr-r-out">50%</span></span>
+            </div>
+            <div class="preset-row"><span class="pl">Try</span>
+                <button class="chip-btn" onclick="crSet(5)">5%</button>
+                <button class="chip-btn" onclick="crSet(50)">50%</button>
+                <button class="chip-btn" onclick="crSet(100)">100%</button>
+                <button class="chip-btn" onclick="crSet(200)">200%</button>
+            </div>
+            <div class="tbl-wrap" id="cr-tab"></div>
+            <div class="readout" id="cr-out"></div>
+        </div>
+
+        <!-- your turn 2 -->
+        <div class="card turn">
+            <span class="stage-tag turn">Your turn</span>
+            <h3>Name the ceiling for any rate</h3>
+            <p>Use the figure above for the first box of each pair and a calculator for the second. Give four decimal places.</p>
+            <div class="ask" data-ans="[[A:exp(0.5)]]" data-tol="0.00015">
+                <span class="ask-q">Set the rate to $50\%$. What ceiling do the balances approach?</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The ceiling at a rate of 50 percent" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The balances approach about $[[D:exp(0.5):4]]$.</span><span class="ask-no">Read the last row of the table in the figure.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:exp(0.5)]]" data-tol="0.00015">
+                <span class="ask-q">On a calculator, compute $e^{0.5}$. Use $e \approx 2.71828$ if there is no $e^x$ key.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="e to the power 0.5" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$e^{0.5} \approx [[D:exp(0.5):4]]$, the same number as the ceiling.</span><span class="ask-no">Raise $2.71828$ to the power $0.5$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:exp(2)]]" data-tol="0.00015">
+                <span class="ask-q">Set the rate to $200\%$. What ceiling do the balances approach?</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The ceiling at a rate of 200 percent" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The balances approach about $[[D:exp(2):4]]$, and $e^{2} \approx [[D:exp(2):4]]$ as well.</span><span class="ask-no">Read the last row of the table in the figure.</span></div>
+            </div>
+            <p style="margin-bottom:0;">The pattern: for a yearly rate $r$, the ceiling is $e^{r}$. Theorem 3 states this and shows where it comes from.</p>
+        </div>
+
+        <!-- the result 2 -->
+        <div class="card result">
+            <span class="stage-tag result">The result</span>
+            <div class="formula-card thm">
+                <div class="fc-title">Theorem 3: the ceiling for a yearly rate r <span class="status-pill proved">shown below for r &gt; 0</span></div>
+                <div class="givens"><span class="gk">Key</span> $r$: a real number, the yearly rate as a decimal. $n$: the number of periods, a positive whole number.</div>
+                <p>$$\boxed{\lim_{n \to \infty} \left(1 + \frac{r}{n}\right)^{n} = e^{r}}$$</p>
+                <p style="margin-bottom:0;">The statement is true for every real number $r$. The argument below covers $r &gt; 0$, the case this sheet uses.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show why Theorem 3 holds</button>
+            <div class="example-body">
+                <div class="proof">
+                    <div class="proof-head">Why Theorem 3 holds, for r &gt; 0</div>
+                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Rewrite the expression so that the limit that defines $e$ appears inside it.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Rename.</strong> Let $m = \dfrac{n}{r}$. Then $\dfrac{r}{n} = \dfrac{1}{m}$ and $n = mr$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Substitute.</strong> By the exponent rule $(b^m)^r = b^{mr}$:</p><p>$$\begin{aligned} \left(1 + \frac{r}{n}\right)^{n} &amp;= \left(1 + \frac{1}{m}\right)^{mr} \\ &amp;= \left[\left(1 + \frac{1}{m}\right)^{m}\right]^{r}. \end{aligned}$$</p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Take the limit.</strong> As $n$ grows without bound, so does $m$, and the expression in square brackets approaches $e$. So the whole expression approaches $e^{r}$.</p></div></div>
+                    <p style="font-size:13.5px; color:var(--text-medium);">Step 3 uses two facts without proof. The number $m = \dfrac{n}{r}$ need not be a whole number, and $\left(1 + \dfrac{1}{x}\right)^{x}$ approaches $e$ as $x$ grows through all real values, not only whole numbers. Also, if a quantity approaches $e$, its $r$th power approaches $e^r$.</p>
+                </div>
+            </div>
+            <div class="formula-card" style="margin-top:16px;">
+                <div class="fc-title">Continuous compounding</div>
+                <div class="givens"><span class="gk">Key</span> $P$: the starting balance. $r$: the yearly rate as a decimal. $n$: periods per year. $t$: years. $A$: the balance after $t$ years.</div>
+                <p>With $n$ periods a year there are $nt$ periods in $t$ years, so $A = P\left(1 + \dfrac{r}{n}\right)^{nt}$. Since $\left(1 + \dfrac{r}{n}\right)^{nt} = \left[\left(1 + \dfrac{r}{n}\right)^{n}\right]^{t}$, Theorem 3 gives the limit as $n$ grows without bound:</p>
+                <p>$$\boxed{A = P\,e^{rt}}$$</p>
+                <p class="fc-vars" style="margin-bottom:0;">This limit is called <strong>continuous compounding</strong>. For $P = 1$, $r = 1$ and $t = 1$ it gives $A = e$.</p>
+            </div>
+        </div>
+
+        <!-- practice -->
+        <div class="card practice">
+            <span class="stage-tag practice">Practice</span>
+            <h3>Compound in steps and continuously</h3>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example: quarterly against continuous</button>
+            <div class="example-body">
+                <p class="we-head">An account starts with [[$]]2000 at a yearly rate of $5\%$. Find the balance after $3$ years with quarterly compounding and with continuous compounding.</p>
+                <div class="givens"><span class="gk">Given</span> $P = 2000$, $r = 0.05$, $t = 3$. Quarterly means $n = 4$. <span class="gk" style="margin-left:10px;">Wanted</span> $A$ for $n = 4$, and $A$ for continuous compounding.</div>
+                <ol class="steps-3">
+                    <li><strong>Quarterly.</strong> $A = P\left(1 + \dfrac{r}{n}\right)^{nt}$ $= 2000 \cdot 1.0125^{12} \approx [[D:2000*1.0125**12:2]]$.</li>
+                    <li><strong>Continuous.</strong> $A = P\,e^{rt} = 2000\,e^{0.15} \approx [[D:2000*exp(0.15):2]]$.</li>
+                    <li><strong>Compare.</strong> Continuous compounding pays about $[[D:2000*exp(0.15)-2000*1.0125**12:2]]$ dollars more over the three years.</li>
+                </ol>
+                <p style="margin-bottom:0;">At ordinary interest rates the gap between frequent compounding and continuous compounding is small. The formula $P\,e^{rt}$ is used widely because it is simple to work with, as tabs 3 to 5 show.</p>
+            </div>
+            <div class="ask" data-ans="[[A:(1+1/10)**10]]" data-tol="0.00015">
+                <span class="ask-q">Compute $\left(1 + \dfrac{1}{10}\right)^{10}$ to four decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The value for n = 10" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$1.1^{10} \approx [[D:1.1**10:4]]$.</span><span class="ask-no">Raise $1.1$ to the power $10$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:1000*exp(0.3)]]" data-tol="0.015">
+                <span class="ask-q">[[$]]1000 is invested at $6\%$ per year, compounded continuously. Enter the balance after $5$ years, to the nearest cent.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Balance after 5 years" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$1000\,e^{0.06 \cdot 5} = 1000\,e^{0.3} \approx [[D:1000*exp(0.3):2]]$.</span><span class="ask-no">Use $A = P\,e^{rt}$ with $rt = 0.06 \cdot 5$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:1.01**12]]" data-tol="0.00015">
+                <span class="ask-q">Bank X pays $12\%$ per year compounded monthly. Bank Y pays $12.5\%$ compounded once a year. Enter the one-year growth factor of the bank that pays more, to four decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The larger one-year growth factor" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">Bank X: $1.01^{12} \approx [[D:1.01**12:4]]$. Bank Y: $1.125$. Bank X pays more, by a small margin.</span><span class="ask-no">Bank X multiplies by $1 + \dfrac{0.12}{12}$ each month for $12$ months. Compare that product with $1.125$.</span></div>
+            </div>
+        </div>
+
+        <!-- think about it -->
+        <div class="card think">
+            <span class="stage-tag think">Think about it</span>
+            <h3>Compounded every instant</h3>
+            <p>A bank advertises $100\%$ yearly interest, "compounded every instant". You deposit [[$]]1. Can the balance after one year be more than [[$]]3? What about [[$]]2.75?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show the answer</button>
+            <div class="solution-body">
+                <p>No to both. However often the interest is compounded, the balance after one year is below $e \approx 2.71828$, so it is below [[$]]2.72. Continuous compounding reaches $e$ dollars and nothing more.</p>
+                <p style="margin-bottom:0;">The gain from compounding more often comes from interest earned on earlier interest. Each time the year is cut finer, that extra interest is a smaller share of what is already there, and the total settles at a limit.</p>
+            </div>
+        </div>
+
+        <!-- next question -->
+        <div class="card next">
+            <span class="stage-tag next">Next question</span>
+            <h3>Why would a number from banking be the natural base?</h3>
+            <p style="margin-bottom:0;">The number $e$ came out of a question about interest. Yet calculators carry an $e^x$ key, and growth laws in science are usually written with base $e$ when base $2$ or base $10$ would seem simpler. What makes this base special? The answer is in the slopes of exponential curves. <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> measures them.</p>
+        </div>
+    </div>

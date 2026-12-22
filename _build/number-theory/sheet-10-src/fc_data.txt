@@ -1,0 +1,119 @@
+count ||| The probability of an event, when all outcomes are equally likely ||| <strong>$P(A) = \frac{|A|}{N}$: the outcomes in the event, divided by all outcomes.</strong> A random number from $0$ to $54$ is coprime to $55$ with probability $\frac{40}{55} = \frac{8}{11}$.
+---
+count ||| What "independent and uniform draws" means ||| <strong>Every sequence of $k$ draws from $N$ values is equally likely, with probability $\frac{1}{N^k}$.</strong> A value may come up more than once.
+---
+count ||| Theorem 1 (B): the complement rule ||| <strong>$P(\text{not } A) = 1 - P(A)$.</strong> A random number from $0$ to $54$ shares a factor with $55$ with probability $1 - \frac{8}{11} = \frac{3}{11}$.
+---
+count ||| Theorem 1 (C): the addition rule, and its condition ||| <strong>If no outcome lies in both $A$ and $B$, then $P(A \text{ or } B) = P(A) + P(B)$.</strong> If the events overlap, the sum is too large.
+---
+count ||| Theorem 1 (D): the union bound ||| <strong>$P(A_1 \text{ or } \cdots \text{ or } A_t) \le P(A_1) + \cdots + P(A_t)$, for any events.</strong> It needs no condition on how the events overlap.
+---
+count ||| Theorem 2: the product rule for repeated draws ||| <strong>If draw $i$ must land in a set of $a_i$ values, the probability is $\frac{a_1}{N} \cdot \frac{a_2}{N} \cdots \frac{a_k}{N}$.</strong> Two random numbers modulo $55$ are both units with probability $\frac{8}{11} \cdot \frac{8}{11} = \frac{64}{121}$.
+---
+count ||| At least one success in $t$ independent tries ||| <strong>$1 - (1 - p)^t$, and this is at most $tp$.</strong> Go through the complement: all $t$ tries fail with probability $(1 - p)^t$.
+---
+count ||| The average number of tries up to the first success ||| <strong>$\frac{1}{p}$ tries, when each try succeeds with probability $p$ (stated without proof).</strong> For $p = \frac{1}{355}$ that is $355$ tries.
+---
+count ||| Is success certain after $N$ tries at $\frac{1}{N}$ each? ||| <strong>No.</strong> The chance of at least one success is $1 - \left(1 - \frac{1}{N}\right)^N$, about $0.63$ for a large $N$.
+---
+count ||| How many messages share a factor with $n = pq$? ||| <strong>$p + q - 1$ of the $n$ messages.</strong> For $n = 55$: $5 + 11 - 1 = 15$. For $n = 2021$: $43 + 47 - 1 = 89$.
+---
+count ||| Guessing a key of $128$ fair bits with $t$ different guesses ||| <strong>The probability of success is $\frac{t}{2^{128}}$.</strong> $2^{128} \approx 3.4 \times 10^{38}$, so even $10^{18}$ guesses almost surely fail.
+---
+count ||| When are two events independent? ||| <strong>When $P(A \text{ and } B) = P(A) \cdot P(B)$.</strong> Events about different draws are independent when the draws are independent and uniform.
+---
+hash ||| What is a hash function? ||| <strong>A fixed public rule that turns an input of any length into a fingerprint of one fixed length.</strong> The same input gives the same fingerprint every time.
+---
+hash ||| How the toy hash $T$ works ||| <strong>Start with $h = 7$. For each letter, add its number $a$ to $h$, cube the sum, and reduce modulo $101$.</strong> A is $0$, and Z is $25$.
+---
+hash ||| $T(\text{NO})$ ||| <strong>$51$.</strong> $(7 + 13)^3 = 8000 \equiv 21$, then $(21 + 14)^3 = 42{,}875 \equiv 51 \pmod{101}$.
+---
+hash ||| What is a collision? ||| <strong>Two different inputs with the same fingerprint.</strong> For the toy hash: $T(\text{NO}) = 51$ and $T(\text{ER}) = 51$.
+---
+hash ||| Theorem 3: the pigeonhole principle ||| <strong>If $k$ objects are placed in $N$ boxes and $k &gt; N$, some box holds at least two. In every case some box holds at least $\left\lceil \frac{k}{N} \right\rceil$ objects.</strong>
+---
+hash ||| $\left\lceil \frac{676}{101} \right\rceil$, and what it says ||| <strong>$7$.</strong> $676 = 6 \cdot 101 + 70$. So at least $7$ of the $676$ two-letter words share one toy fingerprint.
+---
+hash ||| Theorem 4: why every hash function has collisions ||| <strong>It has more inputs than fingerprints, so two inputs share a fingerprint (pigeonhole).</strong> The theorem gives no way to find them.
+---
+hash ||| Preimage resistance ||| <strong>Given a fingerprint, nobody can in practice find an input that has it.</strong> By guessing alone: about $N$ tries on average.
+---
+hash ||| Collision resistance ||| <strong>Nobody can in practice find two different inputs with the same fingerprint.</strong> By guessing alone: about $1.18\sqrt{N}$ tries for an even chance.
+---
+hash ||| How long is a SHA-256 fingerprint? ||| <strong>$256$ binary digits, so there are $2^{256} \approx 1.2 \times 10^{77}$ fingerprints.</strong> It is usually written with $64$ hexadecimal digits.
+---
+hash ||| Why is the toy hash easy to undo? ||| <strong>Cubing modulo $101$ has an inverse: the power $67$.</strong> $3 \cdot 67 = 201 = 1 + 2 \cdot 100$, so $(y^3)^{67} \equiv y \pmod{101}$ for every $y$.
+---
+hash ||| Why do collisions matter for signatures? ||| <strong>A signature is computed from the fingerprint, so it is valid for every message with that fingerprint.</strong> The signature $432$ of NO under $n = 2021$ is also accepted for ER.
+---
+bday ||| Theorem 5: the birthday formula ||| <strong>$P(\text{all different}) = \frac{N}{N} \cdot \frac{N - 1}{N} \cdots \frac{N - k + 1}{N}$, and $P(\text{a repeat})$ is $1$ minus that.</strong>
+---
+bday ||| $23$ people and $365$ days ||| <strong>Two share a birthday with probability about $0.5073$.</strong> With $22$ people it is about $0.4757$.
+---
+bday ||| A PIN of four random digits has a repeated digit with what probability? ||| <strong>$1 - \frac{10 \cdot 9 \cdot 8 \cdot 7}{10^4} = 1 - 0.504 = 0.496$.</strong>
+---
+bday ||| How many pairs do $k$ draws form? ||| <strong>$\frac{k(k - 1)}{2}$.</strong> $23$ draws form $253$ pairs.
+---
+bday ||| Theorem 6: the pair bound ||| <strong>$P(\text{a repeat}) \le \frac{k(k - 1)}{2N}$.</strong> One event for each pair, each with probability $\frac{1}{N}$, added with the union bound.
+---
+bday ||| Theorem 7: the exponential bound ||| <strong>$P(\text{a repeat}) \ge 1 - e^{-k(k - 1)/(2N)}$.</strong> It comes from $1 - x \le e^{-x}$, used on every factor of the birthday formula.
+---
+bday ||| When does Theorem 7 give an even chance of a repeat? ||| <strong>When $k(k - 1) \ge 2N \ln 2$.</strong> For $N = 365$: $23 \cdot 22 = 506$, and $2 \cdot 365 \cdot \ln 2 \approx 505.997$.
+---
+bday ||| The square-root rule ||| <strong>About $1.18\sqrt{N}$ draws give an even chance of a repeat, and $\sqrt{N}$ draws or fewer do not.</strong> For $N = 365$ the smallest such $k$ is $23$.
+---
+bday ||| The birthday attack on fingerprints of $b$ binary digits ||| <strong>Hash about $2^{b/2}$ inputs and look for two with the same fingerprint.</strong> It works against every hash function.
+---
+bday ||| Why does SHA-256 have $256$ binary digits? ||| <strong>So that the birthday attack needs about $2^{128}$ steps.</strong> A fingerprint of $b$ binary digits resists a collision search for about $2^{b/2}$ steps at most.
+---
+bday ||| "Two people share a birthday" and "someone shares mine" ||| <strong>Different events.</strong> With $23$ people the first has probability about $0.5073$. The second has probability $1 - \left(\frac{364}{365}\right)^{22} \approx 0.0586$.
+---
+bday ||| Shared primes: what does the pair bound say? ||| <strong>With uniform draws, a shared prime among $10^{10}$ keys has probability below $2^{-945}$.</strong> The shared primes found in real keys came from flawed random sources.
+---
+bits ||| Fair bits ||| <strong>$k$ independent uniform draws from $0$ and $1$. Each of the $2^k$ strings has probability $\frac{1}{2^k}$.</strong>
+---
+bits ||| Is $0000000000$ less likely than $0110100111$? ||| <strong>No. Each has probability $\frac{1}{1024}$.</strong> Randomness is a property of the source, not of one string.
+---
+bits ||| How many strings of $k$ bits have exactly $j$ ones? ||| <strong>$\binom{k}{j} = \frac{k!}{j!\,(k - j)!}$.</strong> $\binom{10}{5} = 252$ of the $1024$ strings of $10$ bits have five ones.
+---
+bits ||| Conditional probability, for equally likely outcomes ||| <strong>$P(A \text{ given } B) = \frac{|A \text{ and } B|}{|B|}$.</strong> For fair bits, earlier bits say nothing about the next bit: it is $1$ with probability $\frac{1}{2}$.
+---
+bits ||| The frequency test on $100$ bits ||| <strong>Accept when the number of ones is from $40$ to $60$.</strong> Fair bits pass with probability about $0.9648$.
+---
+bits ||| What does passing a statistical test show? ||| <strong>Only that one kind of flaw was not seen in the sample.</strong> The pattern $0101\ldots$ passes the frequency test, and the toy generator passes both tests of tab 4.
+---
+bits ||| What is a generator, and what is a seed? ||| <strong>A generator is a fixed rule that stretches a short random seed into a long sequence.</strong> The same seed gives the same sequence.
+---
+bits ||| A linear congruential generator ||| <strong>$x_{i+1} = (a\,x_i + c) \bmod m$.</strong> The toy generator has $m = 101$, $a = 12$ and $c = 5$. From the seed $10$ it gives $24$, $91$, $87$.
+---
+bits ||| Theorem 8: $a$ and $c$ from three outputs ||| <strong>If $\gcd(x_1 - x_0, m) = 1$, then $a \equiv (x_2 - x_1)(x_1 - x_0)^{-1}$ and $c \equiv x_1 - a\,x_0 \pmod m$.</strong>
+---
+bits ||| The outputs $10$, $24$, $91$ modulo $101$: find $a$ ||| <strong>$a = 12$.</strong> The inverse of $14$ is $65$, and $67 \cdot 65 = 4355 \equiv 12 \pmod{101}$.
+---
+bits ||| A cryptographically secure generator ||| <strong>No efficient method predicts its next bit with a probability noticeably better than $\frac{1}{2}$.</strong> No finite list of tests can establish this.
+---
+bits ||| A seed of $s$ bits: how many output sequences? ||| <strong>At most $2^s$.</strong> A generator can be no harder to guess than its seed.
+---
+pre ||| $\varphi(n)$ (Sheet 6) ||| <strong>The number of integers from $0$ to $n - 1$ that are coprime to $n$.</strong> $\varphi(55) = 40$, and $\varphi(pq) = (p - 1)(q - 1)$ for two different primes.
+---
+pre ||| Residue classes modulo $n$ (Sheet 1, Theorem 5) ||| <strong>There are exactly $n$ of them.</strong> So any $n + 1$ integers include two that are congruent modulo $n$.
+---
+pre ||| When does $a$ have an inverse modulo $n$? (Sheet 5, Theorem 1) ||| <strong>Exactly when $\gcd(a, n) = 1$.</strong> Modulo $101$: $14 \cdot 65 = 910 = 9 \cdot 101 + 1$, so the inverse of $14$ is $65$.
+---
+pre ||| Subtracting congruences (Sheet 1, Theorem 6) ||| <strong>If $a \equiv b$ and $c \equiv d \pmod n$, then $a - c \equiv b - d \pmod n$.</strong> This removes the unknown $c$ in the proof of Theorem 8.
+---
+pre ||| Fermat's little theorem (Sheet 7, Theorem 2) ||| <strong>If $p$ is prime and $p \nmid a$, then $a^{p - 1} \equiv 1 \pmod p$.</strong>
+---
+pre ||| Sheet 9, Theorem 3, and the cube root modulo $101$ ||| <strong>$y^{1 + k(p - 1)} \equiv y \pmod p$ for every integer $y$.</strong> $201 = 1 + 2 \cdot 100$, so $y^{201} \equiv y \pmod{101}$.
+---
+pre ||| Square and multiply (Sheet 7) ||| <strong>Square repeatedly, then multiply the powers that the binary digits of the exponent name.</strong> $67 = 64 + 2 + 1$, so $y^{67}$ uses three of the squares.
+---
+pre ||| The second key of Sheet 9 ||| <strong>$n = 2021 = 43 \cdot 47$, public exponent $17$, private exponent $341$.</strong> $17 \cdot 341 = 5797 = 3 \cdot 1932 + 1$.
+---
+pre ||| Two moduli that share a prime (Sheet 9, Theorem 7) ||| <strong>Their GCD is the shared prime, and Euclid's algorithm finds it quickly.</strong> Both keys are then broken.
+---
+pre ||| Coprime moduli combine (Sheet 8, Theorem 1) ||| <strong>If $\gcd(m, n) = 1$, then $a \equiv b$ modulo $m$ and modulo $n$ together give $a \equiv b \pmod{mn}$.</strong>
+---
+pre ||| The order of $a$ modulo $n$ (Sheet 7) ||| <strong>The smallest positive $t$ with $a^t \equiv 1 \pmod n$.</strong> The order of $12$ modulo $101$ is $100$.
+---
+pre ||| The sum $1 + 2 + \cdots + (k - 1)$ ||| <strong>$\frac{k(k - 1)}{2}$.</strong> It is also the number of pairs among $k$ things.

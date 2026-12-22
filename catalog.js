@@ -201,7 +201,20 @@ window.OPEN_LEARNING_CATALOG = {
    "steps": [
     {
      "name": "Foundations",
-     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, modular inverses and prime moduli, Euler's totient function, Fermat's little theorem and Euler's theorem, the Chinese remainder theorem, then the RSA cryptosystem, with each main result proved step by step."
+     "blurb": "Congruence and arithmetic modulo n, the greatest common divisor and the Euclidean algorithm, Bézout's identity and the extended Euclidean algorithm, primes and unique factorization, modular inverses and prime moduli, Euler's totient function, Fermat's little theorem and Euler's theorem, the Chinese remainder theorem, the RSA cryptosystem, then probability in cryptography, with each main result proved step by step."
+    }
+   ]
+  },
+  {
+   "key": "growth-to-rotation",
+   "name": "From Growth to Rotation",
+   "area": "math",
+   "blurb": "From compound interest to the number e, and on toward rotation and Euler's formula.",
+   "tag": "GR",
+   "steps": [
+    {
+     "name": "Growth",
+     "blurb": "Proportional growth, compounding and the number e, the slope of an exponential curve, the natural logarithm, and the rule that a function's rate of change is a constant times its value, each discovered with interactive figures and then proved step by step."
     }
    ]
   },
@@ -1748,6 +1761,89 @@ window.OPEN_LEARNING_CATALOG = {
    "content": "theory+practice",
    "builds_on": [
     "number-theory--number-theory-8-the-chinese-remainder-theorem"
+   ]
+  },
+  {
+   "id": "number-theory--number-theory-10-probability-in-cryptography",
+   "path": "number-theory/Number-Theory-10-Probability-in-Cryptography.html",
+   "title": "Number Theory 10: Probability in Cryptography",
+   "description": "The probability side of cryptography, as the last sheet of the series: probability by counting (the complement rule, the addition rule, the union bound and the product rule for repeated draws), the pigeonhole principle and why every hash function has collisions, the birthday problem with its exact formula and two proved bounds, the square-root rule for the length of a fingerprint, fair bits, what a statistical test can and cannot show, and a proof that three outputs reveal a linear congruential generator. Nine theorems proved step by step, a toy hash function and a toy generator to experiment with, and a look at what a generator for cryptography must offer.",
+   "subject": "number-theory",
+   "topic": "Foundations",
+   "order": 10,
+   "levels": [
+    "Advanced College",
+    "Graduate"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "probability",
+    "counting",
+    "union bound",
+    "complement rule",
+    "pigeonhole principle",
+    "hash function",
+    "collision",
+    "birthday problem",
+    "birthday attack",
+    "square-root rule",
+    "SHA-256",
+    "random bits",
+    "statistical test",
+    "pseudorandom generator",
+    "linear congruential generator",
+    "seed",
+    "Blum Blum Shub",
+    "shared prime",
+    "cryptography",
+    "number theory"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "number-theory--number-theory-9-rsa"
+   ]
+  },
+  {
+   "id": "growth-to-rotation--growth-to-rotation-1-exponential-growth-and-the-number-e",
+   "path": "growth-to-rotation/Growth-to-Rotation-1-Exponential-Growth-and-the-Number-e.html",
+   "title": "Growth to Rotation 1: Exponential Growth and the Number e",
+   "description": "A guided discovery of exponential growth and the number e, in five steps: equal steps in time multiply an amount by equal factors, compounding more and more often approaches a ceiling that defines e, the slope of an exponential curve is a constant times its height, base e is the one base whose slope equals its height (so the slope constant is the natural logarithm), and the rule f' = kf with a starting value has exactly one solution, C e^(kx). Ten interactive figures, question boxes that check your work, seven theorems with step-by-step proofs, worked examples, 44 flashcards with Anki export, a drill, a proof builder, and two quizzes. First of five sheets on the road to Euler's formula.",
+   "subject": "growth-to-rotation",
+   "topic": "Growth",
+   "order": 1,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "exponential growth",
+    "the number e",
+    "e",
+    "compound interest",
+    "continuous compounding",
+    "compounding",
+    "growth factor",
+    "doubling time",
+    "limit",
+    "derivative of an exponential",
+    "natural logarithm",
+    "ln",
+    "slope",
+    "tangent line",
+    "differential equation",
+    "exponential decay",
+    "continuous growth rate",
+    "Euler's number",
+    "Euler's formula",
+    "proof",
+    "guided discovery",
+    "exponential function"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "precalc--exponential-logarithmic-worksheet",
+    "calculus--derivative-definition-continuity-differentiability-study-sheet"
    ]
   },
   {
