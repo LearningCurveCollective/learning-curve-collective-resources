@@ -4095,6 +4095,40 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-math-8b-arcs-sectors-and-angles",
+   "path": "test-prep/sat/SAT-Math-8B-Arcs-Sectors-and-Angles.html",
+   "title": "SAT Math 8B: Arcs, Sectors and Angles",
+   "description": "Reviews circle geometry on the SAT: central angles and arcs, arc length and sector area in both degrees and radians, tangent lines, inscribed angles, and a circle inscribed in a right triangle, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 24.5,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "geometry",
+    "circles",
+    "arc length",
+    "sector area",
+    "central angles",
+    "inscribed angles",
+    "tangent lines",
+    "radians"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-8-circle-equations"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-math-9-polynomials-and-factoring",
    "path": "test-prep/sat/SAT-Math-9-Polynomials-and-Factoring.html",
    "title": "SAT Math 9: Polynomials and Factoring",
@@ -4129,6 +4163,316 @@ window.OPEN_LEARNING_CATALOG = {
     "test-prep--sat--sat-math-8-circle-equations",
     "test-prep--sat--sat-math-2-quadratics",
     "test-prep--sat--sat-math-3-functions"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-math-10-modeling-and-scatterplots",
+   "path": "test-prep/sat/SAT-Math-10-Modeling-and-Scatterplots.html",
+   "title": "SAT Math 10: Modeling and Scatterplots",
+   "description": "Reviews modeling on the SAT: what the slope and the intercept of a linear model mean, direct and inverse variation, telling a linear model from an exponential one, scatterplots and the line of best fit, the correlation coefficient, and a constant in a model with average rate of change, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 26,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "modeling",
+    "linear models",
+    "slope and intercept",
+    "direct variation",
+    "inverse variation",
+    "exponential models",
+    "scatterplots",
+    "line of best fit",
+    "correlation coefficient",
+    "linear regression",
+    "average rate of change",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-1-linear-equations",
+    "test-prep--sat--sat-math-5-ratios-rates-proportions",
+    "test-prep--sat--sat-math-7-exponents-and-exponential-models",
+    "test-prep--sat--sat-desmos-1-core-moves"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-math-11-inequalities-and-absolute-value",
+   "path": "test-prep/sat/SAT-Math-11-Inequalities-and-Absolute-Value.html",
+   "title": "SAT Math 11: Inequalities and Absolute Value",
+   "description": "Reviews inequalities and absolute value on the SAT: solving a linear inequality, writing one from words, graphing an inequality and a system of inequalities in the xy-plane, absolute value equations and inequalities as distances, the greatest or least value in a shaded region, and the combined range of two intervals, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 27,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "inequalities",
+    "linear inequalities",
+    "systems of inequalities",
+    "absolute value",
+    "compound inequalities",
+    "number lines",
+    "shaded regions",
+    "greatest and least values",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-1-linear-equations",
+    "test-prep--sat--sat-math-2-quadratics",
+    "test-prep--sat--sat-desmos-1-core-moves"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-math-12-radical-and-rational-equations",
+   "path": "test-prep/sat/SAT-Math-12-Radical-and-Rational-Equations.html",
+   "title": "SAT Math 12: Radical and Rational Equations",
+   "description": "Reviews radical and rational equations on the SAT: isolating and squaring a radical, checking for extraneous solutions, adding and simplifying rational expressions, clearing denominators, excluded values, asymptotes, and consecutive integers, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 28,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "radical equations",
+    "extraneous solutions",
+    "rational expressions",
+    "rational equations",
+    "excluded values",
+    "asymptotes",
+    "consecutive integers",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-2-quadratics",
+    "test-prep--sat--sat-math-3-functions",
+    "test-prep--sat--sat-math-9-polynomials-and-factoring"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-math-13-trigonometry",
+   "path": "test-prep/sat/SAT-Math-13-Trigonometry.html",
+   "title": "SAT Math 13: Trigonometry",
+   "description": "Reviews trigonometry on the SAT: sine, cosine and tangent in a right triangle, finding a side from a ratio, complementary angles and sin x = cos(90 - x), ratios in similar triangles, degrees and radians, the identity sin^2 x + cos^2 x = 1, and a short unit circle rule, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 29,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "trigonometry",
+    "sine, cosine and tangent",
+    "right triangles",
+    "complementary angles",
+    "cofunctions",
+    "radians",
+    "unit circle",
+    "Pythagorean identity",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-4b-special-right-triangles",
+    "test-prep--sat--sat-math-8b-arcs-sectors-and-angles"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-math-14-area-and-volume",
+   "path": "test-prep/sat/SAT-Math-14-Area-and-Volume.html",
+   "title": "SAT Math 14: Area and Volume",
+   "description": "Reviews area and volume on the SAT: the area of a region bounded by graphs, volume as base area times height for prisms and cylinders, one third of that for pyramids and cones, working backward to a missing length, scale factors for length, area and volume, surface area, and diagonals inside a solid, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 30,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "geometry",
+    "area",
+    "volume",
+    "prisms",
+    "cylinders",
+    "pyramids",
+    "cones",
+    "spheres",
+    "surface area",
+    "scale factor",
+    "area under a graph",
+    "space diagonal",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-4-triangles",
+    "test-prep--sat--sat-math-4c-similar-figures",
+    "test-prep--sat--sat-math-2-quadratics",
+    "test-prep--sat--sat-desmos-1-core-moves"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-math-15-probability-and-two-way-tables",
+   "path": "test-prep/sat/SAT-Math-15-Probability-and-Two-Way-Tables.html",
+   "title": "SAT Math 15: Probability and Two-Way Tables",
+   "description": "Reviews probability on the SAT with two-way tables at the center: reading cells, row totals and column totals, conditional probability (how \"given that\" and \"of the\" choose the total), the addition rule for \"or\" with a table and a Venn diagram, building a table from fractions, two picks with and without replacement, and probability from area, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 31,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "probability",
+    "two-way tables",
+    "conditional probability",
+    "given that",
+    "relative frequency",
+    "addition rule",
+    "or probability",
+    "complement",
+    "independent events",
+    "without replacement",
+    "geometric probability"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-5-ratios-rates-proportions",
+    "test-prep--sat--sat-math-6-percentages",
+    "test-prep--sat--sat-desmos-1-core-moves"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-math-16-center-spread-and-data-displays",
+   "path": "test-prep/sat/SAT-Math-16-Center-Spread-and-Data-Displays.html",
+   "title": "SAT Math 16: Center, Spread and Data Displays",
+   "description": "Reviews statistics on the SAT: mean, median and mode, reading dot plots, frequency tables and histograms, how an outlier or a new value moves the mean and the median, range and standard deviation by comparison, box plots, and quartiles from a list, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 32,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "statistics",
+    "mean",
+    "median",
+    "mode",
+    "range",
+    "standard deviation",
+    "outliers",
+    "dot plots",
+    "histograms",
+    "frequency tables",
+    "box plots",
+    "interquartile range",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-6-percentages",
+    "test-prep--sat--sat-desmos-1-core-moves"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-math-17-studies-and-margin-of-error",
+   "path": "test-prep/sat/SAT-Math-17-Studies-and-Margin-of-Error.html",
+   "title": "SAT Math 17: Studies and Margin of Error",
+   "description": "Reviews studies and samples on the SAT: populations and samples, parameters and statistics, random samples and bias, estimating a population count from a sample, margin of error as a range of plausible values, what observational studies and experiments let you conclude, and the names of the sampling methods, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 33,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "statistics",
+    "samples and populations",
+    "random sampling",
+    "sampling bias",
+    "margin of error",
+    "estimates from a sample",
+    "observational studies",
+    "experiments",
+    "random assignment",
+    "cause and effect",
+    "sampling methods"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-16-center-spread-and-data-displays",
+    "test-prep--sat--sat-math-5-ratios-rates-proportions",
+    "test-prep--sat--sat-math-6-percentages"
    ]
   },
   {
