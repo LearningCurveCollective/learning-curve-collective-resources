@@ -37,12 +37,19 @@ scripts/   Builder files for the SAT Desmos series and the SAT Math topic sheets
            link from SAT Math 7 to SAT Math 8, and build_triangles.py two links from SAT Math 4 to SAT Math 4C. The Khan Academy line
            was removed from the SAT Math 5, 6 and 7 builders the same day.
 
+           build_polynomials.py is the SAT Math 9 builder (2026-12-22: Polynomials and Factoring), with verify_polynomials.py
+           (1,914 checks; needs sympy). The checker reads the questions back from the page: it recomputes every answer, tests
+           every printed equation, traces every loose formula in an explanation, and keeps a fingerprint of each sentence.
+           build_circles.py gained the forward link from SAT Math 8 to SAT Math 9. The grid in this builder takes a
+           "nudge" for an axis number that a curve would cross. Run
+           python3 _build/skill-update-sat-math-topic-sheet/scripts/build_polynomials.py to rebuild the sheet.
+
 SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to the series table, notes that
            the older Desmos sheet is retired, points all wording at the lcc-style-guide skill, and adds a
            language step to verification. On 2026-11-18 it gained the SAT Math 4 row and a note on the geometry
            figure renderer. On 2026-11-22 it gained the SAT Math 4B row and a note on companion sheets. On 2026-11-23 it gained
            the SAT Math 5, 6 and 7 rows and a note on building sheets in parallel, then the 4C and 8 rows
-           and the rule that new sheets carry no Khan Academy line.
+           and the rule that new sheets carry no Khan Academy line. On 2026-12-22 it gained the SAT Math 9 row.
 
 To move everything in, one Terminal line:
 

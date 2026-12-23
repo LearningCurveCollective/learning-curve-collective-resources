@@ -35,6 +35,7 @@ TRI_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
 EXP_URL = SITE + 'test-prep/sat/SAT-Math-7-Exponents-and-Exponential-Models.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 DESMOS2_URL = SITE + 'test-prep/sat/SAT-Desmos-2-Next-Steps.html'
+POLY_URL = SITE + 'test-prep/sat/SAT-Math-9-Polynomials-and-Factoring.html'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -765,7 +766,8 @@ def build(out=OUT):
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
         '<p style="font-size:14px; margin-top:10px;">Completing the square comes from <a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics &#8594;</a>, and the distance from the center to a point comes from the Pythagorean theorem in <a href="' + TRI_URL + '" ' + A_STYLE + '>SAT Math 4: Triangles &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">The previous sheet in the series is <a href="' + EXP_URL + '" ' + A_STYLE + '>SAT Math 7: Exponents and Exponential Models &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + POLY_URL + '" ' + A_STYLE + '>SAT Math 9: Polynomials and Factoring &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

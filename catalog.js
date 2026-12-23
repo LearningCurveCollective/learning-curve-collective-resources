@@ -4095,13 +4095,50 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-math-9-polynomials-and-factoring",
+   "path": "test-prep/sat/SAT-Math-9-Polynomials-and-Factoring.html",
+   "title": "SAT Math 9: Polynomials and Factoring",
+   "description": "Reviews polynomials on the SAT: factoring in order, a pattern inside a bigger expression, identical equations and matching coefficients, the factor theorem, zeros and x-intercepts, and the remainder theorem, with worked examples, skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Topic sheets",
+   "order": 25,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "polynomials",
+    "factoring",
+    "difference of squares",
+    "identical equations",
+    "matching coefficients",
+    "factor theorem",
+    "remainder theorem",
+    "zeros and x-intercepts",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-math-8-circle-equations",
+    "test-prep--sat--sat-math-2-quadratics",
+    "test-prep--sat--sat-math-3-functions"
+   ]
+  },
+  {
    "id": "test-prep--sat--practice-sat-full-test",
    "path": "test-prep/sat/Practice-SAT-Full-Test.html",
    "title": "Full-Length Practice SAT",
    "description": "Full-length digital SAT practice test with two Reading & Writing modules and two Math modules, built-in Desmos, and an option to export all sections.",
    "subject": "sat",
    "topic": "Full-length practice",
-   "order": 25,
+   "order": 26,
    "levels": [
     "High School"
    ],
@@ -4129,7 +4166,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "A checklist for the two days before the SAT, PSAT, or ACT, with a clickable timeline: sleep, a final review of your revision bank, what to bring (ID first), test morning, your strategy during the test, and the two personal reminders you'll carry into the room. Pick your test and every section updates.",
    "subject": "sat",
    "topic": "The final 48 hours",
-   "order": 26,
+   "order": 27,
    "levels": [
     "High School"
    ],
@@ -4173,7 +4210,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "hidden": true,
    "topic": "Test day",
-   "order": 26,
+   "order": 27,
    "levels": [
     "High School"
    ],
@@ -4820,7 +4857,7 @@ window.OPEN_LEARNING_CATALOG = {
    "subject": "sat",
    "hidden": true,
    "topic": "For tutors",
-   "order": 28,
+   "order": 29,
    "levels": [
     "High School"
    ],
