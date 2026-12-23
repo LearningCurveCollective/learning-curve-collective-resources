@@ -2,8 +2,9 @@
 """Builds test-prep/sat/SAT-Math-7-Exponents-and-Exponential-Models.html from the linear-equations
 sheet's shell. Everything visual (CSS, tab layout, Desmos panel, graders, results kit) is reused; only
 the content swaps. This sheet covers the exponent laws, negative and fractional exponents, rewriting
-in one base, growth and decay factors, reading an exponential model, and two less common model
-questions (a constant to find, and average rate of change). All questions use original numbers.
+in one base, growth and decay factors, reading an exponential model, models whose period is not one
+unit of time (half-life, doubling time, population growth, compound interest), and two less common
+model questions (a constant to find, and average rate of change). All questions use original numbers.
 
 It was copied from build_special_right_triangles.py (the voice pass, figures carried into the tutor
 report) and takes the curve and grid extensions for coordinate graphs from build_functions.py. Every
@@ -122,7 +123,7 @@ PCT_LINK = '<a href="' + PCT_URL + '" target="_blank" rel="noopener" style="colo
 
 RULES = ''.join([
     r'''
-<p class="ref-intro">An exponent counts repeated multiplication. That idea is behind two kinds of SAT questions. In the first kind, you rewrite an expression: combine powers, move a negative exponent, or turn a root into a fractional exponent. In the second kind, a quantity is multiplied by the same factor again and again, and you build or read the model that describes it. Rules 1 to 4 cover the expressions. Rules 5 and 6 cover the models, and Rule 7 adds two model questions that come up less often. Different forms reveal different information, so notice what you have been given before you start the algebra. As you practice, start by identifying the question type. Then decide whether Desmos or algebra makes more sense, and check that your answer addresses what the question asks.</p>
+<p class="ref-intro">An exponent counts repeated multiplication. That idea is behind two kinds of SAT questions. In the first kind, you rewrite an expression: combine powers, move a negative exponent, or turn a root into a fractional exponent. In the second kind, a quantity is multiplied by the same factor again and again, and you build or read the model that describes it. Rules 1 to 4 cover the expressions. Rules 5 to 7 cover the models, and Rule 8 adds two model questions that come up less often. Different forms reveal different information, so notice what you have been given before you start the algebra. As you practice, start by identifying the question type. Then decide whether Desmos or algebra makes more sense, and check that your answer addresses what the question asks.</p>
 <div class="legend"><span><span class="star">&#9733;</span> <strong>Essential:</strong> the rules you will use most often. Start here.</span><span><strong>Unstarred:</strong> comes up less often. Come back to these after you feel comfortable with the starred rules.</span></div>
 ''',
     rule(1, 'The exponent laws', True,
@@ -202,7 +203,22 @@ RULES = ''.join([
          ex('C', vtab('$x$', ['$0$', '$1$', '$2$', '$3$'], '$y$', ['$80$', '$120$', '$180$', '$270$']) + r'Each output is $1.5$ times the one before it, and the output at $x = 0$ is $80$, so $y = 80(1.5)^x$.') +
          ex('D', r'$N(t) = 50(2)^{\frac{t}{4}}$, with $t$ in hours: the quantity doubles once for each $4$ hours. After $12$ hours, $N = 50(2)^3 = 400$.') +
          note(r'The factor and the rate are different numbers. In $y = 760(0.91)^t$ the factor is $0.91$, and the percent decrease is $9\%$. Check which one the question asks for.')),
-    rule(7, 'A constant to find, and average rate of change', False,
+    rule(7, 'Half-life, doubling time and compound interest', True,
+         lead(r'In many models, one period is not one unit of time. A population doubles every $12$ years, a substance loses half of its mass every $6$ days, or interest is added $12$ times a year. The base is still the factor for one period, and the exponent still counts the periods. So the exponent is the time divided by the length of one period, or the time multiplied by the number of periods in one unit of time.') +
+         figslot('r_half') +
+         fbox(frow('a change every $k$ units of time', r'$y = a \cdot b^{\frac{t}{k}}$ &nbsp; one factor of $b$ for each $k$ units of time'),
+              frow('doubling time $d$', r'$P(t) = P_0(2)^{\frac{t}{d}}$ &nbsp; the amount doubles once for each $d$ units of time'),
+              frow('half-life $h$', r'$A(t) = A_0\left(\dfrac{1}{2}\right)^{\frac{t}{h}}$ &nbsp; half of the amount remains after each $h$ units of time'),
+              frow('population growth', r'$P(t) = P_0(1 + r)^{\frac{t}{k}}$ &nbsp; for a population that grows by the rate $r$ every $k$ years. When $k = 1$, this is the growth model in Rule 5'),
+              frow('compound interest', r'$A = P\left(1 + \dfrac{r}{n}\right)^{nt}$ &nbsp; $r$ is the annual rate as a decimal, interest is added $n$ times a year, and $t$ is the number of years'),
+              frow('compounding words', r'annually: $n = 1$, &nbsp; semiannually: $n = 2$, &nbsp; quarterly: $n = 4$, &nbsp; monthly: $n = 12$'),
+              frow('how to test a model', r'let $t$ be the length of one period. The exponent should equal $1$, so the starting amount is multiplied by the factor once')) +
+         ex('A', r'A sample contains $160$ milligrams of a substance that has a half-life of $6$ years. The model is $A(t) = 160\left(\dfrac{1}{2}\right)^{\frac{t}{6}}$, and its graph is shown above. After $18$ years, $3$ half-lives have passed, so $A = 160\left(\dfrac{1}{2}\right)^3 = 20$ milligrams.') +
+         ex('B', r'A town has $12{,}000$ residents, and its population grows by $20\%$ every $5$ years. The model is $P(t) = 12{,}000(1.2)^{\frac{t}{5}}$. After $10$ years, $2$ periods have passed, so $P = 12{,}000(1.2)^2 = 17{,}280$ residents.') +
+         ex('C', r'An investment of $\$6{,}000$ earns $6\%$ annual interest, compounded monthly. Each month the balance grows by $\dfrac{6\%}{12} = 0.5\%$, and $t$ years contain $12t$ months, so $A = 6{,}000(1.005)^{12t}$. After $1$ year, $A = 6{,}000(1.005)^{12}$, which is about $\$6{,}370.07$. One increase of $6\%$ would give $\$6{,}360$, so compounding adds a little more.') +
+         ex('D', r'$y = 700(1.03)^{2t}$, with $t$ in years: the exponent $2t$ counts half years, so the quantity grows by $3\%$ every $6$ months.') +
+         note(r'After two half-lives, one fourth of the starting amount remains. After three half-lives, one eighth remains. The amount keeps halving, so the model does not reach $0$.')),
+    rule(8, 'A constant to find, and average rate of change', False,
          lead(r'Two more model questions come up less often, and neither needs a new formula. In the first, a model contains an unknown constant, and the question gives one input with its output. In the second, the question asks how fast a function changes, on average, between two inputs.') +
          fbox(frow('a constant to find', 'substitute the known input and output, then solve for the constant'),
               frow('average rate of change', r'$\dfrac{f(b) - f(a)}{b - a}$ &nbsp; the slope of the line through the two points on the graph')) +
@@ -223,6 +239,8 @@ RULES = ''.join([
     mistake(7, 'misplacing the decimal point in a small rate', r'$0.2\%$ is $0.002$, so a decrease of $0.2\%$ gives a factor of $0.998$. A factor of $0.98$ would be a $2\%$ decrease.'),
     mistake(8, 'answering with the factor when the question asks for the rate', r'In $y = 3{,}000(0.82)^t$ the factor is $0.82$, and the percent decrease is $18\%$. Reread the question to see which number it asks for.'),
     mistake(9, 'treating a repeated percent change as one subtraction', r'A value that falls $10\%$ a year for $3$ years is multiplied by $0.9^3 = 0.729$. That is a decrease of $27.1\%$, not $30\%$.'),
+    mistake(10, 'counting units of time instead of periods', r'With a half-life of $6$ years, $18$ years is $3$ periods, so the factor is $\left(\dfrac{1}{2}\right)^3 = \dfrac{1}{8}$. An exponent of $18$ would halve the amount once a year.'),
+    mistake(11, 'using the annual rate for each compounding period', r'Interest of $6\%$ a year, compounded monthly, adds $0.5\%$ each month, not $6\%$. Divide the annual rate by the number of periods in a year, and multiply the number of years by that same number.'),
 ])
 
 # ---------------------------------------------------------------- TAB 2: STEPS
@@ -263,7 +281,7 @@ STEPS = [
   "rule": r"growth: $P_0(1 + r)^t$ &nbsp;·&nbsp; decay: $P_0(1 - r)^t$ &nbsp;·&nbsp; $r$ is the percent written as a decimal",
   "say": r"Pull three things out of the words: the starting amount, the percent rate, and whether the quantity rises or falls. Turn the rate into a factor, and put the number of periods in the exponent.",
   "prob": r"A lab buys a microscope for $\$6{,}400$. Its resale value falls by $25\%$ each year. Write a model for the value $V(t)$, in dollars, after $t$ years. What is the value after $3$ years?",
-  "sol": r"<strong>Given:</strong> a starting value of $6{,}400$, a decrease of $25\%$ per year, and $t = 3$.<br><strong>Step 1: the factor.</strong> A decrease of $25\%$ leaves $75\%$, so the decay factor is $1 - 0.25 = 0.75$.<br><strong>Step 2: the model.</strong> $V(t) = 6{,}400(0.75)^t$.<br><strong>Step 3: evaluate.</strong> $V(3) = 6{,}400(0.75)^3 = 6{,}400(0.421875) = 2{,}700$.<br><strong>Check:</strong> year by year, $6{,}400 \to 4{,}800 \to 3{,}600 \to 2{,}700$. ✓",
+  "sol": r"<strong>Given:</strong> a starting value of $6{,}400$, a decrease of $25\%$ per year, and $t = 3$.<br><strong>Step 1: the factor.</strong> A decrease of $25\%$ leaves $75\%$, so the decay factor is $1 - 0.25 = 0.75$.<br><strong>Step 2: the model.</strong> $V(t) = 6{,}400(0.75)^t$.<br><strong>Step 3: evaluate.</strong> $V(3) = 6{,}400(0.75)^3$, which is $6{,}400(0.421875) = 2{,}700$.<br><strong>Check:</strong> year by year, $6{,}400 \to 4{,}800 \to 3{,}600 \to 2{,}700$. ✓",
   "trap": r"Subtracting $25\%$ of the original price three times: $6{,}400 - 3(1{,}600) = 1{,}600$. Each year's decrease is $25\%$ of that year's value, so the amounts shrink: $1{,}600$, then $1{,}200$, then $900$.",
   "micro": {"q": r"An account opens with $\$900$ and grows by $3.5\%$ each year. In the model $900(b)^t$, $b =$", "accept": ["1.035"],
             "exp": r"$3.5\%$ is $0.035$, so the growth factor is $1 + 0.035 = 1.035$."}},
@@ -276,7 +294,15 @@ STEPS = [
   "trap": r"Answering $96\%$. The base $0.96$ is the part that remains each year. The percent decrease is the part that is removed: $4\%$.",
   "micro": {"q": r"$y = 310(1.008)^t$. Each period, $y$ increases by what percent? (Enter the number without the percent sign.)", "accept": ["0.8", ".8", "0.80", ".80"],
             "exp": r"$1.008 - 1 = 0.008$, which is $0.8\%$."}},
- {"ess": False, "name": "Rule 7: A constant to find, and average rate of change",
+ {"ess": True, "name": "Rule 7: Half-life, doubling time and compound interest",
+  "rule": r"the base is the factor for one period &nbsp;·&nbsp; the exponent counts the periods: $\dfrac{t}{h}$ for a half-life of $h$",
+  "say": r"Find the length of one period and the factor for that period. Write the exponent so that it equals $1$ when one period has passed. To evaluate the model, count the periods first.",
+  "prob": r"A sample contains $480$ grams of a radioactive substance that has a half-life of $8$ days. Write a model for the mass $M(t)$, in grams, after $t$ days. What mass remains after $24$ days?",
+  "sol": r"<strong>Given:</strong> a starting mass of $480$ grams, a half-life of $8$ days, and $t = 24$.<br><strong>Step 1: the exponent.</strong> One half-life is $8$ days, so after $t$ days, $\dfrac{t}{8}$ half-lives have passed.<br><strong>Step 2: the model.</strong> $M(t) = 480\left(\dfrac{1}{2}\right)^{\frac{t}{8}}$.<br><strong>Step 3: count the periods.</strong> $24$ days is $24 \div 8 = 3$ half-lives.<br><strong>Step 4: evaluate.</strong> $M(24) = 480\left(\dfrac{1}{2}\right)^3 = 480 \cdot \dfrac{1}{8} = 60$ grams.<br><strong>Check:</strong> every $8$ days, $480 \to 240 \to 120 \to 60$. ✓",
+  "trap": r"Writing the exponent as $t$ or as $8t$. With an exponent of $t$, the mass would halve each day. Test the model at $t = 8$: the mass should be $240$.",
+  "micro": {"q": r"A sample of $280$ grams has a half-life of $5$ hours. After $15$ hours, the number of grams that remain is", "accept": ["35"],
+            "exp": r"$15$ hours is $3$ half-lives, and $280\left(\dfrac{1}{2}\right)^3 = \dfrac{280}{8} = 35$."}},
+ {"ess": False, "name": "Rule 8: A constant to find, and average rate of change",
   "rule": r"substitute the known pair, then solve for the constant &nbsp;·&nbsp; average rate of change $= \dfrac{f(b) - f(a)}{b - a}$",
   "say": r"A model with an unknown constant becomes a one-variable equation once you substitute the input and the output that the question gives. Write the substitution out in full before you simplify.",
   "prob": r"The function $h(x) = \dfrac{120x - 360}{x} + k$ gives the cost per guest, in dollars, of a banquet for $x$ guests, where $k$ is a constant. If the cost per guest is $\$136$ when $40$ guests attend, what is the value of $k$?",
@@ -285,7 +311,7 @@ STEPS = [
   "micro": {"q": r"For $f(x) = x^2 + 1$, the average rate of change from $x = -1$ to $x = 5$ is", "accept": ["4"],
             "exp": r"$f(5) = 26$ and $f(-1) = 2$, so the average rate of change is $\dfrac{26 - 2}{5 - (-1)} = \dfrac{24}{6} = 4$."}},
 ]
-LAST_STARRED_STEP_INDEX = 5  # 0-based index of the last starred step (Rule 6)
+LAST_STARRED_STEP_INDEX = 6  # 0-based index of the last starred step (Rule 7)
 
 # ---------------------------------------------------------------- TAB 3: SKILL PRACTICE (the FLUENCY array)
 NO_PCT = " (Enter the number without the percent sign.)"
@@ -321,8 +347,17 @@ FLUENCY = [
    {"q": r"$y = 900(0.985)^t$. Each period, $y$ decreases by what percent?" + NO_PCT, "accept": ["1.5"], "exp": r"$1 - 0.985 = 0.015$, which is $1.5\%$."},
    {"q": r"$y = 75(3)^t$. The value of $y$ when $t = 0$ is", "accept": ["75"], "exp": r"$3^0 = 1$, so $y = 75$. The number in front is the starting value."},
    {"mc": True, "q": r"A quantity doubles each year. Each year it increases by", "opts": [r"$2\%$", r"$50\%$", r"$100\%$", r"$200\%$"], "correct": 2, "exp": r"A factor of $2$ is $1 + 1.00$, so the increase is $100\%$ of the current amount."},
+   {"q": r"A value falls by $40\%$ each year. Over $2$ years, it falls by what percent in total?" + NO_PCT, "accept": ["64"], "exp": r"The factor for $2$ years is $0.6^2 = 0.36$, and $1 - 0.36 = 0.64$, which is $64\%$. Two decreases of $40\%$ do not add up to $80\%$."},
  ]},
- {"sec": "E. Less common: a constant to find, and average rate of change", "items": [
+ {"sec": "E. Half-life, doubling time and compound interest", "items": [
+   {"q": r"A population doubles every $9$ years. In the model $P_0(2)^{\frac{t}{k}}$, with $t$ in years, $k =$", "accept": ["9"], "exp": r"The exponent counts $9$-year periods, so it is $\dfrac{t}{9}$."},
+   {"q": r"A colony of $175$ cells doubles every $3$ hours. After $9$ hours, the number of cells is", "accept": ["1400"], "exp": r"$9$ hours is $3$ doubling periods, and $175 \cdot 2^3 = 1{,}400$."},
+   {"q": r"A substance has a half-life of $4$ days. After $12$ days, what fraction of the starting amount remains?", "accept": ["1/8", "0.125", ".125"], "exp": r"$12$ days is $3$ half-lives, and $\left(\dfrac{1}{2}\right)^3 = \dfrac{1}{8}$."},
+   {"q": r"A city's population grows by $7\%$ every $2$ years. In the model $P_0(b)^{\frac{t}{2}}$, with $t$ in years, $b =$", "accept": ["1.07"], "exp": r"The base is the factor for one $2$-year period: $1 + 0.07 = 1.07$."},
+   {"mc": True, "q": r"An account earns $10\%$ annual interest, compounded quarterly. Each quarter, the balance is multiplied by", "opts": ["$1.025$", "$1.1$", "$1.25$", "$1.4$"], "correct": 0, "exp": r"The annual rate is split over $4$ quarters: $\dfrac{10\%}{4} = 2.5\%$ each quarter, a factor of $1.025$."},
+   {"q": r"$y = 380(1.015)^{4t}$, with $t$ in years. In $5$ years, how many times is $y$ multiplied by $1.015$?", "accept": ["20"], "exp": r"The exponent is $4t$, and $4 \cdot 5 = 20$."},
+ ]},
+ {"sec": "F. Less common: a constant to find, and average rate of change", "items": [
    {"q": r"$g(x) = \dfrac{60}{x} + k$ and $g(5) = 20$. Then $k =$", "accept": ["8"], "exp": r"$\dfrac{60}{5} + k = 20$, so $12 + k = 20$ and $k = 8$."},
    {"q": r"For $f(x) = x^2$, the average rate of change from $x = 2$ to $x = 6$ is", "accept": ["8"], "exp": r"$\dfrac{36 - 4}{6 - 2} = \dfrac{32}{4} = 8$."},
    {"q": r"For $f(x) = 3^x$, the average rate of change from $x = 0$ to $x = 2$ is", "accept": ["4"], "exp": r"$\dfrac{9 - 1}{2 - 0} = 4$."},
@@ -372,6 +407,17 @@ GAUNTLET = [
   "label": "$k =$", "accept": ["79"],
   "sol": r"<strong>Given:</strong> $c(60) = 250$.<br><br>Substitute $x = 60$: $\dfrac{180(60) - 540}{60} + k = 250$. The fraction is $\dfrac{10{,}800 - 540}{60} = \dfrac{10{,}260}{60} = 171$. Then $171 + k = 250$, so $k = 79$.<br><strong>Check:</strong> $171 + 79 = 250$. ✓",
   "trap": r"Dividing only the $180x$ by $x$ and leaving the $540$ whole. The entire numerator is divided by $60$: $180 - 9 = 171$."},
+ {"ess": True, "type": "mc", "diff": "Medium",
+  "stem": r"A radioactive isotope has a half-life of $30$ years. A sample starts with $56$ milligrams of the isotope. Which function gives the mass $m$, in milligrams, of the isotope that remains after $t$ years?",
+  "options": [r"$m = 56(0.5)^{30t}$", r"$m = 56(0.5)^{\frac{t}{30}}$", r"$m = 56(30)^{\frac{t}{2}}$", r"$m = 56 - 28\left(\dfrac{t}{30}\right)$"], "correct": 1,
+  "desmos": ["(0,56)", "(30,28)", "(60,14)"],
+  "sol": r"<strong>Given:</strong> a starting mass of $56$ and a factor of $\dfrac{1}{2}$ for each $30$ years.<br><br>The exponent has to count the $30$-year periods. After $t$ years, that count is $\dfrac{t}{30}$, so $m = 56(0.5)^{\frac{t}{30}}$.<br><strong>Check:</strong> at $t = 30$ the model gives $56(0.5)^1 = 28$, half of the start. At $t = 60$ it gives $56(0.5)^2 = 14$. ✓",
+  "trap": r"Choice A halves the mass $30$ times each year. Choice D fits $t = 30$, since $56 - 28 = 28$, but it gives $0$ at $t = 60$, when one fourth of the sample should remain."},
+ {"ess": True, "type": "ne", "diff": "Medium-hard",
+  "stem": r"An account opens with a deposit of $\$5{,}000$ and earns $4\%$ annual interest, compounded semiannually (twice a year). No other deposits or withdrawals are made. What is the balance of the account, in dollars, after $1$ year?",
+  "label": "Balance $=$", "accept": ["5202", "5202.00"], "desmos": ["5000(1+\\frac{0.04}{2})^{2}"],
+  "sol": r"<strong>Given:</strong> a deposit of $5{,}000$, an annual rate of $4\%$, and interest added $2$ times a year.<br><br><strong>The factor for one period.</strong> Each half year the balance grows by $\dfrac{4\%}{2} = 2\%$, a factor of $1.02$.<br><strong>The number of periods.</strong> One year has $2$ periods.<br><strong>Evaluate.</strong> $5{,}000(1.02)^2 = 5{,}000(1.0404) = 5{,}202$.<br><strong>Check:</strong> period by period, $5{,}000 \to 5{,}100 \to 5{,}202$. ✓",
+  "trap": r"Adding $4\%$ once to get $5{,}200$. The second half year earns $2\%$ of $5{,}100$, not of $5{,}000$, so the balance is $2$ dollars higher."},
  {"ess": True, "type": "ne", "diff": "Medium-hard", "fig": "p9",
   "stem": r"The graph of the exponential function $f(x) = a \cdot b^x$ is shown above, where $a$ and $b$ are positive constants. The graph passes through the points $(0, 20)$ and $(2, 45)$. What is the value of $b$?",
   "label": "$b =$", "accept": ["1.5", "3/2"],
@@ -429,10 +475,15 @@ CHALLENGE = [
   "label": "Percent $=$", "accept": ["8.16"],
   "sol": r"<strong>Given:</strong> a growth factor of $1.04$ per year.<br><br>Over $2$ years the value is multiplied by $1.04$ twice: $1.04^2 = 1.0816$. A factor of $1.0816$ is an increase of $8.16\%$.<br><strong>Check:</strong> $f(0) = 1{,}500$ and $f(2) = 1{,}500(1.0816) = 1{,}622.40$. The increase is $122.40$, and $\dfrac{122.40}{1{,}500} = 0.0816$. ✓",
   "trap": r"Doubling $4\%$ to get $8\%$. The second year's $4\%$ applies to a larger amount, so two years of growth is a little more than $8\%$."},
+ {"ess": True, "type": "ne", "diff": "Hard",
+  "stem": r"The function $P(t) = 20{,}000(1.21)^{\frac{t}{2}}$ models the population of a town $t$ years after a count. According to the model, by what percent does the population increase each year? (Enter the number without the percent sign.)",
+  "label": "Percent $=$", "accept": ["10"],
+  "sol": r"<strong>Given:</strong> a factor of $1.21$ for each $2$ years, because the exponent is $\dfrac{t}{2}$.<br><br><strong>One year.</strong> At $t = 1$ the factor is $1.21^{\frac{1}{2}} = \sqrt{1.21} = 1.1$.<br><strong>The rate.</strong> A factor of $1.1$ is an increase of $10\%$ each year.<br><strong>Check:</strong> two years of $10\%$ growth give $20{,}000 \to 22{,}000 \to 24{,}200$, and $20{,}000(1.21) = 24{,}200$. ✓",
+  "trap": r"A factor that covers two years needs a square root, not half of the percent. Half of $21\%$ is $10.5\%$, but two years at $10.5\%$ would multiply the population by $1.105^2 = 1.221025$, which is more than $1.21$."},
  {"ess": False, "type": "ne", "diff": "Hard",
   "stem": r"For the function $f(x) = x^2 + kx$, where $k$ is a constant, the average rate of change from $x = 1$ to $x = 5$ is $13$. What is the value of $k$?",
   "label": "$k =$", "accept": ["7"],
-  "sol": r"<strong>Given:</strong> $\dfrac{f(5) - f(1)}{5 - 1} = 13$.<br><br><strong>Evaluate.</strong> $f(5) = 25 + 5k$ and $f(1) = 1 + k$.<br><strong>Set up.</strong> $\dfrac{(25 + 5k) - (1 + k)}{4} = \dfrac{24 + 4k}{4} = 6 + k$.<br><strong>Solve.</strong> $6 + k = 13$, so $k = 7$.<br><strong>Check:</strong> with $k = 7$, $f(5) = 60$ and $f(1) = 8$, and $\dfrac{60 - 8}{4} = 13$. ✓",
+  "sol": r"<strong>Given:</strong> $\dfrac{f(5) - f(1)}{5 - 1} = 13$.<br><br><strong>Evaluate.</strong> $f(5) = 25 + 5k$ and $f(1) = 1 + k$.<br><strong>Set up.</strong> $\dfrac{(25 + 5k) - (1 + k)}{4} = \dfrac{24 + 4k}{4}$, which simplifies to $6 + k$.<br><strong>Solve.</strong> $6 + k = 13$, so $k = 7$.<br><strong>Check:</strong> with $k = 7$, $f(5) = 60$ and $f(1) = 8$, and $\dfrac{60 - 8}{4} = 13$. ✓",
   "trap": r"Evaluating $f(4)$ because $5 - 1 = 4$. The average rate of change uses the value of the function at each endpoint: $f(5) - f(1)$ on top and $5 - 1$ on the bottom."},
 ]
 
@@ -470,6 +521,11 @@ var FIGS = {
         ticks: [{ x: 1, label: '1' }, { x: 2, label: '2' }, { x: 3, label: '3' }, { x: 4, label: '4' }, { x: 5, label: '5' }, { y: 400, label: '400' }, { y: 800, label: '800' }],
         labels: [{ x: 0.3, y: 770, text: 'exponential:', dx: 0, dy: 0, cls: 'sm' }, { x: 0.3, y: 700, text: 'multiply by 1.5 each step', dx: 0, dy: 0, cls: 'sm' },
                  { x: 2.9, y: 150, text: 'linear: add 50 each step', dx: 0, dy: 0, cls: 'sm' }] },
+    r_half: { xmin: -2.6, xmax: 22, ymin: -28, ymax: 190, w: 330, h: 240, xl: 't', yl: 'A', alt: 'the graph of a half-life model that starts at (0, 160) and passes through (6, 80), (12, 40) and (18, 20): every 6 years the height is cut in half',
+        curves: [{ f: function(x) { return 160 * Math.pow(0.5, x / 6); }, from: 0, to: 20.5 }],
+        points: [{ x: 0, y: 160, label: '(0, 160)', dx: 8, dy: 3 }, { x: 6, y: 80, label: '(6, 80)', dx: 8, dy: -4 }, { x: 12, y: 40, label: '(12, 40)', dx: 6, dy: -6 }, { x: 18, y: 20, label: '(18, 20)', dx: -18, dy: -10 }],
+        ticks: [{ x: 6, label: '6' }, { x: 12, label: '12' }, { x: 18, label: '18' }, { y: 80, label: '80' }],
+        labels: [{ x: 8.2, y: 150, text: 'half remains every 6 years', dx: 0, dy: 0, cls: 'sm' }] },
     s6: { xmin: -5, xmax: 45, ymin: -700, ymax: 6300, w: 330, h: 240, xl: 't', yl: 'N', alt: 'the graph of N(t) = 5,200 times 0.96 to the power t: it starts at (0, 5,200) and falls, more slowly as t increases',
         curves: [{ f: function(x) { return 5200 * Math.pow(0.96, x); }, from: 0, to: 42, label: 'N(t) = 5,200(0.96)' + SUP_T, lx: 15, ly: 4300 }],
         points: [{ x: 0, y: 5200, label: '(0, 5,200)', dx: 8, dy: 3 }],
@@ -590,7 +646,7 @@ def build(out=OUT):
     # --- tab 2 intro card
     html = replace_once(html,
         '<p>Everything on the rules tab runs on one idea: <strong>a line is a starting value plus a constant rate.</strong> The intercept is where you start, the slope is how fast you move, and every SAT question about lines is asking you to find one of those two numbers, or to compare them across two lines.</p>',
-        '<p>' + nw(r'The main idea behind these rules is simple: <strong>an exponent counts repeated multiplication.</strong> The laws in Rules 1 to 4 are ways of counting factors. The models in Rules 5 and 6 multiply a starting amount by the same factor once per period. Each question asks you to notice which of these you are looking at, and then to count with care.') + '</p>')
+        '<p>' + nw(r'The main idea behind these rules is simple: <strong>an exponent counts repeated multiplication.</strong> The laws in Rules 1 to 4 are ways of counting factors. The models in Rules 5 to 7 multiply a starting amount by the same factor once per period. Each question asks you to notice which of these you are looking at, and then to count with care.') + '</p>')
     html = replace_once(html,
         "The walkthrough below takes the rules one at a time, each with a worked example, the trap it pairs with, and a quick check. The starred steps are the essentials. Reading a rule isn't knowing it; the check is the point.",
         "The walkthrough covers each rule with a worked example, a common mistake to watch for, and a short check for understanding. Start with the starred rules, and try each problem on paper before you reveal the solution.")
@@ -598,13 +654,13 @@ def build(out=OUT):
     # --- tab 3 toolbar
     html = replace_once(html,
         'Untimed. Fractions can be entered as 7/3 or 2.333; both count. Negative slopes need the minus sign.',
-        'There is no time limit here. You can enter fractions as 1/8 or 0.125; both are accepted. Sections A to D use the starred rules, and section E covers the unstarred one. Once you feel comfortable, try responding without pausing for long.')
+        'There is no time limit here. You can enter fractions as 1/8 or 0.125; both are accepted. Sections A to E use the starred rules, and section F covers the unstarred one. Once you feel comfortable, try responding without pausing for long.')
 
     # --- tab 4 and tab 5 intro cards (whole paragraphs)
     html = sub1(html, r'(<div id="tab-gauntlet".*?<div class="card">\s*<p>)(.*?)(</p>)',
-                lambda m: m.group(1) + nw(r'Ten SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). They move from easier questions through medium to medium-hard at the end. One includes a table, and one includes a graph. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. Before you compute, identify the question type: are you rewriting an expression, or building or reading a model? Desmos is available throughout the SAT Math section, so it is available here: the button in the corner opens it, and <em>Load into Desmos</em> places a question&#39;s points in the graph when it has some. Use Desmos when it helps: evaluating a model at a given time, seeing whether a model rises or falls, or testing answer choices against a table. For the exponent laws and equivalent expressions, working by hand is usually quicker.') + m.group(3), flags=re.S)
+                lambda m: m.group(1) + nw(r'Twelve SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). They move from easier questions through medium to medium-hard at the end. One includes a table, and one includes a graph. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. Before you compute, identify the question type: are you rewriting an expression, or building or reading a model? Desmos is available throughout the SAT Math section, so it is available here: the button in the corner opens it, and <em>Load into Desmos</em> places a question&#39;s points in the graph when it has some. Use Desmos when it helps: evaluating a model at a given time, seeing whether a model rises or falls, or testing answer choices against a table. For the exponent laws and equivalent expressions, working by hand is usually quicker.') + m.group(3), flags=re.S)
     html = sub1(html, r'(<div id="tab-challenge".*?<div class="card">\s*<p>)(.*?)(</p>)',
-                lambda m: m.group(1) + nw(r'These seven questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each one pairs a rule you already have with a second idea (two unknowns with negative exponents, one variable written in terms of another, a cube root on a product, a model written with letters, a time unit in the exponent, growth over two periods, an average rate of change with a constant in it). Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the one marked <em>extra</em> leans on the unstarred rule.') + m.group(3), flags=re.S)
+                lambda m: m.group(1) + nw(r'These eight questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each one pairs a rule you already have with a second idea (two unknowns with negative exponents, one variable written in terms of another, a cube root on a product, a model written with letters, a time unit in the exponent, growth over two periods, a factor that covers two years, an average rate of change with a constant in it). Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the one marked <em>extra</em> leans on the unstarred rule.') + m.group(3), flags=re.S)
 
     # --- tab 6: takeaway prompt and the extra-reps card
     html = replace_once(html,
@@ -650,6 +706,9 @@ def build(out=OUT):
 
     # --- misc: storage key, last-starred-step hint, step count
     html = html.replace('sat-linear-sheet:rule', 'sat-exponents-sheet:rule')
+    # Questions were added on 2026-12-22 (Rule 7). Saved answers are stored by position, so progress saved
+    # before that date would land on different questions. A new progress key leaves the old save unread.
+    html = replace_once(html, "var RK_KEY = RK_RULE_KEY.replace(/:rule$/, ':progress');", "var RK_KEY = RK_RULE_KEY.replace(/:rule$/, ':progress2');")
     html = replace_once(html, "(i === 5 ? 'That was the last starred step. The next three are the extras.' : '')",
                         "(i === %d ? 'That was the last starred step. The last one covers ideas that come up less often.' : '')" % LAST_STARRED_STEP_INDEX)
     html = replace_once(html, "Step 1 of 9", "Step 1 of %d" % len(STEPS))
@@ -663,7 +722,7 @@ def build(out=OUT):
         sys.exit('em dash found: ' + html[max(0, i - 80):i + 40])
     open(out, 'w', encoding='utf-8').write(html)
     print('wrote', out, len(html), 'bytes;', len(STEPS), 'steps,', sum(len(s['items']) for s in FLUENCY), 'skill practice,',
-          len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit, 6 figures')
+          len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit, 7 figures')
 
 
 if __name__ == '__main__':

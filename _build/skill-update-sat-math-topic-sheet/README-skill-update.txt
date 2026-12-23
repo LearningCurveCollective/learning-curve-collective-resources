@@ -27,6 +27,10 @@ scripts/   Builder files for the SAT Desmos series and the SAT Math topic sheets
            build_ratios.py, build_percentages.py and build_exponents.py are the SAT Math 5, 6 and 7 builders (2026-11-23), with
            verify_ratios.py (215 checks), verify_percentages.py (344) and verify_exponents.py (217); all need sympy.
            build_triangles.py gained the forward link from SAT Math 4 to SAT Math 5. Run each build_*.py to rebuild its sheet.
+           2026-12-22: build_exponents.py gained Rule 7 (half-life, doubling time, population growth, compound interest); the old
+           Rule 7 is now Rule 8. The sheet has 8 steps, 34 skill practice items, 12 practice and 8 challenge questions, and
+           verify_exponents.py now runs 344 checks. Saved answers for this sheet moved to a new browser key (":progress2"),
+           because answers are stored by position and the question lists changed length.
 
            build_similar_figures.py and build_circles.py are the SAT Math 4C and SAT Math 8 builders (2026-11-23), with
            verify_similar_figures.py (508 checks) and verify_circles.py (254); both need sympy. build_exponents.py gained the forward
