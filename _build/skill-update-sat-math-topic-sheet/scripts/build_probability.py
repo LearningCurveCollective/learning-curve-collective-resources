@@ -37,6 +37,8 @@ SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-reso
 RATIO_URL = SITE + 'test-prep/sat/SAT-Math-5-Ratios-Rates-Proportions.html'
 PCT_URL = SITE + 'test-prep/sat/SAT-Math-6-Percentages.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-12-Radical-and-Rational-Equations.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Radical and Rational Equations'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- the Desmos badge (sat-math/shared/desmos_badge.py)
@@ -204,7 +206,7 @@ LANG_COLS = ['Spanish', 'French']
 LANG_ROWS = [('Sophomores', [18, 10]), ('Juniors', [7, 5])]
 
 # ---------------------------------------------------------------- TAB 1: RULES
-RATIO_LINK = '<a href="' + RATIO_URL + '" ' + A_STYLE + '>SAT Math 5: Ratios, Rates and Proportions</a>'
+RATIO_LINK = '<a href="' + RATIO_URL + '" ' + A_STYLE + '>Ratios, Rates and Proportions</a>'
 B_TYPE = dbadge(1, 1, 'Type it the way the test prints it')
 
 RULES = ''.join([
@@ -753,9 +755,10 @@ def build(out=OUT):
         nw(TAKEAWAY_PROMPT))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">For fractions of a group, ratios and proportions, see <a href="' + RATIO_URL + '" ' + A_STYLE + '>SAT Math 5: Ratios, Rates and Proportions &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For percents, including tables that report percents, see <a href="' + PCT_URL + '" ' + A_STYLE + '>SAT Math 6: Percentages &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
+        '<p style="font-size:14px; margin-top:10px;">For fractions of a group, ratios and proportions, see <a href="' + RATIO_URL + '" ' + A_STYLE + '>Ratios, Rates and Proportions &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For percents, including tables that report percents, see <a href="' + PCT_URL + '" ' + A_STYLE + '>Percentages &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

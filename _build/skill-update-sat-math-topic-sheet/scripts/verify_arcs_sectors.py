@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 8B: Arcs, Sectors and Angles (needs sympy).
+"""Answer-key recomputations for the SAT Math sheet Arcs, Sectors and Angles (needs sympy).
 Run: python3 verify_arcs_sectors.py   -> prints the number of checks; exits non-zero on any failure.
 
 Four layers, so that a number cannot change in build_arcs_sectors.py without this script noticing:
@@ -146,7 +146,7 @@ def leg(c, a):
     b = sp.sqrt(c * c - a * a); assert b.is_Integer, (c, a); return int(b)
 
 S, FL, G, C, X = B.STEPS, B.FLUENCY, B.GAUNTLET, B.CHALLENGE, B.EXIT
-ok((len(S), [len(s['items']) for s in FL], len(G), len(C), len(X)) == (6, [6, 6, 6, 6], 8, 5, 3), 'the counts of steps and questions')
+ok((len(S), [len(s['items']) for s in FL], len(G), len(C), len(X)) == (6, [8, 6, 6, 6], 8, 5, 3), 'the counts of steps and questions')
 PI = sp.pi
 def arc_deg(r, x): return sp.Rational(x, 360) * 2 * PI * r
 def sec_deg(r, x): return sp.Rational(x, 360) * PI * r ** 2
@@ -169,7 +169,33 @@ for n, c in enumerate(cards, 1): says(c, 'Rule %d</span>' % n, 'rule %d is numbe
 def exs(card):
     return dict(re.findall(r'<span class="exlab">Example ([A-D])</span>(.*?)</div>', card, flags=re.S))
 within(re.search(r'<p class="ref-intro">(.*?)</p>', intro, flags=re.S).group(1), [], 'rules intro')
-says(intro, 'SAT Math 8: Circle Equations</a>', 'the intro links SAT Math 8'); says(cards[0], 'Rule 5 of <a href="' + B.TRIG_URL + '"', 'rule 1 links the radians rule of the trig sheet'); says(cards[0], 'SAT Math 13: Trigonometry</a>', 'the link names the trig sheet')
+says(intro, 'href="' + B.CIRC_URL + '" ' + B.A_STYLE + '>Circle Equations</a>', 'the intro links the Circle Equations sheet by its topic name')
+says(intro, 'If radians are new to you, start with the short box before Rule 1', 'the intro points to the radians box')
+ok('SAT Math' not in B.RULES and 'companion' not in B.RULES, 'the rules tab names other sheets by topic, never by number')
+
+# The radians box: a short card between the legend and Rule 1. It is not a numbered rule.
+box = B.RADIANS_BOX
+ok(B.RULES.count('<div class="ref-rule radians">') == 1 and intro.endswith(box) and intro.index('<div class="legend">') < intro.index(box), 'one radians box, after the legend and right before Rule 1')
+says(box, '<span class="rtag">Before you start</span><span class="rname">Radians in brief</span>', 'radians box heading')
+ok('&#9733;' not in box and 'Rule' not in re.search(r'<div class="ref-rule-line">(.*?)</div>', box).group(1), 'the radians box is not a starred or numbered rule')
+rows = re.findall(r'<div class="flabel">(.*?)</div><div class="fmath">(.*?)</div>', box)
+ok([r[0] for r in rows] == ['the fact to keep', 'radians to degrees', 'degrees to radians', 'a quick route'], 'radians box: four rows')
+ok(dict(rows)['the fact to keep'] == r'$\pi \text{ radians} = 180^\circ$' and dict(rows)['radians to degrees'] == r'multiply by $\dfrac{180}{\pi}$' and dict(rows)['degrees to radians'] == r'multiply by $\dfrac{\pi}{180}$'
+   and dict(rows)['a quick route'] == r'to go from radians to degrees, replace $\pi$ with $180^\circ$', 'radians box: the fact, and a factor for each direction')
+ok(sp.deg(PI) == 180 and sp.rad(180) == PI and sp.deg(1) == 180 / PI and sp.rad(1) == PI / 180, 'pi radians is 180 degrees, and the two factors are 180 / pi and pi / 180')
+says(box, r'Half of a full turn is $180^\circ$, and it is also $\pi$ radians', 'radians box lead'); ok(F(360, 2) == 180 and 2 * PI / 2 == PI, 'half of a full turn is 180 degrees and pi radians')
+bex = re.findall(r'<span class="exlab">Example</span>(.*?)</div>', box, flags=re.S)
+ok(len(bex) == 1, 'radians box: one worked example')
+pin(bex[0], [2, 3, 2, 3, 180, 120, 120, 120, 180, 2, 3], 'radians box example')
+ok(sp.deg(2 * PI / 3) == 120 and sp.rad(120) == 2 * PI / 3 and sp.Rational(2, 3) * 180 == 120, 'radians box example: 2 pi / 3 radians is 120 degrees, in both directions')
+equations(bex[0], 'radians box example', need=2)
+says(bex[0], r'so the angle measures $120^\circ$. To go back, $120 \cdot \dfrac{\pi}{180} = \dfrac{2\pi}{3}$', 'radians box example goes both ways')
+within(box, [180, 2, 3, 120], 'radians box')
+says(box, 'For more on radians, see Rule 5 of <a href="' + B.TRIG_URL + '" ' + B.A_STYLE + '>Trigonometry</a>', 'the radians box links the Trigonometry sheet for more on radians')
+ok(B.RULES.count(B.TRIG_URL) == 1, 'the rules tab links the Trigonometry sheet once, from the radians box')
+trig_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_trigonometry.py'), encoding='utf-8').read()
+ok("rule(5, 'Degrees and radians'" in trig_src, 'Rule 5 of the Trigonometry sheet is its rule on degrees and radians')
+says(cards[0], 'The radians box before this rule shows how to convert', 'rule 1 points back to the radians box')
 
 # Rule 1
 E = exs(cards[0])
@@ -310,7 +336,7 @@ says(s['sol'], r'$r = \dfrac{21 + 72 - 75}{2} = \dfrac{18}{2} = 9$', 'S6 answer'
 h2 = hyp(24, 32); item('S6 micro', s['micro']['q'], [24, 32], [s['micro']['exp']], [1600, 40, 2, 8], need=2); grid(s['micro'], F(24 + 32 - h2, 2), 'S6 micro'); ok(24 ** 2 + 32 ** 2 == 1600 and h2 == 40, 'S6 micro')
 
 # ---- skill practice
-ok([sec['sec'] for sec in FL] == ['A. Fractions of a circle', 'B. Arc length', 'C. Sector area', 'D. Tangent lines, inscribed angles and inscribed circles'], 'skill practice sections')
+ok([sec['sec'] for sec in FL] == ['A. Fractions of a circle and radians', 'B. Arc length', 'C. Sector area', 'D. Tangent lines, inscribed angles and inscribed circles'], 'skill practice sections')
 a = FL[0]['items']
 item('A1', a[0]['q'], [90], [a[0]['exp']], [360, 1, 4], need=1); grid(a[0], F(90, 360), 'A1')
 item('A2', a[1]['q'], [3], [a[1]['exp']], [2, 1, 6], need=1); grid(a[1], F(1, 3) / 2, 'A2'); says(a[1]['q'], r'$\dfrac{\pi}{3}$ radians. Its arc is what fraction', 'A2')
@@ -318,6 +344,15 @@ item('A3', a[2]['q'], [11, 18], [a[2]['exp']], [360, 20, 220], need=1); grid(a[2
 item('A4', a[3]['q'], [145], [a[3]['exp']], [360, 215], need=1); grid(a[3], 360 - 145, 'A4'); says(a[3]['q'], 'Minor arc $AB$ measures $145^\\circ$. The measure of major arc $AB$', 'A4')
 item('A5', a[4]['q'], [3, 2], [a[4]['exp']], [4], need=1); grid(a[4], F(3, 2) / 2, 'A5'); says(a[4]['q'], r'$\dfrac{3\pi}{2}$ radians. Its arc is what fraction', 'A5')
 mc_flags(a[5], [r'The arc measures $20^\circ$.', r'The arc measures $40^\circ$.', r'The arc measures $80^\circ$.', 'The arc has a length of $40$.'], [False, True, False, False], 'A6'); item('A6', a[5]['q'], [40], [a[5]['exp']], [])
+# A7 and A8 practise the radians box. They are the last two of the section, so the six questions before them keep their places.
+ok([bool(q.get('mc')) for q in a] == [False] * 5 + [True, False, False], 'section A: six questions on fractions of a circle, then two conversions')
+item('A7', a[6]['q'], [5, 6], [a[6]['exp']], [180, 150], need=1); grid(a[6], int(sp.deg(5 * PI / 6)), 'A7')
+ok(sp.deg(5 * PI / 6) == 150 and sp.rad(150) == 5 * PI / 6 and F(5, 6) * 180 == 150, 'A7: 5 pi / 6 radians is 150 degrees')
+says(a[6]['q'], r'An angle measures $\dfrac{5\pi}{6}$ radians. Its measure, in degrees, is', 'A7'); says(a[6]['exp'], r'Multiply by $\dfrac{180}{\pi}$', 'A7 uses the factor for radians to degrees')
+item('A8', a[7]['q'], [225], [a[7]['exp']], [180, 5, 4], {'k': 1.25}, need=2); grid(a[7], kpi(sp.rad(225)), 'A8'); ok(a[7]['accept'] == ['5/4', '1.25'], 'A8: fraction first, then the exact decimal')
+ok(sp.rad(225) == 5 * PI / 4 and sp.deg(5 * PI / 4) == 225 and F(225, 180) == F(5, 4), 'A8: 225 degrees is 5 pi / 4 radians')
+says(a[7]['q'], r'An angle measures $225^\circ$. In radians, its measure is $k\pi$. The value of $k$ is', 'A8'); says(a[7]['exp'], r'Multiply by $\dfrac{\pi}{180}$', 'A8 uses the factor for degrees to radians')
+ok(len({(2, 3), (5, 6), (5, 4)}) == 3, 'the box example and the two conversion questions use three different angles')
 
 b = FL[1]['items']
 for j, (given, v, derived) in enumerate([([6, 90], arc_deg(6, 90), [12, 360, 3]), ([30, 48], arc_deg(30, 48), [60, 360, 8]),
@@ -451,7 +486,7 @@ ok(sorted(s_['t'] for s_ in f['sides']) == ['a', 'b', 'c', 'r', 'r'] and max(seg
 for name, n_words in (('TAB2_IDEA', []), ('TOOLBAR', [7, 3, 2.333]), ('CHALLENGE_INTRO', []), ('TAKEAWAY_PROMPT', []), ('GAUNTLET_INTRO', [1])): within(getattr(B, name), n_words, name)
 ok(B.GAUNTLET_INTRO.startswith('Eight SAT-style') and len(G) == 8 and 'three include a figure' in B.GAUNTLET_INTRO and sum(1 for q in G if q.get('fig')) == 3, 'practice intro: eight questions, three figures')
 ok('These five questions' in B.CHALLENGE_INTRO and len(C) == 5 and sum('geometry blend' in q['diff'] for q in C) == 1, 'challenge intro: five questions, one blend')
-ok('Sections A to C use the starred rules. Section D starts with tangent lines and ends with the two unstarred rules' in B.TOOLBAR, 'skill practice toolbar names the sections')
+ok('Sections A to C use the starred rules, and section A ends with two conversions between degrees and radians. Section D starts with tangent lines and ends with the two unstarred rules' in B.TOOLBAR, 'skill practice toolbar names the sections')
 # formulas written with letters, wherever they appear
 import json as _json
 ALL = B.RULES + _json.dumps([S, FL, G, C, X], ensure_ascii=False).replace('\\\\', '\\')

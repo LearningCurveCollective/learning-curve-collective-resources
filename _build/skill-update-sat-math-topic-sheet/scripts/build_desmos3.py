@@ -696,7 +696,7 @@ CONFIG = dict(
     exit_links=('<p style="font-size:14px; margin-top:10px;"><strong>Practice in the College Board version of Desmos.</strong> Desmos publishes this version of its graphing calculator, and the outputs quoted on this sheet were read there. <a href="' + CB_DESMOS + '" ' + A_STYLE + '>Open the College Board version of Desmos &#8594;</a></p>\n'
                 '            <p style="font-size:14px; margin-top:10px;">For more questions sorted by topic, <strong>Khan Academy\'s Official Digital SAT Prep</strong> is a good next step. <a href="https://www.khanacademy.org/digital-sat" ' + A_STYLE + '>Open Khan Academy &#8594;</a></p>\n'
                 '            <p style="font-size:14px; margin-top:10px;">To review a move, go back to its lesson: <a href="' + D1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a> and <a href="' + D2_URL + '" ' + A_STYLE + '>SAT Desmos 2: Next Steps &#8594;</a></p>\n'
-                '            <p style="font-size:14px; margin-top:10px;">The algebra behind these moves is in <a href="' + LINEAR_URL + '" ' + A_STYLE + '>SAT Math 1: Linear Equations &#8594;</a>, <a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics &#8594;</a> and <a href="' + FUNC_URL + '" ' + A_STYLE + '>SAT Math 3: Functions &#8594;</a></p>'),
+                '            <p style="font-size:14px; margin-top:10px;">The algebra behind these moves is in <a href="' + LINEAR_URL + '" ' + A_STYLE + '>Linear Equations &#8594;</a>, <a href="' + QUAD_URL + '" ' + A_STYLE + '>Quadratics &#8594;</a> and <a href="' + FUNC_URL + '" ' + A_STYLE + '>Functions &#8594;</a></p>'),
 )
 
 if __name__ == '__main__':

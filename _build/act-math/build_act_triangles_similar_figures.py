@@ -895,9 +895,9 @@ PAGE = dict(
     shape='When a figure has a right triangle, I ______ before I do anything else.',
     next_time='a triangle shows up',
     links=[
-        'For more practice with these skills, see ' + link('test-prep/sat/SAT-Math-4-Triangles.html', 'SAT Math 4: Triangles') + ', '
-        + link('test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html', 'SAT Math 4B: Special Right Triangles') + ' and '
-        + link('test-prep/sat/SAT-Math-4C-Similar-Figures.html', 'SAT Math 4C: Similar Figures'),
+        'For more practice with these skills, see ' + link('test-prep/sat/SAT-Math-4-Triangles.html', 'SAT Math: Triangles') + ', '
+        + link('test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html', 'SAT Math: Special Right Triangles') + ' and '
+        + link('test-prep/sat/SAT-Math-4C-Similar-Figures.html', 'SAT Math: Similar Figures'),
         'For the sine, cosine and tangent of an angle in a right triangle, see ' + link('test-prep/act/ACT-Math-Trigonometry.html', 'ACT Math: Trigonometry')
         + '. For a list of geometry formulas, see ' + link('test-prep/act/ACT-Geometry-Review.html', 'ACT Math: Geometry Review'),
     ],

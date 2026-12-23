@@ -631,8 +631,8 @@ PAGE = dict(
     shape='When a question gives me a percent change, I ______ before I do anything else.',
     next_time='a ratio, rate or percent question shows up',
     links=[
-        'For more practice with these skills, see ' + link('test-prep/sat/SAT-Math-5-Ratios-Rates-Proportions.html', 'SAT Math 5: Ratios, Rates and Proportions') + ' and '
-        + link('test-prep/sat/SAT-Math-6-Percentages.html', 'SAT Math 6: Percentages'),
+        'For more practice with these skills, see ' + link('test-prep/sat/SAT-Math-5-Ratios-Rates-Proportions.html', 'SAT Math: Ratios, Rates and Proportions') + ' and '
+        + link('test-prep/sat/SAT-Math-6-Percentages.html', 'SAT Math: Percentages'),
         'For other ACT Math topics, see ' + link('test-prep/act/ACT-Math-Algebra-and-Functions.html', 'ACT Math: Algebra and Functions') + ', '
         + link('test-prep/act/ACT-Math-Trigonometry.html', 'ACT Math: Trigonometry') + ', '
         + link('test-prep/act/ACT-Math-Complex-Numbers-Matrices-and-Vectors.html', 'ACT Math: Complex Numbers, Matrices and Vectors') + ' and '

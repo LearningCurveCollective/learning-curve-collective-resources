@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 4: Triangles (needs sympy).
+"""Answer-key recomputations for the SAT Math sheet Triangles (needs sympy).
 Run: python3 verify_triangles.py   -> prints the number of checks; exits non-zero on any failure."""
 from sympy import sqrt, Rational as R, symbols, solve, Eq, simplify, sin, cos, pi, nsimplify, Abs, S
 import math

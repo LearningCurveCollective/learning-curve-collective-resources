@@ -142,7 +142,7 @@ RULES = (
            + ex('A', r'A right triangle has a $30^\circ$ angle and a hypotenuse of $14$. The side opposite the $30^\circ$ angle is $14\sin 30^\circ = 7$, and the side adjacent to it is $14\cos 30^\circ = 7\sqrt{3}$.')
            + ex('B', r'$240^\circ = \dfrac{240\pi}{180} = \dfrac{4\pi}{3}$ radians, and $\dfrac{2\pi}{5}$ radians is $\dfrac{2(180^\circ)}{5} = 72^\circ$.')
            + ex('C', r'$\sin\dfrac{\pi}{3} = \sin 60^\circ = \dfrac{\sqrt{3}}{2}$. Convert to degrees first if that is easier to picture.')
-           + note(r'The tangent of $90^\circ$ is undefined because it would divide by $\cos 90^\circ = 0$. In the figure, each triangle is drawn with its shortest side equal to $1$. Want more practice with these two triangles? <a href="' + SITE + 'test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html" ' + LINK + '>Open SAT Math 4B: Special Right Triangles &#8594;</a>'))
+           + note(r'The tangent of $90^\circ$ is undefined because it would divide by $\cos 90^\circ = 0$. In the figure, each triangle is drawn with its shortest side equal to $1$. Want more practice with these two triangles? <a href="' + SITE + 'test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html" ' + LINK + '>Open SAT Math: Special Right Triangles &#8594;</a>'))
     + rule(5, 'The unit circle and the four quadrants',
            r'The unit circle has its center at the origin and a radius of $1$. Measure an angle counterclockwise from the positive '
            r'$x$-axis. The second side of the angle, called the terminal side, meets the circle at the point $(\cos\theta, \sin\theta)$. '
@@ -805,9 +805,9 @@ def build(shell):
         'This sheet builds the strategies; an official practice test is where you meet the real questions. '
         '<a href="https://www.act.org/content/act/en/products-and-services/the-act/test-preparation.html" ' + LINK + '>Open ACT test prep &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For more practice with the two triangles behind the exact values, see '
-        '<a href="' + SITE + 'test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html" ' + LINK + '>SAT Math 4B: Special Right Triangles &#8594;</a>. '
+        '<a href="' + SITE + 'test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html" ' + LINK + '>SAT Math: Special Right Triangles &#8594;</a>. '
         'For the Pythagorean theorem and the angles of a triangle, see '
-        '<a href="' + SITE + 'test-prep/sat/SAT-Math-4-Triangles.html" ' + LINK + '>SAT Math 4: Triangles &#8594;</a></p>\n'
+        '<a href="' + SITE + 'test-prep/sat/SAT-Math-4-Triangles.html" ' + LINK + '>SAT Math: Triangles &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For a one-page review of the geometry and trigonometry formulas, see '
         '<a href="' + SITE + 'test-prep/act/ACT-Geometry-Review.html" ' + LINK + '>ACT Math: Geometry Review &#8594;</a></p>\n'
         '        </div>\n    </div>\n</div>\n\n<div class="footer">')

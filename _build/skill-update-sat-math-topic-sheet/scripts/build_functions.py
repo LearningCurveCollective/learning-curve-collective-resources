@@ -587,7 +587,7 @@ html = replace_once(html,
     'For the calculator side of these questions (defining $f(x)$ and $g(x) = f(x - 3) + 2$ directly, clicking a crossing, spotting an asymptote), see')
 html = replace_once(html,
     '<p style="font-size:14px; margin-top:10px;">For the calculator side',
-    '<p style="font-size:14px; margin-top:10px;">The parabolas in these questions (vertex form, completing the square) are covered in <a href="' + QUAD_URL + '" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Math 2: Quadratics &#8594;</a>, and the lines in <a href="' + LINEAR_URL + '" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Math 1: Linear Equations &#8594;</a></p>\n            <p style="font-size:14px; margin-top:10px;">For the calculator side')
+    '<p style="font-size:14px; margin-top:10px;">The parabolas in these questions (vertex form, completing the square) are covered in <a href="' + QUAD_URL + '" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">Quadratics &#8594;</a>, and the lines in <a href="' + LINEAR_URL + '" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">Linear Equations &#8594;</a></p>\n            <p style="font-size:14px; margin-top:10px;">For the calculator side')
 
 # --- forward link: SAT Desmos 2 builds on this sheet (the shell's own next-topic link was stripped above)
 DESMOS2_URL = 'https://learningcurvecollective.github.io/learning-curve-collective-resources/test-prep/sat/SAT-Desmos-2-Next-Steps.html'
@@ -595,10 +595,10 @@ html = replace_once(html,
     'SAT Desmos 1: Core Moves &#8594;</a></p>',
     'SAT Desmos 1: Core Moves &#8594;</a></p>\n            <p style="font-size:14px; margin-top:10px;">Ready for the next step? Continue with <a href="' + DESMOS2_URL + '" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Desmos 2: Next Steps &#8594;</a></p>')
 # --- forward link: the next topic sheet in the series
-TRIANGLES_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
+RATIOS_URL = SITE + 'test-prep/sat/SAT-Math-5-Ratios-Rates-Proportions.html'    # next in the work-through order; the file name keeps its old number
 html = replace_once(html,
     'SAT Desmos 2: Next Steps &#8594;</a></p>',
-    'SAT Desmos 2: Next Steps &#8594;</a></p>\n            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + TRIANGLES_URL + '" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Math 4: Triangles &#8594;</a></p>')
+    'SAT Desmos 2: Next Steps &#8594;</a></p>\n            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + RATIOS_URL + '" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">Ratios, Rates and Proportions &#8594;</a></p>')
 
 # --- Desmos guidance: swap the linear sheet's examples for function ones
 html = replace_once(html,

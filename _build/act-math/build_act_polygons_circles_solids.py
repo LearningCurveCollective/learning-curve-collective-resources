@@ -999,8 +999,8 @@ PAGE = dict(
     shape='Before I use a circle formula, I ______.',
     next_time='a circle or a solid shows up',
     links=[
-        'For more practice with triangles inside these figures, see ' + link('test-prep/sat/SAT-Math-4-Triangles.html', 'SAT Math 4: Triangles') + ' and '
-        + link('test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html', 'SAT Math 4B: Special Right Triangles'),
+        'For more practice with triangles inside these figures, see ' + link('test-prep/sat/SAT-Math-4-Triangles.html', 'SAT Math: Triangles') + ' and '
+        + link('test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html', 'SAT Math: Special Right Triangles'),
         'For a list of geometry formulas, see ' + link('test-prep/act/ACT-Geometry-Review.html', 'ACT Math: Geometry Review')
         + '. For the sine, cosine and tangent of an angle, see ' + link('test-prep/act/ACT-Math-Trigonometry.html', 'ACT Math: Trigonometry'),
     ],

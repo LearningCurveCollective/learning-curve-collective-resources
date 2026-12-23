@@ -9,7 +9,7 @@ original numbers.
 
 Source: Tips 12 and 63 of the prep book Torin assigns (question types only, new numbers), and Torin's
 asks of 2026-12-22: teach the general base-area-times-height rules first, with the shapes as cases, and
-include the scale factor rule. SAT Math 4C teaches scale factors in full; Rule 5 here links to it.
+include the scale factor rule. The Similar Figures sheet teaches scale factors in full; Rule 5 here links to it.
 
 It was copied from build_polynomials.py (the voice pass, figures carried into the tutor report, the curve
 extensions for coordinate graphs). Solids are drawn as plain SVG pieces written in this file. The Desmos
@@ -37,6 +37,8 @@ TRI_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
 SIM_URL = SITE + 'test-prep/sat/SAT-Math-4C-Similar-Figures.html'
 CIRC_URL = SITE + 'test-prep/sat/SAT-Math-8-Circle-Equations.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-15-Probability-and-Two-Way-Tables.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Probability and Two-Way Tables'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -148,8 +150,8 @@ DZ_LEGEND = ('<span><span class="dz-badge" aria-hidden="true">' + DZ_ICON + 'Des
              'The badge opens the matching move in the SAT Desmos sheets.</span>')
 
 # ---------------------------------------------------------------- TAB 1: RULES
-SIM_LINK = '<a href="' + SIM_URL + '" ' + A_STYLE + '>SAT Math 4C: Similar Figures</a>'
-TRI_LINK = '<a href="' + TRI_URL + '" ' + A_STYLE + '>SAT Math 4: Triangles</a>'
+SIM_LINK = '<a href="' + SIM_URL + '" ' + A_STYLE + '>Similar Figures</a>'
+TRI_LINK = '<a href="' + TRI_URL + '" ' + A_STYLE + '>Triangles</a>'
 
 RULES = ''.join([
     r'''
@@ -782,10 +784,11 @@ def build(out=OUT):
         nw(TAKEAWAY_PROMPT))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">For scale factors built step by step, with similar triangles and regions between similar figures, see <a href="' + SIM_URL + '" ' + A_STYLE + '>SAT Math 4C: Similar Figures &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For the Pythagorean theorem and the area of a triangle, see <a href="' + TRI_URL + '" ' + A_STYLE + '>SAT Math 4: Triangles &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For circles in the $xy$-plane, see <a href="' + CIRC_URL + '" ' + A_STYLE + '>SAT Math 8: Circle Equations &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
+        '<p style="font-size:14px; margin-top:10px;">For scale factors built step by step, with similar triangles and regions between similar figures, see <a href="' + SIM_URL + '" ' + A_STYLE + '>Similar Figures &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For the Pythagorean theorem and the area of a triangle, see <a href="' + TRI_URL + '" ' + A_STYLE + '>Triangles &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For circles in the $xy$-plane, see <a href="' + CIRC_URL + '" ' + A_STYLE + '>Circle Equations &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

@@ -142,7 +142,7 @@ rule(3, 'The multiplier', True, r'''
     ex('B', r'A population of $1{,}500$ falls by $12\%$. Multiply: $1{,}500 \times 0.88 = 1{,}320$.') +
     ex('C', r'An $8\%$ sales tax is added to a $\$45$ purchase. Multiply: $45 \times 1.08 = 48.60$, so the total is $\$48.60$.') +
     ex('D', r'The expression $0.7x$ gives a price after a discount, where $x$ is the original price. Since $0.7 = 1 - 0.30$, the discount is $30\%$.') +
-    note(r'Repeating the same multiplier each period, such as $1.04$ every year, gives an exponential model. <a href="' + EXP_URL + '" ' + A_STYLE + r'>SAT Math 7: Exponents and Exponential Models</a> covers those.')) + \
+    note(r'Repeating the same multiplier each period, such as $1.04$ every year, gives an exponential model. <a href="' + EXP_URL + '" ' + A_STYLE + r'>Exponents and Exponential Models</a> covers those.')) + \
 rule(4, 'Changes in a row multiply', True, r'''
 <p class="ref-lead">When one percent change follows another, the second change applies to the new value, not to the original. Multiply the multipliers. Adding or subtracting the percents gives a different result, and it is not the correct one.</p>
 ''' + figslot('r_chain') + r'''<div class="fbox">
@@ -417,7 +417,7 @@ CHALLENGE = [
   "stem": r"The value of a machine decreases by $20\%$ each year. After $3$ years, the value of the machine is $p\%$ of its original value. What is the value of $p$?",
   "label": "$p =$", "accept": ["51.2", "51.2%"],
   "sol": r"<strong>Given:</strong> the multiplier for one year is $1 - 0.20 = 0.80$, and it is applied $3$ times.<br><br>$0.80 \times 0.80 \times 0.80 = 0.80^3 = 0.512$. The value is $51.2\%$ of the original, so $p = 51.2$.<br><strong>Check with $1{,}000$:</strong> $1{,}000 \to 800 \to 640 \to 512$. ✓",
-  "trap": r"A repeated percent change is a repeated multiplier: $0.80^3$, not $1 - 3(0.20)$. Each year's decrease is $20\%$ of a smaller value, so the total drop is less than $60\%$. Repeating a multiplier this way is an exponential model, the subject of SAT Math 7."},
+  "trap": r"A repeated percent change is a repeated multiplier: $0.80^3$, not $1 - 3(0.20)$. Each year's decrease is $20\%$ of a smaller value, so the total drop is less than $60\%$. Repeating a multiplier this way is an exponential model, the subject of the Exponents and Exponential Models sheet."},
 ]
 
 # ---------------------------------------------------------------- TAB 6: EXIT
@@ -662,7 +662,7 @@ def build(out=OUT):
     html = sub1(html, r'(<div id="tab-gauntlet".*?<div class="card">\s*<p>)(.*?)(</p>)',
                 lambda m: m.group(1) + nw(r'Ten SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). They move from easier questions through medium to medium-hard at the end, and two include a table or a graph. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. Before you compute, identify the question type: a percent of a number, a percent change, a change to apply, or a change to undo. Then find the base, the value the percent is taken of. Desmos is available throughout the SAT Math section, so it is available here: the button in the corner opens it. For these questions it works mostly as a calculator, for example to compute $84 \div 0.70$ or $1.20 \times 0.75$. Desmos also reads a percent the way the question writes it: type the percent sign, and Desmos writes the word “of” for you, as in $35\%$ of $80$. You still need to decide which multiplication or division the question calls for.') + m.group(3), flags=re.S)
     html = sub1(html, r'(<div id="tab-challenge".*?<div class="card">\s*<p>)(.*?)(</p>)',
-                lambda m: m.group(1) + nw(r'These eight questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each one combines rules you already have (a percent of a percent with an unknown, two changes in a row, two changes to undo, a chain of percent comparisons) or uses the unstarred rules (percent sentences with letters, mixtures). Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the ones marked <em>extra</em> lean on the unstarred rules. One is tagged <em>exponent blend</em>: it repeats a multiplier, which leads into SAT Math 7, so treat it as stretch practice.') + m.group(3), flags=re.S)
+                lambda m: m.group(1) + nw(r'These eight questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each one combines rules you already have (a percent of a percent with an unknown, two changes in a row, two changes to undo, a chain of percent comparisons) or uses the unstarred rules (percent sentences with letters, mixtures). Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the ones marked <em>extra</em> lean on the unstarred rules. One is tagged <em>exponent blend</em>: it repeats a multiplier, which leads into the Exponents and Exponential Models sheet, so treat it as stretch practice.') + m.group(3), flags=re.S)
 
     # --- tab 6: takeaway prompt and the extra-reps card
     html = replace_once(html,
@@ -670,9 +670,9 @@ def build(out=OUT):
         nw(r'Write one sentence you can use the next time a percent question shows up. Make it an if-then. (Shape: “When a question gives the value after a percent change, I ______ before I compute anything.”)'))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">A percent is a ratio out of 100, so this sheet builds on the one before it: <a href="' + RATIOS_URL + '" ' + A_STYLE + '>SAT Math 5: Ratios, Rates and Proportions &#8594;</a></p>\n'
+        '<p style="font-size:14px; margin-top:10px;">A percent is a ratio out of 100, so this sheet builds on the one before it: <a href="' + RATIOS_URL + '" ' + A_STYLE + '>Ratios, Rates and Proportions &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + EXP_URL + '" ' + A_STYLE + '>SAT Math 7: Exponents and Exponential Models &#8594;</a></p>',
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + EXP_URL + '" ' + A_STYLE + '>Exponents and Exponential Models &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

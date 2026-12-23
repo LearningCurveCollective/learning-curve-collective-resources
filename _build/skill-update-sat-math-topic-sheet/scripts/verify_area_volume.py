@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 14: Area and Volume (needs sympy).
+"""Answer-key recomputations for the SAT Math sheet Area and Volume (needs sympy).
 Run: python3 verify_area_volume.py   -> prints the number of checks; exits non-zero on any failure.
 
 Four layers, so that a number cannot change in build_area_volume.py without this script noticing:
@@ -871,7 +871,9 @@ for q in list(S) + list(G) + list(Cq):
 
 # Desmos badges and links
 ok(B.RULES.count('class="dz-badge" href=') == 2 and 'SAT-Desmos-1-Core-Moves.html#move-2' in B.RULES and 'SAT-Desmos-1-Core-Moves.html#move-3' in B.RULES, 'Rule 1 carries two Desmos badges')
-ok(B.RULES.count('SAT-Math-4C-Similar-Figures.html') == 1 and B.RULES.count('SAT-Math-4-Triangles.html') == 1, 'links to SAT Math 4C and SAT Math 4')
+ok(B.RULES.count('SAT-Math-4C-Similar-Figures.html') == 1 and B.RULES.count('SAT-Math-4-Triangles.html') == 1, 'links to Similar Figures and Triangles')
+ok(B.A_STYLE + '>Similar Figures</a>' in B.RULES and B.A_STYLE + '>Triangles</a>' in B.RULES and not re.search(r'SAT Math \d', B.RULES), 'the links name the sheets by topic, never by number')
+ok((B.NEXT_URL, B.NEXT_TITLE) == (B.SITE + 'test-prep/sat/SAT-Math-15-Probability-and-Two-Way-Tables.html', 'Probability and Two-Way Tables'), 'the next sheet in the work-through order')
 
 # =====================================================================================================
 # layer 4: fingerprints
@@ -936,7 +938,7 @@ FINGERPRINTS = {
     'R4.D': '31ed1e9f',
     'R4.note': 'b8a8af6a',
     'R5.name': '40477f92',
-    'R5.lead': 'b915d80a',
+    'R5.lead': 'd32dd038',
     'R5.row1': '373e6fbb',
     'R5.row2': '2da3a194',
     'R5.row3': '954900bd',
@@ -966,7 +968,7 @@ FINGERPRINTS = {
     'R7.A': '68c28cef',
     'R7.B': 'e35b59bf',
     'R7.C': '870f6278',
-    'R7.note': '7ad9b59b',
+    'R7.note': '1ad95d47',
     'M1': '8fbf7136',
     'M2': 'c8e0ff98',
     'M3': '4dc1adb3',

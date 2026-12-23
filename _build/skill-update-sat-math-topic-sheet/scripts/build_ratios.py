@@ -29,7 +29,7 @@ SRC = ROOT + '/test-prep/sat/SAT-Math-1-Linear-Equations.html'
 OUT = ROOT + '/test-prep/sat/SAT-Math-5-Ratios-Rates-Proportions.html'
 SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-resources/'
 LINEAR_URL = SITE + 'test-prep/sat/SAT-Math-1-Linear-Equations.html'
-TRI_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
+FUNC_URL = SITE + 'test-prep/sat/SAT-Math-3-Functions.html'
 PCT_URL = SITE + 'test-prep/sat/SAT-Math-6-Percentages.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
@@ -137,7 +137,7 @@ rule(3, r'Direct variation: $y = kx$', True, r'''
 </tbody></table></div>
 ''' + ex('A', r'$y$ is directly proportional to $x$, and $y = 33$ when $x = 6$. Then $k = \dfrac{33}{6} = 5.5$, so $y = 5.5x$. When $x = 10$, $y = 55$.') +
     ex('B', r'$y$ is directly proportional to $x^2$, and $y = 12$ when $x = 2$. Then $12 = k(2)^2$, so $k = 3$. When $x = 5$, $y = 3(25) = 75$.') +
-    note(r'A line such as $y = x + 3$ is linear but not proportional, because its graph misses the origin. In $y = kx$, the constant $k$ is the slope of the line. <a href="' + LINEAR_URL + '" ' + LINK_STYLE + r'''>SAT Math 1: Linear Equations</a> covers slope in detail.''')) + \
+    note(r'A line such as $y = x + 3$ is linear but not proportional, because its graph misses the origin. In $y = kx$, the constant $k$ is the slope of the line. <a href="' + LINEAR_URL + '" ' + LINK_STYLE + r'''>Linear Equations</a> covers slope in detail.''')) + \
 rule(4, 'Rates and average speed', True, r'''
 <p class="ref-lead">Distance, rate and time are tied together by one equation. For a trip with more than one part, the average speed is the total distance divided by the total time. It equals the plain average of the speeds only when the same amount of time is spent at each speed.</p>
 ''' + figslot('r_trip') + r'''<div class="fbox">
@@ -701,7 +701,7 @@ def build(out=OUT):
     html = sub1(html, r'(<div id="tab-gauntlet".*?<div class="card">\s*<p>)(.*?)(</p>)',
                 lambda m: m.group(1) + nw(r'Ten SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). They move from easier questions through medium to medium-hard at the end, and three include a table or a figure. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. Before you compute, identify the question type: does a ratio stay the same, does a product stay the same, or do rates add? Then write the units next to the numbers as you set up. Desmos is available throughout the SAT Math section, so it is available here: the button in the corner opens it. For these questions it works mostly as a calculator. It can also graph an equation in one variable, such as $\dfrac{x}{20} + \dfrac{x}{12} = 4$, so that you can read the solution from the graph. For a one-step proportion, cross-multiplying by hand is usually quicker.') + m.group(3), flags=re.S)
     html = sub1(html, r'(<div id="tab-challenge".*?<div class="card">\s*<p>)(.*?)(</p>)',
-                lambda m: m.group(1) + nw(r'These eight questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each one adds a second idea to a rule you already have (two mixes combined, a table with a letter in it, a ratio inside a pair of similar triangles, equal distances at two speeds, ages that change over time, divisibility conditions, one pump that is faster than the other, a crew that changes size). Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the ones marked <em>extra</em> lean on the unstarred rules. One is tagged <em>geometry blend</em>: it pairs a proportion with the Pythagorean theorem from SAT Math 4, and that pairing appears less often, so treat it as stretch practice.') + m.group(3), flags=re.S)
+                lambda m: m.group(1) + nw(r'These eight questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each one adds a second idea to a rule you already have (two mixes combined, a table with a letter in it, a ratio inside a pair of similar triangles, equal distances at two speeds, ages that change over time, divisibility conditions, one pump that is faster than the other, a crew that changes size). Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the ones marked <em>extra</em> lean on the unstarred rules. One is tagged <em>geometry blend</em>: it pairs a proportion with the Pythagorean theorem, which the Triangles sheet covers, and that pairing appears less often, so treat it as stretch practice.') + m.group(3), flags=re.S)
 
     # --- tab 6: takeaway prompt and the extra-reps card
     html = replace_once(html,
@@ -709,9 +709,9 @@ def build(out=OUT):
         nw(r'Write one sentence you can use the next time a ratio or a rate shows up. Make it an if-then. (Shape: “When a question says ‘at this rate,’ I ______ before I cross-multiply.”)'))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">Direct variation is a line through the origin, so the slope work in <a href="' + LINEAR_URL + '" ' + A_STYLE + '>SAT Math 1: Linear Equations &#8594;</a> carries over. The previous sheet in the series is <a href="' + TRI_URL + '" ' + A_STYLE + '>SAT Math 4: Triangles &#8594;</a></p>\n'
+        '<p style="font-size:14px; margin-top:10px;">Direct variation is a line through the origin, so the slope work in <a href="' + LINEAR_URL + '" ' + A_STYLE + '>Linear Equations &#8594;</a> carries over. The previous sheet in the series is <a href="' + FUNC_URL + '" ' + A_STYLE + '>Functions &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + PCT_URL + '" ' + A_STYLE + '>SAT Math 6: Percentages &#8594;</a></p>',
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + PCT_URL + '" ' + A_STYLE + '>Percentages &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

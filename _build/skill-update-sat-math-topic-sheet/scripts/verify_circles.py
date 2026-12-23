@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key check for SAT Math 8: Circle Equations. Imports build_circles.py (keep the two files together)
+"""Answer-key check for the SAT Math sheet Circle Equations. Imports build_circles.py (keep the two files together)
 and recomputes every keyed answer with sympy: the rules-tab examples, the worked steps and their quick checks,
 Skill Practice, the practice set, the challenge questions and their extra reps, and the exit ticket. It also
 confirms that each multiple-choice item has one correct choice, that every accepted typed form equals the

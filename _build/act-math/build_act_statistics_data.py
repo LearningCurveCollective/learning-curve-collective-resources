@@ -667,7 +667,7 @@ PAGE = dict(
     next_time='a statistics or data question shows up',
     links=[
         'For a one-page list of statistics and probability formulas, see ' + link('test-prep/act/ACT-Stats-Probability-Review.html', 'ACT Math: Statistics &amp; Probability Review') + '. '
-        'For more practice with the percents that a circle graph uses, see ' + link('test-prep/sat/SAT-Math-6-Percentages.html', 'SAT Math 6: Percentages'),
+        'For more practice with the percents that a circle graph uses, see ' + link('test-prep/sat/SAT-Math-6-Percentages.html', 'SAT Math: Percentages'),
         'For other ACT Math topics, see ' + link('test-prep/act/ACT-Math-Algebra-and-Functions.html', 'ACT Math: Algebra and Functions') + ', '
         + link('test-prep/act/ACT-Math-Trigonometry.html', 'ACT Math: Trigonometry') + ', '
         + link('test-prep/act/ACT-Math-Complex-Numbers-Matrices-and-Vectors.html', 'ACT Math: Complex Numbers, Matrices and Vectors') + ' and '

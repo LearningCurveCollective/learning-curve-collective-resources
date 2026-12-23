@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 5: Ratios, Rates and Proportions (needs sympy).
+"""Answer-key recomputations for the SAT Math sheet Ratios, Rates and Proportions (needs sympy).
 Every answer is recomputed here from the question's own numbers, then compared with what the builder
 stores: the first accepted form of a typed answer, or the option marked correct. For multiple-choice
 items the script also confirms that exactly one option matches. Every accepted typed form is run

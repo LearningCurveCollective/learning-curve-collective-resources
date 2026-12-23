@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key and arithmetic check for SAT Math 15: Probability and Two-Way Tables.
+"""Answer-key and arithmetic check for the SAT Math sheet Probability and Two-Way Tables.
 
 It reads the BUILT page (build_probability.py writes it to a temporary file first), never the builder's
 constants, so what is checked is what a student sees.
@@ -634,7 +634,8 @@ ok('FE: the spinner', any('A spinner has $5$ equal sections numbered $1$ to $5$.
 ok('FE: the two circles', any(('radius $2$ lies inside a circle with radius $5$' in i['q']) and (r'The areas are $4\pi$ and $25\pi$. The $\pi$ cancels: $\dfrac{4}{25}$.' in i['exp']) for s_ in FLUENCY for i in s_['items']))
 ok('Rule 1: the complement formula, in the rule and in Step 1', PAGE.count(r'P(\text{not } A) = 1 - P(A)') + PAGE.count(r'P(\\text{not } A) = 1 - P(A)') == 2)
 has('Rule 1', PLAIN, 'or subtract from $1$.')
-has('links', PLAIN, 'SAT Math 6: Percentages')
+has('links', PLAIN, 'For percents, including tables that report percents, see Percentages')
+ok('links: no SAT Math sheet is named by number', not re.search(r'SAT Math \d', PAGE))
 t = tables_in(EXIT[0]['q'])[0]
 ok('E1: the table', [t.c('Members', 'Morning'), t.c('Members', 'Afternoon'), t.c('Guests', 'Morning'), t.c('Guests', 'Afternoon')] == [44, 66, 30, 22])
 ok('E2: the choices', EXIT[1]['opts'] == ['$0.75$', '$0.9$', '$0.6$', '$0.14$'], EXIT[1]['opts'])
@@ -796,14 +797,17 @@ GENERAL = [
     r'use the complement: $1 - P(\text{inside})$',
     r'$P(A \text{ or } B)$ $= P(A) + P(B)$ $- P(A \text{ and } B)$',
     r'$P(A \text{ and } B) = P(A) \cdot P(B)$ when one event does not affect the other',
-    r'SAT-Math-5-Ratios-Rates-Proportions.html" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Math 5: Ratios, Rates and Proportions</a>',
+    r'SAT-Math-5-Ratios-Rates-Proportions.html" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">Ratios, Rates and Proportions</a>',
 ]
 for g in GENERAL:
     ok('rules tab says: ' + g[:70], g in RULES_FLAT)
 tags = [re.sub(r'<[^>]+>', '', t).replace('&#9733;', '').strip() for t in re.findall(r'<span class="rtag">(.*?)</span><span class="rname">', RULES_HTML)]
 ok('rule and common mistake numbers run 1 to 7', tags == ['Rule %d' % i for i in range(1, 8)] + ['Common mistake %d' % i for i in range(1, 8)], tags)
-ok('exit card links name the sheets they open', 'SAT-Math-5-Ratios-Rates-Proportions.html" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Math 5: Ratios, Rates and Proportions &#8594;' in PAGE
-   and 'SAT-Math-6-Percentages.html" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Math 6: Percentages &#8594;' in PAGE
+ok('exit card links name the sheets they open', 'SAT-Math-5-Ratios-Rates-Proportions.html" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">Ratios, Rates and Proportions &#8594;' in PAGE
+   and 'SAT-Math-6-Percentages.html" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">Percentages &#8594;' in PAGE
+   and PAGE.count('Ready for the next topic?') == 1
+   and 'Ready for the next topic? Continue the series with <a href="' + B.NEXT_URL + '" ' + B.A_STYLE + '>' + B.NEXT_TITLE + ' &#8594;</a></p>\n        </div>' in PAGE
+   and (B.NEXT_URL, B.NEXT_TITLE) == (B.SITE + 'test-prep/sat/SAT-Math-12-Radical-and-Rational-Equations.html', 'Radical and Rational Equations')
    and 'SAT-Desmos-1-Core-Moves.html" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Desmos 1: Core Moves &#8594;' in PAGE)
 for i, s_ in enumerate(STEPS):
     labs = [int(x) for x in re.findall(r'<strong>Step (\d+):', s_['sol'])]
@@ -886,7 +890,7 @@ def fp(o):
 
 PRINTS = {'rules': fp(RULES_HTML), 'steps': fp(STEPS), 'fluency': fp(FLUENCY), 'gauntlet': fp(GAUNTLET), 'challenge': fp(CHALLENGE), 'exit': fp(EXIT), 'figs': fp(FIGS),
           'keys': fp([[p.get('correct'), p.get('accept')] for p in GAUNTLET + CHALLENGE] + [e['correct'] for e in EXIT])}
-FINGERPRINTS = {"rules": "4a5e083630", "steps": "24fd4166da", "fluency": "fe2e1b2a34", "gauntlet": "b45932d0f3", "challenge": "09bea6eb21", "exit": "f812c57fa6", "figs": "e45196b9d7", "keys": "9759676df1"}
+FINGERPRINTS = {"rules": "fe80dd5ad6", "steps": "24fd4166da", "fluency": "fe2e1b2a34", "gauntlet": "b45932d0f3", "challenge": "09bea6eb21", "exit": "f812c57fa6", "figs": "e45196b9d7", "keys": "9759676df1"}
 if '--fingerprints' in sys.argv:
     print('FINGERPRINTS = ' + json.dumps(PRINTS))
 elif not os.environ.get('VERIFY_NO_FINGERPRINTS'):

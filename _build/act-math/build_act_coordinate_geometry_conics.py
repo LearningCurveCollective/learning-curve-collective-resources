@@ -746,8 +746,8 @@ PAGE = dict(
     shape='Before I read a center or a vertex from an equation, I ______.',
     next_time='an equation has a squared term in parentheses',
     links=[
-        'For more practice with circles in the plane, see ' + link('test-prep/sat/SAT-Math-8-Circle-Equations.html', 'SAT Math 8: Circle Equations')
-        + '. For parabolas, see ' + link('test-prep/sat/SAT-Math-2-Quadratics.html', 'SAT Math 2: Quadratics'),
+        'For more practice with circles in the plane, see ' + link('test-prep/sat/SAT-Math-8-Circle-Equations.html', 'SAT Math: Circle Equations')
+        + '. For parabolas, see ' + link('test-prep/sat/SAT-Math-2-Quadratics.html', 'SAT Math: Quadratics'),
         'For slope and the equation of a line, see ' + link('test-prep/act/ACT-Math-Algebra-and-Functions.html', 'ACT Math: Algebra and Functions')
         + '. For a list of geometry formulas, see ' + link('test-prep/act/ACT-Geometry-Review.html', 'ACT Math: Geometry Review'),
     ],

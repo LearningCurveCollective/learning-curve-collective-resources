@@ -8,7 +8,7 @@ with average rate of change (unstarred). All questions use original numbers.
 
 Source: Tips 19, 20, 33, 56 and 57 of the prep book Torin assigns (question types only, new numbers),
 plus his additions: reading a slope and an intercept in a word problem, and basic linear regression.
-SAT Math 1 (Rule 3), SAT Math 5 (Rules 3 and 5) and SAT Math 7 (Rules 5 to 8) introduce slope as a
+Linear Equations (Rule 3), Ratios, Rates and Proportions (Rules 3 and 5) and Exponents and Exponential Models (Rules 5 to 8) introduce slope as a
 rate, the two variations and exponential models; this sheet puts them side by side as models and
 links back to each.
 
@@ -44,6 +44,8 @@ PERCENT_URL = SITE + 'test-prep/sat/SAT-Math-6-Percentages.html'
 EXPO_URL = SITE + 'test-prep/sat/SAT-Math-7-Exponents-and-Exponential-Models.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 DESMOS2_URL = SITE + 'test-prep/sat/SAT-Desmos-2-Next-Steps.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-11-Inequalities-and-Absolute-Value.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Inequalities and Absolute Value'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -190,10 +192,10 @@ RC_NONE = [(1, 5), (2, 8), (3, 2.5), (4, 6.5), (5, 4), (6, 8.5), (7, 3), (8, 6),
 RC_NEG = [(1, 9), (2, 8.4), (3, 6.9), (4, 6.6), (5, 5.1), (6, 4.3), (7, 3.2), (8, 2.4), (9, 1.1)]
 
 # ---------------------------------------------------------------- TAB 1: RULES
-LINEAR_LINK = '<a href="' + LINEAR_URL + '" ' + A_STYLE + '>SAT Math 1: Linear Equations</a>'
-RATIOS_LINK = '<a href="' + RATIOS_URL + '" ' + A_STYLE + '>SAT Math 5: Ratios, Rates and Proportions</a>'
-PERCENT_LINK = '<a href="' + PERCENT_URL + '" ' + A_STYLE + '>SAT Math 6: Percentages</a>'
-EXPO_LINK = '<a href="' + EXPO_URL + '" ' + A_STYLE + '>SAT Math 7: Exponents and Exponential Models</a>'
+LINEAR_LINK = '<a href="' + LINEAR_URL + '" ' + A_STYLE + '>Linear Equations</a>'
+RATIOS_LINK = '<a href="' + RATIOS_URL + '" ' + A_STYLE + '>Ratios, Rates and Proportions</a>'
+PERCENT_LINK = '<a href="' + PERCENT_URL + '" ' + A_STYLE + '>Percentages</a>'
+EXPO_LINK = '<a href="' + EXPO_URL + '" ' + A_STYLE + '>Exponents and Exponential Models</a>'
 DESMOS1_LINK = '<a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves</a>'
 DESMOS2_LINK = '<a href="' + DESMOS2_URL + '" ' + A_STYLE + '>SAT Desmos 2: Next Steps</a>'
 
@@ -660,7 +662,7 @@ TAB4_INTRO = (r'Twelve SAT-style questions in the two digital-test formats: four
 TAB5_INTRO = (r'These seven questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. '
               r'Each one pairs a rule you already have with a second idea (a percent comparison on a scatterplot, a letter in two places in a table, a job with a change of crew, '
               r'an exponential model from two points, a slope used backward, an average rate with an unknown constant, a data set that shifts). '
-              r'The first question blends a percent comparison into a scatterplot. ' + 'PERCENT_LINK_HERE' + r' covers percent change. '
+              r'The first question blends a percent comparison into a scatterplot. The ' + 'PERCENT_LINK_HERE' + r' sheet covers percent change. '
               r'Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. '
               r'Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the two marked <em>extra</em> lean on the unstarred rules.').replace('PERCENT_LINK_HERE', PERCENT_LINK)
 # A stacked fraction is as tall as its line, so two of them on neighbouring lines would touch. A small top margin keeps them apart.
@@ -819,10 +821,11 @@ def build(out=OUT):
         nw(TAKEAWAY_PROMPT))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">For slope as a rate of change, see <a href="' + LINEAR_URL + '" ' + A_STYLE + '>SAT Math 1: Linear Equations &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For ratios, unit rates and more practice with the two variations, see <a href="' + RATIOS_URL + '" ' + A_STYLE + '>SAT Math 5: Ratios, Rates and Proportions &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For growth and decay factors, half-life and compound interest, see <a href="' + EXPO_URL + '" ' + A_STYLE + '>SAT Math 7: Exponents and Exponential Models &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For a line of best fit in the calculator, see Move 9 of <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
+        '<p style="font-size:14px; margin-top:10px;">For slope as a rate of change, see <a href="' + LINEAR_URL + '" ' + A_STYLE + '>Linear Equations &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For ratios, unit rates and more practice with the two variations, see <a href="' + RATIOS_URL + '" ' + A_STYLE + '>Ratios, Rates and Proportions &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For growth and decay factors, half-life and compound interest, see <a href="' + EXPO_URL + '" ' + A_STYLE + '>Exponents and Exponential Models &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For a line of best fit in the calculator, see Move 9 of <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

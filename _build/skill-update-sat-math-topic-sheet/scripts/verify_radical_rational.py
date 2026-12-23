@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 12: Radical and Rational Equations (needs sympy).
+"""Answer-key recomputations for the SAT Math sheet Radical and Rational Equations (needs sympy).
 Run: python3 verify_radical_rational.py   -> prints the number of checks; exits non-zero on any failure.
 
 Three layers, so that a number cannot change in build_radical_rational.py without this script noticing:
@@ -802,11 +802,16 @@ says(U['intro'], 'Rule 1 covers radical equations. Rules 2 and 3 cover rational 
 for name in ('TAB2_INTRO', 'TAB4_INTRO', 'TAB5_INTRO', 'TAKEAWAY_PROMPT'):
     ok(B.nw(getattr(B, name)) in PAGE, name + ' is on the page')
 page_has(B.TAB3_TOOLBAR, 'skill practice intro is on the page')
-for url, label in ((B.QUAD_URL, 'SAT Math 2: Quadratics'), (B.FUNC_URL, 'SAT Math 3: Functions'), (B.DESMOS1_URL, 'SAT Desmos 1: Core Moves'), (B.DESMOS2_URL, 'SAT Desmos 2: Next Steps')):
-    ok(PAGE.count('<a href="' + url + '"') >= 1 and label in PAGE and url.startswith(B.SITE) and url.endswith('.html'), 'link: ' + label)
+# Links to SAT Math sheets are labelled with the topic, never with a number (the file names keep their old numbers).
+for url, label in ((B.QUAD_URL, 'Quadratics'), (B.FUNC_URL, 'Functions'), (B.DESMOS1_URL, 'SAT Desmos 1: Core Moves'), (B.DESMOS2_URL, 'SAT Desmos 2: Next Steps'), (B.NEXT_URL, B.NEXT_TITLE)):
+    ok(PAGE.count('<a href="' + url + '"') >= 1 and len(re.findall('<a href="' + re.escape(url) + r'"[^>]*>' + re.escape(label) + r'(?: &#8594;)?</a>', PAGE)) == PAGE.count('<a href="' + url + '"') and url.startswith(B.SITE) and url.endswith('.html'), 'link: ' + label)
     target = os.path.join(B.ROOT, url[len(B.SITE):])
     if os.path.exists(os.path.join(B.ROOT, 'test-prep', 'sat', 'SAT-Math-2-Quadratics.html')):      # in the library (not in a bare copy of this folder)
         ok(os.path.exists(target), 'link target exists: ' + url[len(B.SITE):])
+ok(not re.search(r'SAT Math \d', PAGE), 'the page names no SAT Math sheet by number')
+ok((B.NEXT_URL, B.NEXT_TITLE) == (B.SITE + 'test-prep/sat/SAT-Math-17-Studies-and-Margin-of-Error.html', 'Studies and Margin of Error'), 'the next sheet in the work-through order')
+page_has('Ready for the next topic? Continue the series with <a href="' + B.NEXT_URL + '" ' + B.A_STYLE + '>' + B.NEXT_TITLE + ' &#8594;</a></p>\n        </div>', 'exit card: it ends with the link to the next sheet')
+ok(PAGE.count('Ready for the next topic?') == 1, 'exit card: one link forward')
 # the Desmos badges: which rule carries which move, and the move names as the Desmos sheets print them
 BADGES = [re.findall(r'<a class="dz-badge" href="([^"]*)#move-(\d+)"[^>]*title="([^"]*)"', card.split('</div>', 1)[0]) for card in _cards]
 ok(BADGES == [[(B.DESMOS1_URL, '3', 'SAT Desmos 1: Core Moves, Move 3: Intersections solve systems, and many single equations')],
@@ -904,7 +909,7 @@ FINGERPRINTS = {
     'R3.row4': '7951df9b', 'R3.row5': 'd17e7ce8', 'R3.A': 'c40db4a4', 'R3.B': '4d273fee', 'R3.C': '62034325', 'R3.D': '6b72ca09',
     'R3.note': '9174bb02', 'R4.name': '71b36668', 'R4.lead': '3ec991c3', 'R4.row1': '13f572ac', 'R4.row2': '27abcfc1', 'R4.row3': 'a4322062',
     'R4.row4': '530a64e4', 'R4.row5': 'dce74b0e', 'R4.row6': '29880ae3', 'R4.A': '5d2492a7', 'R4.B': '06442f54', 'R4.C': '5360306f',
-    'R4.note': 'ac8a2372', 'R5.name': 'cd5dbe22', 'R5.lead': 'e1179f55', 'R5.row1': '2245b5b5', 'R5.row2': 'bd91d45a', 'R5.row3': '1dfe1467',
+    'R4.note': '4699d927', 'R5.name': 'cd5dbe22', 'R5.lead': 'e1179f55', 'R5.row1': '2245b5b5', 'R5.row2': 'bd91d45a', 'R5.row3': '1dfe1467',
     'R5.row4': '2969cecb', 'R5.row5': '175d1bf3', 'R5.A': '8e17ae2d', 'R5.B': '585c4567', 'R5.C': 'fc07c308', 'R5.D': 'cc408582',
     'R5.note': '82d057b8', 'M1': 'cc60b89f', 'M2': '0945952e', 'M3': '017d9df7', 'M4': '82e5ccf6', 'M5': '2dc7cc41',
     'M6': '1ce62a89', 'M7': '0cf5fabb', 'M8': 'd817df5a', 'M9': '5a3e2363', 'S1.name': '728c09cb', 'S1.rule': 'f171417a',

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 13: Trigonometry (needs sympy).
+"""Answer-key recomputations for the SAT Math sheet Trigonometry (needs sympy).
 Run: python3 verify_trigonometry.py   -> prints the number of checks; exits non-zero on any failure.
 
 Four layers, so that a number cannot change in build_trigonometry.py without this script noticing:
@@ -169,7 +169,7 @@ within(cards[0], [8, 15, 17, 28, 45, 2809, 53, 36, 85, 5929, 77, 0, 1, 30, 60, 7
 says(cards[0], r'$\sin A = \dfrac{\text{opposite}}{\text{hypotenuse}}$', 'R1 sine'); says(cards[0], r'$\cos A = \dfrac{\text{adjacent}}{\text{hypotenuse}}$', 'R1 cosine')
 says(cards[0], r'$\tan A = \dfrac{\text{opposite}}{\text{adjacent}}$', 'R1 tangent')
 says(cards[0], 'Sine is Opposite over Hypotenuse, Cosine is Adjacent over Hypotenuse, Tangent is Opposite over Adjacent', 'R1 SOH CAH TOA')
-says(cards[0], r'between $0$ and $1$', 'R1 size'); says(cards[0], r'$30^\circ$, $45^\circ$ and $60^\circ$, see Rule 7 of', 'R1 link to 4B')
+says(cards[0], r'between $0$ and $1$', 'R1 size'); says(cards[0], r'$30^\circ$, $45^\circ$ and $60^\circ$, see Rule 7 of', 'R1 link to Special Right Triangles')
 
 # Rule 2
 E = exs(cards[1])
@@ -485,7 +485,8 @@ ok(B.GAUNTLET_INTRO.startswith('Ten SAT-style') and len(G) == 10 and 'three incl
 ok('These six questions' in B.CHALLENGE_INTRO and len(C) == 6 and sum('geometry blend' in q['diff'] for q in C) == 1, 'challenge intro: six questions, one blend')
 ok('Sections A to D use the starred rules, and section E covers the unstarred ones' in B.TOOLBAR, 'skill practice toolbar names the sections')
 # ============================================================================================ sentences that carry an answer or a given
-says(B.RULES, 'SAT Math 4B: Special Right Triangles</a>', 'the link names SAT Math 4B')
+says(B.RULES, B.A_STYLE + '>Special Right Triangles</a>', 'the link names the Special Right Triangles sheet'); ok('SAT Math' not in B.RULES, 'the rules tab names no sheet by number')
+ok((B.NEXT_URL, B.NEXT_TITLE) == (B.SITE + 'test-prep/sat/SAT-Math-14-Area-and-Volume.html', 'Area and Volume') and B.SIM_URL == B.SITE + 'test-prep/sat/SAT-Math-4C-Similar-Figures.html', 'the next sheet in the work-through order, and the link back to Similar Figures')
 says(cards[4], r'$1$ radian is about $57.3^\circ$', 'R5 size'); says(cards[6], r'circle with radius $1$ and center at the origin', 'R7 radius')
 says(S[0]['sol'], r'with length $20$. The hypotenuse is $29$', 'S1 sides'); says(S[2]['trap'], r'Setting $5x - 4$ equal to $3x + 14$', 'S3 mistake'); says(S[3]['trap'], r'Multiplying the ratio by $4$', 'S4 mistake')
 says(S[4]['micro']['exp'], r'so the angle measures $\dfrac{6\pi}{5}$ radians', 'S5 micro'); says(S[5]['sol'], r'opposite side $9$ and hypotenuse $41$ has an adjacent side of $40$', 'S6 other route')

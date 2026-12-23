@@ -32,10 +32,12 @@ OUT = ROOT + '/test-prep/sat/SAT-Math-8-Circle-Equations.html'
 SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-resources/'
 QUAD_URL = SITE + 'test-prep/sat/SAT-Math-2-Quadratics.html'
 TRI_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
-EXP_URL = SITE + 'test-prep/sat/SAT-Math-7-Exponents-and-Exponential-Models.html'
+PREV_URL = SITE + 'test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html'    # previous and next in the work-through order; file names keep their old numbers
+PREV_TITLE = 'Special Right Triangles'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 DESMOS2_URL = SITE + 'test-prep/sat/SAT-Desmos-2-Next-Steps.html'
-POLY_URL = SITE + 'test-prep/sat/SAT-Math-9-Polynomials-and-Factoring.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-8B-Arcs-Sectors-and-Angles.html'
+NEXT_TITLE = 'Arcs, Sectors and Angles'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -151,7 +153,7 @@ rule(2, 'Completing the square to reach standard form', True, r'''
 ''' + ex('A', r"$x^2 + y^2 - 6x + 4y = 12$. Group the terms: $(x^2 - 6x) + (y^2 + 4y) = 12$. Half of $-6$ is $-3$, and $(-3)^2 = 9$. Half of $4$ is $2$, and $2^2 = 4$. Add $9$ and $4$ to both sides: $(x - 3)^2 + (y + 2)^2 = 25$. The center is $(3, -2)$ and the radius is $5$.") +
     ex('B', r"$x^2 + 8x + y^2 = 20$. Only the $x$ terms need work. Add $16$ to both sides: $(x + 4)^2 + y^2 = 36$. The center is $(-4, 0)$ and the radius is $6$.") +
     ex('C', r"$2x^2 + 2y^2 - 12x + 4y = 78$. Divide by $2$: $x^2 + y^2 - 6x + 2y = 39$. Add $9$ and $1$ to both sides: $(x - 3)^2 + (y + 1)^2 = 49$. The radius is $7$.") +
-    note(r'Desmos offers a second route to the same center and radius: see Rule 2 with Desmos, below. Want more practice with completing the square? It is covered in <a href="' + QUAD_URL + r'" ' + LINK_STYLE + r'>SAT Math 2: Quadratics &#8594;</a>')) + \
+    note(r'Desmos offers a second route to the same center and radius: see Rule 2 with Desmos, below. Want more practice with completing the square? It is covered in <a href="' + QUAD_URL + r'" ' + LINK_STYLE + r'>Quadratics &#8594;</a>')) + \
 side('Rule 2 with Desmos', 'The center and the radius from the graph', True, r'''
 <p class="ref-lead">There is a second route to the center and the radius, with no completing the square. Desmos can graph a circle from its expanded form: type the equation as it is written, click the circle, and read the gray dots at its top and its bottom.</p>
 ''' + dz([{'x': r'x^2 + y^2 - 6x + 4y = 12', 'see': 'click the circle: top dot (3, 3), bottom dot (3, &minus;7)'}]) +
@@ -433,7 +435,7 @@ EXIT = [
 
 # ---------------------------------------------------------------- FIGURES
 # Specs are Python dicts dumped to JS. Every figure on this sheet is a coordinate graph, drawn by the shell's
-# graphSVG. This builder extends it with curves, a labelled grid and a clip path (as SAT Math 3 and 5 do) and with
+# graphSVG. This builder extends it with curves, a labelled grid and a clip path (as the Functions and Ratios builders do) and with
 # `circles`: a full circle, or with half=True the upper semicircle. G() sizes each figure so that one unit is the
 # same number of pixels on both axes, which keeps the circles round.
 def G(xmin, xmax, ymin, ymax, u=18, **k):
@@ -756,7 +758,7 @@ def build(out=OUT):
     html = sub1(html, r'(<div id="tab-gauntlet".*?<div class="card">\s*<p>)(.*?)(</p>)',
                 lambda m: m.group(1) + nw(r'Ten SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). They move from easier questions through medium to medium-hard at the end, and three include a figure. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. Before you compute, identify the question type: is the equation already in standard form, does it need completing the square, or do you have to build it from a center and a point? Then check what the question asks for: the center, the radius, the diameter, the area or the circumference. Desmos is available throughout the SAT Math section, so it is available here: the button in the corner opens it. Desmos can graph a circle from either form of its equation, so typing an equation as it is written is a good way to check the center and radius you found. When the equation is already in standard form, reading it directly is usually quicker.') + m.group(3), flags=re.S)
     html = sub1(html, r'(<div id="tab-challenge".*?<div class="card">\s*<p>)(.*?)(</p>)',
-                lambda m: m.group(1) + nw(r'These seven questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each one adds a second idea to a rule you already have (a constant to find from the radius, a point with one coordinate missing, points inside and outside a circle, a diameter that leads to an area, a tangent circle written in expanded form, a point at a given height on a semicircle, a line that crosses a circle). Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the ones marked <em>extra</em> lean on the unstarred rules. One is tagged <em>systems blend</em>: it pairs a circle with substitution and factoring from SAT Math 1 and SAT Math 2, and that pairing appears less often, so treat it as stretch practice.') + m.group(3), flags=re.S)
+                lambda m: m.group(1) + nw(r'These seven questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each one adds a second idea to a rule you already have (a constant to find from the radius, a point with one coordinate missing, points inside and outside a circle, a diameter that leads to an area, a tangent circle written in expanded form, a point at a given height on a semicircle, a line that crosses a circle). Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the ones marked <em>extra</em> lean on the unstarred rules. One is tagged <em>systems blend</em>: it pairs a circle with substitution and factoring from the Linear Equations and Quadratics sheets, and that pairing appears less often, so treat it as stretch practice.') + m.group(3), flags=re.S)
 
     # --- tab 6: takeaway prompt and the extra-reps card (no Khan Academy line: removed across the series on 2026-11-23)
     html = replace_once(html,
@@ -764,10 +766,10 @@ def build(out=OUT):
         nw(r'Write one sentence you can use the next time a circle equation shows up. Make it an if-then. (Shape: “When a circle equation is not in standard form, I ______ before I read the radius.”)'))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">Completing the square comes from <a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics &#8594;</a>, and the distance from the center to a point comes from the Pythagorean theorem in <a href="' + TRI_URL + '" ' + A_STYLE + '>SAT Math 4: Triangles &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">The previous sheet in the series is <a href="' + EXP_URL + '" ' + A_STYLE + '>SAT Math 7: Exponents and Exponential Models &#8594;</a></p>\n'
+        '<p style="font-size:14px; margin-top:10px;">Completing the square comes from <a href="' + QUAD_URL + '" ' + A_STYLE + '>Quadratics &#8594;</a>, and the distance from the center to a point comes from the Pythagorean theorem in <a href="' + TRI_URL + '" ' + A_STYLE + '>Triangles &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">The previous sheet in the series is <a href="' + PREV_URL + '" ' + A_STYLE + '>' + PREV_TITLE + ' &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + POLY_URL + '" ' + A_STYLE + '>SAT Math 9: Polynomials and Factoring &#8594;</a></p>',
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recomputes the answer key of SAT Math 4C: Similar Figures.
+"""Recomputes the answer key of the SAT Math sheet Similar Figures.
 
 It imports build_similar_figures.py (keep the two files in the same folder) and checks, with sympy:
 every rules example, every worked step and quick check, every Skill Practice rep, every practice,

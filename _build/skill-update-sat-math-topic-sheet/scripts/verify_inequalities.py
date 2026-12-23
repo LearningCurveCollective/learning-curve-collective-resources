@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 11: Inequalities and Absolute Value (needs sympy).
+"""Answer-key recomputations for the SAT Math sheet Inequalities and Absolute Value (needs sympy).
 Run: python3 verify_inequalities.py   -> prints the number of checks; exits non-zero on any failure.
 
 Three layers, so that a number cannot change in build_inequalities.py without this script noticing:

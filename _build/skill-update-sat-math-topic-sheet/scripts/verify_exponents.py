@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 7: Exponents and Exponential Models (needs sympy).
+"""Answer-key recomputations for the SAT Math sheet Exponents and Exponential Models (needs sympy).
 Run: python3 verify_exponents.py   -> prints the number of checks; exits non-zero on any failure.
 
 Every answer in the sheet is recomputed here from the question itself, then compared with what

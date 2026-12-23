@@ -31,7 +31,7 @@ OUT = ROOT + '/test-prep/sat/SAT-Math-7-Exponents-and-Exponential-Models.html'
 SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-resources/'
 PCT_URL = SITE + 'test-prep/sat/SAT-Math-6-Percentages.html'
 FUNC_URL = SITE + 'test-prep/sat/SAT-Math-3-Functions.html'
-CIRCLES_URL = SITE + 'test-prep/sat/SAT-Math-8-Circle-Equations.html'
+MODELING_URL = SITE + 'test-prep/sat/SAT-Math-10-Modeling-and-Scatterplots.html'    # next in the work-through order; the file name keeps its old number
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
@@ -119,7 +119,7 @@ def vtab(xname, xs, yname, ys):
 
 
 # ---------------------------------------------------------------- TAB 1: RULES
-PCT_LINK = '<a href="' + PCT_URL + '" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Math 6: Percentages</a>'
+PCT_LINK = '<a href="' + PCT_URL + '" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">Percentages</a>'
 
 RULES = ''.join([
     r'''
@@ -173,7 +173,7 @@ RULES = ''.join([
          ex('C', r'$p^{-2} = 3^{-4}$ with $p > 0$. Rewrite the right side with an exponent of $-2$: $3^{-4} = \left(3^2\right)^{-2} = 9^{-2}$, so $p = 9$.') +
          note(r'Adding powers and multiplying powers are different operations. $2^3 \cdot 2^3 = 2^6$, but $2^3 + 2^3 = 2 \cdot 2^3 = 2^4$.')),
     rule(5, 'Growth and decay factors', True,
-         lead(r'When a quantity changes by the same percent each period, it is multiplied by the same number each period. That number is the multiplier from ' + PCT_LINK + r'. In a model it is called the growth factor or the decay factor. Multiply by it once for each period, and the exponent counts the periods.') +
+         lead(r'When a quantity changes by the same percent each period, it is multiplied by the same number each period. That number is the multiplier from the ' + PCT_LINK + r' sheet. In a model it is called the growth factor or the decay factor. Multiply by it once for each period, and the exponent counts the periods.') +
          '<div class="fig-row">' + figslot('r_growth').strip() + figslot('r_decay').strip() + '</div>\n' +
          fbox(frow('growth', r'$P(t) = P_0(1 + r)^t$ &nbsp; the growth factor $1 + r$ is greater than $1$'),
               frow('decay', r'$P(t) = P_0(1 - r)^t$ &nbsp; the decay factor $1 - r$ is between $0$ and $1$'),
@@ -668,10 +668,10 @@ def build(out=OUT):
         nw(r'Write one sentence you can use the next time an exponent or an exponential model shows up. Make it an if-then. (Shape: “When a model gives a percent rate, I ______ before I write the base.”)'))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">The growth factor in Rule 5 is the multiplier from the percentages sheet: <a href="' + PCT_URL + '" ' + A_STYLE + '>SAT Math 6: Percentages &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For function notation such as $f(3)$ and for reading values from a graph, see <a href="' + FUNC_URL + '" ' + A_STYLE + '>SAT Math 3: Functions &#8594;</a></p>\n'
+        '<p style="font-size:14px; margin-top:10px;">The growth factor in Rule 5 is the multiplier from the percentages sheet: <a href="' + PCT_URL + '" ' + A_STYLE + '>Percentages &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For function notation such as $f(3)$ and for reading values from a graph, see <a href="' + FUNC_URL + '" ' + A_STYLE + '>Functions &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + CIRCLES_URL + '" ' + A_STYLE + '>SAT Math 8: Circle Equations &#8594;</a></p>',
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + MODELING_URL + '" ' + A_STYLE + '>Modeling and Scatterplots &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

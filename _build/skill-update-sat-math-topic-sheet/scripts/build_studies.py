@@ -9,7 +9,8 @@ methods (unstarred). All questions use original numbers and contexts.
 Source: Tips 61 and 62 of the prep book Torin assigns (question types only, new numbers, our wording).
 The book's formula for computing a margin of error from a z-value is left out on purpose: these
 questions give the margin of error and ask what it means. Center, spread and data displays are in
-Statistics 1 (SAT Math 16: Center, Spread and Data Displays), which this sheet links back to.
+Statistics 1 (Center, Spread and Data Displays), which this sheet links back to. This is the last sheet
+in the work-through order, so it carries no next-topic link.
 
 It was copied from build_polynomials.py (the voice pass, figures carried into the tutor report).
 The two figures are number lines, drawn here as plain SVG. No rule carries a Desmos badge: on this
@@ -34,7 +35,7 @@ SRC = ROOT + '/test-prep/sat/SAT-Math-1-Linear-Equations.html'
 OUT = ROOT + '/test-prep/sat/SAT-Math-17-Studies-and-Margin-of-Error.html'
 SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-resources/'
 STAT1_URL = SITE + 'test-prep/sat/SAT-Math-16-Center-Spread-and-Data-Displays.html'
-STAT1_NAME = 'SAT Math 16: Center, Spread and Data Displays'
+STAT1_NAME = 'Center, Spread and Data Displays'
 RATIO_URL = SITE + 'test-prep/sat/SAT-Math-5-Ratios-Rates-Proportions.html'
 PCT_URL = SITE + 'test-prep/sat/SAT-Math-6-Percentages.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
@@ -124,7 +125,7 @@ def vtab(xname, xs, yname, ys):
 
 # ---------------------------------------------------------------- TAB 1: RULES
 STAT1_LINK = '<a href="' + STAT1_URL + '" ' + A_STYLE + '>' + STAT1_NAME + '</a>'
-PCT_LINK = '<a href="' + PCT_URL + '" ' + A_STYLE + '>SAT Math 6: Percentages</a>'
+PCT_LINK = '<a href="' + PCT_URL + '" ' + A_STYLE + '>Percentages</a>'
 
 RULES = ''.join([
     r'''
@@ -558,8 +559,8 @@ def build(out=OUT):
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
         '<p style="font-size:14px; margin-top:10px;">For the mean, the median, spread and data displays, see <a href="' + STAT1_URL + '" ' + A_STYLE + '>' + STAT1_NAME + ' &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">An estimate from a sample is a proportion. For more practice setting one up, see <a href="' + RATIO_URL + '" ' + A_STYLE + '>SAT Math 5: Ratios, Rates, and Proportions &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For percents of a quantity, see <a href="' + PCT_URL + '" ' + A_STYLE + '>SAT Math 6: Percentages &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">An estimate from a sample is a proportion. For more practice setting one up, see <a href="' + RATIO_URL + '" ' + A_STYLE + '>Ratios, Rates and Proportions &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For percents of a quantity, see <a href="' + PCT_URL + '" ' + A_STYLE + '>Percentages &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
         flags=re.S)
 

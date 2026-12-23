@@ -31,8 +31,8 @@ QUAD_URL = SITE + 'test-prep/sat/SAT-Math-2-Quadratics.html'
 FUNC_URL = SITE + 'test-prep/sat/SAT-Math-3-Functions.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 SRT_URL = SITE + 'test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html'
-RATIOS_URL = SITE + 'test-prep/sat/SAT-Math-5-Ratios-Rates-Proportions.html'
 SIM_URL = SITE + 'test-prep/sat/SAT-Math-4C-Similar-Figures.html'
+NEXT_URL, NEXT_TITLE = SRT_URL, 'Special Right Triangles'    # next in the work-through order; file names keep their old numbers
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -156,7 +156,7 @@ rule(4, 'Special right triangles', True, r'''
     ex('B', r'A $30$-$60$-$90$ triangle with hypotenuse $18$: the short leg is $9$ and the long leg is $9\sqrt{3}$.') +
     ex('C', r'A $30$-$60$-$90$ triangle with long leg $12$: the short leg is $\dfrac{12}{\sqrt{3}} = 4\sqrt{3}$ and the hypotenuse is $8\sqrt{3}$.') +
     ex('D', r'An equilateral triangle with side $10$: the height is $5\sqrt{3}$ and the area is $\tfrac{1}{2}(10)(5\sqrt{3}) = 25\sqrt{3}$.') +
-    note(r'A question may not name the triangle for you. Look for $30^\circ$, $45^\circ$ or $60^\circ$ angles, squares, and equilateral triangles. The Bluebook Tools tab of <a href="' + DESMOS1_URL + r'" target="_blank" rel="noopener" style="color:var(--copper); font-weight:600;">SAT Desmos 1: Core Moves</a> has a copy of the reference sheet, which lists both of these triangles and the Pythagorean theorem. Want more practice with these two triangles? <a href="' + SRT_URL + r'" target="_blank" rel="noopener" style="color:var(--copper); font-weight:600;">SAT Math 4B: Special Right Triangles</a> covers both patterns in depth, with quick reps and the figures where they appear.')) + \
+    note(r'A question may not name the triangle for you. Look for $30^\circ$, $45^\circ$ or $60^\circ$ angles, squares, and equilateral triangles. The Bluebook Tools tab of <a href="' + DESMOS1_URL + r'" target="_blank" rel="noopener" style="color:var(--copper); font-weight:600;">SAT Desmos 1: Core Moves</a> has a copy of the reference sheet, which lists both of these triangles and the Pythagorean theorem. Want more practice with these two triangles? <a href="' + SRT_URL + r'" target="_blank" rel="noopener" style="color:var(--copper); font-weight:600;">Special Right Triangles</a> covers both patterns in depth, with quick reps and the figures where they appear.')) + \
 rule(5, 'The triangle inequality', False, r'''
 <p class="ref-lead">Three lengths form a triangle only when the two shorter ones add up to more than the longest. With two sides known, that limits the third side to a range. Inside a triangle, the longest side is across from the largest angle.</p>
 ''' + figslot('r_ineq') + r'''<div class="fbox">
@@ -188,7 +188,7 @@ rule(7, 'The altitude to the hypotenuse', False, r'''
 ''' + ex('A', r'The altitude splits the hypotenuse into pieces of $4$ and $9$: $h^2 = 36$, so $h = 6$.') +
     ex('B', r'Pieces of $2$ and $6$: the leg beside the $2$ has $a^2 = 2 \cdot 8 = 16$, so $a = 4$. The other leg has $b^2 = 6 \cdot 8 = 48$, so $b = 4\sqrt{3}$.') +
     ex('C', r'Legs $14$ and $48$: the hypotenuse is $50$, and the altitude to it is $\dfrac{14 \cdot 48}{50} = 13.44$.') +
-    note(r'If you forget one of these, the Pythagorean theorem still works in each of the three right triangles. These relationships are a shorter path to the same result. Similar triangles have their own sheet, which covers the scale factor and how lengths and areas grow: <a href="' + SIM_URL + r'" ' + A_STYLE + r'>SAT Math 4C: Similar Figures &#8594;</a>')) + r'''
+    note(r'If you forget one of these, the Pythagorean theorem still works in each of the three right triangles. These relationships are a shorter path to the same result. Similar triangles have their own sheet, which covers the scale factor and how lengths and areas grow: <a href="' + SIM_URL + r'" ' + A_STYLE + r'>Similar Figures &#8594;</a>')) + r'''
 <hr class="ref-divider"><div class="ref-h">Common mistakes and what to check</div>
 <p>These are common setup and interpretation mistakes. Review them so you know what to check when an answer seems off.</p>
 ''' + mistake(1, 'using a parallel-line pair when the lines are not parallel', r'Corresponding and alternate interior angles are equal only when the two lines are parallel. Look for $\ell \parallel m$ in the question before you set two angles equal.') + \
@@ -872,10 +872,10 @@ def build(out=OUT):
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
         '<p style="font-size:14px; margin-top:10px;">For skill-by-skill practice, <strong>Khan Academy\'s Official Digital SAT Prep</strong> sorts questions by topic: the lessons on <em>congruence, similarity, and angle relationships</em> and on <em>right triangle trigonometry</em> are good places to practice this sheet\'s starred rules. <a href="https://www.khanacademy.org/digital-sat" ' + A_STYLE + '>Open Khan Academy &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">The equations these figures lead to are usually linear. The earlier sheets in the series cover that algebra: <a href="' + LINEAR_URL + '" ' + A_STYLE + '>SAT Math 1: Linear Equations &#8594;</a>, <a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics &#8594;</a> and <a href="' + FUNC_URL + '" ' + A_STYLE + '>SAT Math 3: Functions &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">The equations these figures lead to are usually linear. The earlier sheets in the series cover that algebra: <a href="' + LINEAR_URL + '" ' + A_STYLE + '>Linear Equations &#8594;</a>, <a href="' + QUAD_URL + '" ' + A_STYLE + '>Quadratics &#8594;</a> and <a href="' + FUNC_URL + '" ' + A_STYLE + '>Functions &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For calculator practice, and for a copy of the Bluebook reference sheet with the triangle formulas, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For similar triangles, and how lengths and areas scale, see the companion sheet <a href="' + SIM_URL + '" ' + A_STYLE + '>SAT Math 4C: Similar Figures &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + RATIOS_URL + '" ' + A_STYLE + '>SAT Math 5: Ratios, Rates and Proportions &#8594;</a></p>',
+        '            <p style="font-size:14px; margin-top:10px;">For similar triangles, and how lengths and areas scale, see <a href="' + SIM_URL + '" ' + A_STYLE + '>Similar Figures &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

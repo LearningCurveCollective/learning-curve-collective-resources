@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 10: Modeling and Scatterplots (standard library only).
+"""Answer-key recomputations for the SAT Math sheet Modeling and Scatterplots (standard library only).
 Run: python3 verify_modeling.py   -> prints the number of checks; exits non-zero on any failure.
      python3 verify_modeling.py --audit   -> lists every problem instead of stopping at the first one,
                                               and the equations on the page that were not tested.
@@ -256,7 +256,7 @@ q('R1.C', 340, 2, 460, 5, 460, 340, 5, 2, tank_m, 340, tank_m, 2, tank_b, tank_m
 ok((tank_m, tank_b) == (40, 260), 'Rule 1 C: V = 40t + 260')
 q('R1.D', 3, 58, 3, PL(9) - PL(6), PL(0))
 ok(PL(9) - PL(6) == 58 * 3 == 174, 'Rule 1 D: three more hours cost 174')
-q('R1.note', 3, 1, 1, 2)
+q('R1.note', 3, 1, 2)                 # Rule 3 of Linear Equations; Move 1 of SAT Desmos 2 (links name SAT Math sheets by topic, with no number)
 
 # ---- Rule 2: direct variation
 q('R2.lead', 0)
@@ -281,7 +281,7 @@ q('R2.D', *(xs + ys + [4, 2, 5, rs[0], rs[1], D('2.83')]))
 k2e = F(45, 3 ** 2)
 q('R2.E', 2, 45, 3, 45, 3, 2, k2e, 6, k2e, 6 ** 2, k2e * 36, F(k2e * 36, 45), 45); env('R2.E', k=k2e)
 ok(k2e == 5 and k2e * 36 == 180 and F(180, 45) == (F(6, 3)) ** 2 == 4, 'Rule 2 E: k = 5, y = 180, which is 4 times 45')
-q('R2.note', 3, 5)
+q('R2.note', 3)
 
 # ---- Rule 3: inverse variation
 q('R3.row3', 1, 1, 2, 2)
@@ -297,7 +297,7 @@ ok(dist == 168 and dist / 56 == 3, 'Rule 3 C: 168 miles, 3 hours')
 xs, ys = [2, 6, 9], [27, 9, 6]
 ok(set(x_ * y_ for x_, y_ in zip(xs, ys)) == {54}, 'Rule 3 D: every product xy is 54')
 q('R3.D', *(xs + ys + [54, 54]))
-q('R3.note', 5, 5)
+q('R3.note', 5)
 
 # ---- Rule 4: linear or exponential
 q('R4.row3', 12, 12, 1 + D('0.12'))
@@ -319,7 +319,7 @@ planB = lambda m_: 400 * D('1.05') ** m_
 q('R4.D', 400, 20, 400, 20, 5, 400, D('1.05'), 1, planA(1), 2, planA(2), 400, D('1.05') ** 2, planB(2), 5)
 ok(planA(1) == planB(1) == 420 and planA(2) == 440 and planB(2) == 441 and all(planB(m_) > planA(m_) for m_ in range(2, 40)), 'Rule 4 D: 420 and 420, then 440 and 441, and Plan B stays ahead')
 says('R4.table', r'$y = mx + b$'); says('R4.table', r'$y = kx$'); says('R4.table', r'$xy = k$'); says('R4.table', r'$y = a \cdot c^x$')
-q('R4.note', 5, 7, 7)
+q('R4.note', 5, 7)
 
 # ---- Rule 5: the seedling scatterplot, with the line y = 3x + 10
 q('R5.badges', 1, 9)
@@ -370,7 +370,7 @@ q('R7.C', 0, 40, 2, D('57.6'), a7, a7, 2, D('57.6'), 2, c7sq, D('1.2')); env('R7
 ok(c7sq == D('1.44') == D('1.2') ** 2, 'Rule 7 C: c squared is 1.44, so c = 1.2')
 q('R7.D', 620, 4, 530, 10, 530, 620, 10, 4, abs(F(530 - 620, 10 - 4)))
 ok(F(530 - 620, 10 - 4) == -15, 'Rule 7 D: -15 million liters per day')
-q('R7.note', 8, 7, 5, 1, 1, 2)
+q('R7.note', 8, 5, 1, 1, 2)
 
 # ---- common mistakes
 q('M1', 58, 45, PL(0), 58)
@@ -788,7 +788,7 @@ ok(p3 == 17, 'exit 3: the line predicts 17')
 # ---- the page copy
 q('page.toolbar', 3, 4, D('0.75'))
 q('page.tab4', 1)
-q('page.tab5', 6)
+q('page.tab5')
 ok(B.TAB4_INTRO.startswith('Twelve SAT-style questions') and len(G) == 12 and 'Two include a graph, and two include a table.' in B.TAB4_INTRO and sum(1 for it in G if it.get('fig')) == 2 and sum(1 for it in G if '<table' in it['stem']) == 2, 'tab 4 intro: twelve questions, two with a graph and two with a table')
 ok(B.TAB5_INTRO.startswith('These seven questions') and len(Cq) == 7 and 'the two marked <em>extra</em>' in B.TAB5_INTRO and sum(1 for it in Cq if not it['ess']) == 2, 'tab 5 intro: seven questions, two marked extra')
 ok('The first question blends a percent comparison into a scatterplot' in B.TAB5_INTRO and 'percent blend' in Cq[0]['diff'], 'tab 5 intro names the blend in question 1')
@@ -1024,14 +1024,25 @@ for fname, tag, phrase in POINTERS:
     there = names_in(fname)
     if there is not None:
         ok(there.get(tag, '').startswith(phrase), 'the pointer to %s of %s still matches that sheet (it is named: %s)' % (tag, fname, there.get(tag)))
-TITLES = {B.LINEAR_URL: 'SAT Math 1: Linear Equations', B.RATIOS_URL: 'SAT Math 5: Ratios, Rates and Proportions', B.PERCENT_URL: 'SAT Math 6: Percentages',
-          B.EXPO_URL: 'SAT Math 7: Exponents and Exponential Models', B.DESMOS1_URL: 'SAT Desmos 1: Core Moves', B.DESMOS2_URL: 'SAT Desmos 2: Next Steps'}
-ok(all(url == B.SITE + 'test-prep/sat/' + re.sub(r'[^A-Za-z0-9]+', '-', title.split(':')[0]) + '-' + url.rsplit('/', 1)[1].split('-', 3)[3] for url, title in TITLES.items()), 'each linked file is named for the sheet number in its title')
+# A link to a SAT Math sheet is labelled with that sheet's topic (the part of its page title after "SAT Math: "), never with a number:
+# the file names keep their old numbers, and the numbers a student sees are only in the library listing. A Desmos sheet keeps its full title.
+TITLES = {B.LINEAR_URL: 'Linear Equations', B.RATIOS_URL: 'Ratios, Rates and Proportions', B.PERCENT_URL: 'Percentages',
+          B.EXPO_URL: 'Exponents and Exponential Models', B.DESMOS1_URL: 'SAT Desmos 1: Core Moves', B.DESMOS2_URL: 'SAT Desmos 2: Next Steps',
+          B.NEXT_URL: B.NEXT_TITLE}
+def _page_title(url):
+    p = os.path.join(B.ROOT, url[len(B.SITE):])
+    if not os.path.exists(p): return None
+    return re.search(r'<title>(.*?)</title>', open(p, encoding='utf-8').read()).group(1)
+for url, label in TITLES.items():
+    t = _page_title(url)
+    if t is not None: ok(t == label or t == 'SAT Math: ' + label, 'the label "%s" is the title of the page it opens (%s)' % (label, t))
+ok(not any(re.match(r'SAT Math \d', label) for label in TITLES.values()) and 'SAT Math' not in plain(B.RULES + B.TAB5_INTRO), 'no link or sentence names a SAT Math sheet by number')
+ok(B.NEXT_URL == B.SITE + 'test-prep/sat/SAT-Math-11-Inequalities-and-Absolute-Value.html' and B.NEXT_TITLE == 'Inequalities and Absolute Value', 'the next sheet in the work-through order is Inequalities and Absolute Value')
 _links = re.findall(r'<a href="([^"#]+)" [^>]*>([^<]+)</a>', B.RULES + B.TAB5_INTRO)
 ok(len(_links) == 11 and all(TITLES.get(url) == text for url, text in _links), 'each of the 11 links in the text carries the title of the sheet it opens')
 for url in set(re.findall(r'href="([^"]+)"', B.RULES + B.TAB5_INTRO)):
     ok(url.split('#')[0] in (B.LINEAR_URL, B.RATIOS_URL, B.PERCENT_URL, B.EXPO_URL, B.DESMOS1_URL, B.DESMOS2_URL), 'link goes to a sheet of the library: ' + url)
-for url in (B.LINEAR_URL, B.RATIOS_URL, B.PERCENT_URL, B.EXPO_URL, B.DESMOS1_URL, B.DESMOS2_URL):
+for url in (B.LINEAR_URL, B.RATIOS_URL, B.PERCENT_URL, B.EXPO_URL, B.DESMOS1_URL, B.DESMOS2_URL, B.NEXT_URL):
     local = os.path.join(B.ROOT, url[len(B.SITE):])
     ok(url.startswith(B.SITE + 'test-prep/sat/SAT-') and (os.path.exists(local) or not os.path.exists(os.path.join(B.ROOT, 'test-prep', 'sat', 'SAT-Math-5-Ratios-Rates-Proportions.html'))), 'the linked sheet exists in the library: ' + url)
 
@@ -1067,9 +1078,11 @@ page_has(B.STACK_CSS, 'the phone layout of the four-model table')
 ok("content: 'Stays the same: '" in B.STACK_CSS and B.RULES.count('<table class="cases stack">') == 1 and '<th>What stays the same</th>' in B.RULES,
    'the four-model table: on a phone the last cell carries the heading of its column')
 ok('sat-modeling-sheet:rule' in PAGE and 'sat-linear-sheet' not in PAGE, 'the built page saves answers under its own name')
-ok('Linear Equations</title>' not in PAGE and 'Ready for the next topic?' not in PAGE and chr(8212) not in PAGE, 'the built page has no leftover from the shell and no em dash')
+ok('Linear Equations</title>' not in PAGE and 'SAT-Math-2-Quadratics.html' not in PAGE and chr(8212) not in PAGE, 'the built page has no leftover from the shell and no em dash')
+page_has('Ready for the next topic?', 'one next-topic line')
+page_has('<p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + B.NEXT_URL + '" ' + B.A_STYLE + '>' + B.NEXT_TITLE + ' &#8594;</a></p>\n        </div>', 'the exit card ends with the link to the next sheet')
 ok(PAGE.count('class="dz-badge"') == 5 + 1 and B.DZ_BADGE_CSS in PAGE, 'the built page shows five Desmos badges and one in the legend, with their styles')
-for url, label in ((B.LINEAR_URL, 'SAT Math 1: Linear Equations &#8594;'), (B.RATIOS_URL, 'SAT Math 5: Ratios, Rates and Proportions &#8594;'), (B.EXPO_URL, 'SAT Math 7: Exponents and Exponential Models &#8594;'), (B.DESMOS1_URL, 'SAT Desmos 1: Core Moves &#8594;')):
+for url, label in ((B.LINEAR_URL, 'Linear Equations &#8594;'), (B.RATIOS_URL, 'Ratios, Rates and Proportions &#8594;'), (B.EXPO_URL, 'Exponents and Exponential Models &#8594;'), (B.DESMOS1_URL, 'SAT Desmos 1: Core Moves &#8594;')):
     page_has('<a href="' + url + '" ' + B.A_STYLE + '>' + label + '</a>', 'the exit tab links to ' + label[:-8])
 n_graded = len(S) + N_TYPED_SKILL + len(G) + len(Cq) + sum(len(it.get('extras', [])) for it in Cq) + len(X)
 ok(n_graded == 7 + 35 + 12 + 7 + 6 + 3 == 70, 'every graded item is recomputed above: 70 in all')
@@ -1169,18 +1182,18 @@ FINGERPRINTS = {
     'P9.key': 'd8469c4f1b', 'P9.label': 'a85c47633c', 'P9.sol': 'cd71a2877d', 'P9.stem': 'd92ef23f42',
     'P9.trap': '9d735d4d2e', 'R1.A': 'da622f1a72', 'R1.B': 'f0d9a9e9a7', 'R1.C': '3b28bd71b7',
     'R1.D': '42f1818e5d', 'R1.badges': '1f26c98cfe', 'R1.lead': 'e60fce530f', 'R1.name': '14f065c23d',
-    'R1.note': 'a44ecce9c7', 'R1.row1': '76e568d7c4', 'R1.row2': '6a71f29d6e', 'R1.row3': '2cb406d1e3',
+    'R1.note': 'f0f66f5b84', 'R1.row1': '76e568d7c4', 'R1.row2': '6a71f29d6e', 'R1.row3': '2cb406d1e3',
     'R1.row4': 'a8e272ae7f', 'R1.row5': '910fc8a966', 'R1.row6': '4301fef3a7', 'R2.A': '4ac91c5db3',
     'R2.B': 'c5e7613a1a', 'R2.C': '628f628c13', 'R2.D': 'bb272c8b80', 'R2.E': '38d3963c44',
     'R2.cap1': '659b8f6d81', 'R2.cap2': '409e5524bc', 'R2.cap3': '2ee22d0a1f', 'R2.lead': 'd6a35db2fb',
-    'R2.name': '6a15f8ff8d', 'R2.note': 'a33cc87fd0', 'R2.row1': '5ed8786bc3', 'R2.row2': 'd88e31a7e7',
+    'R2.name': '6a15f8ff8d', 'R2.note': 'adf9ddbd01', 'R2.row1': '5ed8786bc3', 'R2.row2': 'd88e31a7e7',
     'R2.row3': '2273989cf0', 'R2.row4': '3c7c9430e7', 'R2.row5': 'a5a89146d1', 'R2.row6': 'c199f3af36',
     'R3.A': '7856f6d86e', 'R3.B': 'f88e37f24c', 'R3.C': '5775d4bf3f', 'R3.D': '61585ce421',
-    'R3.lead': 'ffdfa02c8e', 'R3.name': '8e26eaf051', 'R3.note': 'a63c27daa1', 'R3.row1': '1389fac274',
+    'R3.lead': 'ffdfa02c8e', 'R3.name': '8e26eaf051', 'R3.note': '69a607c74a', 'R3.row1': '1389fac274',
     'R3.row2': '84d82680fb', 'R3.row3': '943eb1b1df', 'R3.row4': '606da21483', 'R3.row5': 'fa57905c56',
     'R3.row6': '449abfc256', 'R3.row7': '26d5fad9c8', 'R4.A': '8ee8153d3c', 'R4.B': 'f1bd662f38',
     'R4.C': '27deac828c', 'R4.D': '4880031f2f', 'R4.lead': 'cd8bdbd70d', 'R4.lead2': '6b497e236c',
-    'R4.name': 'c9740df4e8', 'R4.note': '5ecb2a958b', 'R4.row1': 'e4bc8fb71a', 'R4.row2': 'a1587f43b4',
+    'R4.name': 'c9740df4e8', 'R4.note': '9670ff1955', 'R4.row1': 'e4bc8fb71a', 'R4.row2': 'a1587f43b4',
     'R4.row3': '7ae4485488', 'R4.row4': '600085fd4f', 'R4.row5': 'b8fe22db75', 'R4.row6': '898746b013',
     'R4.table': '48a5b0a9bb', 'R5.A': '4154093876', 'R5.B': 'ca7463bc14', 'R5.C': 'f28da3d467',
     'R5.D': '154214328d', 'R5.E': 'f5afbf8b0e', 'R5.badges': 'fbfb641b24', 'R5.lead': '1a17cd6e9f',
@@ -1192,7 +1205,7 @@ FINGERPRINTS = {
     'R6.row1': 'aa4185f73a', 'R6.row2': '82f6d40e2e', 'R6.row3': 'd688e92ce5', 'R6.row4': '4a93ccd075',
     'R6.row5': 'dde16445a3', 'R6.row6': '4a2494461e', 'R7.A': '4a0811ad95', 'R7.B': '9c126b8372',
     'R7.C': '538b17fba5', 'R7.D': 'ff1574ee53', 'R7.badges': 'a46201b7d4', 'R7.lead': '090584be68',
-    'R7.name': '9c48261cb2', 'R7.note': '9b9a13ccd0', 'R7.row1': 'f52f7d7a8b', 'R7.row2': '59b5f68c0a',
+    'R7.name': '9c48261cb2', 'R7.note': '573323c8e1', 'R7.row1': 'f52f7d7a8b', 'R7.row2': '59b5f68c0a',
     'R7.row3': '266df34e5b', 'R7.row4': '0b26134946', 'R7.row5': '07441cd320', 'R7.row6': 'b6da77d8a4',
     'S1.key': '09bcc50607', 'S1.micro.exp': '1660075157', 'S1.micro.q': 'a0b3037783', 'S1.name': '7cfbdad7ef',
     'S1.prob': '5595e0c4f5', 'S1.rule': '8d900eccb4', 'S1.say': 'ea1d79fc49', 'S1.sol': '431c69ba74',
@@ -1224,8 +1237,8 @@ FINGERPRINTS = {
     'fig.r_square.draw': 'bf0acbc3d3', 'fig.rc_neg.alt': 'be828af580', 'fig.rc_neg.draw': 'cabf5f439c', 'fig.rc_none.alt': '0ce74cdc36',
     'fig.rc_none.draw': '099fd5ecf9', 'fig.rc_pos.alt': 'ca5b3be25f', 'fig.rc_pos.draw': '68b907dc01', 'fig.s5.alt': '5cb817b922',
     'fig.s5.draw': '77b9988443', 'intro': '4dd92a626d', 'legend': 'e338968db4', 'page.tab2': 'e8abfd22f2',
-    'page.tab4': '5f35a4cd67', 'page.tab5': 'd76ca31382', 'page.takeaway': 'e0e093dfcb', 'page.toolbar': 'c8193cd1e7',
-    'rules.html': '4e01e7e264',
+    'page.tab4': '5f35a4cd67', 'page.tab5': 'ab9ea6bb63', 'page.takeaway': 'e0e093dfcb', 'page.toolbar': 'c8193cd1e7',
+    'rules.html': 'dabc95b15a',
 }
 #@@END@@
 if os.environ.get('VERIFY_NO_FINGERPRINTS') != '1':

@@ -822,7 +822,7 @@ PAGE = dict(
     shape='Before I read a value from a graph, I ______.',
     next_time='a function or its graph shows up',
     links=[
-        'For more practice with function notation, tables and graphs, see ' + link('test-prep/sat/SAT-Math-3-Functions.html', 'SAT Math 3: Functions'),
+        'For more practice with function notation, tables and graphs, see ' + link('test-prep/sat/SAT-Math-3-Functions.html', 'SAT Math: Functions'),
         'For function notation and composition, see ' + link('test-prep/act/ACT-Math-Algebra-and-Functions.html', 'ACT Math: Algebra and Functions')
         + '. For exponential and logarithmic functions, see ' + link('test-prep/act/ACT-Math-Exponents-Radicals-and-Logarithms.html', 'ACT Math: Exponents, Radicals and Logarithms'),
     ],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key check for SAT Math 17: Studies and Margin of Error (build_studies.py, same folder).
+"""Answer-key check for the SAT Math sheet Studies and Margin of Error (build_studies.py, same folder).
 Run: python3 verify_studies.py            (exit code 0 = every check passed)
      python3 verify_studies.py --free         prints the table of numbers that appear once in a unit
      python3 verify_studies.py --fingerprints prints the fingerprint table
@@ -288,12 +288,12 @@ ok('the sheet has formulas to check (%d)' % n_formulas, n_formulas >= 40, n_form
 # ---------------------------------------------------------------- layer 4: a number printed once in a unit must be listed here
 FREE = {
     'intro': ['1', '2', '3', '4', '5', '6'],
-    'rule 1 text': ['1', '16'],
+    'rule 1 text': ['1'],
     'rule 2 example A': ['150'],
     'rule 2 example C': ['5000'],
     'rule 2 text': ['2'],
     'rule 3 example B': ['7/20', '35', '1960'],
-    'rule 3 text': ['3', '6'],
+    'rule 3 text': ['3'],
     'rule 4 example B': ['5', '70'],
     'rule 4 example C': ['23/10', '16'],
     'rule 4 text': ['4'],
@@ -439,6 +439,8 @@ for name, data in (('STEPS', S), ('FLUENCY', B.FLUENCY), ('GAUNTLET', G), ('CHAL
 ok('the page carries the rules tab', B.nw(B.RULES).strip() in page)
 ok('the page title and heading', '<title>SAT Math: Studies and Margin of Error</title>' in page and '<h1>SAT Math: Studies and Margin of Error</h1>' in page)
 ok('the page counts its steps', 'Step 1 of %d' % len(S) in page and "(i === %d ? 'That was the last starred step." % B.LAST_STARRED_STEP_INDEX in page)
+ok('links name sheets by topic, never by number', not re.search(r'SAT Math \d', page) and B.STAT1_NAME == 'Center, Spread and Data Displays')
+ok('the last sheet of the series has no next-topic line', 'Ready for the next topic?' not in page)
 ok('nothing of the linear sheet is left', 'Linear' not in re.sub(r'SAT-Math-1-Linear-Equations', '', page) and 'sat-linear' not in page and 'slope' not in page.lower(), re.findall(r'.{30}(?:Linear|slope).{30}', page)[:3])
 ok('both figures are in the page data', all(json.dumps(f, ensure_ascii=False) in page for f in B.SVG_FIGS.values()))
 
@@ -457,14 +459,14 @@ EXPECTED = {
     'intro': '9fabe734c6',
     'rule 1 example A': 'eb0e3df8a7',
     'rule 1 example B': '41febd98fe',
-    'rule 1 text': 'fec25b6f93',
+    'rule 1 text': '461c8d9a10',
     'rule 2 example A': 'e923e52de5',
     'rule 2 example B': '044f023fed',
     'rule 2 example C': 'b8fba4df0a',
     'rule 2 text': 'b4bb5f9f76',
     'rule 3 example A': '4a079c386d',
     'rule 3 example B': 'c9d7a7bc4a',
-    'rule 3 text': 'a27eb95cdd',
+    'rule 3 text': 'f83579c539',
     'rule 4 example A': 'ae6b6ae6c7',
     'rule 4 example B': '82b267e48f',
     'rule 4 example C': 'd5b222231f',
@@ -551,7 +553,7 @@ EXPECTED = {
     'accepts': '540a1683dd',
     'figures': '1eda9bf538',
     'chips': 'cf34ba57e4',
-    'links': 'fb2953e5d7',
+    'links': '3f590726dc',
 }
 if '--fingerprints' in sys.argv:
     for k, v in PRINTS.items(): print('    %r: %r,' % (k, fp(v)))

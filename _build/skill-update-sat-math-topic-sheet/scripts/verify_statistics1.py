@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer checker for SAT Math 16: Center, Spread and Data Displays (build_statistics1.py, same folder).
+"""Answer checker for the SAT Math sheet Center, Spread and Data Displays (build_statistics1.py, same folder).
 
 Three layers, each reading the builder's own content:
 1. Answers. Every keyed answer is recomputed here from data typed into THIS file (the checker's own copy of each

@@ -8,7 +8,7 @@ consecutive integers. All questions use original numbers.
 
 Source: Tips 46, 47 and 51 of the prep book Torin assigns (question types only, new numbers). The book
 has no page on rational equations; Rules 2 and 3 were added because the test asks about them more
-often than about asymptotes. SAT Math 3 (Rule 2) covers domains; this sheet links back to it.
+often than about asymptotes. The Functions sheet (Rule 2) covers domains; this sheet links back to it.
 
 The small Desmos badge beside a rule name links to the matching move in the SAT Desmos sheets
 (the shared design from the Inequalities and Modeling sheets).
@@ -38,6 +38,8 @@ QUAD_URL = SITE + 'test-prep/sat/SAT-Math-2-Quadratics.html'
 FUNC_URL = SITE + 'test-prep/sat/SAT-Math-3-Functions.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 DESMOS2_URL = SITE + 'test-prep/sat/SAT-Desmos-2-Next-Steps.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-17-Studies-and-Margin-of-Error.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Studies and Margin of Error'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -137,8 +139,8 @@ def fbox(*rows):
     return '<div class="fbox">\n' + ''.join(rows) + '</div>\n'
 
 # ---------------------------------------------------------------- TAB 1: RULES
-FUNC_LINK = '<a href="' + FUNC_URL + '" ' + A_STYLE + '>SAT Math 3: Functions</a>'
-QUAD_LINK = '<a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics</a>'
+FUNC_LINK = '<a href="' + FUNC_URL + '" ' + A_STYLE + '>Functions</a>'
+QUAD_LINK = '<a href="' + QUAD_URL + '" ' + A_STYLE + '>Quadratics</a>'
 
 RULES = ''.join([
     r'''
@@ -587,9 +589,10 @@ def build(out=OUT):
         nw(TAKEAWAY_PROMPT))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">The squared equation in Rule 1 is usually a quadratic. For factoring and the quadratic formula, see <a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For domains and the values where a function is undefined, see <a href="' + FUNC_URL + '" ' + A_STYLE + '>SAT Math 3: Functions &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, including solving an equation by graphing both sides, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a> and <a href="' + DESMOS2_URL + '" ' + A_STYLE + '>SAT Desmos 2: Next Steps &#8594;</a></p>',
+        '<p style="font-size:14px; margin-top:10px;">The squared equation in Rule 1 is usually a quadratic. For factoring and the quadratic formula, see <a href="' + QUAD_URL + '" ' + A_STYLE + '>Quadratics &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For domains and the values where a function is undefined, see <a href="' + FUNC_URL + '" ' + A_STYLE + '>Functions &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, including solving an equation by graphing both sides, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a> and <a href="' + DESMOS2_URL + '" ' + A_STYLE + '>SAT Desmos 2: Next Steps &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

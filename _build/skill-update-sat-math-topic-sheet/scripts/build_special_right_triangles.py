@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html from the linear-equations sheet's shell.
 Everything visual (CSS, tab layout, Desmos panel, graders, results kit) is reused; only the content
-swaps. This sheet is the companion to SAT Math 4: Triangles. It goes deeper on one rule from that
+swaps. This sheet follows the Triangles sheet in the series. It goes deeper on one rule from that
 sheet: the 45-45-90 and 30-60-90 triangles, knowing both patterns from memory, and noticing them
 inside squares, circles and equilateral triangles. All questions use original numbers and figures.
 
@@ -29,6 +29,8 @@ OUT = ROOT + '/test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html'
 SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-resources/'
 TRI_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-8-Circle-Equations.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Circle Equations'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -573,7 +575,7 @@ def hexagon(r, deg=0):
     return [pol(pt(0, 0), deg + 60 * i, r) for i in range(6)]
 
 
-# --- Rule 1 and Rule 2: the two patterns (as in SAT Math 4, so the pictures match)
+# --- Rule 1 and Rule 2: the two patterns (as in the Triangles sheet, so the pictures match)
 A, B, C = pt(0, 0), pt(4, 0), pt(4, 4)
 FIGS['r_45'] = dict(box=[-0.5, -0.7, 5.2, 4.3], w=250, h=250, alt='a 45-45-90 triangle drawn as half of a square: legs x and x, hypotenuse x times the square root of 2',
     segs=[seg(A, pt(0, 4), 'dash'), seg(pt(0, 4), C, 'dash'), seg(A, B), seg(B, C), seg(A, C)],
@@ -940,8 +942,9 @@ def build(out=OUT):
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
         '<p style="font-size:14px; margin-top:10px;">For skill-by-skill practice, <strong>Khan Academy\'s Official Digital SAT Prep</strong> sorts questions by topic: the lessons on <em>right triangle trigonometry</em> are a good place to practice both patterns. <a href="https://www.khanacademy.org/digital-sat" ' + A_STYLE + '>Open Khan Academy &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">This sheet goes deeper on one rule from SAT Math 4, which also covers parallel lines, the angles of a triangle and the Pythagorean theorem: <a href="' + TRI_URL + '" ' + A_STYLE + '>SAT Math 4: Triangles &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, and for a copy of the Bluebook reference sheet with both special right triangles, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
+        '            <p style="font-size:14px; margin-top:10px;">This sheet goes deeper on one rule from the Triangles sheet, which also covers parallel lines, the angles of a triangle and the Pythagorean theorem: <a href="' + TRI_URL + '" ' + A_STYLE + '>Triangles &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, and for a copy of the Bluebook reference sheet with both special right triangles, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

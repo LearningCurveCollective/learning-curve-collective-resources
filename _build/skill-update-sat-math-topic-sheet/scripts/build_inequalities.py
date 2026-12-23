@@ -38,6 +38,8 @@ LINEAR_URL = SITE + 'test-prep/sat/SAT-Math-1-Linear-Equations.html'
 QUAD_URL = SITE + 'test-prep/sat/SAT-Math-2-Quadratics.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 DESMOS2_URL = SITE + 'test-prep/sat/SAT-Desmos-2-Next-Steps.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-9-Polynomials-and-Factoring.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Polynomials and Factoring'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -174,8 +176,8 @@ def load_btn(lines, text):
             '])" title="Load these lines into the calculator">&#128202; Load into Desmos</button><span>' + text + '</span></div>\n')
 
 
-LINEAR_LINK = '<a href="' + LINEAR_URL + '" ' + A_STYLE + '>SAT Math 1: Linear Equations</a>'
-QUAD_LINK = '<a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics</a>'
+LINEAR_LINK = '<a href="' + LINEAR_URL + '" ' + A_STYLE + '>Linear Equations</a>'
+QUAD_LINK = '<a href="' + QUAD_URL + '" ' + A_STYLE + '>Quadratics</a>'
 D1_LINK = '<a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves</a>'
 D2_LINK = '<a href="' + DESMOS2_URL + '" ' + A_STYLE + '>SAT Desmos 2: Next Steps</a>'
 
@@ -964,9 +966,10 @@ def build(out=OUT):
         nw(TAKEAWAY_PROMPT))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">For boundary lines, slope and intercepts, see <a href="' + LINEAR_URL + '" ' + A_STYLE + '>SAT Math 1: Linear Equations &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For the points where a line and a parabola cross, see <a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice with shaded inequalities and intersections, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
+        '<p style="font-size:14px; margin-top:10px;">For boundary lines, slope and intercepts, see <a href="' + LINEAR_URL + '" ' + A_STYLE + '>Linear Equations &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For the points where a line and a parabola cross, see <a href="' + QUAD_URL + '" ' + A_STYLE + '>Quadratics &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice with shaded inequalities and intersections, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

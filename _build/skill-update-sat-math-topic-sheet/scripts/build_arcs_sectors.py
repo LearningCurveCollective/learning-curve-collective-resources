@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Builds test-prep/sat/SAT-Math-8B-Arcs-Sectors-and-Angles.html from the linear-equations sheet's shell.
 Everything visual (CSS, tab layout, Desmos panel, graders, results kit) is reused; only the content
-swaps. This sheet is the companion to SAT Math 8: Circle Equations. It covers the geometry of a circle
-that sheet 8 leaves out: central angles and arcs, arc length, sector area (each formula in degrees and
+swaps. This sheet follows Circle Equations in the series. It covers the geometry of a circle that the
+Circle Equations sheet leaves out: central angles and arcs, arc length, sector area (each formula in degrees and
 in radians), tangent lines, inscribed angles, and a circle inscribed in a right triangle.
 All questions use original numbers and figures.
 
-Source: Tip 49 of the prep book Torin assigns (question types only, new numbers). The conversion between
-degrees and radians is taught in SAT Math 13: Trigonometry (Rule 5); this sheet links to it.
+Source: Tip 49 of the prep book Torin assigns (question types only, new numbers).
+
+Radians. This sheet comes before Trigonometry in the work-through order, so it introduces radians itself
+in a short box before Rule 1 (RADIANS_BOX: pi radians = 180 degrees, converting both ways, one worked
+example) and practises the conversion in the last two questions of Skill Practice section A. They are at
+the end of the section so that answers a student saved before the box was added still line up with their
+questions. The Trigonometry sheet (Rule 5) teaches degrees and radians in full; the box links to it for more.
 
 It was copied from build_trigonometry.py and keeps that file's geoSVG figure renderer. New here: three
 keys for parts of a circle (`sectors`, `csegs` for the region between a chord and its arc, and `carcs`
@@ -35,6 +40,8 @@ CIRC_URL = SITE + 'test-prep/sat/SAT-Math-8-Circle-Equations.html'
 TRIG_URL = SITE + 'test-prep/sat/SAT-Math-13-Trigonometry.html'
 TRI_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-4C-Similar-Figures.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Similar Figures'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -100,20 +107,33 @@ def figslot(name):
 
 
 # ---------------------------------------------------------------- TAB 1: RULES
-TRIG_LINK = '<a href="' + TRIG_URL + '" ' + A_STYLE + '>SAT Math 13: Trigonometry</a>'
-CIRC_LINK = '<a href="' + CIRC_URL + '" ' + A_STYLE + '>SAT Math 8: Circle Equations</a>'
+TRIG_LINK = '<a href="' + TRIG_URL + '" ' + A_STYLE + '>Trigonometry</a>'
+CIRC_LINK = '<a href="' + CIRC_URL + '" ' + A_STYLE + '>Circle Equations</a>'
+
+# The radians box: a short card before Rule 1. It is not a numbered rule (its class is "ref-rule radians"),
+# so the rule count and the starred steps stay as they are.
+RADIANS_BOX = ('<div class="ref-rule radians"><div class="ref-rule-line"><span class="rtag">Before you start</span><span class="rname">Radians in brief</span></div>\n' +
+    r'<p class="ref-lead">An angle can be measured in degrees or in radians. Half of a full turn is $180^\circ$, and it is also $\pi$ radians. Every conversion between the two units comes from that one fact.</p>' + '\n' +
+    '<div class="fbox">\n' +
+    frow('the fact to keep', r'$\pi \text{ radians} = 180^\circ$') +
+    frow('radians to degrees', r'multiply by $\dfrac{180}{\pi}$') +
+    frow('degrees to radians', r'multiply by $\dfrac{\pi}{180}$') +
+    frow('a quick route', r'to go from radians to degrees, replace $\pi$ with $180^\circ$') + '</div>\n' +
+    '<div class="ref-ex"><span class="exlab">Example</span>' +
+    r'$\dfrac{2\pi}{3}$ radians in degrees: $\dfrac{2\pi}{3} \cdot \dfrac{180}{\pi} = 120$, so the angle measures $120^\circ$. To go back, $120 \cdot \dfrac{\pi}{180} = \dfrac{2\pi}{3}$.' + '</div>\n' +
+    note(r'Each of the first three rules gives its formula in degrees and in radians. For more on radians, see Rule 5 of ' + TRIG_LINK + '.') + '</div>\n')
 
 RULES = r'''
-<p class="ref-intro">Some SAT circle questions are about a part of a circle: an arc, a sector, or an angle made by radii, chords or tangent lines. Most of them come down to one idea. A central angle takes a fraction of the full turn, and its arc and its sector take the same fraction of the circumference and of the area. The angle may be given in degrees or in radians, so each formula here is written both ways. For the equation of a circle in the $xy$-plane, see ''' + CIRC_LINK + r'''. As you practice, start by identifying the question type. Then decide whether the angle is in degrees or radians, and check that your answer addresses what the question asks.</p>
+<p class="ref-intro">Some SAT circle questions are about a part of a circle: an arc, a sector, or an angle made by radii, chords or tangent lines. Most of them come down to one idea. A central angle takes a fraction of the full turn, and its arc and its sector take the same fraction of the circumference and of the area. The angle may be given in degrees or in radians, so each formula here is written both ways. If radians are new to you, start with the short box before Rule 1. For the equation of a circle in the $xy$-plane, see ''' + CIRC_LINK + r'''. As you practice, start by identifying the question type. Then decide whether the angle is in degrees or radians, and check that your answer addresses what the question asks.</p>
 <div class="legend"><span><span class="star">&#9733;</span> <strong>Essential:</strong> the rules you will use most often. Start here.</span><span><strong>Unstarred:</strong> comes up less often. Come back to these after you feel comfortable with the starred rules.</span></div>
-''' + rule(1, 'Central angles and arcs', True, r'''
+''' + RADIANS_BOX + rule(1, 'Central angles and arcs', True, r'''
 <p class="ref-lead">A central angle has its vertex at the center of the circle. The arc between its sides has the same measure as the angle. A full turn is $360^\circ$, which is $2\pi$ radians, so the angle also tells you what fraction of the circle the arc is.</p>
 ''' + figslot('r_arc') + r'''<div class="fbox">
 ''' + frow('arc measure', r'the measure of an arc equals the measure of its central angle') +
       frow('minor and major arcs', r'the two arcs between the same points add to $360^\circ$') +
       frow('fraction of the circle, in degrees', r'$\dfrac{x}{360}$ for a central angle of $x^\circ$') +
       frow('fraction of the circle, in radians', r'$\dfrac{\theta}{2\pi}$ for a central angle of $\theta$ radians') +
-      frow('changing units', r'$\pi \text{ radians} = 180^\circ$. Rule 5 of ' + TRIG_LINK + ' explains the conversion') + r'''</div>
+      frow('changing units', r'$\pi \text{ radians} = 180^\circ$. The radians box before this rule shows how to convert') + r'''</div>
 ''' + ex('A', r'A central angle measures $70^\circ$. Its minor arc measures $70^\circ$, and the major arc measures $360 - 70 = 290$ degrees.') +
     ex('B', r'A central angle measures $\dfrac{2\pi}{5}$ radians. Its arc is $\dfrac{2\pi}{5} \div 2\pi = \dfrac{1}{5}$ of the circle. In degrees, the angle is $\dfrac{360}{5} = 72$.') +
     ex('C', r'An arc is $\dfrac{3}{10}$ of a circle. Its central angle measures $\dfrac{3}{10} \cdot 360 = 108$ degrees.') +
@@ -240,13 +260,15 @@ LAST_STARRED_STEP_INDEX = 3  # 0-based index of the last starred step (Rule 4)
 # ---------------------------------------------------------------- TAB 3: SKILL PRACTICE (the FLUENCY array)
 KQ = r" is $k\pi$. The value of $k$ is"
 FLUENCY = [
- {"sec": "A. Fractions of a circle", "items": [
+ {"sec": "A. Fractions of a circle and radians", "items": [
    {"q": r"A central angle measures $90^\circ$. Its arc is what fraction of the circle?", "accept": ["1/4", "0.25", ".25"], "exp": r"$\dfrac{90}{360} = \dfrac{1}{4}$."},
    {"q": r"A central angle measures $\dfrac{\pi}{3}$ radians. Its arc is what fraction of the circle?", "accept": ["1/6", "0.166", ".166", "0.167", ".167", "0.1666", ".1666", "0.1667", ".1667"], "exp": r"A full turn is $2\pi$ radians: $\dfrac{\pi}{3} \div 2\pi = \dfrac{1}{6}$."},
    {"q": r"An arc is $\dfrac{11}{18}$ of a circle. The measure of its central angle, in degrees, is", "accept": ["220"], "exp": r"$\dfrac{11}{18} \cdot 360 = 11 \cdot 20 = 220$."},
    {"q": r"Points $A$ and $B$ are on a circle. Minor arc $AB$ measures $145^\circ$. The measure of major arc $AB$, in degrees, is", "accept": ["215"], "exp": r"The two arcs add to $360$: $360 - 145 = 215$."},
    {"q": r"A central angle measures $\dfrac{3\pi}{2}$ radians. Its arc is what fraction of the circle?", "accept": ["3/4", "0.75", ".75"], "exp": r"$\dfrac{3\pi}{2} \div 2\pi = \dfrac{3}{4}$."},
    {"mc": True, "q": r"A central angle of a circle measures $40^\circ$. Which statement is true about the arc between its sides?", "opts": [r"The arc measures $20^\circ$.", r"The arc measures $40^\circ$.", r"The arc measures $80^\circ$.", "The arc has a length of $40$."], "correct": 1, "exp": r"An arc has the same measure as its central angle. Its length depends on the radius, which is not given."},
+   {"q": r"An angle measures $\dfrac{5\pi}{6}$ radians. Its measure, in degrees, is", "accept": ["150"], "exp": r"Multiply by $\dfrac{180}{\pi}$: $\dfrac{5\pi}{6} \cdot \dfrac{180}{\pi} = 150$."},
+   {"q": r"An angle measures $225^\circ$. In radians, its measure is $k\pi$. The value of $k$ is", "accept": ["5/4", "1.25"], "exp": r"Multiply by $\dfrac{\pi}{180}$: $225 \cdot \dfrac{\pi}{180} = \dfrac{5\pi}{4}$, so $k = \dfrac{5}{4}$."},
  ]},
  {"sec": "B. Arc length", "items": [
    {"q": r"The radius is $6$ and the central angle is $90^\circ$. The arc length" + KQ, "accept": ["3"], "exp": r"The circumference is $12\pi$, and $\dfrac{90}{360} \cdot 12\pi = 3\pi$."},
@@ -359,7 +381,7 @@ EXIT = [
 
 # ---------------------------------------------------------------- PAGE COPY (placed by build())
 TAB2_IDEA = r'The main idea behind these rules is simple: <strong>a central angle, its arc and its sector are the same fraction of the circle.</strong> Find that fraction from whichever one the question gives you, then apply it to the circumference or to the area. Tangent lines and inscribed angles add two facts about angles that help you find the central angle.'
-TOOLBAR = 'There is no time limit here. You can enter fractions as 7/3 or 2.333; both are accepted. Sections A to C use the starred rules. Section D starts with tangent lines and ends with the two unstarred rules. Once you feel comfortable, try responding without pausing for long.'
+TOOLBAR = 'There is no time limit here. You can enter fractions as 7/3 or 2.333; both are accepted. Sections A to C use the starred rules, and section A ends with two conversions between degrees and radians. Section D starts with tangent lines and ends with the two unstarred rules. Once you feel comfortable, try responding without pausing for long.'
 GAUNTLET_INTRO = r'Eight SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). They move from easier questions through medium to medium-hard at the end, and three include a figure. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. Before you compute, identify the question type: an arc length, a sector area, or an angle to find first. Then check whether the angle is in degrees or radians. Sketch a figure if none is provided. Desmos is available throughout the SAT Math section, so it is available here: the button in the corner opens it. For these questions it works mostly as a calculator. When the choices contain $\pi$, leaving $\pi$ in your work is usually quicker than a decimal.'
 CHALLENGE_INTRO = r'These five questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. Each one combines two ideas: a sector with a triangle removed, a perimeter made of radii and an arc, tangent segments that form two right triangles, an inscribed angle that leads to an arc length, a circle inside a right triangle. Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the ones marked <em>extra</em> lean on the unstarred rules. One is tagged <em>geometry blend</em>: it also uses the area of a triangle, so treat it as stretch practice.'
 TAKEAWAY_PROMPT = r'Write one sentence you can use the next time an arc or a sector shows up. Make it an if-then. (Shape: “When a question gives a central angle in radians, I ______ before I compute.”)'
@@ -687,9 +709,10 @@ def build(out=OUT):
         nw(TAKEAWAY_PROMPT))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">This sheet is the companion to SAT Math 8, which covers the equation of a circle in the $xy$-plane: <a href="' + CIRC_URL + '" ' + A_STYLE + '>SAT Math 8: Circle Equations &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For degrees and radians, and for sine and cosine on the unit circle, see <a href="' + TRIG_URL + '" ' + A_STYLE + '>SAT Math 13: Trigonometry &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
+        '<p style="font-size:14px; margin-top:10px;">For the equation of a circle in the $xy$-plane, see <a href="' + CIRC_URL + '" ' + A_STYLE + '>Circle Equations &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For more on radians, and for sine and cosine on the unit circle, see <a href="' + TRIG_URL + '" ' + A_STYLE + '>Trigonometry &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

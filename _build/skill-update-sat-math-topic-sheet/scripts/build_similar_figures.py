@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds test-prep/sat/SAT-Math-4C-Similar-Figures.html from the linear-equations sheet's shell.
 Everything visual (CSS, tab layout, Desmos panel, graders, results kit) is reused; only the content
-swaps. This sheet is a companion to SAT Math 4: Triangles. It covers similar figures: matching sides
+swaps. This sheet builds on the Triangles sheet. It covers similar figures: matching sides
 and the scale factor, the similar triangles that parallel lines create, and how the scale factor
 acts on lengths (k), areas (k squared) and volumes (k cubed). Source: Tip 28 of the class book, as
 question types only. All questions use original numbers and figures.
@@ -31,6 +31,8 @@ SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-reso
 TRI_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
 RATIOS_URL = SITE + 'test-prep/sat/SAT-Math-5-Ratios-Rates-Proportions.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-13-Trigonometry.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Trigonometry'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- text helpers
@@ -120,7 +122,7 @@ rule(2, 'Parallel lines make similar triangles', True, r'''
       frow('right triangles', r'two right triangles that share an acute angle are similar') + r'''</div>
 ''' + ex('A', r'In $\triangle ABC$, $\overline{DE} \parallel \overline{BC}$, $AD = 6$, $DB = 3$ and $BC = 12$. The whole side is $AB = 9$, so $\dfrac{DE}{12} = \dfrac{6}{9}$ and $DE = 8$.') +
     ex('B', r'Segments $\overline{PS}$ and $\overline{QR}$ cross at $M$, with $\overline{PQ} \parallel \overline{RS}$. If $PQ = 4$, $RS = 10$ and $PM = 6$, then $\dfrac{SM}{6} = \dfrac{10}{4}$ and $SM = 15$.') +
-    note(r'The equal angles come from the parallel lines: corresponding angles in the nested picture, alternate interior angles and vertical angles in the bowtie. For a review of those angle facts, see <a href="' + TRI_URL + r'" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">SAT Math 4: Triangles</a>.')) + \
+    note(r'The equal angles come from the parallel lines: corresponding angles in the nested picture, alternate interior angles and vertical angles in the bowtie. For a review of those angle facts, see <a href="' + TRI_URL + r'" target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;">Triangles</a>.')) + \
 rule(3, r'Every length scales by $k$', True, r'''
 <p class="ref-lead">The scale factor applies to every length in the figure, not only to the sides. Heights, diagonals, radii and perimeters all grow or shrink by the same factor $k$. Angles do not change.</p>
 <div class="fbox">
@@ -841,9 +843,10 @@ def build(out=OUT):
         nw(r'Write one sentence you can use the next time two similar figures show up. Make it an if-then. (Shape: “When a question compares the areas of two similar figures, I ______ before I multiply.”)'))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">This sheet is a companion to SAT Math 4, which covers parallel lines and the angle facts that make triangles similar: <a href="' + TRI_URL + '" ' + A_STYLE + '>SAT Math 4: Triangles &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">Most questions on this sheet start with a proportion. For practice setting one up and solving it, see <a href="' + RATIOS_URL + '" ' + A_STYLE + '>SAT Math 5: Ratios, Rates and Proportions &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
+        '<p style="font-size:14px; margin-top:10px;">This sheet builds on the Triangles sheet, which covers parallel lines and the angle facts that make triangles similar: <a href="' + TRI_URL + '" ' + A_STYLE + '>Triangles &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Most questions on this sheet start with a proportion. For practice setting one up and solving it, see <a href="' + RATIOS_URL + '" ' + A_STYLE + '>Ratios, Rates and Proportions &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

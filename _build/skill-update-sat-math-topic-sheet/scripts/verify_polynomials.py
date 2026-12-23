@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer-key recomputations for SAT Math 9: Polynomials and Factoring (needs sympy).
+"""Answer-key recomputations for the SAT Math sheet Polynomials and Factoring (needs sympy).
 Run: python3 verify_polynomials.py   -> prints the number of checks; exits non-zero on any failure.
 
 Three layers, so that a number cannot change in build_polynomials.py without this script noticing:
@@ -1201,27 +1201,33 @@ ok(sum(1 for c_ in Cq if 'extras' in c_) == 2 and all(len(c_['extras']) == 3 and
 for name in ('TAB2_INTRO', 'TAB4_INTRO', 'TAB5_INTRO', 'TAKEAWAY_PROMPT'):
     ok(B.nw(getattr(B, name)) in PAGE, name + ' is on the page')
 page_has(B.TAB3_TOOLBAR, 'skill practice intro is on the page')
-for url, label in ((B.QUAD_URL, 'SAT Math 2: Quadratics'), (B.FUNC_URL, 'SAT Math 3: Functions'), (B.DESMOS1_URL, 'SAT Desmos 1: Core Moves'), (B.FACTORING_URL, 'Factoring worksheet'), (B.CIRC_URL, 'SAT Math 8: Circle Equations')):
-    ok(PAGE.count('<a href="' + url + '"') >= 1 and label in PAGE and url.startswith(B.SITE) and url.endswith('.html'), 'link: ' + label)
+# Links to SAT Math sheets are labelled with the topic, never with a number (the file names keep their old numbers).
+for url, label in ((B.QUAD_URL, 'Quadratics'), (B.FUNC_URL, 'Functions'), (B.DESMOS1_URL, 'SAT Desmos 1: Core Moves'), (B.FACTORING_URL, 'Factoring worksheet'), (B.PREV_URL, B.PREV_TITLE), (B.NEXT_URL, B.NEXT_TITLE)):
+    ok(PAGE.count('<a href="' + url + '"') >= 1 and len(re.findall('<a href="' + re.escape(url) + r'"[^>]*>' + re.escape(label) + r'(?: &#8594;)?</a>', PAGE)) == PAGE.count('<a href="' + url + '"') and url.startswith(B.SITE) and url.endswith('.html'), 'link: ' + label)
     target = os.path.join(B.ROOT, url[len(B.SITE):])
     if os.path.exists(os.path.join(B.ROOT, 'test-prep', 'sat', 'SAT-Math-2-Quadratics.html')):      # in the library (not in a bare copy of this folder)
         ok(os.path.exists(target), 'link target exists: ' + url[len(B.SITE):])
 ok(chr(8212) not in PAGE, 'no em dash on the page')
+ok(not re.search(r'SAT Math \d', PAGE) and 'companion' not in PAGE, 'the page names no SAT Math sheet by number')
 # ---- numbers in plain words: step numbers, and the rules that the notes point to
 for _uid, _text in UNITS.items():
     _steps = [int(v_) for v_ in re.findall(r'<strong>Step (\d+)', _text)]
     if _steps or 'Step' in _text:
         ok(_steps == list(range(1, len(_steps) + 1)) and _text.count('Step ') == len(_steps), _uid + ': the steps are numbered 1, 2, 3 in order')
-says(U['R1.note'], 'Rule 2 of <a href="' + B.QUAD_URL + '"', 'R1 note points to Rule 2 of SAT Math 2')
-says(U['R3.note'], 'Rule 4 of <a href="' + B.FUNC_URL + '"', 'R3 note points to Rule 4 of SAT Math 3')
+says(U['R1.note'], 'Rule 2 of <a href="' + B.QUAD_URL + '"', 'R1 note points to Rule 2 of the Quadratics sheet')
+says(U['R3.note'], 'Rule 4 of <a href="' + B.FUNC_URL + '"', 'R3 note points to Rule 4 of the Functions sheet')
 for _fname, _num, _name in (('SAT-Math-2-Quadratics.html', 2, 'Factor, then set each factor to zero'), ('SAT-Math-3-Functions.html', 4, 'Equations that are true for every $x$')):
     _path = os.path.join(B.ROOT, 'test-prep', 'sat', _fname)
     if os.path.exists(_path):                                # in the library (not in a bare copy of this folder)
         ok(re.search(r'Rule %d</span><span class="rname">%s</span>' % (_num, re.escape(_name)), open(_path, encoding='utf-8').read()), '%s: Rule %d is "%s"' % (_fname, _num, _name))
 says(U['R5.note'], 'still needs the substitution from Rule 4.', 'R5 note points to Rule 4'); ok(U['R4.name'] == 'The factor theorem', 'Rule 4 is the factor theorem')
 says(U['R2.note'], 'In the third row above, $(x^2 - 1)(x^2 - 9)$', 'R2 note points to the third row'); ok('(x^2 - 1)(x^2 - 9)' in U['R2.row3'], 'R2: the third row ends with (x^2 - 1)(x^2 - 9)')
-page_has('The previous sheet in the series is <a href="' + B.CIRC_URL + '"', 'exit card: the previous sheet in the series')
-ok('Ready for the next topic?' not in PAGE and 'Khan Academy' not in PAGE, 'exit card: no link forward yet (this is the newest sheet) and no Khan Academy line')
+# The work-through order: Inequalities and Absolute Value, then this sheet, then Center, Spread and Data Displays.
+ok((B.PREV_URL, B.PREV_TITLE) == (B.SITE + 'test-prep/sat/SAT-Math-11-Inequalities-and-Absolute-Value.html', 'Inequalities and Absolute Value'), 'the previous sheet in the work-through order')
+ok((B.NEXT_URL, B.NEXT_TITLE) == (B.SITE + 'test-prep/sat/SAT-Math-16-Center-Spread-and-Data-Displays.html', 'Center, Spread and Data Displays'), 'the next sheet in the work-through order')
+page_has('The previous sheet in the series is <a href="' + B.PREV_URL + '" ' + B.A_STYLE + '>' + B.PREV_TITLE + ' &#8594;</a></p>', 'exit card: the previous sheet in the series')
+page_has('Ready for the next topic? Continue the series with <a href="' + B.NEXT_URL + '" ' + B.A_STYLE + '>' + B.NEXT_TITLE + ' &#8594;</a></p>\n        </div>', 'exit card: it ends with the link to the next sheet')
+ok(PAGE.count('Ready for the next topic?') == 1 and 'Khan Academy' not in PAGE, 'exit card: one link forward and no Khan Academy line')
 page_has('https://satsuite.collegeboard.org/digital/digital-practice-preparation', 'exit card: the Bluebook link')
 ok(PAGE.count('data-fig="') == 2 and all(('"fig": "%s"' % nm) in PAGE for nm in ('s5', 'p7', 'p11', 'c3')), 'the page places all six figures')
 
@@ -1242,14 +1248,15 @@ if '--fingerprints' in sys.argv:
     print('}')
     sys.exit(0)
 # Printed by `python3 verify_polynomials.py --fingerprints` on 2026-12-22, after every line was read and checked.
+# R1.note and R3.note were read again on 2026-12-23, when their links changed from sheet numbers to topic names.
 FINGERPRINTS = {
     'intro': '0d909396', 'R1.name': '9c0d98af', 'R1.lead': '11733bf8', 'R1.row1': '35d99e1f', 'R1.row2': 'f9c7e548', 'R1.row3': 'e8e071b2',
     'R1.row4': '4ceda01e', 'R1.row5': 'a870ebd4', 'R1.row6': 'd2436fed', 'R1.A': '3efb7ab3', 'R1.B': '511bc466', 'R1.C': 'eba7134e',
-    'R1.D': '24775700', 'R1.note': 'b3150c11', 'R2.name': '01a45a93', 'R2.lead': '3827e70b', 'R2.row1': '3027c0e8', 'R2.row2': 'f334150d',
+    'R1.D': '24775700', 'R1.note': '8b7fc81c', 'R2.name': '01a45a93', 'R2.lead': '3827e70b', 'R2.row1': '3027c0e8', 'R2.row2': 'f334150d',
     'R2.row3': '7715424e', 'R2.row4': '8b2f9d34', 'R2.row5': '7545efda', 'R2.A': 'fd0aeac5', 'R2.B': '8f0eba8c', 'R2.C': '715f64b1',
     'R2.D': 'e867ea4b', 'R2.note': 'cd34a72f', 'R3.name': 'b712578f', 'R3.lead': 'd192810d', 'R3.row1': 'e0475a9c', 'R3.row2': '4c1e0f31',
     'R3.row3': '19a9a77c', 'R3.row4': '6508b7b4', 'R3.row5': '2418288e', 'R3.A': 'c9e7c67e', 'R3.B': '7b050b5a', 'R3.C': 'f5617b14',
-    'R3.D': '6e642f8e', 'R3.note': 'a499d45d', 'R4.name': '9ba3e93c', 'R4.lead': '109c4060', 'R4.row1': '390a0998', 'R4.row2': 'eec94e34',
+    'R3.D': '6e642f8e', 'R3.note': 'e0338da4', 'R4.name': '9ba3e93c', 'R4.lead': '109c4060', 'R4.row1': '390a0998', 'R4.row2': 'eec94e34',
     'R4.row3': 'c7baf8a1', 'R4.row4': '9048bf34', 'R4.row5': '76229301', 'R4.A': 'dd2291a8', 'R4.B': '5fde22fe', 'R4.C': '8dee4a9a',
     'R4.D': '57b41c64', 'R4.note': '255c054c', 'R5.name': 'ced6c6f6', 'R5.lead': '4182c5a0', 'R5.row1': '2f26532e', 'R5.row2': 'bfbc4ae5',
     'R5.row3': 'e0fec278', 'R5.row4': '38d8974a', 'R5.row5': '48896a6e', 'R5.row6': 'fe934ef4', 'R5.A': '6bbca7aa', 'R5.B': 'ce754fa9',

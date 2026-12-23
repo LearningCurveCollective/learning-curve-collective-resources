@@ -514,14 +514,14 @@ def build(shell):
         'This sheet builds the strategies; an official practice test is where you meet the real questions. '
         '<a href="https://www.act.org/content/act/en/products-and-services/the-act/test-preparation.html" ' + LINK + '>Open ACT test prep &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For deeper practice on these skills, three sheets in the SAT series cover the same algebra in more detail: '
-        '<a href="' + SITE + 'test-prep/sat/SAT-Math-1-Linear-Equations.html" ' + LINK + '>SAT Math 1: Linear Equations &#8594;</a>, '
-        '<a href="' + SITE + 'test-prep/sat/SAT-Math-2-Quadratics.html" ' + LINK + '>SAT Math 2: Quadratics &#8594;</a> and '
-        '<a href="' + SITE + 'test-prep/sat/SAT-Math-3-Functions.html" ' + LINK + '>SAT Math 3: Functions &#8594;</a></p>\n'
+        '<a href="' + SITE + 'test-prep/sat/SAT-Math-1-Linear-Equations.html" ' + LINK + '>SAT Math: Linear Equations &#8594;</a>, '
+        '<a href="' + SITE + 'test-prep/sat/SAT-Math-2-Quadratics.html" ' + LINK + '>SAT Math: Quadratics &#8594;</a> and '
+        '<a href="' + SITE + 'test-prep/sat/SAT-Math-3-Functions.html" ' + LINK + '>SAT Math: Functions &#8594;</a></p>\n'
         '        </div>\n    </div>\n</div>\n\n<div class="footer">')
 
     # nothing from the triangles sheet should survive
     body = re.sub(r'data:image[^"]*', '', html)
-    for word in ('riangle', 'Bluebook', 'College Board', 'Khan', 'hypotenuse', 'SAT-style', 'SAT Math 4'):
+    for word in ('riangle', 'Bluebook', 'College Board', 'Khan', 'hypotenuse', 'SAT-style', 'Similar Figures', 'Ready for the next topic'):
         assert word not in body, 'shell text survived: ' + word
     assert chr(8212) not in body, 'em dash in output'
     return html

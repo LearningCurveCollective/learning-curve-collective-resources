@@ -727,7 +727,7 @@ PAGE = dict(
     shape='Before I solve a quadratic equation, I ______.',
     next_time='a quadratic shows up',
     links=[
-        'For more practice with parabolas and quadratic equations, see ' + link('test-prep/sat/SAT-Math-2-Quadratics.html', 'SAT Math 2: Quadratics'),
+        'For more practice with parabolas and quadratic equations, see ' + link('test-prep/sat/SAT-Math-2-Quadratics.html', 'SAT Math: Quadratics'),
         'For linear equations, systems and function notation, see ' + link('test-prep/act/ACT-Math-Algebra-and-Functions.html', 'ACT Math: Algebra and Functions')
         + '. For complex solutions of a quadratic, see ' + link('test-prep/act/ACT-Math-Complex-Numbers-Matrices-and-Vectors.html', 'ACT Math: Complex Numbers, Matrices and Vectors'),
     ],

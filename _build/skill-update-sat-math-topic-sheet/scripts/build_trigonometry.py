@@ -7,8 +7,9 @@ triangles, degrees and radians, the identity sin^2 x + cos^2 x = 1, and a short 
 All questions use original numbers and figures.
 
 Source: Tip 50 of the prep book Torin assigns (question types only, new numbers), plus radians from
-Tip 49. SAT Math 4B (Rule 7) introduces the three ratios and the exact values at 30, 45 and 60 degrees;
-this sheet links back to it. Arcs, sectors and circle angles are in SAT Math 8B.
+Tip 49. The Special Right Triangles sheet (Rule 7) introduces the three ratios and the exact values at
+30, 45 and 60 degrees; this sheet links back to it, and to Similar Figures, which comes just before it in
+the series. Arcs, sectors and circle angles are in the Arcs, Sectors and Angles sheet.
 
 It was copied from build_special_right_triangles.py and keeps that file's geoSVG figure renderer. New
 here: the Desmos badge beside a rule name (rule(..., badges)), from sat-math/shared/desmos_badge.py.
@@ -34,6 +35,9 @@ SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-reso
 SRT_URL = SITE + 'test-prep/sat/SAT-Math-4B-Special-Right-Triangles.html'
 TRI_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'
 DESMOS2_URL = SITE + 'test-prep/sat/SAT-Desmos-2-Next-Steps.html'
+SIM_URL = SITE + 'test-prep/sat/SAT-Math-4C-Similar-Figures.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-14-Area-and-Volume.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Area and Volume'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- the Desmos badge (shared helper, pasted)
@@ -125,7 +129,7 @@ def figslot(name):
 
 
 # ---------------------------------------------------------------- TAB 1: RULES
-SRT_LINK = '<a href="' + SRT_URL + '" ' + A_STYLE + '>SAT Math 4B: Special Right Triangles</a>'
+SRT_LINK = '<a href="' + SRT_URL + '" ' + A_STYLE + '>Special Right Triangles</a>'
 DEGREE_BADGE = dbadge(2, 8, 'Degree mode for trigonometry')
 
 RULES = r'''
@@ -742,9 +746,11 @@ def build(out=OUT):
         nw(TAKEAWAY_PROMPT))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">For the exact values of sine, cosine and tangent at $30^\\circ$, $45^\\circ$ and $60^\\circ$, see <a href="' + SRT_URL + '" ' + A_STYLE + '>SAT Math 4B: Special Right Triangles &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For the Pythagorean theorem and the angles of a triangle, see <a href="' + TRI_URL + '" ' + A_STYLE + '>SAT Math 4: Triangles &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice with degree mode, see Move 8 of <a href="' + DESMOS2_URL + '" ' + A_STYLE + '>SAT Desmos 2: Next Steps &#8594;</a></p>',
+        '<p style="font-size:14px; margin-top:10px;">For the exact values of sine, cosine and tangent at $30^\\circ$, $45^\\circ$ and $60^\\circ$, see <a href="' + SRT_URL + '" ' + A_STYLE + '>Special Right Triangles &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For the Pythagorean theorem and the angles of a triangle, see <a href="' + TRI_URL + '" ' + A_STYLE + '>Triangles &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For similar triangles and the scale factor, see <a href="' + SIM_URL + '" ' + A_STYLE + '>Similar Figures &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice with degree mode, see Move 8 of <a href="' + DESMOS2_URL + '" ' + A_STYLE + '>SAT Desmos 2: Next Steps &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

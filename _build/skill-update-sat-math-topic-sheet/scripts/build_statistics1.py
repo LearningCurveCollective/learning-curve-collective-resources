@@ -4,7 +4,7 @@ shell. Everything visual (CSS, tab layout, Desmos panel, graders, results kit) i
 content swaps. This sheet is Statistics 1: mean, median and mode, reading a dot plot, a frequency table
 or a histogram, how a change moves the mean and the median, range and standard deviation (by comparison,
 no formula), box plots, and (unstarred) quartiles from a list with the 1.5 IQR outlier check.
-Studies, sampling and margin of error are Statistics 2 (SAT Math 17), a separate sheet.
+Studies, sampling and margin of error are Statistics 2 (Studies and Margin of Error), a separate sheet.
 
 Source: Tips 54, 55 and 58 of the prep book Torin assigns (question types only, new numbers and wording).
 
@@ -34,6 +34,8 @@ PCT_URL = SITE + 'test-prep/sat/SAT-Math-6-Percentages.html'
 STATS2_URL = SITE + 'test-prep/sat/SAT-Math-17-Studies-and-Margin-of-Error.html'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 DESMOS2_URL = SITE + 'test-prep/sat/SAT-Desmos-2-Next-Steps.html'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-4-Triangles.html'    # next in the work-through order; file names keep their old numbers
+NEXT_TITLE = 'Triangles'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
 
 # ---------------------------------------------------------------- the Desmos badge (from sat-math/shared/desmos_badge.py)
@@ -660,10 +662,11 @@ def build(out=OUT):
         nw(TAKEAWAY_PROMPT))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">Statistics continues with samples, studies and margin of error in <a href="' + STATS2_URL + '" ' + A_STYLE + '>SAT Math 17: Studies and Margin of Error &#8594;</a></p>\n'
+        '<p style="font-size:14px; margin-top:10px;">Statistics continues with samples, studies and margin of error in <a href="' + STATS2_URL + '" ' + A_STYLE + '>Studies and Margin of Error &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For the mean and the median of a list in the calculator, see Move 8 of <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
         '            <p style="font-size:14px; margin-top:10px;">For a frequency table in the calculator, see Move 7 of <a href="' + DESMOS2_URL + '" ' + A_STYLE + '>SAT Desmos 2: Next Steps &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">Data questions often use percents as well. For those, see <a href="' + PCT_URL + '" ' + A_STYLE + '>SAT Math 6: Percentages &#8594;</a></p>',
+        '            <p style="font-size:14px; margin-top:10px;">Data questions often use percents as well. For those, see <a href="' + PCT_URL + '" ' + A_STYLE + '>Percentages &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays

@@ -6,7 +6,7 @@ a bigger expression, identical equations (true for every x), the factor theorem,
 x-intercepts, and the remainder theorem (unstarred). All questions use original numbers.
 
 Source: Tips 16, 18, 22 and 23 of the prep book Torin assigns (question types only, new numbers).
-SAT Math 2 (Rule 2) and SAT Math 3 (Rule 4) introduce factoring and identities; this sheet goes
+Quadratics (Rule 2) and Functions (Rule 4) introduce factoring and identities; this sheet goes
 further with higher powers, products and unknown constants, and links back to both.
 
 It was copied from build_exponents.py (the voice pass, figures carried into the tutor report, the
@@ -32,7 +32,10 @@ OUT = ROOT + '/test-prep/sat/SAT-Math-9-Polynomials-and-Factoring.html'
 SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-resources/'
 QUAD_URL = SITE + 'test-prep/sat/SAT-Math-2-Quadratics.html'
 FUNC_URL = SITE + 'test-prep/sat/SAT-Math-3-Functions.html'
-CIRC_URL = SITE + 'test-prep/sat/SAT-Math-8-Circle-Equations.html'
+PREV_URL = SITE + 'test-prep/sat/SAT-Math-11-Inequalities-and-Absolute-Value.html'    # previous and next in the work-through order; file names keep their old numbers
+PREV_TITLE = 'Inequalities and Absolute Value'
+NEXT_URL = SITE + 'test-prep/sat/SAT-Math-16-Center-Spread-and-Data-Displays.html'
+NEXT_TITLE = 'Center, Spread and Data Displays'
 DESMOS1_URL = SITE + 'test-prep/sat/SAT-Desmos-1-Core-Moves.html'
 FACTORING_URL = SITE + 'algebra/factoring-worksheet.html'
 A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weight:700;"'
@@ -120,8 +123,8 @@ def vtab(xname, xs, yname, ys):
             ''.join('<td>' + v + '</td>' for v in ys) + "</tr></table>")
 
 # ---------------------------------------------------------------- TAB 1: RULES
-QUAD_LINK = '<a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics</a>'
-FUNC_LINK = '<a href="' + FUNC_URL + '" ' + A_STYLE + '>SAT Math 3: Functions</a>'
+QUAD_LINK = '<a href="' + QUAD_URL + '" ' + A_STYLE + '>Quadratics</a>'
+FUNC_LINK = '<a href="' + FUNC_URL + '" ' + A_STYLE + '>Functions</a>'
 FACT_LINK = '<a href="' + FACTORING_URL + '" ' + A_STYLE + '>Factoring worksheet</a>'
 
 RULES = ''.join([
@@ -636,10 +639,11 @@ def build(out=OUT):
         nw(TAKEAWAY_PROMPT))
     html = sub1(html,
         r'<p style="font-size:14px; margin-top:10px;">For skill-by-skill reps.*?</p>\s*<p style="font-size:14px; margin-top:10px;">For the calculator side.*?</p>',
-        '<p style="font-size:14px; margin-top:10px;">The factoring patterns in Rule 1 are used to solve equations in <a href="' + QUAD_URL + '" ' + A_STYLE + '>SAT Math 2: Quadratics &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For identical equations with linear expressions, and for function notation such as $f(3)$, see <a href="' + FUNC_URL + '" ' + A_STYLE + '>SAT Math 3: Functions &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">The previous sheet in the series is <a href="' + CIRC_URL + '" ' + A_STYLE + '>SAT Math 8: Circle Equations &#8594;</a></p>\n'
-        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>',
+        '<p style="font-size:14px; margin-top:10px;">The factoring patterns in Rule 1 are used to solve equations in <a href="' + QUAD_URL + '" ' + A_STYLE + '>Quadratics &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For identical equations with linear expressions, and for function notation such as $f(3)$, see <a href="' + FUNC_URL + '" ' + A_STYLE + '>Functions &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">The previous sheet in the series is <a href="' + PREV_URL + '" ' + A_STYLE + '>' + PREV_TITLE + ' &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">For calculator practice, see <a href="' + DESMOS1_URL + '" ' + A_STYLE + '>SAT Desmos 1: Core Moves &#8594;</a></p>\n'
+        '            <p style="font-size:14px; margin-top:10px;">Ready for the next topic? Continue the series with <a href="' + NEXT_URL + '" ' + A_STYLE + '>' + NEXT_TITLE + ' &#8594;</a></p>',
         flags=re.S)
 
     # --- data arrays
