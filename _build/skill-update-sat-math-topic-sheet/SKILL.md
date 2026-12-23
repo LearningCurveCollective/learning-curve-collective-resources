@@ -38,17 +38,45 @@ of auditing. Read this whole file before building; the conventions below are the
 | 19 | `SAT-Math-12-Radical-and-Rational-Equations.html` | Radical and rational equations: isolate, square and check a radical equation, rational expressions over one denominator, clearing denominators and excluded values, undefined values and asymptotes, consecutive integers | `scripts/build_radical_rational.py` |
 | 20 | `SAT-Math-17-Studies-and-Margin-of-Error.html` | Statistics 2: populations and samples, parameters and statistics, random samples and bias, estimating a population count from a sample, margin of error, observational studies and experiments, the names of the sampling methods | `scripts/build_studies.py` |
 
+**The work-through order (set 2026-12-23).** The # column is the order students work the sheets in, and it is the
+number the library shows ("SAT Math 7: Modeling and Scatterplots"). Torin approved this order on 2026-12-23: algebra
+first (1 to 9), then Center, Spread and Data Displays, then geometry (11 to 17), then Probability, Radical and Rational
+Equations, and Studies. Three rules follow from it:
+
+- **File names never change.** A sheet keeps the file name it was published with, so `SAT-Math-10-...` is sheet 7 and
+  `SAT-Math-4B-...` is sheet 12. Old links and saved answers keep working. The number in a file name says nothing about
+  the order; the `ORDER` list in `scripts/verify_series_order.py` does.
+- **The number lives only in the catalog title.** A sheet's own title is "SAT Math: Topic", with no number. No page names
+  another sheet by number. There are no letter sheets any more (4B, 4C and 8B became 12, 15 and 14), and no sheet is
+  called a companion.
+- **Links name the topic.** A link to another sheet is labelled with the topic alone ("Quadratics &#8594;", "Rule 5 of
+  Trigonometry"), and plain text says "the Percentages sheet". Torin's reason: the numbers put the sheets in order, and
+  the names help students remember and build on what they learned. The ACT math sheets write "SAT Math: Topic", the
+  title of the page the link opens.
+
+Sheets 1 to 19 end their exit card with "Ready for the next topic? Continue the series with (next topic) &#8594;", and
+sheet 20 has no such line. Three sheets also have a "The previous sheet in the series is" line (Ratios, Polynomials and
+Circle Equations). Most builders hold the neighbor in `NEXT_URL` and `NEXT_TITLE` (and `PREV_URL` and `PREV_TITLE`). The
+five oldest (Quadratics, Functions, Ratios, Percentages and Exponents) write the line in place, with the next sheet's URL
+variable and its topic typed as the label, so search a builder for "Ready for the next topic" to find it.
+To move a sheet: change those lines in the builders on both sides of the old place and the new place, change
+`ORDER`, renumber the catalog titles and orders, rebuild, and run `python3 scripts/verify_series_order.py` (637 checks;
+standard library only; `-v` prints the chain). It reads the built pages and the catalog and fails on a wrong neighbor, a
+link labelled with a number, a sheet number in visible text, or a catalog entry that builds on a later sheet. The ACT
+math builders in `_build/act-math/` use the built Triangles sheet as their shell and link to the series, so rebuild
+those 12 sheets and run their checkers whenever the Triangles sheet or a topic name changes.
+
 The three Desmos sheets (D1 and D2 published 2026-11-12, D3 filed the same day) sit on the same shell and share `scripts/desmos_common.py`
 (assembly, the "Desmos lines" mock that shows what to type and what Desmos reports, Load into Desmos on
 every worked example) and `scripts/desmos_voice.py` (the label table described under Voice below). They
-teach "moves", not "rules". In the catalog D1 sits before sheet 1, and D2 and D3 after sheet 3. D3 has no
+teach "moves", not "rules". In the catalog the three Desmos sheets come first, before sheet 1. D3 has no
 new teaching: `drills=True` in its config drops the stepper tab, turns the challenge tab into Practice by
 Move (headings from each question's `grp` key, a By move / Shuffled switch) and the practice set into the
 Timed Practice Set, and relabels the results kit. It carries the practice questions and the timed set of
 sheet 0, the older calculator sheet the series replaces (snapshot: `scripts/desmos3_source.json`).
 
-Source material so far: Dr. Chung's "DSAT Math 63 Tips" (sheet 2 from the quadratics
-tips; sheet 3 from Tips 13, 14, 15, 16 and 43; sheet 4 from Tips 37 to 42; sheet 5 from Tips 19, 20, 25, 27 and 34; sheet 6 from Tips 26 and 29; sheet 7 from Tips 30, 31 and 33; sheet 4C from Tip 28; sheet 8 from Tip 24). Torin assigns the book itself as the second
+Source material so far: Dr. Chung's "DSAT Math 63 Tips" (Quadratics from the quadratics
+tips; Functions from Tips 13, 14, 15, 16 and 43; Triangles from Tips 37 to 42; Ratios from Tips 19, 20, 25, 27 and 34; Percentages from Tips 26 and 29; Exponents from Tips 30, 31 and 33; Similar Figures from Tip 28; Circle Equations from Tip 24). Torin assigns the book itself as the second
 rep, so the sheets use the book's question TYPES with new numbers, never its questions.
 
 Live URLs follow `https://learningcurvecollective.github.io/learning-curve-collective-resources/<path>`.
@@ -72,7 +100,8 @@ Desmos panel, results kit, the agreed voice) and swaps in content:
   the previous-sheet link, and the localStorage key.
 
 The builder strips the shell's "Ready for the next topic?" forward link so a copied
-sheet never links to itself; keep that guard. Every `replace_once` asserts exactly one
+sheet never links to itself; keep that guard. It then writes its own next-topic line (see the
+work-through order above; a new builder should use `NEXT_URL` and `NEXT_TITLE`). Every `replace_once` asserts exactly one
 match, so a drifted shell fails loudly instead of silently producing a broken page.
 
 String literals in the content dicts are r-strings, so `\"` inside them arrives as
@@ -101,7 +130,7 @@ inject more, and `build_functions.py` carries the full set; copy its `CURVES_JS`
 Every figure gets an `alt`. Label placement is checked by screenshot (below); plan on one
 or two passes of nudging `dx`/`dy`.
 
-**Geometry figures (sheet 4).** `build_triangles.py` adds `geoSVG`, a renderer for plain
+**Geometry figures (Triangles).** `build_triangles.py` adds `geoSVG`, a renderer for plain
 geometry with no axes and equal scale. A `FIGS` entry with a `box` key (`[xmin, ymin, xmax,
 ymax]`) is drawn by it; anything else still goes to `graphSVG`. The specs are Python dicts,
 so coordinates are computed (law of sines, special-triangle lengths) and dumped to JS. Keys:
@@ -113,29 +142,38 @@ scale" line). Copy that builder for the next geometry sheet. It also carries eac
 figure into the tutor report, since most geometry questions depend on one, and it applies the
 voice table as its last step.
 
-**A companion sheet (4B).** A sheet that goes deeper on one rule of a numbered sheet takes that sheet's number plus a letter
-(4B after 4), sits right after it in the catalog, and is linked from the rule it expands ("Want more practice with these two
-triangles? ..." in sheet 4's Rule 4 note). It is built for memory and speed, so it carries more Skill Practice than a topic
+**A sheet that goes deeper on one rule (Special Right Triangles).** A sheet that expands one rule of another sheet is a
+numbered sheet like any other, placed where the work-through order puts it. (Until 2026-12-23 such a sheet took a letter,
+4B after 4, and was called a companion. Both are retired.) It is linked from the rule it expands ("Want more practice with
+these two triangles? ..." in the Rule 4 note of Triangles). It is built for memory and speed, so it carries more Skill Practice than a topic
 sheet (39 items in six lettered sections, the first one answered from memory). `build_special_right_triangles.py` adds two
 things to the triangles builder: a FLUENCY item can carry a `fig` key (drawn between the question and the answer row, and
 carried into the tutor report), and `tri_fig()` draws a labeled 30-60-90 or 45-45-90 triangle at any rotation, sized to the
 triangle, for reps on matching each side to the angle across from it.
 
-**Sheets 5 to 7, built in parallel (2026-11-23).** Three agents built these at the same time, one sheet each, from a shared brief that fixed every
+**Ratios, Percentages and Exponents, built in parallel (2026-11-23).** Three agents built these at the same time, one sheet each, from a shared brief that fixed every
 sheet's scope, file names, storage key and links before they started. Each agent wrote only its own builder, verify script and sheet; the catalog,
 the links between sheets and this file were done afterward in one place. Each builder is a copy of `build_special_right_triangles.py`.
 `build_ratios.py` adds a `panels` figure type (one figure holding four small labelled graphs, for "which graph" questions), the curve and grid
 extensions with `inv` for $y = k/x$, an `ox`/`oy` nudge for the origin label, and captions under rules-tab figures. `build_exponents.py` ports the
 curve and grid code from `build_functions.py`, adds `xl`/`yl` to rename a graph's axes, and drops the geometry renderer. `build_percentages.py`
-draws its figures (bar models, a multiplier chain, mixing containers, a bar graph) as plain SVG. Scope between the three: sheet 5 has no percent
-content; sheet 6 owns "the multiplier" and points ahead to sheet 7; sheet 7 calls the same number the growth or decay factor and links back.
-Sheets 4C and 8 were built the same way later that day by two agents. `build_similar_figures.py` (a copy of the 4B builder) adds a `regions` key to `geoSVG`
-(a shaded circle with circular holes) and `nested()` and `bowtie()` figure helpers. 4C is a companion to sheet 4: it has no next-topic link, and sheet 4 links to
-it from Rule 7's note and from its exit card. `build_circles.py` (a copy of `build_ratios.py`) adds a `circles` key for coordinate graphs (a full circle or an
+draws its figures (bar models, a multiplier chain, mixing containers, a bar graph) as plain SVG. Scope between the three: Ratios has no percent
+content; Percentages owns "the multiplier" and points ahead to Exponents; Exponents calls the same number the growth or decay factor and links back.
+Similar Figures and Circle Equations were built the same way later that day by two agents. `build_similar_figures.py` (a copy of the Special Right Triangles builder) adds a `regions` key to `geoSVG`
+(a shaded circle with circular holes) and `nested()` and `bowtie()` figure helpers. Triangles links to Similar Figures
+from Rule 7's note and from its exit card. `build_circles.py` (a copy of `build_ratios.py`) adds a `circles` key for coordinate graphs (a full circle or an
 upper semicircle) and a `G()` helper that sizes each figure so both axes share one scale and circles stay round. Since 2026-12-02 it also has `side()` (an
 unnumbered card that sits with a rule: "Rule 2 with Desmos", the top and bottom dots of a clicked circle as a second route to the center and radius), a local
-`dz()` and `gdots` copied from `desmos_common.py`, and `load_btn()` (a Load into Desmos button on the Rules tab). Still planned: a second circles sheet on arcs,
-sectors and angles.
+`dz()` and `gdots` copied from `desmos_common.py`, and `load_btn()` (a Load into Desmos button on the Rules tab).
+
+**Arcs, Sectors and Angles, and its radians box (2026-12-23).** `build_arcs_sectors.py` is the second circles sheet. Its
+figure renderer adds shaded sectors, chord segments and thick arcs (`sectors`, `csegs`, `carcs`). The work-through order
+puts it before Trigonometry, where radians are taught in full (Rule 5), so its Rules tab opens with a short "Radians in
+brief" box before Rule 1 (`RADIANS_BOX`: pi radians = 180 degrees, the two conversions, one worked example, and a link
+labelled "Rule 5 of Trigonometry" for more). Two conversion questions sit at the END of Skill Practice section A, because
+saved answers are stored by position (`f<section>_<item>`) and adding at the end keeps the older answers in place. Use
+the same pattern when a sheet needs an idea that a later sheet teaches: a short box before Rule 1, a link ahead that says
+"more on", and new practice items added at the end of a section.
 
 ## Content conventions (the audit checklist)
 
@@ -218,8 +256,12 @@ The grader also matches numerically, but be generous. A question with two valid 
 
 **Links.** Deep-dive worksheets (e.g. the algebra factoring worksheet) are linked at
 the point of need inside a rule note: "Want deeper reps on these patterns? ...". The
-exit card links Bluebook, SAT Desmos 1,
-and the previous sheet(s) in the series. No Khan Academy line on new sheets: Torin had it removed from sheets 5 to 7 on 2026-11-23, and 4C and 8 were built without one (sheets 1 to 4B still carry theirs).
+exit card links Bluebook, the earlier sheets the topic leans on, SAT Desmos 1, and last the next sheet in the series.
+Every link to a sheet in the series names its topic, never its number (see the work-through order above). A link may
+point ahead to a later sheet that covers an idea in full ("For more on radians ... see Trigonometry"), but the wording
+around it must not assume the student has worked that sheet. No Khan Academy line on new sheets: Torin had it removed
+from Ratios, Percentages and Exponents on 2026-11-23, and every sheet built since has none (Linear Equations, Quadratics,
+Functions, Triangles and Special Right Triangles still carry theirs).
 
 ## The results kit (autosave + "Results for your tutor")
 
@@ -307,40 +349,60 @@ backup flow), the playbooks (no graded practice set), and the Tutor Evaluation.
 
 5. **Language**: run the wording check from the `lcc-style-guide` skill on the built sheet and
    read every flag (mathematical uses such as "exactly one solution" are fine); zero em dashes.
+6. **Series order**: run `python3 scripts/verify_series_order.py` (next and previous links, topic-name
+   labels, no sheet numbers in the text, catalog titles and orders). It must report 0 failed.
+
+**On a machine with no Python or Node** (Torin's Mac, as of 2026-12-23): `/usr/bin/python3` and `/usr/bin/git` there are
+placeholders that open an "install the command line developer tools" window on Torin's screen, so never call them. The
+builders and checkers still run unchanged in Pyodide (Python and sympy inside a browser): serve the repo folder from a
+small local server (the system Ruby has WEBrick), open a page that loads Pyodide in a browser tab, copy the repo files
+into its file system, run the script, and copy the written files back. Check the setup first by rebuilding every sheet
+from the published files and comparing byte for byte. One known difference: `ACT-Math-Polygons-Circles-and-Solids.html`
+comes out with `"dir": 106.26020470831197` where the published file has `...196` (the last digit of one float), so keep
+the published value. For git, use the copy inside GitHub Desktop
+(`/Applications/GitHub Desktop.app/Contents/Resources/app/git/bin/git`), and leave commits and pushes to Torin.
 
 ## Publishing checklist
 
-1. Add a `catalog.js` entry: next `order` in the SAT subject (bump the entries after
-   it), `format: "Practice set"`, `difficulty: "Core"`, `builds_on` chain = previous
-   sheet in the series plus any deep-dive prerequisite sheet. No em dashes.
+1. Add a `catalog.js` entry at the sheet's place in the work-through order: title "SAT Math N: Topic"
+   with N its place in the order, a whole-number `order` (renumber the titles and orders of the
+   sheets after it; ids and paths never change, and the entries sit in the file in the same order),
+   `format: "Practice set"`, `difficulty: "Core"`, and `builds_on` = the earlier sheets the page
+   leans on and links back to, plus any deep-dive prerequisite sheet. `builds_on` never names a later
+   sheet, and it is not simply the sheet before (Triangles follows a statistics sheet and builds on
+   Linear Equations). The site shows it as "Builds on" and "Leads to". No em dashes.
 2. Run `python3 _build/check_catalog.py` (must report 0 problems),
    `python3 _build/build_search_index.py`, and `python3 _build/build_pages.py` (the
    subject pages render from the catalog).
-3. Cross-link the series: add the forward link to the PREVIOUS sheet's exit card, in its
-   builder if it is a built sheet ("Ready for the next topic? Continue the series with
-   ... &#8594;", after the SAT Desmos 1 paragraph), then rebuild the new sheet and
-   confirm the guard stripped it from the copied shell.
+3. Cross-link the series: point the next-topic line of the sheet BEFORE the new one at it
+   (`NEXT_URL` and `NEXT_TITLE` in most builders; the line reads "Ready for the next topic? Continue the series with ... &#8594;" and is the last
+   line of the exit card), give the new sheet its own next link, add the new sheet to `ORDER` in
+   `scripts/verify_series_order.py`, rebuild both sheets, and run that script. Name every sheet by
+   its topic in the links.
 4. Commit builder + kit + sheets + catalog + search index + pages, or hand the files to
    Torin to commit; the live site updates about a minute after the push to `main`.
 
 ## Files
 
 - `scripts/build_functions.py` - the complete worked example with the full figure
-  renderer. Copy it for a new topic; it is the source of truth for sheet 3 (fix content
+  renderer. Copy it for a new topic; it is the source of truth for the Functions sheet (fix content
   there and rebuild, never hand-edit the generated HTML).
-- `scripts/build_quadratics.py` - the same for sheet 2 (carries the forward link to 3).
-- `scripts/build_triangles.py` - sheet 4 (source of truth), with the geometry figure renderer; `scripts/verify_triangles.py` - 90 answer-key recomputations for it (needs sympy).
-- `scripts/build_special_right_triangles.py` - sheet 4B (source of truth); `scripts/verify_special_right_triangles.py` - 350 checks for it: every answer recomputed, every angle mark against the angle drawn, and the to-scale Skill Practice figures against their answers (needs sympy).
-- `scripts/build_ratios.py`, `scripts/build_percentages.py`, `scripts/build_exponents.py` - sheets 5, 6 and 7 (source of truth); `scripts/verify_ratios.py` (215 checks), `scripts/verify_percentages.py` (344) and `scripts/verify_exponents.py` (344) recompute their answer keys (need sympy; `verify_exponents.py` imports its builder, so keep the two together; since 2026-12-22 it also builds the page to a temporary file and compares the explanations of the added questions word for word).
-- `scripts/build_similar_figures.py` and `scripts/build_circles.py` - sheets 4C and 8 (source of truth); `scripts/verify_similar_figures.py` (508 checks, including figure labels against each question) and `scripts/verify_circles.py` (254) recompute their answer keys (need sympy; each imports its builder, so keep the pairs together).
-- `scripts/build_polynomials.py` - sheet 9 (source of truth; carries no forward link yet, and `build_circles.py` carries the link to it); `scripts/verify_polynomials.py` (1,914 checks; needs sympy; imports its builder) reads the questions back from the page text: every answer is recomputed, every printed equation is tested as an identity or for the values its question leads to, every loose formula in an explanation has to be traceable inside its own question, and a fingerprint table records each sentence as last checked. After editing a sentence, re-check its numbers and paste the output of `python3 verify_polynomials.py --fingerprints` over the table. Use this pair as the pattern for a new sheet's checker.
-- `scripts/build_modeling.py` - sheet 10 (source of truth; the number is provisional, so it carries no previous or next link until the series order is set). Its figures are Python dicts in `FIGS`, written to the page as data: `scatter()` and `mini()` build scatterplots with a grid, axis titles and a drawn line of best fit, and a `panels` figure puts small graphs in a row. Rules 1, 5, 6 and 7 carry the Desmos badge, and the four-model table stacks its rows on a phone (`STACK_CSS`). `scripts/verify_modeling.py` (2,068 checks; standard library only; imports its builder) types the givens again and recomputes every answer, accounts for every number printed in every piece of text (an exact list for each one, with counts for the worked solutions), tests every printed equation whose two sides can be evaluated, fits the data of each scatterplot by least squares and compares the result with the drawn line, reads the rule and move names it points to from the other sheets, and ends with fingerprints. After a reviewed change, paste the output of `python3 verify_modeling.py --fingerprints` between the `#@@FINGERPRINTS@@` and `#@@END@@` markers; `--audit` lists every problem and every equation it could not evaluate.
-- `scripts/build_inequalities.py` - sheet 11 (source of truth; the number is provisional, so it carries no previous or next link until the series order is set). Its figures are Python calls: `plane()` draws a coordinate graph from the inequalities themselves (lines, parabolas, a vertical boundary; solid or dashed; the overlap shaded once, or each half-plane so that the overlap is the darker part) and `numline()` draws a number line with open or closed endpoints, shaded parts and distance brackets; both write plain data into `FIGS`. Rules 3 to 7 carry the Desmos badge (`dbadge(sheet, move)`, the same badge as `build_modeling.py`), and Rule 4 has a Load into Desmos button. Inside math, `nw()` writes a less-than or greater-than sign as an entity, so the page text never opens a tag by accident. `scripts/verify_inequalities.py` (3,607 checks; needs sympy; imports its builder) works in three layers: it recomputes every answer from givens typed again; it reads every equation and inequality printed on the page (chains, absolute values, "or" unions, statements said to be false) and tests each against tables typed in the checker, with the general rules listed word for word; and it ends with fingerprints of every piece of text. It also follows the operation words ("add $7$ to get", "Divide by $-2$") from one printed statement to the next, compares every rule, example, step and move a text names with a table typed in the checker, and checks that each Given line restates only numbers printed in its question or figure. It checks each figure against the inequalities typed in the checker (a point inside the shading, a point outside it, the marked points, solid or dashed boundaries, the labels and the description) and each Desmos badge against the move names printed on the Desmos sheets. After a reviewed change, run `python3 verify_inequalities.py --fingerprints` and paste the table over `FINGERPRINTS = {...}`; `VERIFY_NO_FINGERPRINTS=1` runs the first two layers alone.
-- `scripts/build_radical_rational.py` - sheet 12 (source of truth; the number is provisional, so it carries no previous or next link until the series order is set). Its checker is `scripts/verify_radical_rational.py` (needs sympy).
-- `scripts/build_probability.py` - sheet 15 (source of truth; the number is provisional, so it carries no previous or next link until the series order is set). Two-way tables come from the helper `tw()` (it adds the totals and can highlight a row, a column or a cell); a Skill Practice section can carry one shared table in `pre`; the Venn, rectangle and ring figures are plain SVG from `FIG_SPECS`; `prob(n, d)` writes the accepted typed answers. Rules 3 and 6 carry the Desmos badge. `scripts/verify_probability.py` (1,160 checks; needs sympy; imports its builder) reads the built page, checks that every table adds up, recomputes every answer from the numbers printed in its question, and compares the fingerprints. Run it after every build.
-- `scripts/build_statistics1.py` - sheet 16 (source of truth). Its figures are dot plots, histograms and box plots drawn by `statSVG` from the Python dict `FIG_DATA`, and Rules 1 and 2 carry the Desmos badge. `scripts/verify_statistics1.py` (674 checks; standard library only; imports its builder) recomputes every answer from its own copy of the data, checks that every printed number can be derived from that data, and compares the numbers in each text field with a recorded fingerprint. After an intended content change run it with `--write-fingerprints`.
-- `scripts/build_studies.py` - sheet 17 (source of truth). Most questions have word answers, so quick checks and Skill Practice items may be multiple choice (`"mc": True` with `opts` and `correct`). Its two figures are number lines drawn as plain SVG by `numline`. No rule carries a Desmos badge, and the z-value formula for a margin of error is left out on purpose. `scripts/verify_studies.py` (678 checks; standard library only; imports its builder) recomputes every numeric answer from the numbers printed in its question, holds its own key phrase for every word answer, tests every formula with an equals sign, lists every number that is printed only once in a unit, and ends with fingerprints (`--free` and `--fingerprints` print the two tables after a reviewed change).
-- `scripts/build_area_volume.py` - sheet 14 (source of truth; the number is provisional, so it carries no previous or next link until the series order is set). Graph figures use the shell's `graphSVG`; the solids (box, cylinder, triangular prism, pyramid, cone, cube with a diagonal) are plain SVG written by Python helpers into the `SOLIDS` dict, with hidden edges dashed and the base (the "lid") tinted. Rule 1 carries two Desmos badges, Rule 5 links to SAT Math 4C instead of repeating it, and the two rules tables shrink on a phone. `scripts/verify_area_volume.py` (3,396 checks; needs sympy; imports its builder) recomputes every answer, tests the arithmetic of every printed equality, checks each printed number against its own question, keeps a list of the general formulas that were read (`--known`) and a fingerprint of each text field (`--fingerprints`). After an intended edit, regenerate both tables and rerun.
+- `scripts/build_quadratics.py` - the same for the Quadratics sheet.
+- `scripts/verify_series_order.py` - 637 checks on the work-through order (standard library only): the next-topic chain, the previous-sheet lines, topic-name link labels in the SAT, Desmos and ACT sheets, no sheet numbers in visible text, and the catalog titles, orders and `builds_on`. Its `ORDER` list is where the order is written down.
+- `scripts/build_triangles.py` - Triangles (source of truth; its built page is also the shell of the 12 ACT math builders in `_build/act-math/`), with the geometry figure renderer; `scripts/verify_triangles.py` - 90 answer-key recomputations for it (needs sympy).
+- `scripts/build_special_right_triangles.py` - Special Right Triangles (source of truth); `scripts/verify_special_right_triangles.py` - 350 checks for it: every answer recomputed, every angle mark against the angle drawn, and the to-scale Skill Practice figures against their answers (needs sympy).
+- `scripts/build_ratios.py`, `scripts/build_percentages.py`, `scripts/build_exponents.py` - Ratios, Percentages and Exponents (source of truth); `scripts/verify_ratios.py` (215 checks), `scripts/verify_percentages.py` (344) and `scripts/verify_exponents.py` (344) recompute their answer keys (need sympy; `verify_exponents.py` imports its builder, so keep the two together; since 2026-12-22 it also builds the page to a temporary file and compares the explanations of the added questions word for word).
+- `scripts/build_similar_figures.py` and `scripts/build_circles.py` - Similar Figures and Circle Equations (source of truth); `scripts/verify_similar_figures.py` (508 checks, including figure labels against each question) and `scripts/verify_circles.py` (254) recompute their answer keys (need sympy; each imports its builder, so keep the pairs together).
+- `scripts/build_polynomials.py` - Polynomials and Factoring (source of truth); `scripts/verify_polynomials.py` (1,920 checks; needs sympy; imports its builder) reads the questions back from the page text: every answer is recomputed, every printed equation is tested as an identity or for the values its question leads to, every loose formula in an explanation has to be traceable inside its own question, and a fingerprint table records each sentence as last checked. After editing a sentence, re-check its numbers and paste the output of `python3 verify_polynomials.py --fingerprints` over the table. Use this pair as the pattern for a new sheet's checker.
+- `scripts/build_modeling.py` - Modeling and Scatterplots (source of truth). Its figures are Python dicts in `FIGS`, written to the page as data: `scatter()` and `mini()` build scatterplots with a grid, axis titles and a drawn line of best fit, and a `panels` figure puts small graphs in a row. Rules 1, 5, 6 and 7 carry the Desmos badge, and the four-model table stacks its rows on a phone (`STACK_CSS`). `scripts/verify_modeling.py` (2,079 checks; standard library only; imports its builder) types the givens again and recomputes every answer, accounts for every number printed in every piece of text (an exact list for each one, with counts for the worked solutions), tests every printed equation whose two sides can be evaluated, fits the data of each scatterplot by least squares and compares the result with the drawn line, reads the rule and move names it points to from the other sheets, and ends with fingerprints. After a reviewed change, paste the output of `python3 verify_modeling.py --fingerprints` between the `#@@FINGERPRINTS@@` and `#@@END@@` markers; `--audit` lists every problem and every equation it could not evaluate.
+- `scripts/build_inequalities.py` - Inequalities and Absolute Value (source of truth). Its figures are Python calls: `plane()` draws a coordinate graph from the inequalities themselves (lines, parabolas, a vertical boundary; solid or dashed; the overlap shaded once, or each half-plane so that the overlap is the darker part) and `numline()` draws a number line with open or closed endpoints, shaded parts and distance brackets; both write plain data into `FIGS`. Rules 3 to 7 carry the Desmos badge (`dbadge(sheet, move)`, the same badge as `build_modeling.py`), and Rule 4 has a Load into Desmos button. Inside math, `nw()` writes a less-than or greater-than sign as an entity, so the page text never opens a tag by accident. `scripts/verify_inequalities.py` (3,607 checks; needs sympy; imports its builder) works in three layers: it recomputes every answer from givens typed again; it reads every equation and inequality printed on the page (chains, absolute values, "or" unions, statements said to be false) and tests each against tables typed in the checker, with the general rules listed word for word; and it ends with fingerprints of every piece of text. It also follows the operation words ("add $7$ to get", "Divide by $-2$") from one printed statement to the next, compares every rule, example, step and move a text names with a table typed in the checker, and checks that each Given line restates only numbers printed in its question or figure. It checks each figure against the inequalities typed in the checker (a point inside the shading, a point outside it, the marked points, solid or dashed boundaries, the labels and the description) and each Desmos badge against the move names printed on the Desmos sheets. After a reviewed change, run `python3 verify_inequalities.py --fingerprints` and paste the table over `FINGERPRINTS = {...}`; `VERIFY_NO_FINGERPRINTS=1` runs the first two layers alone.
+- `scripts/build_radical_rational.py` - Radical and Rational Equations (source of truth). Its checker is `scripts/verify_radical_rational.py` (1,162 checks; needs sympy).
+- `scripts/build_trigonometry.py` - Trigonometry (source of truth); `scripts/verify_trigonometry.py` (1,071 checks; needs sympy). Its Rule 5, "Degrees and radians", is the rule the radians box of the arcs sheet links to, and the arcs checker reads that rule's name from this builder.
+- `scripts/build_arcs_sectors.py` - Arcs, Sectors and Angles (source of truth), with the radians box described above; `scripts/verify_arcs_sectors.py` (937 checks; needs sympy) also recomputes the box's conversions and its two practice questions.
+- `scripts/build_probability.py` - Probability and Two-Way Tables (source of truth). Two-way tables come from the helper `tw()` (it adds the totals and can highlight a row, a column or a cell); a Skill Practice section can carry one shared table in `pre`; the Venn, rectangle and ring figures are plain SVG from `FIG_SPECS`; `prob(n, d)` writes the accepted typed answers. Rules 3 and 6 carry the Desmos badge. `scripts/verify_probability.py` (1,161 checks; needs sympy; imports its builder) reads the built page, checks that every table adds up, recomputes every answer from the numbers printed in its question, and compares the fingerprints. Run it after every build.
+- `scripts/build_statistics1.py` - Center, Spread and Data Displays (source of truth). Its figures are dot plots, histograms and box plots drawn by `statSVG` from the Python dict `FIG_DATA`, and Rules 1 and 2 carry the Desmos badge. `scripts/verify_statistics1.py` (674 checks; standard library only; imports its builder) recomputes every answer from its own copy of the data, checks that every printed number can be derived from that data, and compares the numbers in each text field with a recorded fingerprint. After an intended content change run it with `--write-fingerprints`.
+- `scripts/build_studies.py` - Studies and Margin of Error (source of truth; the last sheet, so it has no next-topic line). Most questions have word answers, so quick checks and Skill Practice items may be multiple choice (`"mc": True` with `opts` and `correct`). Its two figures are number lines drawn as plain SVG by `numline`. No rule carries a Desmos badge, and the z-value formula for a margin of error is left out on purpose. `scripts/verify_studies.py` (680 checks; standard library only; imports its builder) recomputes every numeric answer from the numbers printed in its question, holds its own key phrase for every word answer, tests every formula with an equals sign, lists every number that is printed only once in a unit, and ends with fingerprints (`--free` and `--fingerprints` print the two tables after a reviewed change).
+- `scripts/build_area_volume.py` - Area and Volume (source of truth). Graph figures use the shell's `graphSVG`; the solids (box, cylinder, triangular prism, pyramid, cone, cube with a diagonal) are plain SVG written by Python helpers into the `SOLIDS` dict, with hidden edges dashed and the base (the "lid") tinted. Rule 1 carries two Desmos badges, Rule 5 links to Similar Figures instead of repeating it, and the two rules tables shrink on a phone. `scripts/verify_area_volume.py` (3,398 checks; needs sympy; imports its builder) recomputes every answer, tests the arithmetic of every printed equality, checks each printed number against its own question, keeps a list of the general formulas that were read (`--known`) and a fingerprint of each text field (`--fingerprints`). After an intended edit, regenerate both tables and rerun.
 - `scripts/results_kit.py` - the autosave + tutor-report kit; patches the shell.
 - `scripts/results_kit_generic.py` - the same kit for the verbal, Words in Context and Desmos sheets.
 - `scripts/build_desmos1.py`, `scripts/build_desmos2.py`, `scripts/build_desmos3.py` - content for the three Desmos sheets (source of truth).

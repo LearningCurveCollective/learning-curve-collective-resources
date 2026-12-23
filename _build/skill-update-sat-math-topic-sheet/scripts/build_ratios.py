@@ -399,7 +399,7 @@ EXIT = [
 # ---------------------------------------------------------------- FIGURES
 # Specs are Python dicts dumped to JS. An entry with a `box` key is drawn by geoSVG (plain geometry, equal
 # scale); an entry with `panels` is a row of small labelled graphs; anything else goes to the shell's graphSVG,
-# which this builder extends with curves, a labelled grid and a clip path (as SAT Math 3 does).
+# which this builder extends with curves, a labelled grid and a clip path (as the Functions builder does).
 def pt(x, y): return [round(x, 3), round(y, 3)]
 def seg(a, b, cls=None):
     o = {'a': a, 'b': b}

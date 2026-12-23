@@ -41,36 +41,48 @@ scripts/   Builder files for the SAT Desmos series and the SAT Math topic sheets
            build_statistics1.py is the SAT Math 16 builder (2026-12-22: Center, Spread and Data Displays), with verify_statistics1.py.
            build_studies.py is the SAT Math 17 builder (2026-12-22: Studies and Margin of Error), with verify_studies.py.
            build_polynomials.py is the SAT Math 9 builder (2026-12-22: Polynomials and Factoring), with verify_polynomials.py
-           (1,914 checks; needs sympy). The checker reads the questions back from the page: it recomputes every answer, tests
+           (1,920 checks; needs sympy). The checker reads the questions back from the page: it recomputes every answer, tests
            every printed equation, traces every loose formula in an explanation, and keeps a fingerprint of each sentence.
            build_circles.py gained the forward link from SAT Math 8 to SAT Math 9. The grid in this builder takes a
            "nudge" for an axis number that a curve would cross. Run
            python3 _build/skill-update-sat-math-topic-sheet/scripts/build_polynomials.py to rebuild the sheet.
            build_modeling.py is the SAT Math 10 builder (2026-12-22: Modeling and Scatterplots), with verify_modeling.py
-           (2,068 checks; standard library only). The number 10 is provisional, so no other sheet links forward to it yet. Run
+           (2,079 checks; standard library only). Run
            python3 _build/skill-update-sat-math-topic-sheet/scripts/build_modeling.py to rebuild the sheet.
            build_inequalities.py is the SAT Math 11 builder (2026-12-22: Inequalities and Absolute Value), with verify_inequalities.py
-           (3,607 checks; needs sympy). The number 11 is provisional, so no other sheet links forward to it yet. Run
+           (3,607 checks; needs sympy). Run
            python3 _build/skill-update-sat-math-topic-sheet/scripts/build_inequalities.py to rebuild the sheet.
            build_area_volume.py is the SAT Math 14 builder (2026-12-22: Area and Volume), with verify_area_volume.py
-           (3,396 checks; needs sympy). The number 14 is provisional, so no other sheet links forward to it yet. Run
+           (3,398 checks; needs sympy). Run
            python3 _build/skill-update-sat-math-topic-sheet/scripts/build_area_volume.py to rebuild the sheet.
            build_trigonometry.py is the SAT Math 13 builder (2026-12-23: Trigonometry), with verify_trigonometry.py
-           (1,069 checks; needs sympy). The number 13 is provisional, so no other sheet links forward to it except 8B.
+           (1,071 checks; needs sympy).
            build_arcs_sectors.py is the SAT Math 8B builder (2026-12-23: Arcs, Sectors and Angles), with verify_arcs_sectors.py
-           (892 checks; needs sympy). 8B is a companion to SAT Math 8 (catalog order 24.5) and links to Rule 5 of the
-           trigonometry sheet by file name, so rebuild 8B if that sheet is renamed. SAT Math 8 does not link to 8B yet.
+           (937 checks; needs sympy). It links to Rule 5 of the trigonometry sheet by file name, so rebuild it if that
+           sheet is renamed.
            Its figure renderer adds shaded sectors, chord segments and thick arcs (sectors, csegs, carcs).
            build_radical_rational.py is the SAT Math 12 builder (2026-12-23: Radical and Rational Equations), with
-           verify_radical_rational.py (1,156 checks in the library; needs sympy). The number 12 is provisional, so the sheet carries no
-           previous or next link and no other sheet links forward to it. Its Desmos badges link to SAT Desmos 1 and 2.
+           verify_radical_rational.py (1,162 checks in the library; needs sympy). Its Desmos badges link to SAT Desmos 1 and 2.
+
+           2026-12-23, the work-through order: the 20 topic sheets were put in the order Torin approved, and the library now
+           shows them as SAT Math 1 to 20 with no letter sheets. File names did not change, so the sheet numbers in the notes
+           above are the old ones and match the file names. Every builder was updated: links name the topic instead of a
+           number, sheets 1 to 19 end with a next-topic link to the new neighbor, and the three previous-sheet lines
+           point to the new neighbors. build_arcs_sectors.py gained a "Radians in brief" box before Rule 1 and two conversion
+           questions at the end of Skill Practice section A. build_trigonometry.py gained an exit link to Similar Figures. The
+           checkers were updated to match, and the 12 ACT math sheets were rebuilt (their links now read "SAT Math: Topic").
+           verify_series_order.py is new: 637 checks on the order, standard library only. The order is written down in
+           SKILL.md and in ORDER in that script.
 
 SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to the series table, notes that
            the older Desmos sheet is retired, points all wording at the lcc-style-guide skill, and adds a
            language step to verification. On 2026-11-18 it gained the SAT Math 4 row and a note on the geometry
            figure renderer. On 2026-11-22 it gained the SAT Math 4B row and a note on companion sheets. On 2026-11-23 it gained
            the SAT Math 5, 6 and 7 rows and a note on building sheets in parallel, then the 4C and 8 rows
-           and the rule that new sheets carry no Khan Academy line. On 2026-12-22 it gained the SAT Math 9 row.
+           and the rule that new sheets carry no Khan Academy line. On 2026-12-22 it gained the SAT Math 9 row. On 2026-12-23 its
+           series table was renumbered into the work-through order, and it gained the rules for that order (file names stay,
+           the number shows only in the catalog title, links name the topic), the radians box of the arcs sheet, the catalog
+           rules for builds_on, and a note on running the scripts on a machine with no Python.
 
 To move everything in, one Terminal line:
 
