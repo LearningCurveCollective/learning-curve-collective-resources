@@ -21,6 +21,7 @@ C2 = SITE + 'test-prep/sat/SAT-Grammar-4-Commas-2-Essential-or-Extra.html'
 G6 = SITE + 'test-prep/sat/SAT-Grammar-6-Apostrophes.html'
 G7 = SITE + 'test-prep/sat/SAT-Grammar-7-Transitions-and-Punctuation-Mixed-Review.html'
 G8 = SITE + 'test-prep/sat/SAT-Grammar-8-Verbs-Agreement-and-Tense.html'
+G10 = SITE + 'test-prep/sat/SAT-Grammar-10-Modifiers-Parallel-Structure-and-Comparisons.html'
 
 TABS = [
     ('Learn', [('gameplan', 'Game Plan', 'core'), ('noun', 'Find the Noun', 'techniques'), ('count', 'One or More Than One?', 'techniques'),
@@ -739,6 +740,7 @@ def tab_exit():
              + p('To review <em>its</em> and <em>it\'s</em>, and <em>their</em> and <em>they\'re</em>, go back to ' + ext(G6, 'SAT Grammar 6: Apostrophes'), 'font-size:14px;')
              + p('To review matching a verb to its subject, go back to ' + ext(G8, 'SAT Grammar 8: Verbs'), 'font-size:14px;')
              + p('For mixed practice with transitions and punctuation, try ' + ext(G7, 'SAT Grammar 7: Mixed Review'), 'font-size:14px;')
+             + p('The grammar series continues with ' + ext(G10, 'SAT Grammar 10: Modifiers, Parallel Structure and Comparisons'), 'font-size:14px;')
              + p('<strong>Bluebook</strong> uses the same interface you will see on test day and offers official full-length practice tests. This sheet builds the strategies; Bluebook is where you meet the real questions. ' + ext('https://satsuite.collegeboard.org/digital/digital-practice-preparation', 'Open Bluebook practice'), 'font-size:14px; margin-bottom:0;'), style='border-left-color:#8B5E3C;'),
     ])
 

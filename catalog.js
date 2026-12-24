@@ -3632,6 +3632,75 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-grammar-10-modifiers-parallel-structure-and-comparisons",
+   "path": "test-prep/sat/SAT-Grammar-10-Modifiers-Parallel-Structure-and-Comparisons.html",
+   "title": "SAT Grammar 10: Modifiers, Parallel Structure and Comparisons",
+   "description": "Teaches three SAT sentence-structure topics with one method: find the partner and check that the two match. Modifiers: an opening phrase describes the noun right after the comma, and a describing piece sits next to its noun. Parallel structure: the items in a list or a pair take the same form. Comparisons: compare like with like, using that of and those of. Includes tap-what-it-describes skill practice, a 20-question practice section, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 7.45,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "grammar",
+    "modifiers",
+    "dangling modifier",
+    "misplaced modifier",
+    "parallel structure",
+    "comparisons",
+    "that of or those of",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-grammar-8-verbs-agreement-and-tense",
+    "test-prep--sat--sat-grammar-9-pronouns-agreement-and-clear-reference"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-grammar-11-verbs-pronouns-and-modifiers-mixed-review",
+   "path": "test-prep/sat/SAT-Grammar-11-Verbs-Pronouns-and-Modifiers-Mixed-Review.html",
+   "title": "SAT Grammar 11: Verbs, Pronouns and Modifiers, Mixed Review",
+   "description": "A cumulative review of SAT Grammar 8 to 10: verbs, pronouns, modifiers, parallel structure and comparisons mixed together as they are on the test. Practices reading the answer choices to name the question type, with a one-page table of the main checks from the three sheets, quick-choice skill practice, a 22-question practice section scored by skill, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 7.47,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "grammar",
+    "mixed review",
+    "cumulative review",
+    "subject-verb agreement",
+    "verb tense",
+    "pronouns",
+    "modifiers",
+    "parallel structure",
+    "comparisons",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-grammar-8-verbs-agreement-and-tense",
+    "test-prep--sat--sat-grammar-9-pronouns-agreement-and-clear-reference",
+    "test-prep--sat--sat-grammar-10-modifiers-parallel-structure-and-comparisons"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-words-in-context-strategy",
    "path": "test-prep/sat/SAT-Words-in-Context-Strategy.html",
    "title": "SAT Words in Context: Strategy",

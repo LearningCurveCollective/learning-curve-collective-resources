@@ -104,7 +104,7 @@ async def main():
         for h in sorted(set(links)):
             if h.startswith(SITE):
                 rel = h[len(SITE):]
-                ok(re.fullmatch(r'test-prep/sat/SAT-Grammar-[1-8]-[A-Za-z0-9-]+\.html', rel) is not None, 'link has the expected shape: ' + rel)
+                ok(re.fullmatch(r'test-prep/sat/SAT-Grammar-(?:[1-8]|10)-[A-Za-z0-9-]+\.html', rel) is not None, 'link has the expected shape: ' + rel)
                 if ROOT: ok(os.path.exists(os.path.join(ROOT, rel)), 'linked sheet exists in the library: ' + rel)
             else:
                 ok(h.startswith('https://satsuite.collegeboard.org/'), 'outside link goes to College Board: ' + h)
