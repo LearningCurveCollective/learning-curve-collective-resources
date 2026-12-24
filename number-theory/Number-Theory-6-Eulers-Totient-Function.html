@@ -625,6 +625,65 @@ button.ug-cell { cursor:pointer; }
 .sg-row.top .sg-chip { background:#D9EBDD; color:#21442B; }
 .sg-c { flex:0 0 auto; font-size:12.5px; font-weight:700; color:var(--text-medium); white-space:nowrap; }
 @media (max-width:620px) { .sg-row { gap:6px; padding:5px 7px; } .sg-d { flex-basis:46px; font-size:11px; } .sg-chip { font-size:11px; min-width:20px; padding:1px 3px; } .sg-c { font-size:11px; } }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -680,7 +739,7 @@ button.ug-cell { cursor:pointer; }
                 <tr><td><span class="th-m">Symbol</span><span class="nw">$p$,</span> $q$</td><td><span class="th-m">Say it as</span>primes</td><td><span class="th-m">What it means</span>Integers greater than $1$ whose only positive divisors are $1$ and themselves (Sheet 4). When both letters appear, <span class="nw">$p \ne q$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$p^k$</td><td><span class="th-m">Say it as</span>a prime power</td><td><span class="th-m">What it means</span>A prime $p$ raised to an exponent <span class="nw">$k \ge 1$.</span> Example: <span class="nw">$27 = 3^3$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>prime factor of $n$</td><td class="empty"></td><td><span class="th-m">What it means</span>A prime that divides <span class="nw">$n$.</span> The prime factors of $60$ are <span class="nw">$2, 3, 5$.</span></td></tr>
-                <tr><td><span class="th-m">Symbol</span>prime-power form</td><td class="empty"></td><td><span class="th-m">What it means</span>$n = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$ with different primes $p_1, \ldots, p_r$ and exponents $e_i \ge 1$ (Sheet 4, Theorem 6). Example: <span class="nw">$60 = 2^2 \cdot 3 \cdot 5$.</span></td></tr>
+                <tr><td><span class="th-m">Symbol</span>prime-power form</td><td class="empty"></td><td><span class="th-m">What it means</span>$n = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$ with different primes $p_1, \ldots, p_r$ and exponents $e_i \ge 1$ (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t6">Sheet 4, Theorem 6</a>). Example: <span class="nw">$60 = 2^2 \cdot 3 \cdot 5$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$d \mid n$</td><td><span class="th-m">Say it as</span>$d$ divides $n$</td><td><span class="th-m">What it means</span>$n = dk$ for an integer $k$ (Sheet 1). In this sheet $d$ is a positive divisor of <span class="nw">$n$.</span> The divisors of $12$ are <span class="nw">$1, 2, 3, 4, 6, 12$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$\frac{n}{p}$</td><td><span class="th-m">Say it as</span>$n$ over $p$</td><td><span class="th-m">What it means</span>For a prime factor $p$ of <span class="nw">$n$:</span> the number of multiples of $p$ from $1$ to <span class="nw">$n$.</span> Example: from $1$ to $12$ there are $\frac{12}{3} = 4$ multiples of <span class="nw">$3$,</span> namely <span class="nw">$3, 6, 9, 12$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$\sum_{d \mid n}$</td><td><span class="th-m">Say it as</span>the sum over the divisors of $n$</td><td><span class="th-m">What it means</span>One term for each positive divisor $d$ of <span class="nw">$n$.</span> Example: $\sum_{d \mid 6} \varphi(d)$ $= \varphi(1) + \varphi(2)$<wbr><span class="nw">${} + \varphi(3) + \varphi(6)$.</span></td></tr>
@@ -702,7 +761,7 @@ button.ug-cell { cursor:pointer; }
                 <span class="rm-chip"><b>9</b>RSA</span>
                 <span class="rm-chip side"><b>10</b>Side branch: Probability in Cryptography</span>
             </div>
-            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 2:</strong> the GCD, the word coprime, and common divisors. <strong>Used from Sheet 3:</strong> B&eacute;zout's identity (Theorem 2), the fact that every combination of $a$ and $b$ is a multiple of $\gcd(a, b)$ (Theorem 1), and the fact that dividing $a$ and $b$ by their GCD leaves a coprime pair. <strong>Used from Sheet 4:</strong> every integer greater than $1$ has a prime divisor (Theorem 1), Euclid's lemma (Theorem 4), and the prime-power form (Theorem 6). <strong>Used from Sheet 5:</strong> a class has an inverse exactly when $\gcd(a, n) = 1$ (Theorem 1), and $n$ is prime exactly when every nonzero class is a unit (Theorem 7).</p>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 2:</strong> the GCD, the word coprime, and common divisors. <strong>Used from Sheet 3:</strong> B&eacute;zout's identity (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t2">Theorem 2</a>), the fact that every combination of $a$ and $b$ is a multiple of $\gcd(a, b)$ (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t1">Theorem 1</a>), and the fact that dividing $a$ and $b$ by their GCD leaves a coprime pair. <strong>Used from Sheet 4:</strong> every integer greater than $1$ has a prime divisor (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t1">Theorem 1</a>), Euclid's lemma (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t4">Theorem 4</a>), and the prime-power form (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t6">Theorem 6</a>). <strong>Used from Sheet 5:</strong> a class has an inverse exactly when $\gcd(a, n) = 1$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Theorem 1</a>), and $n$ is prime exactly when every nonzero class is a unit (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t7">Theorem 7</a>).</p>
             <div class="rm-cols">
                 <div>
                     <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
@@ -733,7 +792,7 @@ button.ug-cell { cursor:pointer; }
             </svg></div>
             <div class="cs-body">
                 <h4>Euler's totient function</h4>
-                <p class="cs-econ"><span class="cs-k">Math</span>$\varphi(n)$ is the number of integers $a$ with $1 \le a \le n$ and <span class="nw">$\gcd(a, n) = 1$.</span> Example: the numbers from $1$ to $10$ that are coprime to $10$ are <span class="nw">$1, 3, 7, 9$,</span> so <span class="nw">$\varphi(10) = 4$.</span> For $n \ge 2$ this is the number of units modulo $n$ (Sheet 5, Theorem 1). Also <span class="nw">$\varphi(1) = 1$.</span></p>
+                <p class="cs-econ"><span class="cs-k">Math</span>$\varphi(n)$ is the number of integers $a$ with $1 \le a \le n$ and <span class="nw">$\gcd(a, n) = 1$.</span> Example: the numbers from $1$ to $10$ that are coprime to $10$ are <span class="nw">$1, 3, 7, 9$,</span> so <span class="nw">$\varphi(10) = 4$.</span> For $n \ge 2$ this is the number of units modulo $n$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Sheet 5, Theorem 1</a>). Also <span class="nw">$\varphi(1) = 1$.</span></p>
                 <p class="cs-plain"><span class="cs-k">Plain English</span>Write out $1$ to <span class="nw">$n$,</span> cross out every number that shares a factor with <span class="nw">$n$,</span> and count what is left.</p>
             </div>
         </div>
@@ -756,7 +815,7 @@ button.ug-cell { cursor:pointer; }
             <div class="cs-body">
                 <h4>A prime: $\varphi(p) = p - 1$</h4>
                 <p class="cs-econ"><span class="cs-k">Math</span>For a prime <span class="nw">$p$,</span> every number from $1$ to $p - 1$ is coprime to <span class="nw">$p$,</span> so <span class="nw">$\varphi(p) = p - 1$.</span> Example: <span class="nw">$\varphi(7) = 6$.</span> A composite $n$ loses at least one number more, so $\varphi(n) = n - 1$ exactly when $n$ is prime. Example: <span class="nw">$\varphi(8) = 4$,</span> which is less than <span class="nw">$7$.</span></p>
-                <p class="cs-plain"><span class="cs-k">Plain English</span>This is Sheet 5's Theorem 7 turned into a count: modulo a prime, every nonzero class is a unit.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>This is <a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t7">Sheet 5's Theorem 7</a> turned into a count: modulo a prime, every nonzero class is a unit.</p>
             </div>
         </div>
 
@@ -880,7 +939,7 @@ button.ug-cell { cursor:pointer; }
     <!-- ═══════════════ TAB 1: COUNTING UNITS ═══════════════ -->
     <div id="tab-t1" class="tab-content">
         <div class="section-header"><div class="section-number">1</div><h2>Counting Units</h2></div>
-        <p>Sheet 5 proved that a class $a$ has an inverse modulo $n$ exactly when <span class="nw">$\gcd(a, n) = 1$,</span> and its tab 3 counted the units for a few moduli. This tab gives the count a name, <span class="nw">$\varphi(n)$,</span> proves a quick test for which numbers are counted (Theorem 1), and settles the first case, a prime (Theorem 2). Start with the grid.</p>
+        <p>Sheet 5 proved that a class $a$ has an inverse modulo $n$ exactly when <span class="nw">$\gcd(a, n) = 1$,</span> and its tab 3 counted the units for a few moduli. This tab gives the count a name, <span class="nw">$\varphi(n)$,</span> proves a quick test for which numbers are counted (<a class="ref" href="#" data-ref="thm1">Theorem 1</a>), and settles the first case, a prime (<a class="ref" href="#" data-ref="thm2">Theorem 2</a>). Start with the grid.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -908,7 +967,7 @@ button.ug-cell { cursor:pointer; }
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>What $\varphi(n)$ counts</h3>
             <div class="formula-card"><div class="fc-title">Definition: Euler's totient function</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a positive integer. <span class="nw">$a$:</span> an integer from $1$ to <span class="nw">$n$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive integer</dd><dt>$a$</dt><dd>an integer from $1$ to $n$</dd></dl></div>
                 <p style="margin:6px 0 0;">The number <span class="nw">$\varphi(n)$,</span> read "phi of <span class="nw">$n$",</span> is defined by</p>
                 $$\boxed{\begin{aligned} \varphi(n) =\ & \text{how many } a \text{ from } 1 \text{ to } n \\ & \text{have } \gcd(a, n) = 1 \end{aligned}}$$
                 <p class="fc-vars">The function $\varphi$ is called <strong>Euler's totient function</strong>, after Leonhard Euler, and $\varphi(n)$ is also called the <strong>totient</strong> of <span class="nw">$n$.</span></p>
@@ -917,13 +976,13 @@ button.ug-cell { cursor:pointer; }
                 <div><div class="rl">Counting for $n = 10$</div>From $1$ to <span class="nw">$10$,</span> the numbers coprime to $10$ are <span class="nw">$1, 3, 7, 9$.</span> So <span class="nw">$\varphi(10) = 4$.</span> The struck numbers are <span class="nw">$2, 4, 5, 6, 8, 10$.</span></div>
                 <div><div class="rl">Counting for $n = 9$</div>From $1$ to <span class="nw">$9$,</span> the numbers coprime to $9$ are <span class="nw">$1, 2, 4, 5, 7, 8$.</span> So <span class="nw">$\varphi(9) = 6$.</span> The struck numbers are <span class="nw">$3, 6, 9$.</span></div>
             </div>
-            <p><strong>Why this is the number of units.</strong> Take <span class="nw">$n \ge 2$.</span> By Sheet 5, Theorem 1, the class of $a$ is a unit modulo $n$ exactly when <span class="nw">$\gcd(a, n) = 1$.</span> The classes modulo $n$ can be named $0, 1, \ldots, n - 1$ or just as well <span class="nw">$1, 2, \ldots, n$,</span> because <span class="nw">$n \equiv 0 \pmod n$.</span> So $\varphi(n)$ counts the units modulo <span class="nw">$n$.</span> The number $n$ itself is never counted, because <span class="nw">$\gcd(n, n) = n$,</span> which is greater than <span class="nw">$1$.</span></p>
+            <p><strong>Why this is the number of units.</strong> Take <span class="nw">$n \ge 2$.</span> By <a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Sheet 5, Theorem 1</a>, the class of $a$ is a unit modulo $n$ exactly when <span class="nw">$\gcd(a, n) = 1$.</span> The classes modulo $n$ can be named $0, 1, \ldots, n - 1$ or just as well <span class="nw">$1, 2, \ldots, n$,</span> because <span class="nw">$n \equiv 0 \pmod n$.</span> So $\varphi(n)$ counts the units modulo <span class="nw">$n$.</span> The number $n$ itself is never counted, because <span class="nw">$\gcd(n, n) = n$,</span> which is greater than <span class="nw">$1$.</span></p>
             <p style="margin-bottom:0;"><strong>The case <span class="nw">$n = 1$.</span></strong> The only number from $1$ to $1$ is <span class="nw">$1$,</span> and <span class="nw">$\gcd(1, 1) = 1$,</span> so <span class="nw">$\varphi(1) = 1$.</span> Sheet 5 previewed $\varphi(n)$ by counting from $1$ to <span class="nw">$n - 1$.</span> For every $n \ge 2$ that gives the same number, because $n$ is not counted. Counting up to $n$ also gives <span class="nw">$\varphi(1) = 1$,</span> the value that Gauss's sum in <a href="#" onclick="goTab('t4'); return false;">tab 4</a> needs.</p>
         </div>
 
         <div class="card">
             <h3>The first values</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a positive integer. In the second table a prime $n$ has a shaded value.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive integer</dd></dl><p class="kv-note">In the second table a prime $n$ has a shaded value.</p></div>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>$n$</th><th>Numbers from $1$ to $n$ that are coprime to $n$</th><th>$\varphi(n)$</th></tr>
                 <tr><td><span class="th-m">$n$</span>$1$</td><td><span class="th-m">Numbers from $1$ to $n$ that are coprime to $n$</span>$1$</td><td><span class="th-m">$\varphi(n)$</span>$1$</td></tr>
@@ -965,27 +1024,27 @@ button.ug-cell { cursor:pointer; }
                 <tr><th class="corner">$\varphi(n)$</th><td>32</td><td>24</td><td class="one">52</td><td>18</td><td>40</td><td>24</td><td>36</td><td>28</td><td class="one">58</td><td>16</td></tr>
             </table></div>
             <ul style="margin:12px 0 0;">
-                <li><strong>At a prime, <span class="nw">$\varphi(n) = n - 1$.</span></strong> For example $\varphi(13) = 12$ and <span class="nw">$\varphi(59) = 58$.</span> Theorem 2 below proves it.</li>
+                <li><strong>At a prime, <span class="nw">$\varphi(n) = n - 1$.</span></strong> For example $\varphi(13) = 12$ and <span class="nw">$\varphi(59) = 58$.</span> <a class="ref" href="#" data-ref="thm2">Theorem 2</a> below proves it.</li>
                 <li><strong>The values do not grow steadily.</strong> <span class="nw">$\varphi(29) = 28$,</span> $\varphi(30) = 8$ and <span class="nw">$\varphi(31) = 30$.</span> The value depends on the prime factors of <span class="nw">$n$,</span> not on the size of $n$ alone.</li>
                 <li><strong>Different $n$ can share a value.</strong> $\varphi(5)$ $= \varphi(8)$ $= \varphi(10)$ $= \varphi(12)$ <span class="nw">$= 4$.</span></li>
-                <li><strong>From $n = 3$ on, every value is even.</strong> <a href="#" onclick="goTab('t4'); return false;">Tab 4</a> proves it (Theorem 6).</li>
+                <li><strong>From $n = 3$ on, every value is even.</strong> <a href="#" onclick="goTab('t4'); return false;">Tab 4</a> proves it (<a class="ref" href="#" data-ref="thm6">Theorem 6</a>).</li>
             </ul>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>A test that uses only the prime factors of $n$</h3>
             <p>Computing a GCD for every number from $1$ to $n$ is slow. The prime factors of $n$ decide everything at once.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1: the coprimality test <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$:</span> an integer. A prime factor of $n$ is a prime that divides <span class="nw">$n$.</span></div>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1: the coprimality test <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer</dd></dl><p class="kv-note">A prime factor of $n$ is a prime that divides <span class="nw">$n$.</span></p></div>
                 <p style="margin:8px 0 0;">The integers $a$ and $n$ satisfy $\gcd(a, n) = 1$ if and only if</p>
                 $$\boxed{\text{no prime factor of } n \text{ divides } a}$$
                 <p class="fc-vars">So to find the numbers that $\varphi(n)$ counts, factor $n$ once and strike every multiple of each prime factor. For $n = 12 = 2^2 \cdot 3$ the prime factors are $2$ and <span class="nw">$3$,</span> and the numbers from $1$ to $12$ that are neither even nor a multiple of $3$ are <span class="nw">$1, 5, 7, 11$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$g = \gcd(a, n)$.</span> <span class="nw">$p$:</span> a prime.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Prove the same statement with both sides negated: $g &gt; 1$ exactly when some prime factor of $n$ divides <span class="nw">$a$.</span> A shared prime factor is a common divisor greater than <span class="nw">$1$.</span> In the other direction, a GCD greater than $1$ has a prime divisor (Sheet 4, Theorem 1), and that prime is shared.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$g$</dt><dd>$= \gcd(a, n)$</dd><dt>$p$</dt><dd>a prime</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Prove the same statement with both sides negated: $g &gt; 1$ exactly when some prime factor of $n$ divides <span class="nw">$a$.</span> A shared prime factor is a common divisor greater than <span class="nw">$1$.</span> In the other direction, a GCD greater than $1$ has a prime divisor (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t1">Sheet 4, Theorem 1</a>), and that prime is shared.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>If a prime factor of $n$ divides <span class="nw">$a$,</span> then <span class="nw">$g &gt; 1$.</span></strong> Suppose $p$ is prime, $p \mid n$ and <span class="nw">$p \mid a$.</span> Then $p$ is a common divisor of $a$ and <span class="nw">$n$.</span> The GCD is the greatest common divisor, so <span class="nw">$g \ge p \ge 2$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>If <span class="nw">$g &gt; 1$,</span> then a prime factor of $n$ divides <span class="nw">$a$.</span></strong> Every integer greater than $1$ has a prime divisor (Sheet 4, Theorem 1), so some prime $p$ divides <span class="nw">$g$.</span> Since $p \mid g$ and <span class="nw">$g \mid n$,</span> also <span class="nw">$p \mid n$:</span> the prime $p$ is a prime factor of <span class="nw">$n$.</span> Since $p \mid g$ and <span class="nw">$g \mid a$,</span> also <span class="nw">$p \mid a$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>If <span class="nw">$g &gt; 1$,</span> then a prime factor of $n$ divides <span class="nw">$a$.</span></strong> Every integer greater than $1$ has a prime divisor (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t1">Sheet 4, Theorem 1</a>), so some prime $p$ divides <span class="nw">$g$.</span> Since $p \mid g$ and <span class="nw">$g \mid n$,</span> also <span class="nw">$p \mid n$:</span> the prime $p$ is a prime factor of <span class="nw">$n$.</span> Since $p \mid g$ and <span class="nw">$g \mid a$,</span> also <span class="nw">$p \mid a$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> By steps 1 and 2, $g &gt; 1$ exactly when some prime factor of $n$ divides <span class="nw">$a$.</span> A GCD is at least <span class="nw">$1$,</span> so $g = 1$ exactly when no prime factor of $n$ divides <span class="nw">$a$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -996,7 +1055,7 @@ button.ug-cell { cursor:pointer; }
             <div class="step-example"><span class="step-label">Worked example: strike and count</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$n = 30 = 2 \cdot 3 \cdot 5$.</span> Wanted: <span class="nw">$\varphi(30)$.</span></div>
                 <ol>
-                    <li>The prime factors of $30$ are <span class="nw">$2, 3, 5$.</span> By Theorem 1, strike every multiple of <span class="nw">$2$,</span> of $3$ and of $5$ from the list <span class="nw">$1, 2, \ldots, 30$.</span></li>
+                    <li>The prime factors of $30$ are <span class="nw">$2, 3, 5$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, strike every multiple of <span class="nw">$2$,</span> of $3$ and of $5$ from the list <span class="nw">$1, 2, \ldots, 30$.</span></li>
                     <li>Striking the multiples of $2$ leaves the odd numbers <span class="nw">$1, 3, 5, \ldots, 29$.</span></li>
                     <li>Of those, strike the multiples of <span class="nw">$3$,</span> which are <span class="nw">$3, 9, 15, 21, 27$,</span> and the multiples of <span class="nw">$5$,</span> which are <span class="nw">$5, 15, 25$.</span></li>
                     <li>What is left: <span class="nw">$1, 7, 11, 13, 17, 19, 23, 29$.</span></li>
@@ -1008,24 +1067,24 @@ button.ug-cell { cursor:pointer; }
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Primes: the largest possible count</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: <span class="nw">$\varphi(p) = p - 1$,</span> and only a prime reaches $n - 1$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span></div>
+            <div class="formula-card thm" id="ref-thm2" data-ref-title="Theorem 2: &#36;\varphi(p) = p - 1&#36;, and only a prime reaches &#36;n - 1&#36;"><div class="fc-title">Theorem 2: <span class="nw">$\varphi(p) = p - 1$,</span> and only a prime reaches $n - 1$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$n$</dt><dd>an integer with $n \ge 2$</dd></dl></div>
                 <p style="margin:8px 0 0;">For every prime <span class="nw">$p$,</span></p>
                 $$\boxed{\varphi(p) = p - 1}$$
                 <p style="margin:0;">And for an integer <span class="nw">$n \ge 2$:</span> $\varphi(n) = n - 1$ if and only if $n$ is prime.</p>
                 <p class="fc-vars">So <span class="nw">$\varphi(7) = 6$,</span> $\varphi(13) = 12$ and <span class="nw">$\varphi(97) = 96$.</span> A composite $n$ has <span class="nw">$\varphi(n) \le n - 2$:</span> for example $\varphi(9) = 6$ and <span class="nw">$\varphi(15) = 8$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$c$,</span> <span class="nw">$d$:</span> the two factors of a composite <span class="nw">$n = cd$,</span> with <span class="nw">$1 &lt; c &lt; n$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> For a prime, Theorem 1 strikes only the multiples of <span class="nw">$p$,</span> and the only one from $1$ to $p$ is $p$ itself. For a composite number, a proper factor is struck as well, so the count drops below <span class="nw">$n - 1$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A prime.</strong> The only prime factor of $p$ is <span class="nw">$p$.</span> By Theorem 1, a number $a$ is coprime to $p$ exactly when <span class="nw">$p \nmid a$.</span> The only multiple of $p$ from $1$ to $p$ is <span class="nw">$p$.</span> So the $p - 1$ numbers $1, 2, \ldots, p - 1$ are counted and $p$ is not: <span class="nw">$\varphi(p) = p - 1$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$c$,</span> $d$</dt><dd>the two factors of a composite <span class="nw">$n = cd$,</span> with $1 &lt; c &lt; n$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> For a prime, <a class="ref" href="#" data-ref="thm1">Theorem 1</a> strikes only the multiples of <span class="nw">$p$,</span> and the only one from $1$ to $p$ is $p$ itself. For a composite number, a proper factor is struck as well, so the count drops below <span class="nw">$n - 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A prime.</strong> The only prime factor of $p$ is <span class="nw">$p$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, a number $a$ is coprime to $p$ exactly when <span class="nw">$p \nmid a$.</span> The only multiple of $p$ from $1$ to $p$ is <span class="nw">$p$.</span> So the $p - 1$ numbers $1, 2, \ldots, p - 1$ are counted and $p$ is not: <span class="nw">$\varphi(p) = p - 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A composite number.</strong> Let $n$ be composite: $n = cd$ with $1 &lt; c &lt; n$ (Sheet 4). Then $c$ divides <span class="nw">$n$,</span> so <span class="nw">$\gcd(c, n) = c$,</span> which is greater than <span class="nw">$1$:</span> the number $c$ is not counted. The number $n$ is not counted either, because <span class="nw">$\gcd(n, n) = n$.</span> These are two different numbers from $1$ to <span class="nw">$n$,</span> so at most $n - 2$ numbers are counted: <span class="nw">$\varphi(n) \le n - 2$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> An integer $n \ge 2$ is prime or composite. If it is prime, $\varphi(n) = n - 1$ by step 1. If it is composite, $\varphi(n) \le n - 2$ by step 2. So $\varphi(n) = n - 1$ exactly when $n$ is prime.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="idea-box" style="margin-top:14px;">
                 <p style="margin-bottom:8px;"><strong>The same fact in Sheet 5's words</strong></p>
-                <p style="margin-bottom:0;">Sheet 5, Theorem 7 says that $n$ is prime exactly when every nonzero class modulo $n$ is a unit. There are $n - 1$ nonzero classes, so that theorem says: $n$ is prime exactly when there are $n - 1$ units. Theorem 2 is the same statement written with <span class="nw">$\varphi$.</span> Modulo $7$ the six classes $1, 2, 3, 4, 5, 6$ are all units, and modulo $8$ only $1, 3, 5, 7$ are.</p>
+                <p style="margin-bottom:0;"><a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t7">Sheet 5, Theorem 7</a> says that $n$ is prime exactly when every nonzero class modulo $n$ is a unit. There are $n - 1$ nonzero classes, so that theorem says: $n$ is prime exactly when there are $n - 1$ units. <a class="ref" href="#" data-ref="thm2">Theorem 2</a> is the same statement written with <span class="nw">$\varphi$.</span> Modulo $7$ the six classes $1, 2, 3, 4, 5, 6$ are all units, and modulo $8$ only $1, 3, 5, 7$ are.</p>
             </div>
             <p class="note-sm" style="margin:14px 0 0;"><strong>The range of <span class="nw">$\varphi(n)$.</span></strong> For every <span class="nw">$n \ge 2$:</span> <span class="nw">$1 \le \varphi(n) \le n - 1$.</span> The number $1$ is always counted and the number $n$ never is. The top value $n - 1$ is reached only by primes.</p>
         </div>
@@ -1037,7 +1096,7 @@ button.ug-cell { cursor:pointer; }
                 <li><strong>Leaving out <span class="nw">$1$.</span></strong> $\gcd(1, n) = 1$ for every <span class="nw">$n$,</span> so $1$ is always counted.</li>
                 <li><strong>Counting primes instead of coprime numbers.</strong> The numbers from $1$ to $12$ that are coprime to $12$ are <span class="nw">$1, 5, 7, 11$.</span> The primes up to $12$ are <span class="nw">$2, 3, 5, 7, 11$,</span> a different list: $2$ and $3$ are prime but share a factor with <span class="nw">$12$,</span> and $1$ is coprime to $12$ but not prime.</li>
                 <li><strong>Giving the list when the count is asked for.</strong> $\varphi(12)$ is the number <span class="nw">$4$.</span> The list $1, 5, 7, 11$ is what it counts.</li>
-                <li><strong>Using $n - 1$ for a composite <span class="nw">$n$.</span></strong> <span class="nw">$\varphi(15) = 8$,</span> not <span class="nw">$14$.</span> Theorem 2 gives $n - 1$ only for a prime.</li>
+                <li><strong>Using $n - 1$ for a composite <span class="nw">$n$.</span></strong> <span class="nw">$\varphi(15) = 8$,</span> not <span class="nw">$14$.</span> <a class="ref" href="#" data-ref="thm2">Theorem 2</a> gives $n - 1$ only for a prime.</li>
                 <li><strong>Computing a GCD for every number.</strong> Once the prime factors are known, strike their multiples. For $n = 30$ that is the multiples of <span class="nw">$2$,</span> $3$ and <span class="nw">$5$,</span> with no GCD computed.</li>
             </ul>
         </div>
@@ -1047,7 +1106,7 @@ button.ug-cell { cursor:pointer; }
             <p style="margin-bottom:6px;"><em>Question.</em> Find $\varphi(18)$ from the definition.</p>
             <ol style="margin-bottom:6px;">
                 <li><span class="nw">$18 = 2 \cdot 3^2$,</span> so the prime factors of $18$ are $2$ and <span class="nw">$3$.</span></li>
-                <li>By Theorem 1, a number is coprime to $18$ exactly when it is odd and not a multiple of <span class="nw">$3$.</span></li>
+                <li>By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, a number is coprime to $18$ exactly when it is odd and not a multiple of <span class="nw">$3$.</span></li>
                 <li>The odd numbers from $1$ to $18$ are <span class="nw">$1, 3, 5, 7, 9, 11, 13, 15, 17$.</span> Remove the multiples of <span class="nw">$3$,</span> which are <span class="nw">$3$,</span> $9$ and <span class="nw">$15$.</span> Left: <span class="nw">$1, 5, 7, 11, 13, 17$.</span></li>
                 <li>So <span class="nw">$\varphi(18) = 6$.</span></li>
             </ol>
@@ -1058,7 +1117,7 @@ button.ug-cell { cursor:pointer; }
     <!-- ═══════════════ TAB 2: PRIME POWERS ═══════════════ -->
     <div id="tab-t2" class="tab-content">
         <div class="section-header"><div class="section-number">2</div><h2>Prime Powers</h2></div>
-        <p>Theorem 2 handled a prime. The next case is a power of one prime, such as <span class="nw">$8 = 2^3$,</span> $9 = 3^2$ or <span class="nw">$125 = 5^3$.</span> By Theorem 1 only one family of numbers is struck, the multiples of <span class="nw">$p$,</span> so the count is a single subtraction (Theorem 3). Try the grid first.</p>
+        <p><a class="ref" href="#" data-ref="thm2">Theorem 2</a> handled a prime. The next case is a power of one prime, such as <span class="nw">$8 = 2^3$,</span> $9 = 3^2$ or <span class="nw">$125 = 5^3$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a> only one family of numbers is struck, the multiples of <span class="nw">$p$,</span> so the count is a single subtraction (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>). Try the grid first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1073,17 +1132,17 @@ button.ug-cell { cursor:pointer; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Counting for a prime power</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: $\varphi(p^k) = p^k - p^{k - 1}$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$k$:</span> an integer with <span class="nw">$k \ge 1$.</span></div>
+            <div class="formula-card thm" id="ref-thm3" data-ref-title="Theorem 3: &#36;\varphi(p^k) = p^k - p^{k - 1}&#36;"><div class="fc-title">Theorem 3: $\varphi(p^k) = p^k - p^{k - 1}$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$k$</dt><dd>an integer with $k \ge 1$</dd></dl></div>
                 <p style="margin:8px 0 0;">For every prime power <span class="nw">$p^k$,</span></p>
                 $$\boxed{\varphi(p^k) = p^k - p^{k - 1}}$$
-                <p class="fc-vars">For $k = 1$ this is Theorem 2 again, because <span class="nw">$p^0 = 1$.</span> Examples: <span class="nw">$\varphi(8) = 8 - 4 = 4$,</span> $\varphi(9) = 9 - 3 = 6$ and <span class="nw">$\varphi(27) = 27 - 9 = 18$.</span></p>
+                <p class="fc-vars">For $k = 1$ this is <a class="ref" href="#" data-ref="thm2">Theorem 2</a> again, because <span class="nw">$p^0 = 1$.</span> Examples: <span class="nw">$\varphi(8) = 8 - 4 = 4$,</span> $\varphi(9) = 9 - 3 = 6$ and <span class="nw">$\varphi(27) = 27 - 9 = 18$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$q$:</span> any prime that divides <span class="nw">$p^k$.</span> <span class="nw">$a$:</span> an integer from $1$ to <span class="nw">$p^k$.</span> <span class="nw">$m$:</span> a positive integer.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By Theorem 1, the numbers that are not counted are the multiples of the prime factors of <span class="nw">$p^k$.</span> Show that $p$ is the only prime factor, count the multiples of $p$ from $1$ to <span class="nw">$p^k$,</span> and subtract.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The only prime factor of $p^k$ is <span class="nw">$p$.</span></strong> Let $q$ be a prime that divides <span class="nw">$p^k = p \cdot p \cdots p$.</span> A prime that divides a product divides one of the factors (Sheet 4, Theorem 5), so <span class="nw">$q \mid p$.</span> The only positive divisors of $p$ are $1$ and <span class="nw">$p$,</span> and <span class="nw">$q &gt; 1$,</span> so <span class="nw">$q = p$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Which numbers are counted.</strong> By Theorem 1 and step 1, a number $a$ is coprime to $p^k$ exactly when <span class="nw">$p \nmid a$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$q$</dt><dd>any prime that divides $p^k$</dd><dt>$a$</dt><dd>an integer from $1$ to $p^k$</dd><dt>$m$</dt><dd>a positive integer</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, the numbers that are not counted are the multiples of the prime factors of <span class="nw">$p^k$.</span> Show that $p$ is the only prime factor, count the multiples of $p$ from $1$ to <span class="nw">$p^k$,</span> and subtract.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The only prime factor of $p^k$ is <span class="nw">$p$.</span></strong> Let $q$ be a prime that divides <span class="nw">$p^k = p \cdot p \cdots p$.</span> A prime that divides a product divides one of the factors (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t5">Sheet 4, Theorem 5</a>), so <span class="nw">$q \mid p$.</span> The only positive divisors of $p$ are $1$ and <span class="nw">$p$,</span> and <span class="nw">$q &gt; 1$,</span> so <span class="nw">$q = p$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Which numbers are counted.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a> and step 1, a number $a$ is coprime to $p^k$ exactly when <span class="nw">$p \nmid a$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Count the multiples of <span class="nw">$p$.</span></strong> A multiple of $p$ is a number <span class="nw">$pm$.</span> It lies between $1$ and $p^k$ exactly when <span class="nw">$1 \le m \le p^{k - 1}$.</span> So the multiples of $p$ from $1$ to $p^k$ are <span class="nw">$p \cdot 1,\ p \cdot 2,\ \ldots,\ p \cdot p^{k - 1}$,</span> and there are $p^{k - 1}$ of them.</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Of the $p^k$ numbers from $1$ to <span class="nw">$p^k$,</span> exactly $p^{k - 1}$ are not counted. So <span class="nw">$\varphi(p^k) = p^k - p^{k - 1}$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1096,7 +1155,7 @@ button.ug-cell { cursor:pointer; }
 
         <div class="card">
             <h3>Three ways to write the formula</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$k \ge 1$.</span> The example column uses <span class="nw">$81 = 3^4$,</span> so $p = 3$ and <span class="nw">$k = 4$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$k$</dt><dd>$\ge 1$</dd></dl><p class="kv-note">The example column uses <span class="nw">$81 = 3^4$,</span> so $p = 3$ and <span class="nw">$k = 4$.</span></p></div>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Form</th><th>How to read it</th><th>Example: $\varphi(81)$</th></tr>
                 <tr><td><span class="th-m">Form</span>$p^k - p^{k - 1}$</td><td><span class="th-m">How to read it</span>All the numbers, minus the multiples of <span class="nw">$p$.</span> This is the count in the proof.</td><td><span class="th-m">Example: $\varphi(81)$</span>$81 - 27 = 54$</td></tr>
@@ -1108,7 +1167,7 @@ button.ug-cell { cursor:pointer; }
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Tables of prime powers</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$k$:</span> the exponent. The third column counts the struck numbers, and the last column subtracts.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the exponent</dd></dl><p class="kv-note">The third column counts the struck numbers, and the last column subtracts.</p></div>
             <p><strong>Powers of <span class="nw">$2$.</span></strong></p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>$k$</th><th>$2^k$</th><th>Multiples of $2$ from $1$ to $2^k$</th><th>$\varphi(2^k)$</th></tr>
@@ -1146,15 +1205,15 @@ button.ug-cell { cursor:pointer; }
 
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Units and zero divisors modulo a prime power</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n \ge 2$:</span> the modulus. Unit and zero divisor are the words of Sheet 5.</div>
-            <p>Sheet 5, Theorem 6 says that every nonzero class modulo $n$ is a unit or a zero divisor, never both. There are $n - 1$ nonzero classes and $\varphi(n)$ of them are units, so the number of zero divisors is <span class="nw">$n - 1 - \varphi(n)$.</span></p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n \ge 2$</dt><dd>the modulus</dd></dl><p class="kv-note">Unit and zero divisor are the words of Sheet 5.</p></div>
+            <p><a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t6">Sheet 5, Theorem 6</a> says that every nonzero class modulo $n$ is a unit or a zero divisor, never both. There are $n - 1$ nonzero classes and $\varphi(n)$ of them are units, so the number of zero divisors is <span class="nw">$n - 1 - \varphi(n)$.</span></p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Modulus</th><th>Units</th><th>Zero divisors</th><th>Count</th></tr>
                 <tr><td><span class="th-m">Modulus</span>$8 = 2^3$</td><td><span class="th-m">Units</span>$1, 3, 5, 7$</td><td><span class="th-m">Zero divisors</span>$2, 4, 6$</td><td><span class="th-m">Count</span>$4 + 3 = 7$ nonzero classes</td></tr>
                 <tr><td><span class="th-m">Modulus</span>$9 = 3^2$</td><td><span class="th-m">Units</span>$1, 2, 4, 5, 7, 8$</td><td><span class="th-m">Zero divisors</span>$3, 6$</td><td><span class="th-m">Count</span>$6 + 2 = 8$ nonzero classes</td></tr>
                 <tr><td><span class="th-m">Modulus</span>$25 = 5^2$</td><td><span class="th-m">Units</span>the $20$ classes not ending in $0$ or $5$</td><td><span class="th-m">Zero divisors</span>$5, 10, 15, 20$</td><td><span class="th-m">Count</span>$20 + 4 = 24$ nonzero classes</td></tr>
             </table></div>
-            <p class="note-sm" style="margin-bottom:0;">For a prime power the zero divisors are the nonzero multiples of $p$ below <span class="nw">$p^k$,</span> and there are $p^{k - 1} - 1$ of them. For a prime, <span class="nw">$k = 1$,</span> that number is <span class="nw">$0$,</span> which is Sheet 5's Theorem 7 once more.</p>
+            <p class="note-sm" style="margin-bottom:0;">For a prime power the zero divisors are the nonzero multiples of $p$ below <span class="nw">$p^k$,</span> and there are $p^{k - 1} - 1$ of them. For a prime, <span class="nw">$k = 1$,</span> that number is <span class="nw">$0$,</span> which is <a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t7">Sheet 5's Theorem 7</a> once more.</p>
         </div>
 
         <div class="warning-box">
@@ -1163,7 +1222,7 @@ button.ug-cell { cursor:pointer; }
                 <li><strong>Subtracting $1$ instead of <span class="nw">$p^{k - 1}$.</span></strong> <span class="nw">$\varphi(9) = 9 - 3 = 6$,</span> not <span class="nw">$9 - 1 = 8$.</span> The formula $p - 1$ is for a prime, the case <span class="nw">$k = 1$.</span></li>
                 <li><strong>Raising $p - 1$ to the power <span class="nw">$k$.</span></strong> $\varphi(9)$ is not <span class="nw">$(3 - 1)^2 = 4$.</span> The numbers $3$ and $6$ are struck, and $9$ itself, and nothing else.</li>
                 <li><strong>Using a base that is not prime.</strong> <span class="nw">$81 = 3^4$,</span> so <span class="nw">$\varphi(81) = 81 - 27 = 54$.</span> Reading $81$ as $9^2$ and computing $81 - 9 = 72$ uses $9$ as if it were a prime.</li>
-                <li><strong>Using Theorem 3 for a number with two prime factors.</strong> $12 = 2^2 \cdot 3$ is not a prime power. Its count needs the multiples of $2$ and of <span class="nw">$3$,</span> and that is tab 3.</li>
+                <li><strong>Using <a class="ref" href="#" data-ref="thm3">Theorem 3</a> for a number with two prime factors.</strong> $12 = 2^2 \cdot 3$ is not a prime power. Its count needs the multiples of $2$ and of <span class="nw">$3$,</span> and that is tab 3.</li>
                 <li><strong>Treating a power of $2$ like a prime.</strong> <span class="nw">$\varphi(16) = 8$,</span> half of <span class="nw">$16$.</span> It is not <span class="nw">$16 - 1 = 15$:</span> every even number is struck, not only <span class="nw">$16$.</span></li>
             </ul>
         </div>
@@ -1172,7 +1231,7 @@ button.ug-cell { cursor:pointer; }
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> Find <span class="nw">$\varphi(343)$.</span></p>
             <ol style="margin-bottom:6px;">
-                <li>$343 = 7^3$ and $7$ is prime, so Theorem 3 applies with $p = 7$ and <span class="nw">$k = 3$.</span></li>
+                <li>$343 = 7^3$ and $7$ is prime, so <a class="ref" href="#" data-ref="thm3">Theorem 3</a> applies with $p = 7$ and <span class="nw">$k = 3$.</span></li>
                 <li>The multiples of $7$ from $1$ to $343$ are <span class="nw">$7 \cdot 1, 7 \cdot 2, \ldots, 7 \cdot 49$:</span> there are $49$ of them.</li>
                 <li><span class="nw">$\varphi(343) = 343 - 49 = 294$.</span></li>
                 <li>Check with the factored form: $7^2 \cdot (7 - 1)$ $= 49 \cdot 6$ <span class="nw">$= 294$.</span></li>
@@ -1183,7 +1242,7 @@ button.ug-cell { cursor:pointer; }
     <!-- ═══════════════ TAB 3: TWO PRIMES ═══════════════ -->
     <div id="tab-t3" class="tab-content">
         <div class="section-header"><div class="section-number">3</div><h2>Two Primes</h2></div>
-        <p>A prime power has one prime factor. This tab takes two. For a product of two different primes the count is $(p - 1)(q - 1)$ (Theorem 4), the number that RSA is built on. The same counting handles every number with two prime factors (Theorem 5), and it points to a formula for every <span class="nw">$n$,</span> which this sheet states and uses and Sheet 8 proves. Start with the grid.</p>
+        <p>A prime power has one prime factor. This tab takes two. For a product of two different primes the count is $(p - 1)(q - 1)$ (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>), the number that RSA is built on. The same counting handles every number with two prime factors (<a class="ref" href="#" data-ref="thm5">Theorem 5</a>), and it points to a formula for every <span class="nw">$n$,</span> which this sheet states and uses and Sheet 8 proves. Start with the grid.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1198,18 +1257,18 @@ button.ug-cell { cursor:pointer; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>A product of two different primes</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4: $\varphi(pq) = (p - 1)(q - 1)$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> primes with <span class="nw">$p \ne q$.</span></div>
+            <div class="formula-card thm" id="ref-thm4" data-ref-title="Theorem 4: &#36;\varphi(pq) = (p - 1)(q - 1)&#36;"><div class="fc-title">Theorem 4: $\varphi(pq) = (p - 1)(q - 1)$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>primes with $p \ne q$</dd></dl></div>
                 <p style="margin:8px 0 0;">For two different primes $p$ and <span class="nw">$q$,</span></p>
                 $$\boxed{\varphi(pq) = (p - 1)(q - 1)}$$
                 <p class="fc-vars">Examples: <span class="nw">$\varphi(15) = 2 \cdot 4 = 8$,</span> $\varphi(35) = 4 \cdot 6 = 24$ and <span class="nw">$\varphi(77) = 6 \cdot 10 = 60$.</span> Before factoring, the count reads <span class="nw">$pq - q - p + 1$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> an integer from $1$ to <span class="nw">$pq$.</span> <span class="nw">$m$:</span> a positive integer with <span class="nw">$a = pm$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By Theorem 1, strike the multiples of $p$ and the multiples of <span class="nw">$q$.</span> Count each family, find how many numbers are in both, and subtract.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Which numbers are counted.</strong> A prime that divides $pq$ divides $p$ or $q$ (Sheet 4, Theorem 4), and a prime that divides a prime is equal to it. So the prime factors of $pq$ are $p$ and <span class="nw">$q$,</span> and by Theorem 1 a number $a$ is counted exactly when $p \nmid a$ and <span class="nw">$q \nmid a$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer from $1$ to $pq$</dd><dt>$m$</dt><dd>a positive integer with $a = pm$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, strike the multiples of $p$ and the multiples of <span class="nw">$q$.</span> Count each family, find how many numbers are in both, and subtract.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Which numbers are counted.</strong> A prime that divides $pq$ divides $p$ or $q$ (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t4">Sheet 4, Theorem 4</a>), and a prime that divides a prime is equal to it. So the prime factors of $pq$ are $p$ and <span class="nw">$q$,</span> and by <a class="ref" href="#" data-ref="thm1">Theorem 1</a> a number $a$ is counted exactly when $p \nmid a$ and <span class="nw">$q \nmid a$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Count each family.</strong> The multiples of $p$ from $1$ to $pq$ are <span class="nw">$p \cdot 1,\ p \cdot 2,\ \ldots,\ p \cdot q$:</span> there are $q$ of them. The multiples of $q$ are <span class="nw">$q \cdot 1,\ q \cdot 2,\ \ldots,\ q \cdot p$:</span> there are $p$ of them.</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Only $pq$ is in both families.</strong> Let $a$ be a multiple of $p$ and of $q$ with <span class="nw">$1 \le a \le pq$.</span> Write <span class="nw">$a = pm$,</span> so <span class="nw">$1 \le m \le q$.</span> Then <span class="nw">$q \mid pm$.</span> The prime $q$ does not divide the prime <span class="nw">$p$,</span> because <span class="nw">$q \ne p$.</span> By Euclid's lemma (Sheet 4, Theorem 4), <span class="nw">$q \mid m$,</span> so <span class="nw">$m \ge q$.</span> Hence $m = q$ and <span class="nw">$a = pq$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Only $pq$ is in both families.</strong> Let $a$ be a multiple of $p$ and of $q$ with <span class="nw">$1 \le a \le pq$.</span> Write <span class="nw">$a = pm$,</span> so <span class="nw">$1 \le m \le q$.</span> Then <span class="nw">$q \mid pm$.</span> The prime $q$ does not divide the prime <span class="nw">$p$,</span> because <span class="nw">$q \ne p$.</span> By Euclid's lemma (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t4">Sheet 4, Theorem 4</a>), <span class="nw">$q \mid m$,</span> so <span class="nw">$m \ge q$.</span> Hence $m = q$ and <span class="nw">$a = pq$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Subtract.</strong> The two families together contain $q + p - 1$ different numbers, because $pq$ is in both and must be counted once. So $\varphi(pq)$ $= pq - (q + p - 1)$ <span class="nw">$= pq - p - q + 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Factor.</strong> Multiplying out, $(p - 1)(q - 1)$ <span class="nw">$= pq - p - q + 1$.</span> So <span class="nw">$\varphi(pq) = (p - 1)(q - 1)$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1220,32 +1279,32 @@ button.ug-cell { cursor:pointer; }
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Why each column of the grid holds exactly one multiple of $q$ <span class="beyond-badge">preview of Sheet 8</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$i$,</span> <span class="nw">$j$:</span> integers with <span class="nw">$1 \le i &lt; j \le p$.</span> Two numbers are in the same column of the grid exactly when they are congruent modulo <span class="nw">$p$.</span></div>
-                <p>Suppose two multiples of <span class="nw">$q$,</span> say $iq$ and <span class="nw">$jq$,</span> were in the same column. Then <span class="nw">$iq \equiv jq \pmod p$.</span> Since <span class="nw">$\gcd(q, p) = 1$,</span> the factor $q$ can be cancelled (Sheet 5, Theorem 3), so <span class="nw">$i \equiv j \pmod p$.</span> That is impossible for two different numbers from $1$ to <span class="nw">$p$.</span> So the $p$ multiples of $q$ lie in $p$ different columns, and there are only $p$ columns: one in each.</p>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$i$,</span> $j$</dt><dd>integers with $1 \le i &lt; j \le p$</dd></dl><p class="kv-note">Two numbers are in the same column of the grid exactly when they are congruent modulo <span class="nw">$p$.</span></p></div>
+                <p>Suppose two multiples of <span class="nw">$q$,</span> say $iq$ and <span class="nw">$jq$,</span> were in the same column. Then <span class="nw">$iq \equiv jq \pmod p$.</span> Since <span class="nw">$\gcd(q, p) = 1$,</span> the factor $q$ can be cancelled (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t3">Sheet 5, Theorem 3</a>), so <span class="nw">$i \equiv j \pmod p$.</span> That is impossible for two different numbers from $1$ to <span class="nw">$p$.</span> So the $p$ multiples of $q$ lie in $p$ different columns, and there are only $p$ columns: one in each.</p>
                 <p style="margin-bottom:0;">For $p = 5$ and $q = 3$ the multiples $3, 6, 9, 12, 15$ sit in columns <span class="nw">$3, 1, 4, 2, 5$.</span> Sheet 8, on the Chinese remainder theorem, turns this observation into a way to describe a number modulo $pq$ by its remainders modulo $p$ and modulo <span class="nw">$q$,</span> and uses it to prove the formula for every $n$ below.</p>
             </div>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Two prime factors, with exponents</h3>
-            <p>The proof of Theorem 4 used only this: the prime factors are $p$ and <span class="nw">$q$,</span> and a number divisible by both is divisible by <span class="nw">$pq$.</span> Both facts stay true when the primes carry exponents.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5: the count for $n = p^j q^k$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> primes with <span class="nw">$p \ne q$.</span> <span class="nw">$j$,</span> <span class="nw">$k$:</span> integers with $j \ge 1$ and <span class="nw">$k \ge 1$.</span> <span class="nw">$n = p^j q^k$.</span></div>
+            <p>The proof of <a class="ref" href="#" data-ref="thm4">Theorem 4</a> used only this: the prime factors are $p$ and <span class="nw">$q$,</span> and a number divisible by both is divisible by <span class="nw">$pq$.</span> Both facts stay true when the primes carry exponents.</p>
+            <div class="formula-card thm" id="ref-thm5" data-ref-title="Theorem 5: the count for &#36;n = p^j q^k&#36;"><div class="fc-title">Theorem 5: the count for $n = p^j q^k$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>primes with $p \ne q$</dd><dt><span class="nw">$j$,</span> $k$</dt><dd>integers with $j \ge 1$ and $k \ge 1$</dd><dt>$n$</dt><dd>$= p^j q^k$</dd></dl></div>
                 <p style="margin:8px 0 0;">For <span class="nw">$n = p^j q^k$,</span></p>
                 $$\boxed{\varphi(n) = n - \frac{n}{p} - \frac{n}{q} + \frac{n}{pq}}$$
                 <p style="margin:0;">and the right side can be written in two more ways:</p>
                 $$\begin{aligned} \varphi(n) &= n\left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right) \\ &= \varphi(p^j)\,\varphi(q^k). \end{aligned}$$
-                <p class="fc-vars">For $j = k = 1$ this is Theorem 4. Example: $\varphi(36)$ $= 36 - 18 - 12 + 6$ <span class="nw">$= 12$,</span> and also <span class="nw">$\varphi(4) \cdot \varphi(9) = 2 \cdot 6 = 12$.</span></p>
+                <p class="fc-vars">For $j = k = 1$ this is <a class="ref" href="#" data-ref="thm4">Theorem 4</a>. Example: $\varphi(36)$ $= 36 - 18 - 12 + 6$ <span class="nw">$= 12$,</span> and also <span class="nw">$\varphi(4) \cdot \varphi(9) = 2 \cdot 6 = 12$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> an integer from $1$ to <span class="nw">$n$.</span> <span class="nw">$m$:</span> a positive integer.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Repeat the count of Theorem 4 with $n$ in place of <span class="nw">$pq$,</span> then factor the result and compare it with Theorem 3.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Which numbers are counted.</strong> A prime that divides $p^j q^k$ divides one of the factors of that product (Sheet 4, Theorem 5), so it is $p$ or <span class="nw">$q$.</span> By Theorem 1, a number $a$ is counted exactly when $p \nmid a$ and <span class="nw">$q \nmid a$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer from $1$ to $n$</dd><dt>$m$</dt><dd>a positive integer</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Repeat the count of <a class="ref" href="#" data-ref="thm4">Theorem 4</a> with $n$ in place of <span class="nw">$pq$,</span> then factor the result and compare it with <a class="ref" href="#" data-ref="thm3">Theorem 3</a>.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Which numbers are counted.</strong> A prime that divides $p^j q^k$ divides one of the factors of that product (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t5">Sheet 4, Theorem 5</a>), so it is $p$ or <span class="nw">$q$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, a number $a$ is counted exactly when $p \nmid a$ and <span class="nw">$q \nmid a$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Count each family.</strong> Since <span class="nw">$p \mid n$,</span> the number $\frac{n}{p}$ is an integer, and the multiples of $p$ from $1$ to $n$ are <span class="nw">$p \cdot 1,\ p \cdot 2,\ \ldots,\ p \cdot \frac{n}{p}$:</span> there are $\frac{n}{p}$ of them. In the same way there are $\frac{n}{q}$ multiples of <span class="nw">$q$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The numbers in both families are the multiples of <span class="nw">$pq$.</span></strong> If $a = pm$ and <span class="nw">$q \mid pm$,</span> then $q \mid m$ by Euclid's lemma, as in step 3 of Theorem 4, so $a$ is a multiple of <span class="nw">$pq$.</span> And a multiple of $pq$ is a multiple of $p$ and of <span class="nw">$q$.</span> From $1$ to $n$ there are $\frac{n}{pq}$ multiples of <span class="nw">$pq$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The numbers in both families are the multiples of <span class="nw">$pq$.</span></strong> If $a = pm$ and <span class="nw">$q \mid pm$,</span> then $q \mid m$ by Euclid's lemma, as in step 3 of <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, so $a$ is a multiple of <span class="nw">$pq$.</span> And a multiple of $pq$ is a multiple of $p$ and of <span class="nw">$q$.</span> From $1$ to $n$ there are $\frac{n}{pq}$ multiples of <span class="nw">$pq$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Subtract.</strong> The two families together contain $\frac{n}{p} + \frac{n}{q} - \frac{n}{pq}$ different numbers. So <span class="nw">$\varphi(n) = n - \frac{n}{p} - \frac{n}{q} + \frac{n}{pq}$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Factor.</strong> Multiplying out, $\left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right)$ <span class="nw">$= 1 - \frac{1}{p} - \frac{1}{q} + \frac{1}{pq}$.</span> Multiply by $n$ to get the line of step 4. So <span class="nw">$\varphi(n) = n\left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right)$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>Compare with Theorem 3.</strong> In its third form, Theorem 3 says $\varphi(p^j) = p^j\left(1 - \frac{1}{p}\right)$ and <span class="nw">$\varphi(q^k) = q^k\left(1 - \frac{1}{q}\right)$.</span> Their product is <span class="nw">$p^j q^k \left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right)$,</span> which is the result of step 5. So <span class="nw">$\varphi(n) = \varphi(p^j)\,\varphi(q^k)$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>Compare with <a class="ref" href="#" data-ref="thm3">Theorem 3</a>.</strong> In its third form, <a class="ref" href="#" data-ref="thm3">Theorem 3</a> says $\varphi(p^j) = p^j\left(1 - \frac{1}{p}\right)$ and <span class="nw">$\varphi(q^k) = q^k\left(1 - \frac{1}{q}\right)$.</span> Their product is <span class="nw">$p^j q^k \left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right)$,</span> which is the result of step 5. So <span class="nw">$\varphi(n) = \varphi(p^j)\,\varphi(q^k)$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="step-example"><span class="step-label">Worked example: three routes to one answer</span>
@@ -1262,14 +1321,14 @@ button.ug-cell { cursor:pointer; }
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>The formula for every $n$</h3>
-            <p>Theorem 5 ended with <span class="nw">$\varphi(p^j q^k) = \varphi(p^j)\,\varphi(q^k)$:</span> the totient of a product of two prime powers is the product of the totients. The same is true for any two coprime numbers. This sheet uses that rule and does not prove it.</p>
+            <p><a class="ref" href="#" data-ref="thm5">Theorem 5</a> ended with <span class="nw">$\varphi(p^j q^k) = \varphi(p^j)\,\varphi(q^k)$:</span> the totient of a product of two prime powers is the product of the totients. The same is true for any two coprime numbers. This sheet uses that rule and does not prove it.</p>
             <div class="formula-card"><div class="fc-title">The multiplicative rule and the product formula <span class="status-pill later">not proved yet: Sheet 8</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> positive integers. <span class="nw">$n = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$:</span> the prime-power form of <span class="nw">$n$.</span> <span class="nw">$\prod_{p \mid n}$:</span> a product with one factor for each prime factor $p$ of <span class="nw">$n$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>positive integers</dd><dt>$n = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$</dt><dd>the prime-power form of $n$</dd><dt>$\prod_{p \mid n}$</dt><dd>a product with one factor for each prime factor $p$ of $n$</dd></dl></div>
                 <p style="margin:6px 0 0;">If <span class="nw">$\gcd(m, n) = 1$,</span> then</p>
                 $$\boxed{\varphi(mn) = \varphi(m)\,\varphi(n)}$$
                 <p style="margin:0;">The prime powers in the prime-power form of $n$ are coprime to each other, so the rule gives</p>
                 $$\begin{aligned} \varphi(n) &= \varphi(p_1^{e_1})\,\varphi(p_2^{e_2}) \cdots \varphi(p_r^{e_r}) \\ &= n \prod_{p \mid n}\left(1 - \frac{1}{p}\right). \end{aligned}$$
-                <p class="fc-vars"><strong>What is proved so far.</strong> One prime factor is Theorem 3, and two prime factors is Theorem 5. For three or more prime factors this sheet checks the formula by counting, and Sheet 8 proves the rule with the Chinese remainder theorem.</p>
+                <p class="fc-vars"><strong>What is proved so far.</strong> One prime factor is <a class="ref" href="#" data-ref="thm3">Theorem 3</a>, and two prime factors is <a class="ref" href="#" data-ref="thm5">Theorem 5</a>. For three or more prime factors this sheet checks the formula by counting, and Sheet 8 proves the rule with the Chinese remainder theorem.</p>
             </div>
             <ol>
                 <li>Write $n$ in prime-power form (Sheet 4).</li>
@@ -1310,13 +1369,13 @@ button.ug-cell { cursor:pointer; }
                     <button class="chip-btn" onclick="tcSet(30030)">30030</button>
                 </div>
                 <div class="readout" id="tc-out"></div>
-                <p class="note-sm" style="margin:10px 0 0;">The page factors $n$ by trial division, applies Theorem 3 to each prime power, and multiplies. When $n$ has three or more prime factors, the multiplying step is the rule that Sheet 8 proves. The page takes $n$ from $1$ to <span class="nw">$999{,}999$.</span></p>
+                <p class="note-sm" style="margin:10px 0 0;">The page factors $n$ by trial division, applies <a class="ref" href="#" data-ref="thm3">Theorem 3</a> to each prime power, and multiplies. When $n$ has three or more prime factors, the multiplying step is the rule that Sheet 8 proves. The page takes $n$ from $1$ to <span class="nw">$999{,}999$.</span></p>
             </div>
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The rule needs coprime parts</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> the two parts of a product <span class="nw">$mn$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>the two parts of a product $mn$</dd></dl></div>
             <div class="rule-ex">
                 <div><div class="rl">Coprime parts: the rule applies</div>$24 = 3 \cdot 8$ and <span class="nw">$\gcd(3, 8) = 1$.</span> So $\varphi(24)$ $= \varphi(3) \cdot \varphi(8)$ $= 2 \cdot 4$ <span class="nw">$= 8$,</span> which the list $1, 5, 7, 11, 13, 17, 19, 23$ confirms.</div>
                 <div><div class="rl ex">Parts that share a factor: it fails</div><span class="nw">$24 = 4 \cdot 6$,</span> but <span class="nw">$\gcd(4, 6) = 2$.</span> Here <span class="nw">$\varphi(4) \cdot \varphi(6) = 2 \cdot 2 = 4$,</span> which is not <span class="nw">$\varphi(24) = 8$.</span> Also <span class="nw">$4 = 2 \cdot 2$,</span> and <span class="nw">$\varphi(2) \cdot \varphi(2) = 1$,</span> which is not <span class="nw">$\varphi(4) = 2$.</span></div>
@@ -1328,7 +1387,7 @@ button.ug-cell { cursor:pointer; }
             <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
             <ul style="margin-bottom:0;">
                 <li><strong>Forgetting to add back the number struck twice.</strong> <span class="nw">$\varphi(15) = 15 - 5 - 3 + 1 = 8$.</span> Stopping at $15 - 5 - 3 = 7$ removes $15$ twice.</li>
-                <li><strong>Using $(p - 1)(q - 1)$ when the two primes are equal.</strong> <span class="nw">$9 = 3 \cdot 3$,</span> and $\varphi(9) = 6$ by Theorem 3. It is not <span class="nw">$(3 - 1)(3 - 1) = 4$.</span></li>
+                <li><strong>Using $(p - 1)(q - 1)$ when the two primes are equal.</strong> <span class="nw">$9 = 3 \cdot 3$,</span> and $\varphi(9) = 6$ by <a class="ref" href="#" data-ref="thm3">Theorem 3</a>. It is not <span class="nw">$(3 - 1)(3 - 1) = 4$.</span></li>
                 <li><strong>Using $(p - 1)(q - 1)$ when a factor is not prime.</strong> $24 = 4 \cdot 6$ does not give <span class="nw">$3 \cdot 5 = 15$.</span> The correct value is <span class="nw">$\varphi(24) = 8$.</span></li>
                 <li><strong>Multiplying totients of parts that share a factor.</strong> $\varphi(36)$ is <span class="nw">$\varphi(4) \cdot \varphi(9) = 12$.</span> It is not <span class="nw">$\varphi(6) \cdot \varphi(6) = 4$.</span></li>
                 <li><strong>Repeating a prime in the product formula.</strong> <span class="nw">$\varphi(72) = 72 \cdot \frac{1}{2} \cdot \frac{2}{3} = 24$.</span> Each prime factor gives one fraction, whatever its exponent.</li>
@@ -1341,7 +1400,7 @@ button.ug-cell { cursor:pointer; }
             <p style="margin-bottom:6px;"><em>Question.</em> Find <span class="nw">$\varphi(91)$.</span></p>
             <ol style="margin-bottom:6px;">
                 <li><span class="nw">$91 = 7 \cdot 13$,</span> and $7$ and $13$ are different primes.</li>
-                <li>By Theorem 4, $\varphi(91)$ $= (7 - 1)(13 - 1)$ $= 6 \cdot 12$ <span class="nw">$= 72$.</span></li>
+                <li>By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="vc">$$\begin{aligned} \varphi(91) &amp;= (7 - 1)(13 - 1) \\ &amp;= 6 \cdot 12 \\ &amp;= 72. \end{aligned}$$</span></li>
                 <li>Check by the count: <span class="nw">$91 - 13 - 7 + 1 = 72$.</span></li>
             </ol>
             <p style="margin-bottom:0;">Show the factorization, say that the two primes are different, name the theorem, and check the product against the count.</p>
@@ -1351,7 +1410,7 @@ button.ug-cell { cursor:pointer; }
     <!-- ═══════════════ TAB 4: PATTERNS AND USES ═══════════════ -->
     <div id="tab-t4" class="tab-content">
         <div class="section-header"><div class="section-number">4</div><h2>Patterns and Uses</h2></div>
-        <p>The first three tabs computed <span class="nw">$\varphi(n)$.</span> This tab proves three patterns in its values: $\varphi(n)$ is even from $n = 3$ on (Theorem 6), each possible GCD with $n$ is taken by a totient's worth of numbers (Theorem 7), and the totients of the divisors of $n$ add up to $n$ (Theorem 8). It ends with the fact that makes $\varphi(pq)$ the secret of an RSA key (Theorem 9). Sort some numbers first.</p>
+        <p>The first three tabs computed <span class="nw">$\varphi(n)$.</span> This tab proves three patterns in its values: $\varphi(n)$ is even from $n = 3$ on (<a class="ref" href="#" data-ref="thm6">Theorem 6</a>), each possible GCD with $n$ is taken by a totient's worth of numbers (<a class="ref" href="#" data-ref="thm7">Theorem 7</a>), and the totients of the divisors of $n$ add up to $n$ (<a class="ref" href="#" data-ref="thm8">Theorem 8</a>). It ends with the fact that makes $\varphi(pq)$ the secret of an RSA key (<a class="ref" href="#" data-ref="thm9">Theorem 9</a>). Sort some numbers first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1375,15 +1434,15 @@ button.ug-cell { cursor:pointer; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>The counted numbers come in pairs</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: <span class="nw">$\gcd(n - a, n) = \gcd(a, n)$,</span> so $\varphi(n)$ is even for $n \ge 3$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a positive integer. <span class="nw">$a$:</span> an integer.</div>
+            <div class="formula-card thm" id="ref-thm6" data-ref-title="Theorem 6: &#36;\gcd(n - a, n) = \gcd(a, n)&#36;, so &#36;\varphi(n)&#36; is even for &#36;n \ge 3&#36;"><div class="fc-title">Theorem 6: <span class="nw">$\gcd(n - a, n) = \gcd(a, n)$,</span> so $\varphi(n)$ is even for $n \ge 3$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive integer</dd><dt>$a$</dt><dd>an integer</dd></dl></div>
                 <p style="margin:8px 0 0;">For every integer <span class="nw">$a$,</span></p>
                 $$\boxed{\gcd(n - a,\ n) = \gcd(a, n)}$$
                 <p style="margin:0;">So for $n \ge 3$ the numbers counted by $\varphi(n)$ split into pairs <span class="nw">$\{a,\ n - a\}$,</span> and $\varphi(n)$ is even.</p>
                 <p class="fc-vars">For $n = 10$ the pairs are $\{1, 9\}$ and <span class="nw">$\{3, 7\}$.</span> For $n = 12$ they are $\{1, 11\}$ and <span class="nw">$\{5, 7\}$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 6</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$d$:</span> a positive integer, used as a common divisor.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$d$</dt><dd>a positive integer, used as a common divisor</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that the pairs $(a, n)$ and $(n - a, n)$ have the same common divisors, so the same greatest one. Then pair each counted number $a$ with $n - a$ and check that no number is its own partner.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The same common divisors.</strong> If $d \mid a$ and <span class="nw">$d \mid n$,</span> then $d$ divides the difference <span class="nw">$n - a$,</span> so $d$ is a common divisor of $n - a$ and <span class="nw">$n$.</span> If $d \mid (n - a)$ and <span class="nw">$d \mid n$,</span> then $d$ divides <span class="nw">$n - (n - a) = a$,</span> so $d$ is a common divisor of $a$ and <span class="nw">$n$.</span> The two pairs have the same common divisors, so <span class="nw">$\gcd(n - a, n) = \gcd(a, n)$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The partner is counted too.</strong> Let $n \ge 3$ and let $a$ be counted: $1 \le a \le n$ and <span class="nw">$\gcd(a, n) = 1$.</span> Then <span class="nw">$a \ne n$,</span> because <span class="nw">$\gcd(n, n) = n$.</span> So <span class="nw">$1 \le n - a \le n - 1$,</span> and by step 1, <span class="nw">$\gcd(n - a, n) = 1$:</span> the number $n - a$ is counted. Its own partner is <span class="nw">$n - (n - a) = a$.</span></p></div></div>
@@ -1397,7 +1456,7 @@ button.ug-cell { cursor:pointer; }
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A bonus: the sum of the counted numbers <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n \ge 3$.</span> The counted numbers are the numbers from $1$ to $n$ that are coprime to <span class="nw">$n$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>$\ge 3$</dd></dl><p class="kv-note">The counted numbers are the numbers from $1$ to $n$ that are coprime to <span class="nw">$n$.</span></p></div>
                 <p>Each pair $\{a,\ n - a\}$ has sum <span class="nw">$n$,</span> and there are $\frac{\varphi(n)}{2}$ pairs. So the counted numbers add up to <span class="nw">$\frac{n\,\varphi(n)}{2}$.</span></p>
                 <p style="margin-bottom:0;">For <span class="nw">$n = 12$:</span> <span class="nw">$1 + 5 + 7 + 11 = 24$,</span> and <span class="nw">$\frac{12 \cdot 4}{2} = 24$.</span> For <span class="nw">$n = 10$:</span> <span class="nw">$1 + 3 + 7 + 9 = 20$,</span> and <span class="nw">$\frac{10 \cdot 4}{2} = 20$.</span></p>
             </div>
@@ -1406,17 +1465,17 @@ button.ug-cell { cursor:pointer; }
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>How many numbers have a given GCD with <span class="nw">$n$?</span></h3>
             <p>$\varphi(n)$ counts the numbers whose GCD with $n$ is <span class="nw">$1$.</span> The same function counts the numbers with any other GCD.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 7: exactly $\varphi\left(\frac{n}{d}\right)$ numbers have $\gcd(a, n) = d$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a positive integer. <span class="nw">$d$:</span> a positive divisor of <span class="nw">$n$.</span> <span class="nw">$a$:</span> an integer from $1$ to <span class="nw">$n$.</span></div>
+            <div class="formula-card thm" id="ref-thm7" data-ref-title="Theorem 7: exactly &#36;\varphi\left(\frac{n}{d}\right)&#36; numbers have &#36;\gcd(a, n) = d&#36;"><div class="fc-title">Theorem 7: exactly $\varphi\left(\frac{n}{d}\right)$ numbers have $\gcd(a, n) = d$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive integer</dd><dt>$d$</dt><dd>a positive divisor of $n$</dd><dt>$a$</dt><dd>an integer from $1$ to $n$</dd></dl></div>
                 <p style="margin:8px 0 0;">The number of integers $a$ with $1 \le a \le n$ and $\gcd(a, n) = d$ is</p>
                 $$\boxed{\varphi\!\left(\frac{n}{d}\right)}$$
                 <p class="fc-vars">For $d = 1$ this is the definition of <span class="nw">$\varphi(n)$.</span> For $n = 12$ and $d = 4$ the numbers are <span class="nw">$4, 8$,</span> and <span class="nw">$\varphi(3) = 2$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$b$:</span> the integer with <span class="nw">$a = db$.</span> <span class="nw">$x$,</span> <span class="nw">$y$:</span> integers from B&eacute;zout's identity.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$b$</dt><dd>the integer with $a = db$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers from B&eacute;zout's identity</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Divide by <span class="nw">$d$.</span> A number $a$ with $\gcd(a, n) = d$ becomes a number $b = \frac{a}{d}$ that is coprime to <span class="nw">$\frac{n}{d}$,</span> and every such $b$ comes from exactly one <span class="nw">$a$.</span> So the two kinds of numbers are equally many.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>From $a$ to <span class="nw">$b$.</span></strong> Let $1 \le a \le n$ and <span class="nw">$\gcd(a, n) = d$.</span> Then <span class="nw">$d \mid a$,</span> so $a = db$ with <span class="nw">$1 \le b \le \frac{n}{d}$.</span> Dividing $a$ and $n$ by their GCD leaves a coprime pair (Sheet 3, tab 4), so <span class="nw">$\gcd\left(b, \frac{n}{d}\right) = 1$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>From $b$ to <span class="nw">$a$.</span></strong> Let $1 \le b \le \frac{n}{d}$ with <span class="nw">$\gcd\left(b, \frac{n}{d}\right) = 1$,</span> and put <span class="nw">$a = db$,</span> so <span class="nw">$1 \le a \le n$.</span> By B&eacute;zout's identity (Sheet 3, Theorem 2) there are integers $x$ and $y$ with <span class="nw">$bx + \frac{n}{d}\,y = 1$.</span> Multiply by <span class="nw">$d$:</span> <span class="nw">$ax + ny = d$.</span> So $d$ is a combination of $a$ and <span class="nw">$n$,</span> and $\gcd(a, n)$ divides $d$ (Sheet 3, Theorem 1). Also $d$ is a common divisor of $a = db$ and <span class="nw">$n$,</span> so <span class="nw">$d \le \gcd(a, n)$.</span> A divisor of $d$ that is at least $d$ equals <span class="nw">$d$:</span> <span class="nw">$\gcd(a, n) = d$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>From $b$ to <span class="nw">$a$.</span></strong> Let $1 \le b \le \frac{n}{d}$ with <span class="nw">$\gcd\left(b, \frac{n}{d}\right) = 1$,</span> and put <span class="nw">$a = db$,</span> so <span class="nw">$1 \le a \le n$.</span> By B&eacute;zout's identity (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t2">Sheet 3, Theorem 2</a>) there are integers $x$ and $y$ with <span class="nw">$bx + \frac{n}{d}\,y = 1$.</span> Multiply by <span class="nw">$d$:</span> <span class="nw">$ax + ny = d$.</span> So $d$ is a combination of $a$ and <span class="nw">$n$,</span> and $\gcd(a, n)$ divides $d$ (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t1">Sheet 3, Theorem 1</a>). Also $d$ is a common divisor of $a = db$ and <span class="nw">$n$,</span> so <span class="nw">$d \le \gcd(a, n)$.</span> A divisor of $d$ that is at least $d$ equals <span class="nw">$d$:</span> <span class="nw">$\gcd(a, n) = d$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> By steps 1 and 2, the rule $a = db$ matches the numbers $a$ from $1$ to $n$ with <span class="nw">$\gcd(a, n) = d$,</span> one to one, with the numbers $b$ from $1$ to $\frac{n}{d}$ that are coprime to <span class="nw">$\frac{n}{d}$.</span> There are $\varphi\left(\frac{n}{d}\right)$ of those.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1436,17 +1495,17 @@ button.ug-cell { cursor:pointer; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Gauss's sum</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 8: the totients of the divisors of $n$ add up to $n$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a positive integer. <span class="nw">$d$:</span> runs over the positive divisors of <span class="nw">$n$.</span> <span class="nw">$\sum_{d \mid n}$:</span> a sum with one term for each divisor.</div>
+            <div class="formula-card thm" id="ref-thm8" data-ref-title="Theorem 8: the totients of the divisors of &#36;n&#36; add up to &#36;n&#36;"><div class="fc-title">Theorem 8: the totients of the divisors of $n$ add up to $n$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive integer</dd><dt>$d$</dt><dd>runs over the positive divisors of $n$</dd><dt>$\sum_{d \mid n}$</dt><dd>a sum with one term for each divisor</dd></dl></div>
                 <p style="margin:8px 0 0;">For every positive integer <span class="nw">$n$,</span></p>
                 $$\boxed{\sum_{d \mid n} \varphi(d) = n}$$
                 <p class="fc-vars">For <span class="nw">$n = 12$:</span> $\varphi(1) + \varphi(2) + \varphi(3)$<wbr>${} + \varphi(4) + \varphi(6) + \varphi(12)$ $= 1 + 1 + 2 + 2 + 2 + 4$ <span class="nw">$= 12$.</span> For a prime $p$ the divisors are $1$ and <span class="nw">$p$,</span> and $\varphi(1) + \varphi(p)$ $= 1 + (p - 1)$ <span class="nw">$= p$.</span> Carl Friedrich Gauss proved this identity in his <em>Disquisitiones Arithmeticae</em> of 1801, and this sheet calls it Gauss's sum. In later courses the name Gauss sum is used for a different object.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> an integer from $1$ to <span class="nw">$n$.</span> A group: the numbers $a$ that share one value of <span class="nw">$\gcd(a, n)$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Sort the numbers $1, 2, \ldots, n$ into groups by their GCD with <span class="nw">$n$,</span> count each group with Theorem 7, and add.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer from $1$ to $n$</dd><dt>A group</dt><dd>the numbers $a$ that share one value of $\gcd(a, n)$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Sort the numbers $1, 2, \ldots, n$ into groups by their GCD with <span class="nw">$n$,</span> count each group with <a class="ref" href="#" data-ref="thm7">Theorem 7</a>, and add.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Every number is in exactly one group.</strong> For each $a$ from $1$ to <span class="nw">$n$,</span> the number $\gcd(a, n)$ is a positive divisor of <span class="nw">$n$,</span> and it is one definite divisor. So if there is one group for each divisor $d$ of <span class="nw">$n$,</span> holding the numbers $a$ with <span class="nw">$\gcd(a, n) = d$,</span> then each of the $n$ numbers is in exactly one group.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Count the groups.</strong> By Theorem 7 the group for $d$ has $\varphi\left(\frac{n}{d}\right)$ members. Adding the group sizes counts every number once: <span class="nw">$\sum_{d \mid n} \varphi\left(\frac{n}{d}\right) = n$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Count the groups.</strong> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a> the group for $d$ has $\varphi\left(\frac{n}{d}\right)$ members. Adding the group sizes counts every number once: <span class="nw">$\sum_{d \mid n} \varphi\left(\frac{n}{d}\right) = n$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Rename the terms.</strong> When $d$ is a divisor of <span class="nw">$n$,</span> so is <span class="nw">$\frac{n}{d}$,</span> and different divisors $d$ give different values <span class="nw">$\frac{n}{d}$.</span> So as $d$ runs through all the divisors of <span class="nw">$n$,</span> the number $\frac{n}{d}$ runs through all of them as well, in the opposite order. The sum in step 2 therefore has the same terms as <span class="nw">$\sum_{d \mid n} \varphi(d)$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> <span class="nw">$\sum_{d \mid n} \varphi(d) = n$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1470,9 +1529,9 @@ button.ug-cell { cursor:pointer; }
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Why RSA keeps $\varphi(n)$ secret</h3>
-            <p>Theorem 4 computes $\varphi(pq)$ from $p$ and <span class="nw">$q$.</span> The next theorem goes the other way.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 9: for <span class="nw">$n = pq$,</span> the numbers $n$ and $\varphi(n)$ give $p$ and $q$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> primes with <span class="nw">$p \ne q$.</span> <span class="nw">$n = pq$.</span> <span class="nw">$x$:</span> the unknown of a quadratic equation.</div>
+            <p><a class="ref" href="#" data-ref="thm4">Theorem 4</a> computes $\varphi(pq)$ from $p$ and <span class="nw">$q$.</span> The next theorem goes the other way.</p>
+            <div class="formula-card thm" id="ref-thm9" data-ref-title="Theorem 9: for &#36;n = pq&#36;, the numbers &#36;n&#36; and &#36;\varphi(n)&#36; give &#36;p&#36; and &#36;q&#36;"><div class="fc-title">Theorem 9: for <span class="nw">$n = pq$,</span> the numbers $n$ and $\varphi(n)$ give $p$ and $q$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>primes with $p \ne q$</dd><dt>$n$</dt><dd>$= pq$</dd><dt>$x$</dt><dd>the unknown of a quadratic equation</dd></dl></div>
                 <p style="margin:8px 0 0;">If <span class="nw">$n = pq$,</span> then</p>
                 $$\boxed{p + q = n - \varphi(n) + 1}$$
                 <p style="margin:0;">and $p$ and $q$ are the two solutions of <span class="nw">$x^2 - (p + q)\,x + n = 0$.</span></p>
@@ -1480,7 +1539,7 @@ button.ug-cell { cursor:pointer; }
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 9</div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Expand $\varphi(n) = (p - 1)(q - 1)$ and solve for <span class="nw">$p + q$.</span> Two numbers whose sum and product are known are the solutions of a quadratic equation.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The sum.</strong> By Theorem 4, $\varphi(n)$ $= (p - 1)(q - 1)$ $= pq - p - q + 1$ <span class="nw">$= n - (p + q) + 1$.</span> Solving for the sum: <span class="nw">$p + q = n - \varphi(n) + 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The sum.</strong> By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="vc">$$\begin{aligned} \varphi(n) &amp;= (p - 1)(q - 1) \\ &amp;= pq - p - q + 1 \\ &amp;= n - (p + q) + 1. \end{aligned}$$</span> Solving for the sum: <span class="nw">$p + q = n - \varphi(n) + 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The quadratic.</strong> Multiplying out, $(x - p)(x - q)$ $= x^2 - (p + q)\,x + pq$ <span class="nw">$= x^2 - (p + q)\,x + n$.</span> The left side is $0$ exactly when $x = p$ or <span class="nw">$x = q$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> Someone who knows $n$ and $\varphi(n)$ knows both coefficients of that quadratic, $p + q$ and <span class="nw">$n$.</span> The quadratic formula then gives its two solutions, which are $p$ and <span class="nw">$q$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1495,18 +1554,18 @@ button.ug-cell { cursor:pointer; }
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$221 = 13 \cdot 17$.</span> No trial division was needed: the value of $\varphi(n)$ gave the factors away.</p></div>
             </div>
-            <p><strong>What this means for RSA.</strong> An RSA public key contains a number <span class="nw">$n = pq$,</span> where $p$ and $q$ are two large secret primes. The private key is an inverse modulo <span class="nw">$\varphi(n) = (p - 1)(q - 1)$:</span> Sheet 5 previewed it with <span class="nw">$p = 5$,</span> $q = 11$ and <span class="nw">$\varphi(55) = 40$.</span> Whoever knows $p$ and $q$ gets $\varphi(n)$ from one multiplication (Theorem 4). Theorem 9 is the reverse: whoever knows $\varphi(n)$ gets $p$ and <span class="nw">$q$.</span> So for such an <span class="nw">$n$,</span> finding $\varphi(n)$ is as hard as factoring <span class="nw">$n$,</span> and factoring a large $n$ is slow with the methods known today (Sheet 4). Sheet 9 builds the whole system.</p>
+            <p><strong>What this means for RSA.</strong> An RSA public key contains a number <span class="nw">$n = pq$,</span> where $p$ and $q$ are two large secret primes. The private key is an inverse modulo <span class="nw">$\varphi(n) = (p - 1)(q - 1)$:</span> Sheet 5 previewed it with <span class="nw">$p = 5$,</span> $q = 11$ and <span class="nw">$\varphi(55) = 40$.</span> Whoever knows $p$ and $q$ gets $\varphi(n)$ from one multiplication (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>). <a class="ref" href="#" data-ref="thm9">Theorem 9</a> is the reverse: whoever knows $\varphi(n)$ gets $p$ and <span class="nw">$q$.</span> So for such an <span class="nw">$n$,</span> finding $\varphi(n)$ is as hard as factoring <span class="nw">$n$,</span> and factoring a large $n$ is slow with the methods known today (Sheet 4). Sheet 9 builds the whole system.</p>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A bound for composite numbers: $\varphi(n) \le n - \sqrt{n}$ <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a composite number. <span class="nw">$p$:</span> its smallest prime factor.</div>
-                <p>A composite $n$ has a prime factor $p$ with $p \le \sqrt{n}$ (Sheet 4, Theorem 2). The $\frac{n}{p}$ multiples of $p$ from $1$ to $n$ are not counted, and <span class="nw">$\frac{n}{p} \ge \sqrt{n}$.</span> So <span class="nw">$\varphi(n) \le n - \frac{n}{p} \le n - \sqrt{n}$.</span></p>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a composite number</dd><dt>$p$</dt><dd>its smallest prime factor</dd></dl></div>
+                <p>A composite $n$ has a prime factor $p$ with $p \le \sqrt{n}$ (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t2">Sheet 4, Theorem 2</a>). The $\frac{n}{p}$ multiples of $p$ from $1$ to $n$ are not counted, and <span class="nw">$\frac{n}{p} \ge \sqrt{n}$.</span> So <span class="nw">$\varphi(n) \le n - \frac{n}{p} \le n - \sqrt{n}$.</span></p>
                 <p style="margin-bottom:0;">For $n = 49$ the bound is exact: <span class="nw">$\varphi(49) = 42 = 49 - 7$.</span> For $n = 221$ it says $\varphi(221)$ $\le 221 - \sqrt{221}$ <span class="nw">$\approx 206.1$,</span> and the true value is <span class="nw">$192$.</span> Read the other way, the bound is a test: an $n \ge 2$ with $\varphi(n) &gt; n - \sqrt{n}$ must be prime.</p>
             </div>
         </div>
 
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Coming up: Euler's theorem <span class="beyond-badge">preview of Sheet 7</span></h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n \ge 2$:</span> the modulus. <span class="nw">$a$:</span> a unit modulo <span class="nw">$n$,</span> that is, <span class="nw">$\gcd(a, n) = 1$.</span> <span class="nw">$p$:</span> a prime.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n \ge 2$</dt><dd>the modulus</dd><dt>$a$</dt><dd>a unit modulo <span class="nw">$n$,</span> that is, $\gcd(a, n) = 1$</dd><dt>$p$</dt><dd>a prime</dd></dl></div>
             <p>Sheet 7 proves that raising a unit to the power $\varphi(n)$ always gives <span class="nw">$1$:</span> <span class="nw">$a^{\varphi(n)} \equiv 1 \pmod n$.</span> <span class="status-pill later">not proved yet</span></p>
             <p>Check it modulo <span class="nw">$10$,</span> where $\varphi(10) = 4$ and the units are <span class="nw">$1, 3, 7, 9$:</span> <span class="nw">$3^4 = 81 = 8 \cdot 10 + 1$,</span> $7^4 = 2401 = 240 \cdot 10 + 1$ and <span class="nw">$9^4 = 6561 = 656 \cdot 10 + 1$.</span></p>
             <p style="margin-bottom:0;">For a prime modulus, $\varphi(p) = p - 1$ and the statement becomes Fermat's little theorem, <span class="nw">$a^{p - 1} \equiv 1 \pmod p$.</span> Check with $p = 7$ and <span class="nw">$a = 3$:</span> <span class="nw">$3^6 = 729 = 104 \cdot 7 + 1$.</span> This is where the count of this sheet turns into a tool for computing powers, and RSA decryption (Sheet 9) is one application of it.</p>
@@ -1517,10 +1576,10 @@ button.ug-cell { cursor:pointer; }
             <ul style="margin-bottom:0;">
                 <li><strong>Adding over all numbers instead of over the divisors.</strong> For $n = 6$ Gauss's sum is $\varphi(1) + \varphi(2) + \varphi(3) + \varphi(6)$ $= 1 + 1 + 2 + 2$ <span class="nw">$= 6$.</span> The sum $\varphi(1) + \varphi(2) + \varphi(3)$<wbr>${} + \varphi(4) + \varphi(5) + \varphi(6)$ $= 12$ is a different quantity.</li>
                 <li><strong>Leaving out $d = 1$ or <span class="nw">$d = n$.</span></strong> Both are divisors of <span class="nw">$n$.</span> For <span class="nw">$n = 10$:</span> <span class="nw">$1 + 1 + 4 + 4 = 10$,</span> and without the first and last terms the sum is only <span class="nw">$5$.</span></li>
-                <li><strong>Using $\varphi(d)$ where Theorem 7 says <span class="nw">$\varphi\left(\frac{n}{d}\right)$.</span></strong> For $n = 12$ and <span class="nw">$d = 2$,</span> the numbers with GCD $2$ are <span class="nw">$2, 10$.</span> That is two numbers, and <span class="nw">$\varphi(6) = 2$,</span> while <span class="nw">$\varphi(2) = 1$.</span></li>
-                <li><strong>Saying that $\varphi(n)$ is always even.</strong> $\varphi(1) = 1$ and <span class="nw">$\varphi(2) = 1$.</span> Theorem 6 starts at <span class="nw">$n = 3$.</span></li>
-                <li><strong>Mixing up two pairings.</strong> Theorem 6 pairs $a$ with <span class="nw">$n - a$,</span> its negative. Sheet 5 paired $a$ with its inverse <span class="nw">$a^{-1}$.</span> Modulo $9$ the negative pairs are <span class="nw">$\{1, 8\}$,</span> $\{2, 7\}$ and <span class="nw">$\{4, 5\}$.</span> The inverse pairs are different: $2 \cdot 5 = 10 \equiv 1$ and <span class="nw">$4 \cdot 7 = 28 \equiv 1$,</span> while $1$ and $8$ are their own inverses, since <span class="nw">$8 \cdot 8 = 64 \equiv 1$.</span></li>
-                <li><strong>Using Theorem 9 for an $n$ that is not a product of two different primes.</strong> For $n = 12$ the recipe gives the sum $12 - 4 + 1 = 9$ and the equation <span class="nw">$x^2 - 9x + 12 = 0$,</span> which has no whole-number solutions.</li>
+                <li><strong>Using $\varphi(d)$ where <a class="ref" href="#" data-ref="thm7">Theorem 7</a> says <span class="nw">$\varphi\left(\frac{n}{d}\right)$.</span></strong> For $n = 12$ and <span class="nw">$d = 2$,</span> the numbers with GCD $2$ are <span class="nw">$2, 10$.</span> That is two numbers, and <span class="nw">$\varphi(6) = 2$,</span> while <span class="nw">$\varphi(2) = 1$.</span></li>
+                <li><strong>Saying that $\varphi(n)$ is always even.</strong> $\varphi(1) = 1$ and <span class="nw">$\varphi(2) = 1$.</span> <a class="ref" href="#" data-ref="thm6">Theorem 6</a> starts at <span class="nw">$n = 3$.</span></li>
+                <li><strong>Mixing up two pairings.</strong> <a class="ref" href="#" data-ref="thm6">Theorem 6</a> pairs $a$ with <span class="nw">$n - a$,</span> its negative. Sheet 5 paired $a$ with its inverse <span class="nw">$a^{-1}$.</span> Modulo $9$ the negative pairs are <span class="nw">$\{1, 8\}$,</span> $\{2, 7\}$ and <span class="nw">$\{4, 5\}$.</span> The inverse pairs are different: $2 \cdot 5 = 10 \equiv 1$ and <span class="nw">$4 \cdot 7 = 28 \equiv 1$,</span> while $1$ and $8$ are their own inverses, since <span class="nw">$8 \cdot 8 = 64 \equiv 1$.</span></li>
+                <li><strong>Using <a class="ref" href="#" data-ref="thm9">Theorem 9</a> for an $n$ that is not a product of two different primes.</strong> For $n = 12$ the recipe gives the sum $12 - 4 + 1 = 9$ and the equation <span class="nw">$x^2 - 9x + 12 = 0$,</span> which has no whole-number solutions.</li>
             </ul>
         </div>
 
@@ -1528,8 +1587,8 @@ button.ug-cell { cursor:pointer; }
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> Of the fractions <span class="nw">$\frac{1}{20}, \frac{2}{20}, \ldots, \frac{20}{20}$,</span> how many are already in lowest terms, and how many reduce to a fraction with denominator <span class="nw">$5$?</span></p>
             <ol style="margin-bottom:6px;">
-                <li>$\frac{a}{20}$ is in lowest terms exactly when <span class="nw">$\gcd(a, 20) = 1$.</span> Since <span class="nw">$20 = 2^2 \cdot 5$,</span> Theorem 5 gives $\varphi(20)$ $= 20 - 10 - 4 + 2$ <span class="nw">$= 8$.</span></li>
-                <li>$\frac{a}{20}$ reduces to denominator $5$ exactly when <span class="nw">$\gcd(a, 20) = 4$.</span> By Theorem 7 with $d = 4$ there are $\varphi(5) = 4$ such numbers.</li>
+                <li>$\frac{a}{20}$ is in lowest terms exactly when <span class="nw">$\gcd(a, 20) = 1$.</span> Since <span class="nw">$20 = 2^2 \cdot 5$,</span> <a class="ref" href="#" data-ref="thm5">Theorem 5</a> gives $\varphi(20)$ $= 20 - 10 - 4 + 2$ <span class="nw">$= 8$.</span></li>
+                <li>$\frac{a}{20}$ reduces to denominator $5$ exactly when <span class="nw">$\gcd(a, 20) = 4$.</span> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a> with $d = 4$ there are $\varphi(5) = 4$ such numbers.</li>
                 <li>They are <span class="nw">$a = 4, 8, 12, 16$,</span> giving <span class="nw">$\frac{1}{5}, \frac{2}{5}, \frac{3}{5}, \frac{4}{5}$.</span></li>
             </ol>
             <p style="margin-bottom:0;">Say which GCD the question is about, name the theorem that counts it, and list the numbers when the list is short.</p>
@@ -1550,9 +1609,9 @@ button.ug-cell { cursor:pointer; }
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$n = 20$.</span> Wanted: the numbers from $1$ to $20$ that are coprime to <span class="nw">$20$,</span> and how many there are.</div>
                 <ol>
                     <li><span class="nw">$20 = 2^2 \cdot 5$,</span> so the prime factors of $20$ are <span class="nw">$2, 5$.</span></li>
-                    <li>By Theorem 1, strike the even numbers and the multiples of <span class="nw">$5$.</span> The odd numbers from $1$ to $20$ are $1, 3, 5, 7, 9, 11, 13, 15,$ <span class="nw">$17, 19$,</span> and the multiples of $5$ among them are $5$ and <span class="nw">$15$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, strike the even numbers and the multiples of <span class="nw">$5$.</span> The odd numbers from $1$ to $20$ are $1, 3, 5, 7, 9, 11, 13, 15,$ <span class="nw">$17, 19$,</span> and the multiples of $5$ among them are $5$ and <span class="nw">$15$.</span></li>
                     <li>What is left: <span class="nw">$1, 3, 7, 9, 11, 13, 17, 19$.</span></li>
-                    <li>Check with Theorem 5: <span class="nw">$20 - 10 - 4 + 2 = 8$.</span></li>
+                    <li>Check with <a class="ref" href="#" data-ref="thm5">Theorem 5</a>: <span class="nw">$20 - 10 - 4 + 2 = 8$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$\varphi(20) = 8$.</span> These eight classes are the units modulo <span class="nw">$20$,</span> the same eight that Sheet 5's drill counted.</p></div>
             </div>
@@ -1566,10 +1625,10 @@ button.ug-cell { cursor:pointer; }
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> The four numbers <span class="nw">$97$,</span> <span class="nw">$81$,</span> <span class="nw">$128$,</span> <span class="nw">$125$.</span> Wanted: the totient of each.</div>
                 <ol>
-                    <li>$97$ is prime: it is not divisible by <span class="nw">$2$,</span> <span class="nw">$3$,</span> $5$ or <span class="nw">$7$,</span> and those are all the primes up to <span class="nw">$\sqrt{97}$,</span> which is less than $10$ (Sheet 4, Theorem 2). By Theorem 2, <span class="nw">$\varphi(97) = 96$.</span></li>
-                    <li><span class="nw">$81 = 3^4$.</span> By Theorem 3, <span class="nw">$\varphi(81) = 81 - 27 = 54$.</span></li>
-                    <li><span class="nw">$128 = 2^7$.</span> By Theorem 3, <span class="nw">$\varphi(128) = 128 - 64 = 64$:</span> the odd numbers below <span class="nw">$128$.</span></li>
-                    <li><span class="nw">$125 = 5^3$.</span> By Theorem 3, <span class="nw">$\varphi(125) = 125 - 25 = 100$.</span></li>
+                    <li>$97$ is prime: it is not divisible by <span class="nw">$2$,</span> <span class="nw">$3$,</span> $5$ or <span class="nw">$7$,</span> and those are all the primes up to <span class="nw">$\sqrt{97}$,</span> which is less than $10$ (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t2">Sheet 4, Theorem 2</a>). By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, <span class="nw">$\varphi(97) = 96$.</span></li>
+                    <li><span class="nw">$81 = 3^4$.</span> By <a class="ref" href="#" data-ref="thm3">Theorem 3</a>, <span class="nw">$\varphi(81) = 81 - 27 = 54$.</span></li>
+                    <li><span class="nw">$128 = 2^7$.</span> By <a class="ref" href="#" data-ref="thm3">Theorem 3</a>, <span class="nw">$\varphi(128) = 128 - 64 = 64$:</span> the odd numbers below <span class="nw">$128$.</span></li>
+                    <li><span class="nw">$125 = 5^3$.</span> By <a class="ref" href="#" data-ref="thm3">Theorem 3</a>, <span class="nw">$\varphi(125) = 125 - 25 = 100$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$\varphi(97) = 96$,</span> <span class="nw">$\varphi(81) = 54$,</span> $\varphi(128) = 64$ and <span class="nw">$\varphi(125) = 100$.</span> The first step in every case is to recognize the number as a prime or as a power of one prime.</p></div>
             </div>
@@ -1583,12 +1642,12 @@ button.ug-cell { cursor:pointer; }
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> $77$ and <span class="nw">$221$.</span> Wanted: the totient of each.</div>
                 <ol>
-                    <li><span class="nw">$77 = 7 \cdot 11$,</span> two different primes. By Theorem 4, <span class="nw">$\varphi(77) = 6 \cdot 10 = 60$.</span></li>
+                    <li><span class="nw">$77 = 7 \cdot 11$,</span> two different primes. By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="nw">$\varphi(77) = 6 \cdot 10 = 60$.</span></li>
                     <li>Check by the count: <span class="nw">$77 - 11 - 7 + 1 = 60$.</span></li>
-                    <li><span class="nw">$221$:</span> trial division by $2, 3, 5, 7, 11$ fails, and <span class="nw">$221 = 13 \cdot 17$.</span> By Theorem 4, <span class="nw">$\varphi(221) = 12 \cdot 16 = 192$.</span></li>
+                    <li><span class="nw">$221$:</span> trial division by $2, 3, 5, 7, 11$ fails, and <span class="nw">$221 = 13 \cdot 17$.</span> By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="nw">$\varphi(221) = 12 \cdot 16 = 192$.</span></li>
                     <li>Check by the count: <span class="nw">$221 - 17 - 13 + 1 = 192$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(77) = 60$ and <span class="nw">$\varphi(221) = 192$.</span> The hard part of the second one was the factoring, not the formula. That is the point of <a href="#" onclick="goTab('t4'); return false;">tab 4</a>, Theorem 9.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;">$\varphi(77) = 60$ and <span class="nw">$\varphi(221) = 192$.</span> The hard part of the second one was the factoring, not the formula. That is the point of <a href="#" onclick="goTab('t4'); return false;">tab 4</a>, <a class="ref" href="#" data-ref="thm9">Theorem 9</a>.</p></div>
             </div>
         </div>
 
@@ -1600,7 +1659,7 @@ button.ug-cell { cursor:pointer; }
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> $72$ and <span class="nw">$200$.</span> Wanted: the totient of each, with a check.</div>
                 <ol>
-                    <li><span class="nw">$72 = 2^3 \cdot 3^2$.</span> By the count of Theorem 5: <span class="nw">$72 - 36 - 24 + 12 = 24$.</span></li>
+                    <li><span class="nw">$72 = 2^3 \cdot 3^2$.</span> By the count of <a class="ref" href="#" data-ref="thm5">Theorem 5</a>: <span class="nw">$72 - 36 - 24 + 12 = 24$.</span></li>
                     <li>Check with prime powers: <span class="nw">$\varphi(8) \cdot \varphi(9) = 4 \cdot 6 = 24$.</span></li>
                     <li><span class="nw">$200 = 2^3 \cdot 5^2$.</span> By the count: <span class="nw">$200 - 100 - 40 + 20 = 80$.</span></li>
                     <li>Check with prime powers: <span class="nw">$\varphi(8) \cdot \varphi(25) = 4 \cdot 20 = 80$.</span></li>
@@ -1633,7 +1692,7 @@ button.ug-cell { cursor:pointer; }
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$36 = 2^2 \cdot 3^2$,</span> and four ways to write it as a product. Wanted: the splittings for which the product of the two totients is <span class="nw">$\varphi(36)$.</span></div>
-                <p><strong>1. The true value.</strong> By Theorem 5, $\varphi(36)$ $= 36 - 18 - 12 + 6$ <span class="nw">$= 12$.</span></p>
+                <p><strong>1. The true value.</strong> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, $\varphi(36)$ $= 36 - 18 - 12 + 6$ <span class="nw">$= 12$.</span></p>
                 <p><strong>2. Each splitting.</strong></p>
                 <div class="tbl-wrap"><table class="cmp">
                     <tr class="hrow"><th>Splitting</th><th>GCD of the parts</th><th>Product of the totients</th><th>Equal to <span class="nw">$\varphi(36)$?</span></th></tr>
@@ -1656,9 +1715,9 @@ button.ug-cell { cursor:pointer; }
                 <ol>
                     <li>The divisors of $30$ are <span class="nw">$1, 2, 3, 5, 6, 10, 15, 30$:</span> there are $8$ of them.</li>
                     <li>Their totients, in the same order, are <span class="nw">$1, 1, 2, 4, 2, 4, 8, 8$.</span></li>
-                    <li>$1 + 1 + 2 + 4$<wbr>${} + 2 + 4 + 8 + 8$ <span class="nw">$= 30$,</span> as Theorem 8 says.</li>
+                    <li>$1 + 1 + 2 + 4$<wbr>${} + 2 + 4 + 8 + 8$ <span class="nw">$= 30$,</span> as <a class="ref" href="#" data-ref="thm8">Theorem 8</a> says.</li>
                     <li>The divisors of $45$ are <span class="nw">$1, 3, 5, 9, 15, 45$.</span> The totients of the smaller ones are <span class="nw">$\varphi(1) = 1$,</span> <span class="nw">$\varphi(3) = 2$,</span> <span class="nw">$\varphi(5) = 4$,</span> $\varphi(9) = 6$ and <span class="nw">$\varphi(15) = 8$,</span> which add up to <span class="nw">$21$.</span></li>
-                    <li>By Theorem 8, <span class="nw">$\varphi(45) = 45 - 21 = 24$.</span> Check: <span class="nw">$\varphi(9) \cdot \varphi(5) = 6 \cdot 4 = 24$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm8">Theorem 8</a>, <span class="nw">$\varphi(45) = 45 - 21 = 24$.</span> Check: <span class="nw">$\varphi(9) \cdot \varphi(5) = 6 \cdot 4 = 24$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">The eight totients for $30$ add up to <span class="nw">$30$,</span> and <span class="nw">$\varphi(45) = 24$.</span> Gauss's sum is a good check on a table of totients: one wrong entry breaks the sum for every multiple of that number.</p></div>
             </div>
@@ -1673,8 +1732,8 @@ button.ug-cell { cursor:pointer; }
                 <div class="givens"><span class="gk">Given</span> The $36$ fractions $\frac{a}{36}$ with <span class="nw">$1 \le a \le 36$.</span> Wanted: three counts.</div>
                 <ol>
                     <li><strong>Lowest terms</strong> means <span class="nw">$\gcd(a, 36) = 1$.</span> There are $\varphi(36) = 12$ such numbers.</li>
-                    <li><strong>Denominator $9$</strong> means that the factor $4$ cancels: <span class="nw">$\gcd(a, 36) = 4$.</span> By Theorem 7 there are $\varphi(9) = 6$ such numbers. They are <span class="nw">$4, 8, 16, 20, 28, 32$.</span></li>
-                    <li><strong>Denominator $12$</strong> means <span class="nw">$\gcd(a, 36) = 3$.</span> By Theorem 7 there are $\varphi(12) = 4$ such numbers. They are <span class="nw">$3, 15, 21, 33$.</span></li>
+                    <li><strong>Denominator $9$</strong> means that the factor $4$ cancels: <span class="nw">$\gcd(a, 36) = 4$.</span> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a> there are $\varphi(9) = 6$ such numbers. They are <span class="nw">$4, 8, 16, 20, 28, 32$.</span></li>
+                    <li><strong>Denominator $12$</strong> means <span class="nw">$\gcd(a, 36) = 3$.</span> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a> there are $\varphi(12) = 4$ such numbers. They are <span class="nw">$3, 15, 21, 33$.</span></li>
                     <li>Check one of each: $\frac{20}{36} = \frac{5}{9}$ and <span class="nw">$\frac{21}{36} = \frac{7}{12}$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">$12$ fractions are in lowest terms, $6$ reduce to ninths and $4$ reduce to twelfths. In each case the count is the totient of the final denominator.</p></div>
@@ -1689,7 +1748,7 @@ button.ug-cell { cursor:pointer; }
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> $n = pq = 2021$ and <span class="nw">$\varphi(n) = 1932$.</span> Wanted: $p$ and <span class="nw">$q$.</span></div>
                 <ol>
-                    <li>By Theorem 9, $p + q$ $= 2021 - 1932 + 1$ <span class="nw">$= 90$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm9">Theorem 9</a>, $p + q$ $= 2021 - 1932 + 1$ <span class="nw">$= 90$.</span></li>
                     <li>So $p$ and $q$ are the solutions of <span class="nw">$x^2 - 90x + 2021 = 0$.</span></li>
                     <li>Quadratic formula: $90^2 - 4 \cdot 2021$ $= 8100 - 8084$ <span class="nw">$= 16$,</span> so <span class="nw">$x = \frac{90 \pm 4}{2}$.</span></li>
                     <li>$x = 47$ or <span class="nw">$x = 43$.</span></li>
@@ -1707,9 +1766,9 @@ button.ug-cell { cursor:pointer; }
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$p = 5$,</span> <span class="nw">$q = 11$,</span> <span class="nw">$e = 7$,</span> <span class="nw">$d = 23$.</span> Wanted: <span class="nw">$n$,</span> <span class="nw">$\varphi(n)$,</span> the number of usable exponents <span class="nw">$e$,</span> and a check that $d$ is the inverse of $e$ modulo <span class="nw">$\varphi(n)$.</span></div>
                 <ol>
-                    <li><span class="nw">$n = 5 \cdot 11 = 55$,</span> and by Theorem 4, <span class="nw">$\varphi(55) = 4 \cdot 10 = 40$.</span></li>
-                    <li>An exponent $e$ has an inverse modulo $40$ exactly when $\gcd(e, 40) = 1$ (Sheet 5, Theorem 1). The number of such $e$ from $1$ to $40$ is <span class="nw">$\varphi(40)$.</span></li>
-                    <li><span class="nw">$40 = 2^3 \cdot 5$,</span> so by Theorem 5, $\varphi(40)$ $= 40 - 20 - 8 + 4$ <span class="nw">$= 16$.</span> The sixteen exponents are $1, 3, 7, 9, 11, 13, 17, 19,$ $21, 23, 27, 29, 31, 33, 37,$ <span class="nw">$39$.</span></li>
+                    <li><span class="nw">$n = 5 \cdot 11 = 55$,</span> and by <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="nw">$\varphi(55) = 4 \cdot 10 = 40$.</span></li>
+                    <li>An exponent $e$ has an inverse modulo $40$ exactly when $\gcd(e, 40) = 1$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Sheet 5, Theorem 1</a>). The number of such $e$ from $1$ to $40$ is <span class="nw">$\varphi(40)$.</span></li>
+                    <li><span class="nw">$40 = 2^3 \cdot 5$,</span> so by <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, $\varphi(40)$ $= 40 - 20 - 8 + 4$ <span class="nw">$= 16$.</span> The sixteen exponents are $1, 3, 7, 9, 11, 13, 17, 19,$ $21, 23, 27, 29, 31, 33, 37,$ <span class="nw">$39$.</span></li>
                     <li>$e = 7$ is on the list. Its inverse is <span class="nw">$d = 23$:</span> <span class="nw">$7 \cdot 23 = 161 = 4 \cdot 40 + 1$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$n = 55$,</span> <span class="nw">$\varphi(n) = 40$,</span> and $16$ of the $40$ possible exponents are usable. The count of usable exponents is a totient of a totient, <span class="nw">$\varphi(\varphi(n))$.</span> This is a toy: Sheet 9 explains why $e$ and $d$ undo each other, and real keys use primes hundreds of digits long.</p></div>
@@ -1717,7 +1776,7 @@ button.ug-cell { cursor:pointer; }
         </div>
 
         <div class="idea-box">
-            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Factor first. The prime factors of $n$ decide which numbers are struck (Theorem 1), and the prime-power form decides the count: $p - 1$ for a prime, $p^k - p^{k - 1}$ for a prime power, $(p - 1)(q - 1)$ for two primes, and a product over the prime powers in general. Then check: a count against a product, or a table against Gauss's sum. The one step that is hard for a large $n$ is the factoring, and that difficulty is what RSA relies on.</p>
+            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Factor first. The prime factors of $n$ decide which numbers are struck (<a class="ref" href="#" data-ref="thm1">Theorem 1</a>), and the prime-power form decides the count: $p - 1$ for a prime, $p^k - p^{k - 1}$ for a prime power, $(p - 1)(q - 1)$ for two primes, and a product over the prime powers in general. Then check: a count against a product, or a table against Gauss's sum. The one step that is hard for a large $n$ is the factoring, and that difficulty is what RSA relies on.</p>
         </div>
     </div>
 
@@ -1994,6 +2053,20 @@ use ||| The share of units, $\frac{\varphi(n)}{n}$ ||| <strong>$\prod_{p \mid n}
     <p><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: white; text-decoration: none; font-family: 'Switzer', 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.5px;">Learning Curve Collective</a>: Number Theory 6, Euler's Totient Function. Part of the Open Learning library.</p>
     <p style="font-size: 12px; margin-top: 10px;"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: var(--gold-light); text-decoration: none;">learningcurvecollective.com</a></p>
 </div>
+
+    <div class="ref-store" hidden>
+        <div id="ref-s3t1" data-ref-title="Sheet 3, Theorem 1: every combination is a multiple of the GCD" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>any integers, the coefficients</dd><dt>$c$</dt><dd>an integer, the target</dd></dl></div> <p style="margin:8px 0 0;">Whichever integers $x$ and $y$ you choose, the combination $ax + by$ is a multiple of <span class="nw">$g$.</span> In symbols, $g$ divides <span class="nw">$ax + by$:</span></p> $$\boxed{g \mid (ax + by)}$$</div>
+        <div id="ref-s3t2" data-ref-title="Sheet 3, Theorem 2: B&eacute;zout's identity" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers, the coefficients that the theorem says exist</dd></dl></div> <p style="margin:8px 0 0;">There are integers $x$ and $y$ with</p> $$\boxed{ax + by = \gcd(a, b)}$$</div>
+        <div id="ref-s4t1" data-ref-title="Sheet 4, Theorem 1: a prime divisor exists" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd><dt>$d$</dt><dd>the smallest divisor of $n$ that is greater than $1$</dd></dl></div> <p style="margin:8px 0 0;">Every integer $n &gt; 1$ has at least one prime divisor. In fact,</p> <p class="thm-say">The smallest divisor of $n$ that is greater than $1$ is prime.</p></div>
+        <div id="ref-s4t2" data-ref-title="Sheet 4, Theorem 2: the square-root bound" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a composite integer</dd><dt>$p$</dt><dd>the smallest divisor of $n$ that is greater than <span class="nw">$1$,</span> which is prime by Theorem 1</dd><dt>$m$</dt><dd>the other factor, $m = n / p$</dd></dl></div> <p style="margin:8px 0 0;">If $n$ is composite, then $n$ has a prime divisor $p$ with</p> $$\boxed{p^2 \le n}$$</div>
+        <div id="ref-s4t4" data-ref-title="Sheet 4, Theorem 4: Euclid's lemma" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$p \mid ab$,</span> then</p> $$\boxed{p \mid a \ \text{ or } \ p \mid b}$$</div>
+        <div id="ref-s4t5" data-ref-title="Sheet 4, Theorem 5: a prime that divides a product divides a factor" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$n$</dt><dd>the number of factors, an integer with $n \ge 1$</dd><dt>$a_1, a_2, \ldots, a_n$</dt><dd>integers</dd></dl></div> <p style="margin:8px 0 0;">If $p$ divides the product <span class="nw">$a_1 a_2 \cdots a_n$,</span> then</p> $$\boxed{p \mid a_i \ \text{ for at least one } i}$$</div>
+        <div id="ref-s4t6" data-ref-title="Sheet 4, Theorem 6: the fundamental theorem of arithmetic" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd></dl><p class="kv-note">A prime on its own counts as a product of primes, with one factor.</p></div> <p style="margin:8px 0 0;">Every integer $n &gt; 1$</p> <ol style="margin:6px 0 0 22px;"> <li><strong>can be written as a product of primes</strong> (a factorization exists), and</li> <li><strong>in only one way,</strong> apart from the order of the factors (the factorization is unique).</li> </ol></div>
+        <div id="ref-s5t1" data-ref-title="Sheet 5, Theorem 1: an inverse exists exactly when &#36;\gcd(a, n) = 1&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers to be found</dd></dl></div> <p style="margin:8px 0 0;">The integer $a$ has an inverse modulo $n$ if and only if</p> $$\boxed{\gcd(a, n) = 1}$$</div>
+        <div id="ref-s5t3" data-ref-title="Sheet 5, Theorem 3: cancellation" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$c$</dt><dd>the factor to cancel, with $\gcd(c, n) = 1$</dd></dl></div> <p style="margin:8px 0 0;">If $\gcd(c, n) = 1$ and <span class="nw">$ca \equiv cb \pmod n$,</span> then</p> $$\boxed{a \equiv b \pmod n}$$</div>
+        <div id="ref-s5t6" data-ref-title="Sheet 5, Theorem 6: unit or zero divisor, never both" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$a$</dt><dd>an integer with $a \not\equiv 0 \pmod n$</dd><dt>$g$</dt><dd>$= \gcd(a, n)$</dd></dl></div> <p style="margin:8px 0 0;">Every nonzero class modulo $n$ is either a unit or a zero divisor, and not both:</p> $$\boxed{\begin{aligned} \gcd(a, n) = 1 &\Rightarrow a \text{ is a unit} \\ \gcd(a, n) &gt; 1 &\Rightarrow a \text{ is a zero divisor} \end{aligned}}$$</div>
+        <div id="ref-s5t7" data-ref-title="Sheet 5, Theorem 7: &#36;n&#36; is prime exactly when every nonzero class is a unit" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$p$</dt><dd>a prime</dd></dl></div> <p style="margin:8px 0 0;">The following three statements about $n$ say the same thing:</p> <ol style="margin:4px 0 0;"> <li>$n$ is prime.</li> <li>Every class $a$ with $a \not\equiv 0 \pmod n$ has an inverse modulo <span class="nw">$n$.</span></li> <li>There are no zero divisors modulo <span class="nw">$n$:</span> if <span class="nw">$ab \equiv 0 \pmod n$,</span> then $a \equiv 0$ or <span class="nw">$b \equiv 0 \pmod n$.</span></li> </ol></div>
+    </div>
 
 <script>
 
@@ -3268,6 +3341,203 @@ window.__verifyHooks = function(){ var r = {};
     tcSet(360); r.tc360 = byId('tc-out').textContent; tcSet(97); r.tc97 = byId('tc-out').textContent; tcSet(1024); r.tc1024 = byId('tc-out').textContent; tcSet(221); r.tc221 = byId('tc-out').textContent; tcSet(72); r.tc72 = byId('tc-out').textContent; tcSet(1); r.tc1 = byId('tc-out').textContent; tcSet(30030); r.tc30030 = byId('tc-out').textContent; tcSet(360);
     sgSet(12); r.sg12 = byId('sg-out').textContent + ' | ' + byId('sg-rows').textContent; sgSet(1); r.sg1 = byId('sg-out').textContent + ' | ' + byId('sg-rows').textContent; sgSet(30); r.sg30 = byId('sg-out').textContent; sgSet(12);
     return r; };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

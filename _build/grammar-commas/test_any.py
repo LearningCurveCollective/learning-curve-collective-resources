@@ -125,7 +125,8 @@ async def main():
 
         await go('exit')
         ex = await pg.evaluate("() => Array.from(document.querySelectorAll('.exitq')).map(q => +q.dataset.ans)")
-        ok(len(ex) == 3, 'three exit questions')
+        nex = len([x for x in ITEMS['items'] if x['where'].startswith('exit')])
+        ok(len(ex) == nex and nex >= 3, 'the exit questions on the page match the content (three or more): %d' % len(ex))
         await pg.click('#exit1 .lq-c >> nth=%d' % ex[0]); await pg.click('#exit2 .lq-c >> nth=%d' % ((ex[1] + 1) % 4)); await pg.click('#exit3 .lq-c >> nth=%d' % ex[2])
         await pg.click('#exit2 .lq-c >> nth=%d' % ex[1])
         fb = await pg.evaluate("() => Array.from(document.querySelectorAll('.exitq')).map(q => [q.dataset.pick, q.querySelector('.lq-fb').textContent.slice(0, 10)])")

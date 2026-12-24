@@ -47,8 +47,8 @@ function refShow(a) {
     if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
     if (!refFill(a)) return;
     refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
-    refPop.hidden = false; refPlace(a);
-    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) refPlace(a); }, function(){});
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
 }
 function refHide() {
     clearTimeout(refShowT); clearTimeout(refHideT);
@@ -144,3 +144,54 @@ function mkSet(on, keep) {
 try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
 document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
 mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);

@@ -596,13 +596,22 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
 .kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
 .kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
 .kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
 .givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
 .givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
 .givens .kv-warn strong { color:var(--copper); }
 /* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
 a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
 a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
 .ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
 .ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
 .ref-pop[hidden] { display:none; }
 .ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
@@ -610,6 +619,7 @@ a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); t
 .ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
 .ref-pop .rp-body > *:first-child { margin-top:0 !important; }
 .ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
 .ref-pop .rp-body .fc-vars { font-size:13.5px; }
 .ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
 .ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
@@ -1012,7 +1022,7 @@ html.mk-hide .mk-off.mk-d { display:block; }
                 <li><strong>Using a fraction as a coefficient.</strong> $x$ and $y$ are integers. With fractions every number could be reached, and the question would be empty.</li>
                 <li><strong>A sign slip in the check.</strong> Work out each product first: $6(-2) = -12$ and <span class="nw">$15(1) = 15$.</span> Then add: <span class="nw">$-12 + 15 = 3$.</span></li>
                 <li><strong>Expecting to reach every integer.</strong> $6x + 15y$ reaches only multiples of <span class="nw">$3$.</span> Check the GCD before you search.</li>
-                <li><strong>Using Theorem 1 to show a number can be reached.</strong> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> only rules numbers out. To show a number can be reached, give the coefficients.</li>
+                <li><strong>Using <a class="ref" href="#" data-ref="thm1">Theorem 1</a> to show a number can be reached.</strong> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> only rules numbers out. To show a number can be reached, give the coefficients.</li>
             </ul>
         </div>
 
@@ -3389,8 +3399,8 @@ function refShow(a) {
     if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
     if (!refFill(a)) return;
     refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
-    refPop.hidden = false; refPlace(a);
-    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) refPlace(a); }, function(){});
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
 }
 function refHide() {
     clearTimeout(refShowT); clearTimeout(refHideT);
@@ -3486,6 +3496,57 @@ function mkSet(on, keep) {
 try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
 document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
 mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

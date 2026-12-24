@@ -14,9 +14,11 @@ verify_act_coordinate_geometry_conics.py imports this file and recomputes the an
 What this builder adds to the shell:
   - Skill Practice items can carry a figure, and the tutor report prints a multiple-choice answer as the sheet wrote it;
   - every figure is a coordinate plane drawn by the shell's geometry-figure renderer: grid lines at the whole numbers,
-    the two axes, and points, segments, circles, parabolas and ellipses placed at the coordinates that the question uses,
+    the two axes, and points, segments, lines, shaded regions, circles, parabolas and ellipses placed at the coordinates
+    that the question uses,
     so a figure and the numbers in its question cannot drift apart;
   - a parabola or an ellipse is drawn as many short straight pieces computed from its equation.
+  - a line is drawn from one edge of the grid to another, and a shaded region has its corners where the lines meet.
 """
 import json, math, re, sys
 import os
@@ -105,9 +107,11 @@ REFL = dict(p=(3, 2))                                         # Rule 4: a point 
 PARAB = dict(a=1, h=2, k=-1)                                  # Rule 5: the parabola y = (x - 2)^2 - 1
 ELL = dict(c=(0, 0), a=5, b=3)                                # Rule 7: an ellipse that reaches 5 across and 3 up
 ROT = dict(p=(4, 1))                                          # Rule 8: a point turned 90 and 180 degrees about the origin
+LINES = dict(xi=8, yi=4)                                      # Rule 9: the line x + 2y = 8, which crosses the axes at (8, 0) and (0, 4)
 S1 = dict(a=(-3, -2), b=(12, 6))                              # step 1: a library and a school on a map
 S4 = dict(tri=[(1, 2), (4, 2), (4, 6)], down=3)               # step 4: a triangle to reflect and translate
 S8 = dict(a=(2, 1), b=(5, 3))                                 # step 8: a segment to rotate
+S9 = dict(m1=1, b1=1, m2=-2, b2=10)                           # step 9: the lines y = x + 1 and y = -2x + 10
 FB4 = dict(c=(-1, 2), r=4)                                    # skill B4: a circle to read from the grid
 P5 = dict(a=1, h=-1, k=-4)                                    # practice 5: the parabola y = (x + 1)^2 - 4
 C2 = dict(c=(5, -3))                                          # challenge 2: a circle that touches the x-axis
@@ -118,7 +122,7 @@ RULES = (
     r'<p class="ref-intro">Circles, parabolas and ellipses in the coordinate plane are part of the Geometry reporting category, which ACT lists at $17$ to $20$ percent of the scored math questions. '
     r'The description that ACT publishes for that category names solving for missing values in triangles, circles and other figures, including with equations of conic sections. '
     r'This sheet covers five skills that questions in the coordinate plane often use: the distance between two points, the midpoint of a segment, the equation of a circle, '
-    r'translations and reflections of points, and parabolas. Three less common skills complete the list: completing the square for a circle, ellipses, and rotations of points. '
+    r'translations and reflections of points, and parabolas. Four less common skills complete the list: completing the square for a circle, ellipses, rotations of points, and the area that lines enclose. '
     r'In the figures on this sheet, each square of the grid is one unit. '
     r'As you practice, start by identifying the question type. Then decide which rule connects what is given to what is asked, '
     r'and check that your answer addresses what the question asks.</p>' '\n'
@@ -267,6 +271,29 @@ RULES = (
            + ex('E', r'The point $(0, 5)$ is on the positive $y$-axis. A rotation of $90^\circ$ counterclockwise about the origin moves it to the negative $x$-axis, at $(-5, 0)$.')
            + ex('F', r'Both $(4, 1)$ and its image $(-1, 4)$ are $\sqrt{4^2 + 1^2} = \sqrt{17}$ from the origin. A rotation does not change that distance.')
            + note(r'In a quarter turn, the two coordinates trade places and one of them changes sign. A quick sketch shows which quadrant the image is in, and the quadrant shows which sign changes.'), star=False)
+    + rule(9, 'Area enclosed by lines',
+           r'Two or more lines, sometimes with the axes, can enclose a triangle, a rectangle or a trapezoid in the coordinate plane. '
+           r'To find its area, find the corners of the figure first. Then use a base and a height that run along the grid lines.',
+           '<div class="fbox">\n'
+           + frow('corners', r'a corner is a point where two of the lines cross. Set the two expressions for $y$ equal to find it. '
+                             r'A line crosses the $x$-axis where $y$ is $0$, and the $y$-axis where $x$ is $0$')
+           + frow('a line and the axes', 'a slanted line that does not pass through the origin forms a right triangle with the two axes. Its legs run from the origin to the two intercepts, so its area is half of the product of the legs')
+           + frow('base and height', 'choose a horizontal or vertical side of a triangle as the base. On a horizontal base, the height is the vertical distance from the base to the opposite corner. '
+                                     'On a vertical base, it is the horizontal distance')
+           + frow('rectangle', 'two vertical lines and two horizontal lines form a rectangle. Subtract to find its width and its height')
+           + frow('trapezoid', 'the area is the average of the two parallel sides, times the distance between them')
+           + '</div>\n'
+           + figslot('r_lines')
+           + ex('A', r'The figure above shows the line $x + 2y = 8$. It crosses the $x$-axis at $(8, 0)$ and the $y$-axis at $(0, 4)$. '
+                     r'The shaded triangle has legs of $8$ and $4$, so its area is $\dfrac{1}{2} \cdot 8 \cdot 4 = 16$.')
+           + ex('B', r'The lines $y = x$ and $y = -x + 6$ cross where $x = -x + 6$, so $x = 3$ and the point is $(3, 3)$. With the $x$-axis, the lines form a triangle with corners at $(0, 0)$, $(6, 0)$ and $(3, 3)$. '
+                     r'The base on the $x$-axis is $6$ and the height is $3$, so the area is $\dfrac{1}{2} \cdot 6 \cdot 3 = 9$.')
+           + ex('C', r'The lines $x = 2$, $x = 5$, $y = -1$ and $y = 4$ form a rectangle. Its width is $5 - 2 = 3$ and its height is $4 - (-1) = 5$, so its area is $3 \cdot 5 = 15$.')
+           + ex('D', r'The lines $y = x + 2$ and $y = -2x + 8$ cross the $y$-axis at $(0, 2)$ and $(0, 8)$. They cross each other at $(2, 4)$, because $2 + 2 = 4$ and $-2 \cdot 2 + 8 = 4$. '
+                     r'The base on the $y$-axis is $8 - 2 = 6$. The height is the distance from $(2, 4)$ to the $y$-axis, which is $2$. The area is $\dfrac{1}{2} \cdot 6 \cdot 2 = 6$.')
+           + ex('E', r'The line $y = \dfrac{1}{2}x + 2$, the $x$-axis, the $y$-axis and the line $x = 6$ enclose a trapezoid. Its parallel sides are vertical. '
+                     r'One is $2$ long, and the other is $\dfrac{1}{2} \cdot 6 + 2 = 5$ long. They are $6$ apart, so the area is $\dfrac{2 + 5}{2} \cdot 6 = 21$.')
+           + note(r'Sketch the lines before you compute. The sketch shows which side lies along an axis or a grid line, and that side is a good choice for the base.'), star=False)
     + '<div class="divider"></div>\n<h2>Common mistakes and what to check</h2>\n'
     + '<p>These are common setup mistakes. Review them so you know what to check when an answer seems off.</p>\n'
     + mistake(1, 'adding the two differences', r'For $(1, 2)$ and $(4, 6)$, the differences are $3$ and $4$. The distance is $\sqrt{3^2 + 4^2} = 5$, not $3 + 4 = 7$. The value $7$ is the length of a path along the grid lines.')
@@ -277,6 +304,8 @@ RULES = (
     + mistake(6, 'copying the sign of the vertex from the equation', r'The parabola $y = (x + 3)^2 - 5$ has its vertex at $(-3, -5)$, not at $(3, -5)$. The number inside the parentheses changes sign, and the number added at the end keeps its sign.')
     + mistake(7, 'adding to one side only', r'For $x^2 + y^2 - 6x = 7$, adding $9$ to both sides gives $(x - 3)^2 + y^2 = 7 + 9 = 16$, so the radius is $4$. Writing $(x - 3)^2 + y^2 = 7$ leaves out the $9$ on the right side.')
     + mistake(8, 'turning the wrong way', r'Rotating $(4, 1)$ by $90^\circ$ counterclockwise about the origin gives $(-1, 4)$. The point $(1, -4)$ is the result of a clockwise turn.')
+    + mistake(9, 'multiplying the legs without halving', r'The line $2x + y = 12$ crosses the axes at $(6, 0)$ and $(0, 12)$. The triangle between the line and the axes has an area of $\dfrac{1}{2} \cdot 6 \cdot 12 = 36$, not $6 \cdot 12 = 72$. '
+                                                         r'The product $72$ is the area of a rectangle, and the triangle is half of it.')
 )
 RULES = nw(RULES)
 assert not re.search(r'[\x00-\x08\x0b-\x1f]|\t', RULES), 'control character in the rules (a string is missing its r prefix)'
@@ -349,6 +378,15 @@ STEPS = [
          trap=r'Trading the coordinates without changing a sign, which gives $(1, 2)$ and $(3, 5)$. That is a reflection across the line $y = x$, not a rotation.',
          micro=dict(q=r'The point $(6, -2)$ is rotated $180^\circ$ about the origin. The $x$-coordinate of its image is', accept=['-6'],
                     exp=r'A rotation of $180^\circ$ changes both signs, so the image is $(-6, 2)$.')),
+    dict(ess=False, name='Rule 9: Area enclosed by lines',
+         rule='find the corners, then use half of the base times the height',
+         say='Find the three corners first. Then use the side on the $x$-axis as the base, and read the height from the third corner.',
+         fig='s9',
+         prob=r'The lines $y = x + 1$ and $y = -2x + 10$ and the $x$-axis enclose the shaded triangle above. What is the area of the triangle?',
+         sol=r'<strong>Given:</strong> the lines $y = x + 1$ and $y = -2x + 10$, and the $x$-axis.<br><strong>Step 1: find where each line crosses the $x$-axis.</strong> Set $y$ to $0$. The first line gives $x = -1$, and the second gives $2x = 10$, so $x = 5$. Two corners are $(-1, 0)$ and $(5, 0)$.<br><strong>Step 2: find where the lines cross each other.</strong> $x + 1 = -2x + 10$ gives $3x = 9$, so $x = 3$ and $y = 3 + 1 = 4$. The third corner is $(3, 4)$.<br><strong>Step 3: find the base and the height.</strong> The base is $5 - (-1) = 6$. The height is the $y$-coordinate of the third corner, which is $4$.<br><strong>Step 4: find the area.</strong> $\dfrac{1}{2} \cdot 6 \cdot 4 = 12$.',
+         trap=r'Using $10$, the $y$-intercept of the second line, as the height. That gives $\dfrac{1}{2} \cdot 6 \cdot 10 = 30$. The height is measured from the base to the opposite corner, $(3, 4)$, so it is $4$.',
+         micro=dict(q=r'The line $x + 4y = 12$ and the two axes form a triangle. Its area is', accept=['18'],
+                    exp=r'The line crosses the axes at $(12, 0)$ and $(0, 3)$, so the area is $\dfrac{1}{2} \cdot 12 \cdot 3 = 18$.')),
 ]
 LAST_STARRED_STEP_INDEX = 4
 # ───────────────────────── Tab 3: Skill Practice ─────────────────────────
@@ -404,6 +442,16 @@ FLUENCY = [
         dict(q=r'The lowest point of the ellipse $\dfrac{(x - 3)^2}{4} + \dfrac{(y - 5)^2}{81} = 1$ has a $y$-coordinate of', accept=['-4'],
              exp=r'The center is $(3, 5)$, and the ellipse reaches $\sqrt{81} = 9$ units down, to $(3, 5 - 9) = (3, -4)$.'),
     ]),
+    dict(sec='F. Area enclosed by lines', items=[
+        dict(q=r'The line $3x + 2y = 18$ and the two axes form a triangle. Its area is', accept=['27'],
+             exp=r'The line crosses the axes at $(6, 0)$ and $(0, 9)$, so the area is $\dfrac{1}{2} \cdot 6 \cdot 9 = 27$.'),
+        dict(q=r'The lines $x = -3$, $x = 4$, $y = 2$ and $y = 7$ form a rectangle. Its area is', accept=['35'],
+             exp=r'The width is $4 - (-3) = 7$ and the height is $7 - 2 = 5$, so the area is $7 \cdot 5 = 35$.'),
+        dict(q=r'The lines $y = x$ and $y = -x + 10$ and the $x$-axis form a triangle. Its area is', accept=['25'],
+             exp=r'The lines cross at $(5, 5)$. The corners on the $x$-axis are $(0, 0)$ and $(10, 0)$, so the base is $10$ and the height is $5$. The area is $\dfrac{1}{2} \cdot 10 \cdot 5 = 25$.'),
+        dict(q=r'The line $y = x + 4$, the $x$-axis, the $y$-axis and the line $x = 2$ enclose a trapezoid. Its area is', accept=['10'],
+             exp=r'The parallel sides are vertical. They are $4$ and $2 + 4 = 6$ long, and they are $2$ apart. The area is $\dfrac{4 + 6}{2} \cdot 2 = 10$.'),
+    ]),
 ]
 
 # ───────────────────────── Tab 4: ACT-style practice ─────────────────────────
@@ -458,6 +506,11 @@ GAUNTLET = [
          options=['$8$', '$9$', '$18$', '$81$'], correct=2,
          sol=r'<strong>Given:</strong> $\dfrac{x^2}{16} + \dfrac{y^2}{81} = 1$.<br><br><strong>Find the reach:</strong> $\sqrt{16} = 4$ units left and right, and $\sqrt{81} = 9$ units up and down.<br><strong>Find the major axis:</strong> the longer reach is $9$, so the major axis has a length of $2 \cdot 9 = 18$.',
          trap=r'The major axis runs across the whole ellipse in its longer direction. Choice B is half of it, the distance from the center to the top. Choice A is the length of the minor axis, $2 \cdot 4 = 8$. Choice D is the denominator, which is the square of the reach.'),
+    dict(ess=False, type='mc', diff='Medium-hard',
+         stem=r'In the coordinate plane, the lines $y = 3x$ and $y = -x + 8$ and the $x$-axis enclose a triangle. What is the area of the triangle?',
+         options=['$8$', '$24$', '$32$', '$48$'], correct=1,
+         sol=r'<strong>Given:</strong> the lines $y = 3x$ and $y = -x + 8$, and the $x$-axis.<br><br><strong>Find the corners on the $x$-axis:</strong> the first line passes through $(0, 0)$, and the second line crosses the $x$-axis at $(8, 0)$.<br><strong>Find where the lines cross:</strong> $3x = -x + 8$ gives $4x = 8$, so $x = 2$ and $y = 3 \cdot 2 = 6$.<br><strong>Find the area:</strong> the base is $8$ and the height is $6$, so the area is $\dfrac{1}{2} \cdot 8 \cdot 6 = 24$.',
+         trap=r'The base is the side on the $x$-axis, and the height is the $y$-coordinate of the corner where the lines cross. Choice D leaves out the $\dfrac{1}{2}$. Choice C uses $8$, the $y$-intercept of the second line, as the height. Choice A uses $2$, the $x$-coordinate of the crossing point, as the height.'),
 ]
 
 # ───────────────────────── Tab 5: challenge ─────────────────────────
@@ -600,6 +653,17 @@ def ellipse_pts(c, a, b, n=72):
     return [[r4(c[0] + a * math.cos(2 * math.pi * i / n)), r4(c[1] + b * math.sin(2 * math.pi * i / n))] for i in range(n + 1)]
 
 
+def line_ends(slope, b, xr, yr):
+    """The two points where the line y = slope * x + b enters and leaves the grid, from left to right."""
+    slope, b = Fraction(slope), Fraction(b)
+    pts = [(Fraction(x), slope * x + b) for x in xr if yr[0] <= slope * x + b <= yr[1]]
+    if slope:
+        pts += [((y - b) / slope, Fraction(y)) for y in yr if xr[0] < (y - b) / slope < xr[1]]
+    pts = sorted(set(pts))
+    assert len(pts) == 2, pts
+    return [[r4(float(v)) for v in p] for p in pts]
+
+
 FIGS = {}
 
 # Rule 1: two points, and the right triangle whose legs are the change in x and the change in y
@@ -668,6 +732,16 @@ f['alt'] = ('a coordinate grid with the point P(4, 1) and dashed segments from t
             'the segments to P and to (−1, 4) meet at a right angle')
 FIGS['r_rot'] = f
 
+# Rule 9: a line and the triangle between it and the two axes
+xi_, yi_ = LINES['xi'], LINES['yi']; xr_, yr_ = (-1, 10), (-1, 5)
+f = plane(xr_, yr_, u=24, skipx=(xi_, 10), skipy=(yi_,))             # the label of each intercept gives its number, and the line ends beside the 10
+f['polys'].append(dict(pts=[[0, 0], [xi_, 0], [0, yi_]], cls='shade'))
+f['segs'].append(seg(*line_ends(Fraction(-yi_, xi_), yi_, xr_, yr_)))
+dot(f, (xi_, 0), coords((xi_, 0)), 50, 19); dot(f, (0, yi_), coords((0, yi_)), 22, 34)
+f['alt'] = ('a coordinate grid with the line x + 2y = 8; it crosses the y-axis at (0, 4) and the x-axis at (8, 0), '
+            'and the triangle between the line and the two axes is shaded')
+FIGS['r_lines'] = f
+
 # step 1: two places on a map
 A_, B_ = S1['a'], S1['b']
 f = plane((-4, 13), (-3, 7), u=15, step=4)
@@ -692,6 +766,16 @@ f['segs'].append(seg(A_, B_))
 dot(f, A_, 'A', 225, 13); dot(f, B_, 'B', 45, 13)
 f['alt'] = 'a coordinate grid with the segment from A at (2, 1) to B at (5, 3)'
 FIGS['s8'] = f
+
+# step 9: two lines and the triangle between them and the x-axis
+m1_, b1_, m2_, b2_ = S9['m1'], S9['b1'], S9['m2'], S9['b2']; xr_, yr_ = (-2, 7), (-1, 6)
+x_ = Fraction(b2_ - b1_, m1_ - m2_)                           # where the two lines cross
+f = plane(xr_, yr_, u=26, skipx=(-2,))
+f['polys'].append(dict(pts=[[r4(float(Fraction(-b1_, m1_))), 0], [r4(float(Fraction(-b2_, m2_))), 0], [r4(float(x_)), r4(float(m1_ * x_ + b1_))]], cls='shade'))
+f['segs'] += [seg(*line_ends(m1_, b1_, xr_, yr_)), seg(*line_ends(m2_, b2_, xr_, yr_))]
+f['alt'] = ('a coordinate grid with two lines, y = x + 1 and y = −2x + 10, that cross above the x-axis; '
+            'the triangle between the two lines and the x-axis is shaded')
+FIGS['s9'] = f
 
 # skill B4: a circle to read from the grid
 c_, r_ = FB4['c'], FB4['r']
@@ -729,8 +813,8 @@ del f
 # extra cases for the browser test of the typed-answer grader
 TEST = dict(grader=[
     ('-6', ['-6'], True), ('−6', ['-6'], True), ('-6.0', ['-6'], True), ('6', ['-6'], False), ('-2', ['-6'], False),
-    ('-1', ['-1'], True), ('1', ['-1'], False), ('16', ['16'], True), ('4', ['16'], False),
-], not_accepted=[('f0_2', '2'), ('f1_1', '6'), ('f2_1', '4'), ('f3_1', '4'), ('f4_3', '14')])
+    ('-1', ['-1'], True), ('1', ['-1'], False), ('16', ['16'], True), ('4', ['16'], False), ('27', ['27'], True), ('27.0', ['27'], True), ('54', ['27'], False),
+], not_accepted=[('f0_2', '2'), ('f1_1', '6'), ('f2_1', '4'), ('f3_1', '4'), ('f4_3', '14'), ('f5_0', '54')])
 # ───────────────────────── Page text around the content ─────────────────────────
 PAGE = dict(
     heading='Rules for coordinate geometry and conics',
@@ -776,8 +860,11 @@ def js_data(obj):
     return json.dumps(walk(obj), ensure_ascii=False).replace('</', '<\\/')
 
 
+NUMBER_WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen'}
+
+
 def count_words(n, one, many):
-    return '%s %s' % ({1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six'}[n], one if n == 1 else many)
+    return '%s %s' % (NUMBER_WORDS[n], one if n == 1 else many)
 
 
 def build(shell):
@@ -866,9 +953,8 @@ def build(shell):
     n_figs = sum(1 for q in GAUNTLET if q.get('fig'))
     n_tabs = sum(1 for q in GAUNTLET if '<table' in q['stem'])
     parts = ([count_words(n_figs, 'includes a figure', 'include a figure')] if n_figs else []) + ([count_words(n_tabs, 'includes a table', 'include a table')] if n_tabs else [])
-    assert len(GAUNTLET) == 10 and len(CHALLENGE) == 6
     sub(r'<p>Ten SAT-style questions in the two digital-test formats:.*?</p>',
-        nw('<p>Ten ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
+        nw('<p>' + NUMBER_WORDS[len(GAUNTLET)].capitalize() + ' ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
            + (', and ' + ' and '.join(parts) if parts else '') + '. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. '
            + PAGE['ask'] + ' '
            'A calculator is permitted on the ACT Math test, so the Desmos button is available here. ' + PAGE['calc'] + ' '
@@ -879,7 +965,7 @@ def build(shell):
 
     # tab 5
     sub(r'<p>These eight questions build on the practice set,.*?</p>',
-        nw('<p>These six questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
+        nw('<p>These ' + NUMBER_WORDS[len(CHALLENGE)] + ' questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
            'Each is a rule you already have, paired with a second idea (' + PAGE['second_ideas'] + '). Work each one, then check it right away. '
            'Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; '
            'the ones marked <em>extra</em> lean on the unstarred rules or on a note.</p>'))

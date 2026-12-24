@@ -24,6 +24,10 @@ What it checks, none of it with the helpers that printed the numbers (gr1.py and
      "The plan", the order of the parts of each tab, links between tabs, counts stated in the text.
   7. Sentences tied to a computed condition (T, section 8).
   8. Fingerprints: any piece of text with a number in it must be unchanged since it was last reviewed (--pin).
+  9. The proof kit: assemble.py hands every static part to the kit shared with the Number Theory series, which stacks
+     each Key, turns each citation of a theorem into a link that shows the statement, and stacks long chains of
+     equalities. The sources checked above keep their plain form. check_kit runs the same layout on them: every
+     citation must find its theorem, and the counts of what was stacked and linked must be the reviewed ones.
 """
 import hashlib, html, itertools, json, os, re, sys
 from decimal import Decimal, ROUND_HALF_UP
@@ -36,6 +40,32 @@ mpf = mp.mpf
 HTML_PARTS = ['start', 'tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'summary', 'practice']
 DOLLAR_SPAN = '<span class="tex2jax_ignore">&#36;</span>'
 PIN_FILE = os.path.join(HERE, 'reviewed_text.txt')
+
+# The proof kit lives in the shell folder of the Number Theory series (../../number-theory/shell in the library,
+# ../../number-theory/_build in the project files). PROOFKIT_DIR names it when the sources are checked elsewhere.
+SHELL = next(p for p in (os.path.join(HERE, '..', n) for n in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
+KIT_DIR = os.environ.get('PROOFKIT_DIR') or next(p for p in [SHELL] + [os.path.join(HERE, '..', '..', 'number-theory', n) for n in ('shell', 'build', '_build')]
+                                                 if os.path.isfile(os.path.join(p, 'proofkit.py')))
+sys.path.insert(1, KIT_DIR)
+import proofkit
+KIT_PARTS = tuple(n + '.html' for n in HTML_PARTS)
+# What the layout does on this sheet, as last read through. When a number changes, read the new layout
+# (python3 verify.py --kit), look at the page, and then update the number here.
+KIT_COUNTS = {'keys': 15,
+              'key rows': 52,
+              'key notes': 4,
+              'keys left as sentences': 0,
+              'links': 49,
+              'links to other sheets': 0,
+              'citations left as text': 21,
+              'statements stored': 0,
+              'chains stacked': 2}
+def check_kit(src, F):
+    problems, counts = proofkit.verify_page(HERE, SHELL, sheet=1, parts=KIT_PARTS, texts=src, chain_parts=KIT_PARTS[1:6])
+    for msg in problems[:6]: F('proof kit: ' + msg)
+    for k in sorted(set(KIT_COUNTS) | set(counts)):
+        if KIT_COUNTS.get(k) != counts.get(k): F('proof kit: %s is now %s, and %s was reviewed (verify.py --kit prints the layout)' % (k, counts.get(k), KIT_COUNTS.get(k)))
+    return counts
 
 # ───────────────────────── 1. sources and units ─────────────────────────
 def rd(name):
@@ -1593,6 +1623,10 @@ def check(src, pins=True, stats=None, dump=None):
     nproof = check_proofs(data, F)
     check_structure(src, data, F)
     ncards = check_flashcards(src, data, F)
+    try:
+        kit = check_kit(src, F)
+    except Exception as e:
+        kit = {}; F('the proof kit could not lay out the sources: %r' % e)
     corpus = '\n'.join(u for _, u in units)
     nties = len(re.findall(r'(?m)^[TU]\(|; [TU]\(', TIES))
     try:
@@ -1608,7 +1642,7 @@ def check(src, pins=True, stats=None, dump=None):
         for msg in changed[:25]: F(msg)
         if len(changed) > 25: F('... and %d more changed pieces of text' % (len(changed) - 25))
     if stats is not None:
-        stats.update(units=len(units), numbered=len(numbered), formulas=nform, links=nlinks, about=nabout, asks=nask, drill=ndrill, quiz=nquiz, proofs=nproof, cards=ncards, ties=nties, cells=ncell, controls=nctl, fnvals=nfn, forms=sum(forms.values()), ident=sum(n * c for (t, n), c in found.items()))
+        stats.update(keys=kit.get('keys', 0), klinks=kit.get('links', 0), chains=kit.get('chains stacked', 0), units=len(units), numbered=len(numbered), formulas=nform, links=nlinks, about=nabout, asks=nask, drill=ndrill, quiz=nquiz, proofs=nproof, cards=ncards, ties=nties, cells=ncell, controls=nctl, fnvals=nfn, forms=sum(forms.values()), ident=sum(n * c for (t, n), c in found.items()))
     if dump:
         with open(dump, 'w', encoding='utf-8') as f:
             for lab, u in units: f.write('%s\t%s\n' % (lab, u))
@@ -1648,6 +1682,8 @@ def main():
             f.write('# The standard forms printed on the sheet, each with the number of times it appears.\n# times <TAB> kind | parts. Read the list before trusting it. Written by verify.py --forms.\n')
             for key, cnt in sorted(found.items()): f.write('%d\t%s\n' % (cnt, key))
         print('wrote %d standard forms (%d occurrences)' % (len(found), sum(found.values())))
+    if '--kit' in sys.argv:
+        print(proofkit.report(HERE, SHELL, sheet=1, parts=KIT_PARTS, chain_parts=KIT_PARTS[1:6]))
     stats = {}
     fails = check(src, pins=os.environ.get('GR1_PINS', '1') != '0', stats=stats, dump=os.environ.get('GR1_DUMP'))
     for name in stale_parts(): fails.append('%s is older than its template: run assemble.py' % name)
@@ -1656,6 +1692,7 @@ def main():
     print('%(cells)d table cells recomputed, %(ident)d identities with letters checked by substitution, %(fnvals)d function values checked against their formulas' % stats)
     print('%(forms)d standard forms (compounding powers, quotients, limits, conditions) compared with the reviewed list' % stats)
     print('%(asks)d question boxes, %(drill)d drill items, %(quiz)d quiz questions, %(proofs)d proofs, %(cards)d flashcards, %(ties)d sentence ties' % stats)
+    print('proof kit: %(keys)d Keys stacked, %(klinks)d citation links, %(chains)d long chains stacked' % stats)
     if fails:
         print('FAILED: %d problem(s)' % len(fails))
         for f in fails: print('  -', f)

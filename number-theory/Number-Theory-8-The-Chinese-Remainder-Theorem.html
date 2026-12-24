@@ -653,6 +653,65 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 .sv-k.crt-unit { background:#D9EBDD; color:#21442B; }
 .sv-k.crt-head { background:#B5D6BC; color:#16301D; }
 @media (max-width:620px) { .op-table.crt td button.cell { min-height:23px; } .op-table.crt th.corner { min-width:34px; padding:0 4px; } }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -703,7 +762,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <tr class="hrow"><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
                 <tr><td><span class="th-m">Symbol</span><span class="nw">$m$,</span> $n$</td><td><span class="th-m">Say it as</span>the moduli</td><td><span class="th-m">What it means</span>Integers with $m \ge 2$ and <span class="nw">$n \ge 2$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$x \equiv a \pmod m$</td><td><span class="th-m">Say it as</span>$x$ is congruent to $a$ modulo $m$</td><td><span class="th-m">What it means</span>$m$ divides $x - a$ (Sheet 1). Example: <span class="nw">$38 \equiv 3 \pmod 7$,</span> because <span class="nw">$38 - 3 = 35 = 5 \cdot 7$.</span></td></tr>
-                <tr><td><span class="th-m">Symbol</span>$x \bmod m$</td><td><span class="th-m">Say it as</span>$x$ mod $m$</td><td><span class="th-m">What it means</span>The remainder when $x$ is divided by <span class="nw">$m$,</span> a number from $0$ to $m - 1$ (Sheet 1, Theorem 2). Example: <span class="nw">$38 \bmod 7 = 3$,</span> because <span class="nw">$38 = 5 \cdot 7 + 3$.</span></td></tr>
+                <tr><td><span class="th-m">Symbol</span>$x \bmod m$</td><td><span class="th-m">Say it as</span>$x$ mod $m$</td><td><span class="th-m">What it means</span>The remainder when $x$ is divided by <span class="nw">$m$,</span> a number from $0$ to $m - 1$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">Sheet 1, Theorem 2</a>). Example: <span class="nw">$38 \bmod 7 = 3$,</span> because <span class="nw">$38 = 5 \cdot 7 + 3$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$\gcd(m, n) = 1$</td><td><span class="th-m">Say it as</span>$m$ and $n$ are coprime</td><td><span class="th-m">What it means</span>The only positive common divisor of $m$ and $n$ is $1$ (Sheet 2). Example: <span class="nw">$\gcd(7, 11) = 1$,</span> and <span class="nw">$\gcd(4, 6) = 2$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>pair of congruences</td><td class="empty"></td><td><span class="th-m">What it means</span>Two conditions on one unknown <span class="nw">$x$:</span> $x \equiv a \pmod m$ and <span class="nw">$x \equiv b \pmod n$.</span> A solution is an integer $x$ that satisfies both.</td></tr>
                 <tr><td><span class="th-m">Symbol</span><span class="nw">$a$,</span> $b$</td><td><span class="th-m">Say it as</span>the wanted remainders</td><td><span class="th-m">What it means</span>Any integers. Usually $0 \le a &lt; m$ and <span class="nw">$0 \le b &lt; n$.</span></td></tr>
@@ -730,7 +789,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <span class="rm-chip"><b>9</b>RSA</span>
                 <span class="rm-chip side"><b>10</b>Side branch: Probability in Cryptography</span>
             </div>
-            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> the division algorithm (Theorem 2), "congruent means same remainder" (Theorem 3) and arithmetic with congruences (Theorem 6). <strong>Used from Sheet 3:</strong> B&eacute;zout's identity (Theorem 2): if <span class="nw">$\gcd(m, n) = 1$,</span> there are integers $c$ and $d$ with <span class="nw">$cm + dn = 1$.</span> <strong>Used from Sheet 4:</strong> a prime that divides a product divides one of the factors (Theorem 5). <strong>Used from Sheet 5:</strong> inverses (Theorem 1) and the solution of $ax \equiv b \pmod n$ (Theorems 4 and 5). <strong>Used from Sheet 6:</strong> $\varphi(p^e) = p^e - p^{e - 1}$ (Theorem 3). <strong>Used from Sheet 7:</strong> Fermat's little theorem and Euler's theorem, for the powers in tab 4.</p>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> the division algorithm (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">Theorem 2</a>), "congruent means same remainder" (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t3">Theorem 3</a>) and arithmetic with congruences (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Theorem 6</a>). <strong>Used from Sheet 3:</strong> B&eacute;zout's identity (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t2">Theorem 2</a>): if <span class="nw">$\gcd(m, n) = 1$,</span> there are integers $c$ and $d$ with <span class="nw">$cm + dn = 1$.</span> <strong>Used from Sheet 4:</strong> a prime that divides a product divides one of the factors (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t5">Theorem 5</a>). <strong>Used from Sheet 5:</strong> inverses (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Theorem 1</a>) and the solution of $ax \equiv b \pmod n$ (Theorems <a class="ref ref-n" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t4">4</a> and <a class="ref ref-n" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t5">5</a>). <strong>Used from Sheet 6:</strong> $\varphi(p^e) = p^e - p^{e - 1}$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t3">Theorem 3</a>). <strong>Used from Sheet 7:</strong> Fermat's little theorem and Euler's theorem, for the powers in tab 4.</p>
             <div class="rm-cols">
                 <div>
                     <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
@@ -744,7 +803,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <div>
                     <h4>Used or coming up <span class="status-pill later">not proved yet</span></h4>
                     <ul>
-                        <li>Sheet 9: RSA. The key is built from two primes $p$ and <span class="nw">$q$,</span> and this sheet's Theorem 1 is what shows that decryption returns every message, including the ones that share a factor with <span class="nw">$pq$.</span></li>
+                        <li>Sheet 9: RSA. The key is built from two primes $p$ and <span class="nw">$q$,</span> and this sheet's <a class="ref" href="#" data-ref="thm1">Theorem 1</a> is what shows that decryption returns every message, including the ones that share a factor with <span class="nw">$pq$.</span></li>
                         <li>Sheet 9 also returns to the gap that Sheet 2 pointed out: a GCD is cheap to compute, and no fast method for factoring a large number is known.</li>
                         <li>Sheet 10: a side branch on probability in cryptography.</li>
                     </ul>
@@ -910,7 +969,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 1: TWO REMAINDERS AT ONCE ═══════════════ -->
     <div id="tab-t1" class="tab-content">
         <div class="section-header"><div class="section-number">1</div><h2>Two Remainders at Once</h2></div>
-        <p>Divide a number by <span class="nw">$3$,</span> then divide the same number by <span class="nw">$5$.</span> You get two remainders. This tab asks the question in reverse: if someone tells you the two remainders, do you know the number? For coprime moduli the answer is the Chinese remainder theorem (Theorem 2). Its proof rests on one fact about coprime divisors (Theorem 1). Start with the grid.</p>
+        <p>Divide a number by <span class="nw">$3$,</span> then divide the same number by <span class="nw">$5$.</span> You get two remainders. This tab asks the question in reverse: if someone tells you the two remainders, do you know the number? For coprime moduli the answer is the Chinese remainder theorem (<a class="ref" href="#" data-ref="thm2">Theorem 2</a>). Its proof rests on one fact about coprime divisors (<a class="ref" href="#" data-ref="thm1">Theorem 1</a>). Start with the grid.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -936,7 +995,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The question, with numbers</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$x$:</span> an integer. $x \bmod 3$ and <span class="nw">$x \bmod 5$:</span> its remainders on division by $3$ and by <span class="nw">$5$.</span> The pair of remainders of $x$ is written <span class="nw">$(x \bmod 3,\ x \bmod 5)$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$x$</dt><dd>an integer</dd><dt>$x \bmod 3$ and $x \bmod 5$</dt><dd>its remainders on division by $3$ and by $5$</dd></dl><p class="kv-note">The pair of remainders of $x$ is written <span class="nw">$(x \bmod 3,\ x \bmod 5)$.</span></p></div>
             <p>Here are the numbers from $0$ to $14$ with both remainders.</p>
             <div class="tbl-wrap"><table class="op-table row pv" aria-label="the remainders of the numbers from 0 to 14 modulo 3 and modulo 5">
                 <tr><th class="corner">$x$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th></tr>
@@ -964,18 +1023,18 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>When do two numbers have the same pair of remainders?</h3>
-            <p>The numbers $8$ and $23$ have the same remainders modulo $3$ and modulo <span class="nw">$5$,</span> and they differ by <span class="nw">$15$.</span> Theorem 1 says this is the only way it can happen when the moduli are coprime.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1: coprime moduli combine <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and <span class="nw">$\gcd(m, n) = 1$.</span> <span class="nw">$x$,</span> <span class="nw">$y$:</span> any integers.</div>
+            <p>The numbers $8$ and $23$ have the same remainders modulo $3$ and modulo <span class="nw">$5$,</span> and they differ by <span class="nw">$15$.</span> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> says this is the only way it can happen when the moduli are coprime.</p>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1: coprime moduli combine <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>any integers</dd></dl></div>
                 <p style="margin:8px 0 0;">If <span class="nw">$\gcd(m, n) = 1$,</span> then the two congruences $x \equiv y \pmod m$ and $x \equiv y \pmod n$ hold together exactly when</p>
                 $$\boxed{x \equiv y \pmod{mn}}$$
                 <p class="fc-vars">Example: <span class="nw">$115 - 38 = 77 = 7 \cdot 11$,</span> so $115$ and $38$ agree modulo <span class="nw">$7$,</span> modulo $11$ and modulo <span class="nw">$77$.</span> Said with divisors: if two coprime numbers $m$ and $n$ both divide a number, then their product $mn$ divides it.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$D = x - y$:</span> the difference. <span class="nw">$c$,</span> <span class="nw">$d$:</span> integers with <span class="nw">$cm + dn = 1$,</span> from B&eacute;zout's identity. <span class="nw">$i$,</span> <span class="nw">$j$:</span> integers with $D = mi$ and <span class="nw">$D = nj$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$D = x - y$</dt><dd>the difference</dd><dt><span class="nw">$c$,</span> $d$</dt><dd>integers with <span class="nw">$cm + dn = 1$,</span> from B&eacute;zout's identity</dd><dt><span class="nw">$i$,</span> $j$</dt><dd>integers with $D = mi$ and $D = nj$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By the definition of congruence (Sheet 1), the claim is about the difference <span class="nw">$D = x - y$:</span> both $m$ and $n$ divide $D$ exactly when $mn$ divides <span class="nw">$D$.</span> One direction is immediate. For the other, write $D = D \cdot 1$ and replace the $1$ by <span class="nw">$cm + dn$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>From $mn$ to $m$ and <span class="nw">$n$.</span></strong> If <span class="nw">$mn \mid D$,</span> say <span class="nw">$D = mn \cdot k$,</span> then $D = m \cdot (nk)$ and <span class="nw">$D = n \cdot (mk)$.</span> So $m \mid D$ and <span class="nw">$n \mid D$.</span> This direction does not use <span class="nw">$\gcd(m, n) = 1$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>B&eacute;zout's identity.</strong> Since <span class="nw">$\gcd(m, n) = 1$,</span> there are integers $c$ and $d$ with $cm + dn = 1$ (Sheet 3, Theorem 2).</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>B&eacute;zout's identity.</strong> Since <span class="nw">$\gcd(m, n) = 1$,</span> there are integers $c$ and $d$ with $cm + dn = 1$ (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t2">Sheet 3, Theorem 2</a>).</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Split $D$ into two terms.</strong> Suppose $m \mid D$ and <span class="nw">$n \mid D$,</span> say $D = mi$ and <span class="nw">$D = nj$.</span> Multiply the equation of step 2 by <span class="nw">$D$:</span> $$D = D \cdot cm + D \cdot dn.$$ In the first term write <span class="nw">$D = nj$,</span> and in the second write <span class="nw">$D = mi$:</span> $$D = nj \cdot cm + mi \cdot dn.$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Both terms contain the factor <span class="nw">$mn$,</span> so <span class="nw">$D = mn \cdot (jc + id)$.</span> So <span class="nw">$mn \mid D$,</span> which says <span class="nw">$x \equiv y \pmod{mn}$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -989,33 +1048,33 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>The Chinese remainder theorem</h3>
-            <p>Theorem 1 says that two different numbers from $0$ to $mn - 1$ cannot share a pair of remainders. Counting then shows that every pair is taken.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: the Chinese remainder theorem for two moduli <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and <span class="nw">$\gcd(m, n) = 1$.</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> any integers, the wanted remainders. <span class="nw">$x$:</span> the unknown.</div>
+            <p><a class="ref" href="#" data-ref="thm1">Theorem 1</a> says that two different numbers from $0$ to $mn - 1$ cannot share a pair of remainders. Counting then shows that every pair is taken.</p>
+            <div class="formula-card thm" id="ref-thm2"><div class="fc-title">Theorem 2: the Chinese remainder theorem for two moduli <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers, the wanted remainders</dd><dt>$x$</dt><dd>the unknown</dd></dl></div>
                 <p style="margin:8px 0 0;">If <span class="nw">$\gcd(m, n) = 1$,</span> then the pair of congruences</p>
                 $$\boxed{\begin{aligned} x & \equiv a \pmod m \\ x & \equiv b \pmod n \end{aligned}}$$
                 <p style="margin:0;">has exactly one solution $x$ from $0$ to <span class="nw">$mn - 1$.</span> The integers that solve the pair are exactly the members of the class of that solution modulo <span class="nw">$mn$.</span></p>
                 <p class="fc-vars">Example: $x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$ has the one solution $8$ from $0$ to <span class="nw">$14$.</span> All its solutions are <span class="nw">$x \equiv 8 \pmod{15}$:</span> the numbers $-7, 8, 23, 38$ and so on.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
-                <div class="givens"><span class="gk">Key</span> The pair of remainders of $x$ is $(r, s)$ with $r = x \bmod m$ and <span class="nw">$s = x \bmod n$.</span> <span class="nw">$x_0$:</span> the solution from $0$ to $mn - 1$ that the proof finds.</div>
+                <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first">The pair of remainders of $x$ is $(r, s)$ with $r = x \bmod m$ and <span class="nw">$s = x \bmod n$.</span></p><dl class="kv"><dt>$x_0$</dt><dd>the solution from $0$ to $mn - 1$ that the proof finds</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Look at the $mn$ numbers <span class="nw">$0, 1, \ldots, mn - 1$.</span> Show that no two of them have the same pair of remainders. There are only $mn$ possible pairs, so every pair is taken exactly once. Then describe all the integer solutions.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Count the pairs.</strong> A pair $(r, s)$ has $0 \le r &lt; m$ and <span class="nw">$0 \le s &lt; n$.</span> That is $m$ choices for $r$ and $n$ choices for <span class="nw">$s$:</span> $mn$ pairs in all.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Different numbers have different pairs.</strong> Let $x$ and $y$ be two of the numbers $0, 1, \ldots, mn - 1$ with the same pair. Same remainder means congruent (Sheet 1, Theorem 3), so $x \equiv y \pmod m$ and <span class="nw">$x \equiv y \pmod n$.</span> By Theorem 1, <span class="nw">$x \equiv y \pmod{mn}$.</span> Both numbers lie from $0$ to <span class="nw">$mn - 1$,</span> so <span class="nw">$x = y$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Different numbers have different pairs.</strong> Let $x$ and $y$ be two of the numbers $0, 1, \ldots, mn - 1$ with the same pair. Same remainder means congruent (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t3">Sheet 1, Theorem 3</a>), so $x \equiv y \pmod m$ and <span class="nw">$x \equiv y \pmod n$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, <span class="nw">$x \equiv y \pmod{mn}$.</span> Both numbers lie from $0$ to <span class="nw">$mn - 1$,</span> so <span class="nw">$x = y$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Every pair is taken exactly once.</strong> By step 2 the $mn$ numbers have $mn$ different pairs, and by step 1 there are only $mn$ pairs. So each pair belongs to exactly one of the numbers. In particular the pair $(a \bmod m,\ b \bmod n)$ belongs to exactly one number $x_0$ from $0$ to <span class="nw">$mn - 1$,</span> and then $x_0 \equiv a \pmod m$ and <span class="nw">$x_0 \equiv b \pmod n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>All the integer solutions.</strong> An integer $x$ solves the pair exactly when $x \equiv x_0 \pmod m$ and <span class="nw">$x \equiv x_0 \pmod n$,</span> because both sides are then congruent to $a$ modulo $m$ and to $b$ modulo <span class="nw">$n$.</span> By Theorem 1 that happens exactly when <span class="nw">$x \equiv x_0 \pmod{mn}$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>All the integer solutions.</strong> An integer $x$ solves the pair exactly when $x \equiv x_0 \pmod m$ and <span class="nw">$x \equiv x_0 \pmod n$,</span> because both sides are then congruent to $a$ modulo $m$ and to $b$ modulo <span class="nw">$n$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a> that happens exactly when <span class="nw">$x \equiv x_0 \pmod{mn}$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="rule-ex">
                 <div><div class="rl">Reading the proof with numbers</div>For $3$ and <span class="nw">$5$:</span> the numbers $0$ to $14$ have $15$ different pairs (step 2), and there are $15$ pairs (step 1). The pair $(2, 3)$ belongs to $x_0 = 8$ (step 3), and the solutions are $8 + 15k$ (step 4).</div>
                 <div><div class="rl ex">What the proof does not do</div>It shows that a solution exists by counting. It does not say how to find it, other than by looking through the grid. <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> gives two ways to compute it.</div>
             </div>
-            <p class="note-sm" style="margin-bottom:0;"><strong>The same counting as in Sheet 7.</strong> Step 3 uses the idea from Sheet 7, Theorem 1: a list of $mn$ different members of a set with $mn$ members contains every member exactly once.</p>
+            <p class="note-sm" style="margin-bottom:0;"><strong>The same counting as in Sheet 7.</strong> Step 3 uses the idea from <a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t1">Sheet 7, Theorem 1</a>: a list of $mn$ different members of a set with $mn$ members contains every member exactly once.</p>
         </div>
 
         <div class="card">
             <h3>Finding the solution by listing</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> coprime moduli. <span class="nw">$a$,</span> <span class="nw">$b$:</span> the wanted remainders. The method: list the numbers from $0$ to $mn - 1$ that satisfy one congruence, and test each one in the other.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>coprime moduli</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>the wanted remainders</dd><dt>The method</dt><dd>list the numbers from $0$ to $mn - 1$ that satisfy one congruence, and test each one in the other</dd></dl></div>
             <p>For small moduli a list is enough. List along the larger modulus, because that list is shorter.</p>
             <div class="step-example"><span class="step-label">Worked example: $x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$m = 3$,</span> <span class="nw">$n = 5$,</span> with <span class="nw">$\gcd(3, 5) = 1$.</span> Wanted: the $x$ from $0$ to $14$ with $x \bmod 3 = 2$ and <span class="nw">$x \bmod 5 = 3$.</span></div>
@@ -1027,7 +1086,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 8 \pmod{15}$.</span> Listing along the modulus $3$ would have needed the five numbers <span class="nw">$2, 5, 8, 11, 14$,</span> with the remainders $2, 0, 3, 1, 4$ modulo <span class="nw">$5$.</span> The answer is the same.</p></div>
             </div>
-            <p class="note-sm" style="margin-bottom:0;"><strong>A shortcut for equal remainders.</strong> If both remainders are the same number <span class="nw">$a$,</span> no work is needed: $x \equiv a \pmod m$ and $x \equiv a \pmod n$ hold together exactly when <span class="nw">$x \equiv a \pmod{mn}$,</span> by Theorem 1 with <span class="nw">$y = a$.</span> Example: $x \equiv 2 \pmod 3$ and $x \equiv 2 \pmod 5$ give <span class="nw">$x \equiv 2 \pmod{15}$.</span></p>
+            <p class="note-sm" style="margin-bottom:0;"><strong>A shortcut for equal remainders.</strong> If both remainders are the same number <span class="nw">$a$,</span> no work is needed: $x \equiv a \pmod m$ and $x \equiv a \pmod n$ hold together exactly when <span class="nw">$x \equiv a \pmod{mn}$,</span> by <a class="ref" href="#" data-ref="thm1">Theorem 1</a> with <span class="nw">$y = a$.</span> Example: $x \equiv 2 \pmod 3$ and $x \equiv 2 \pmod 5$ give <span class="nw">$x \equiv 2 \pmod{15}$.</span></p>
         </div>
 
         <div class="warning-box">
@@ -1057,7 +1116,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 2: SOLVING A PAIR ═══════════════ -->
     <div id="tab-t2" class="tab-content">
         <div class="section-header"><div class="section-number">2</div><h2>Solving a Pair of Congruences</h2></div>
-        <p>Theorem 2 promises exactly one solution modulo <span class="nw">$mn$,</span> and a list finds it when the moduli are small. This tab gives two methods that work for moduli of any size. Both use the inverse from Sheet 5: substitution needs one inverse (Theorem 3), and the formula needs two (Theorem 4). Try the solver first.</p>
+        <p><a class="ref" href="#" data-ref="thm2">Theorem 2</a> promises exactly one solution modulo <span class="nw">$mn$,</span> and a list finds it when the moduli are small. This tab gives two methods that work for moduli of any size. Both use the inverse from Sheet 5: substitution needs one inverse (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>), and the formula needs two (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>). Try the solver first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1085,29 +1144,29 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Method 1: substitute</h3>
             <p>The first congruence fixes the shape of <span class="nw">$x$:</span> it is $a$ plus a multiple of <span class="nw">$m$.</span> Put that shape into the second congruence. What is left is a congruence $mt \equiv b - a \pmod n$ of the kind Sheet 5 solved.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: solving by substitution <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and <span class="nw">$\gcd(m, n) = 1$.</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> any integers. <span class="nw">$m^{-1}$:</span> the inverse of $m$ modulo <span class="nw">$n$.</span> <span class="nw">$t$:</span> an integer.</div>
+            <div class="formula-card thm" id="ref-thm3"><div class="fc-title">Theorem 3: solving by substitution <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers</dd><dt>$m^{-1}$</dt><dd>the inverse of $m$ modulo $n$</dd><dt>$t$</dt><dd>an integer</dd></dl></div>
                 <p style="margin:8px 0 0;">An integer $x$ solves $x \equiv a \pmod m$ and $x \equiv b \pmod n$ exactly when $x = a + mt$ for an integer $t$ with</p>
                 $$\boxed{t \equiv m^{-1}\,(b - a) \pmod n}$$
                 <p class="fc-vars">Example: for $x \equiv 3 \pmod 7$ and <span class="nw">$x \equiv 5 \pmod{11}$,</span> the inverse of $7$ modulo $11$ is <span class="nw">$8$.</span> So $t$ $\equiv 8 \cdot (5 - 3)$ $= 16$ <span class="nw">$\equiv 5 \pmod{11}$,</span> and <span class="nw">$x = 3 + 7 \cdot 5 = 38$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$t$:</span> the integer that the first congruence leaves free.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$t$</dt><dd>the integer that the first congruence leaves free</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Rewrite the first congruence as an equation with a free integer <span class="nw">$t$.</span> Put it into the second congruence, and solve the result for $t$ with Sheet 5.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The first congruence.</strong> $x \equiv a \pmod m$ means that $m$ divides $x - a$ (Sheet 1). That is the same as $x = a + mt$ for an integer <span class="nw">$t$.</span> So the solutions of the first congruence are exactly the numbers <span class="nw">$a + mt$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The second congruence.</strong> For <span class="nw">$x = a + mt$,</span> the second congruence reads <span class="nw">$a + mt \equiv b \pmod n$.</span> Subtracting $a$ from both sides gives <span class="nw">$mt \equiv b - a \pmod n$,</span> and adding $a$ leads back (Sheet 1, Theorem 6).</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Solve for <span class="nw">$t$.</span></strong> Since <span class="nw">$\gcd(m, n) = 1$,</span> the congruence $mt \equiv b - a \pmod n$ holds exactly when $t \equiv m^{-1}(b - a) \pmod n$ (Sheet 5, Theorem 4).</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The second congruence.</strong> For <span class="nw">$x = a + mt$,</span> the second congruence reads <span class="nw">$a + mt \equiv b \pmod n$.</span> Subtracting $a$ from both sides gives <span class="nw">$mt \equiv b - a \pmod n$,</span> and adding $a$ leads back (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>).</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Solve for <span class="nw">$t$.</span></strong> Since <span class="nw">$\gcd(m, n) = 1$,</span> the congruence $mt \equiv b - a \pmod n$ holds exactly when $t \equiv m^{-1}(b - a) \pmod n$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t4">Sheet 5, Theorem 4</a>).</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> By steps 1 to 3, $x$ solves both congruences exactly when $x = a + mt$ with <span class="nw">$t \equiv m^{-1}(b - a) \pmod n$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
-            <p class="note-sm"><strong>A second proof of Theorem 2.</strong> Theorem 3 builds a solution, so it proves again that one exists, this time without counting. It also shows the solutions are one class modulo <span class="nw">$mn$:</span> the values of $t$ are <span class="nw">$t_0 + nk$,</span> and then <span class="nw">$x = a + m t_0 + mn \cdot k$.</span></p>
+            <p class="note-sm"><strong>A second proof of <a class="ref" href="#" data-ref="thm2">Theorem 2</a>.</strong> <a class="ref" href="#" data-ref="thm3">Theorem 3</a> builds a solution, so it proves again that one exists, this time without counting. It also shows the solutions are one class modulo <span class="nw">$mn$:</span> the values of $t$ are <span class="nw">$t_0 + nk$,</span> and then <span class="nw">$x = a + m t_0 + mn \cdot k$.</span></p>
             <div class="step-example"><span class="step-label">Worked example: $x \equiv 3 \pmod 7$ and $x \equiv 5 \pmod{11}$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$a = 3$,</span> <span class="nw">$m = 7$,</span> <span class="nw">$b = 5$,</span> <span class="nw">$n = 11$,</span> with <span class="nw">$\gcd(7, 11) = 1$.</span> Wanted: all integers $x$ that satisfy both congruences.</div>
                 <ol>
                     <li>From the first congruence, <span class="nw">$x = 3 + 7t$.</span></li>
                     <li>Put it into the second: <span class="nw">$3 + 7t \equiv 5 \pmod{11}$,</span> so <span class="nw">$7t \equiv 2 \pmod{11}$.</span></li>
                     <li>Find the inverse of $7$ modulo $11$ with the extended Euclidean algorithm (Sheet 5). Divide: <span class="nw">$11 = 1 \cdot 7 + 4$,</span> then <span class="nw">$7 = 1 \cdot 4 + 3$,</span> then <span class="nw">$4 = 1 \cdot 3 + 1$.</span></li>
-                    <li>Work back: $1$ $= 4 - 3$ $= 4 - (7 - 4)$ $= 2 \cdot 4 - 7$ $= 2 \cdot (11 - 7) - 7$ <span class="nw">$= 2 \cdot 11 - 3 \cdot 7$.</span> So <span class="nw">$7^{-1} \equiv -3 \equiv 8 \pmod{11}$.</span> Check: <span class="nw">$7 \cdot 8 = 56 = 5 \cdot 11 + 1$.</span></li>
+                    <li>Work back: <span class="vc">$$\begin{aligned} 1 &amp;= 4 - 3 \\ &amp;= 4 - (7 - 4) \\ &amp;= 2 \cdot 4 - 7 \\ &amp;= 2 \cdot (11 - 7) - 7 \\ &amp;= 2 \cdot 11 - 3 \cdot 7. \end{aligned}$$</span> So <span class="nw">$7^{-1} \equiv -3 \equiv 8 \pmod{11}$.</span> Check: <span class="nw">$7 \cdot 8 = 56 = 5 \cdot 11 + 1$.</span></li>
                     <li>Multiply $7t \equiv 2$ by <span class="nw">$8$:</span> <span class="nw">$t \equiv 16 \equiv 5 \pmod{11}$.</span></li>
                     <li>Take <span class="nw">$t = 5$:</span> <span class="nw">$x = 3 + 7 \cdot 5 = 38$.</span></li>
                     <li>Check: $38 = 5 \cdot 7 + 3$ and <span class="nw">$38 = 3 \cdot 11 + 5$.</span></li>
@@ -1123,20 +1182,20 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Method 2: one formula from two inverses</h3>
             <p>Suppose you had a number $u$ with the remainders $1$ modulo $m$ and $0$ modulo <span class="nw">$n$,</span> and a number $v$ with the remainders $0$ and <span class="nw">$1$.</span> Then $au + bv$ would have the remainders $a$ and <span class="nw">$b$.</span> Two inverses produce $u$ and <span class="nw">$v$.</span></p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4: the formula with two inverses <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and <span class="nw">$\gcd(m, n) = 1$.</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> any integers. <span class="nw">$n'$:</span> the inverse of $n$ modulo <span class="nw">$m$.</span> <span class="nw">$m'$:</span> the inverse of $m$ modulo <span class="nw">$n$.</span></div>
+            <div class="formula-card thm" id="ref-thm4"><div class="fc-title">Theorem 4: the formula with two inverses <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers</dd><dt>$n'$</dt><dd>the inverse of $n$ modulo $m$</dd><dt>$m'$</dt><dd>the inverse of $m$ modulo $n$</dd></dl></div>
                 <p style="margin:8px 0 0;">The solutions of $x \equiv a \pmod m$ and $x \equiv b \pmod n$ are</p>
                 $$\boxed{x \equiv a\,n\,n' + b\,m\,m' \pmod{mn}}$$
-                <p class="fc-vars">Example: for $m = 7$ and <span class="nw">$n = 11$,</span> $n' = 2$ because <span class="nw">$11 \cdot 2 = 22 = 3 \cdot 7 + 1$,</span> and $m' = 8$ because <span class="nw">$7 \cdot 8 = 56 = 5 \cdot 11 + 1$.</span> With $a = 3$ and <span class="nw">$b = 5$:</span> $x$ $\equiv 3 \cdot 22 + 5 \cdot 56$ $= 346$ <span class="nw">$= 4 \cdot 77 + 38$,</span> so <span class="nw">$x \equiv 38 \pmod{77}$.</span></p>
+                <p class="fc-vars">Example: for $m = 7$ and <span class="nw">$n = 11$,</span> $n' = 2$ because <span class="nw">$11 \cdot 2 = 22 = 3 \cdot 7 + 1$,</span> and $m' = 8$ because <span class="nw">$7 \cdot 8 = 56 = 5 \cdot 11 + 1$.</span> With $a = 3$ and <span class="nw">$b = 5$:</span> <span class="vc">$$\begin{aligned} x &amp;\equiv 3 \cdot 22 + 5 \cdot 56 \\ &amp;= 346 \\ &amp;= 4 \cdot 77 + 38, \end{aligned}$$</span> so <span class="nw">$x \equiv 38 \pmod{77}$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
-                <div class="givens"><span class="gk">Key</span> $u = n\,n'$ and <span class="nw">$v = m\,m'$:</span> the two building blocks. <span class="nw">$x_0 = au + bv$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Find the remainders of $u$ and $v$ modulo $m$ and modulo <span class="nw">$n$.</span> Use them to check that $x_0 = au + bv$ satisfies both congruences. Theorem 2 then says that the solutions are the class of $x_0$ modulo <span class="nw">$mn$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$u = n\,n'$ and $v = m\,m'$</dt><dd>the two building blocks</dd><dt>$x_0$</dt><dd>$= au + bv$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Find the remainders of $u$ and $v$ modulo $m$ and modulo <span class="nw">$n$.</span> Use them to check that $x_0 = au + bv$ satisfies both congruences. <a class="ref" href="#" data-ref="thm2">Theorem 2</a> then says that the solutions are the class of $x_0$ modulo <span class="nw">$mn$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The block <span class="nw">$u$.</span></strong> Modulo <span class="nw">$m$:</span> <span class="nw">$u = n\,n' \equiv 1$,</span> because $n'$ is the inverse of $n$ modulo <span class="nw">$m$.</span> Modulo <span class="nw">$n$:</span> $u$ is a multiple of <span class="nw">$n$,</span> so <span class="nw">$u \equiv 0$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The block <span class="nw">$v$.</span></strong> Modulo <span class="nw">$m$:</span> $v = m\,m'$ is a multiple of <span class="nw">$m$,</span> so <span class="nw">$v \equiv 0$.</span> Modulo <span class="nw">$n$:</span> <span class="nw">$v \equiv 1$,</span> because $m'$ is the inverse of $m$ modulo <span class="nw">$n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Check modulo <span class="nw">$m$.</span></strong> Congruent numbers can replace each other in sums and products (Sheet 1, Theorem 6), so $x_0$ $= au + bv$ $\equiv a \cdot 1 + b \cdot 0$ <span class="nw">$= a \pmod m$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Check modulo <span class="nw">$n$.</span></strong> In the same way $x_0$ $= au + bv$ $\equiv a \cdot 0 + b \cdot 1$ <span class="nw">$= b \pmod n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Conclude.</strong> So $x_0$ is a solution. By Theorem 2 the solutions are exactly the integers <span class="nw">$x \equiv x_0 \pmod{mn}$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Check modulo <span class="nw">$m$.</span></strong> Congruent numbers can replace each other in sums and products (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>), so <span class="vc">$$\begin{aligned} x_0 &amp;= au + bv \\ &amp;\equiv a \cdot 1 + b \cdot 0 \\ &amp;= a \pmod m. \end{aligned}$$</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Check modulo <span class="nw">$n$.</span></strong> In the same way <span class="vc">$$\begin{aligned} x_0 &amp;= au + bv \\ &amp;\equiv a \cdot 0 + b \cdot 1 \\ &amp;= b \pmod n. \end{aligned}$$</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Conclude.</strong> So $x_0$ is a solution. By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> the solutions are exactly the integers <span class="nw">$x \equiv x_0 \pmod{mn}$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="tbl-wrap"><table class="cmp">
@@ -1146,10 +1205,10 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <tr><td><span class="th-m">Number</span>$3u + 5v = 346$</td><td><span class="th-m">Remainder modulo $7$</span>$3$</td><td><span class="th-m">Remainder modulo $11$</span>$5$</td></tr>
                 <tr><td><span class="th-m">Number</span>$6u + 1v = 188$</td><td><span class="th-m">Remainder modulo $7$</span>$6$</td><td><span class="th-m">Remainder modulo $11$</span>$1$</td></tr>
             </table></div>
-            <p>The last row solves a second pair with the same blocks: $x \equiv 6 \pmod 7$ and $x \equiv 1 \pmod{11}$ give $x$ $\equiv 6 \cdot 22 + 1 \cdot 56$ $= 188$ <span class="nw">$= 2 \cdot 77 + 34$,</span> so <span class="nw">$x \equiv 34 \pmod{77}$.</span> Once $u$ and $v$ are known for a pair of moduli, every pair of remainders takes one line. That is the advantage of the formula.</p>
+            <p>The last row solves a second pair with the same blocks: $x \equiv 6 \pmod 7$ and $x \equiv 1 \pmod{11}$ give <span class="vc">$$\begin{aligned} x &amp;\equiv 6 \cdot 22 + 1 \cdot 56 \\ &amp;= 188 \\ &amp;= 2 \cdot 77 + 34, \end{aligned}$$</span> so <span class="nw">$x \equiv 34 \pmod{77}$.</span> Once $u$ and $v$ are known for a pair of moduli, every pair of remainders takes one line. That is the advantage of the formula.</p>
             <div class="rule-ex">
                 <div><div class="rl">Both inverses from one run of Euclid</div>The worked example above found <span class="nw">$2 \cdot 11 - 3 \cdot 7 = 1$.</span> Read it modulo <span class="nw">$7$:</span> <span class="nw">$2 \cdot 11 \equiv 1$,</span> so <span class="nw">$n' = 2$.</span> Read it modulo <span class="nw">$11$:</span> <span class="nw">$-3 \cdot 7 \equiv 1$,</span> so <span class="nw">$m' \equiv -3 \equiv 8$.</span> One B&eacute;zout equation gives both inverses.</div>
-                <div><div class="rl ex">A check for the blocks</div>$u + v$ leaves the remainder $1$ modulo $m$ and modulo <span class="nw">$n$,</span> so $u + v \equiv 1 \pmod{mn}$ by Theorem 1. Here <span class="nw">$22 + 56 = 78 = 1 \cdot 77 + 1$.</span></div>
+                <div><div class="rl ex">A check for the blocks</div>$u + v$ leaves the remainder $1$ modulo $m$ and modulo <span class="nw">$n$,</span> so $u + v \equiv 1 \pmod{mn}$ by <a class="ref" href="#" data-ref="thm1">Theorem 1</a>. Here <span class="nw">$22 + 56 = 78 = 1 \cdot 77 + 1$.</span></div>
             </div>
         </div>
 
@@ -1158,8 +1217,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Method</th><th>What you compute</th><th>Good for</th></tr>
                 <tr><td><span class="th-m">Method</span>List (tab 1)</td><td><span class="th-m">What you compute</span>The numbers in one class, each tested in the other congruence.</td><td><span class="th-m">Good for</span>Small moduli, and a first look at a problem.</td></tr>
-                <tr><td><span class="th-m">Method</span>Substitute (Theorem 3)</td><td><span class="th-m">What you compute</span>One inverse, then <span class="nw">$t$,</span> then <span class="nw">$x = a + mt$.</span></td><td><span class="th-m">Good for</span>One pair of congruences with moduli of any size.</td></tr>
-                <tr><td><span class="th-m">Method</span>Formula (Theorem 4)</td><td><span class="th-m">What you compute</span>Two inverses, then <span class="nw">$x \equiv a\,n\,n' + b\,m\,m'$.</span></td><td><span class="th-m">Good for</span>Many pairs of remainders for the same two moduli, and proofs.</td></tr>
+                <tr><td><span class="th-m">Method</span>Substitute (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>)</td><td><span class="th-m">What you compute</span>One inverse, then <span class="nw">$t$,</span> then <span class="nw">$x = a + mt$.</span></td><td><span class="th-m">Good for</span>One pair of congruences with moduli of any size.</td></tr>
+                <tr><td><span class="th-m">Method</span>Formula (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>)</td><td><span class="th-m">What you compute</span>Two inverses, then <span class="nw">$x \equiv a\,n\,n' + b\,m\,m'$.</span></td><td><span class="th-m">Good for</span>Many pairs of remainders for the same two moduli, and proofs.</td></tr>
             </table></div>
         </div>
 
@@ -1191,7 +1250,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 3: MORE MODULI, SHARED FACTORS ═══════════════ -->
     <div id="tab-t3" class="tab-content">
         <div class="section-header"><div class="section-number">3</div><h2>More Moduli and Shared Factors</h2></div>
-        <p>Tabs 1 and 2 handled two coprime moduli. Two questions are left. What happens with three or more congruences (Theorem 6)? And what happens when the moduli share a factor, as $4$ and $6$ do (Theorem 7)? The step from two moduli to more needs one fact about coprime numbers (Theorem 5). Start with three congruences.</p>
+        <p>Tabs 1 and 2 handled two coprime moduli. Two questions are left. What happens with three or more congruences (<a class="ref" href="#" data-ref="thm6">Theorem 6</a>)? And what happens when the moduli share a factor, as $4$ and $6$ do (<a class="ref" href="#" data-ref="thm7">Theorem 7</a>)? The step from two moduli to more needs one fact about coprime numbers (<a class="ref" href="#" data-ref="thm5">Theorem 5</a>). Start with three congruences.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1223,7 +1282,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Three congruences: solve two at a time</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$x$:</span> the unknown. <span class="nw">$t$,</span> <span class="nw">$j$:</span> integers introduced by the substitutions.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$x$</dt><dd>the unknown</dd><dt><span class="nw">$t$,</span> $j$</dt><dd>integers introduced by the substitutions</dd></dl></div>
             <p>The problem that gave the theorem its name asks for a number that leaves the remainder $2$ on division by <span class="nw">$3$,</span> the remainder $3$ on division by <span class="nw">$5$,</span> and the remainder $2$ on division by <span class="nw">$7$.</span> It appears in the <em>Sunzi Suanjing</em>, a Chinese text written between the 3rd and 5th centuries. In 1247 Qin Jiushao published a general method for such systems.</p>
             <div class="step-example"><span class="step-label">Worked example: Sunzi's problem</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$x \equiv 2 \pmod 3$,</span> $x \equiv 3 \pmod 5$ and <span class="nw">$x \equiv 2 \pmod 7$.</span> Wanted: all integers $x$ that satisfy the three congruences.</div>
@@ -1235,23 +1294,23 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                     <li>Take <span class="nw">$j = 1$:</span> <span class="nw">$x = 8 + 15 = 23$.</span></li>
                     <li>Check: <span class="nw">$23 = 7 \cdot 3 + 2$,</span> $23 = 4 \cdot 5 + 3$ and <span class="nw">$23 = 3 \cdot 7 + 2$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 23 \pmod{105}$.</span> The smallest positive solution is <span class="nw">$23$,</span> and the next ones are $128$ and <span class="nw">$233$.</span> Step 2 needed <span class="nw">$\gcd(15, 7) = 1$.</span> Theorem 5 explains why that always holds for pairwise coprime moduli.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 23 \pmod{105}$.</span> The smallest positive solution is <span class="nw">$23$,</span> and the next ones are $128$ and <span class="nw">$233$.</span> Step 2 needed <span class="nw">$\gcd(15, 7) = 1$.</span> <a class="ref" href="#" data-ref="thm5">Theorem 5</a> explains why that always holds for pairwise coprime moduli.</p></div>
             </div>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Coprime to each factor, coprime to the product</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5: coprime to each factor means coprime to the product <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> positive integers. <span class="nw">$x$:</span> any integer.</div>
+            <div class="formula-card thm" id="ref-thm5"><div class="fc-title">Theorem 5: coprime to each factor means coprime to the product <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>positive integers</dd><dt>$x$</dt><dd>any integer</dd></dl></div>
                 <p style="margin:8px 0 0;">$\gcd(x, mn) = 1$ exactly when</p>
                 $$\boxed{\gcd(x, m) = 1 \ \text{ and } \ \gcd(x, n) = 1}$$
                 <p class="fc-vars">Example: $7$ is coprime to $3$ and to <span class="nw">$5$,</span> so it is coprime to <span class="nw">$15$.</span> The number $10$ is not coprime to <span class="nw">$15$,</span> because <span class="nw">$\gcd(10, 5) = 5$.</span> This theorem does not need <span class="nw">$\gcd(m, n) = 1$.</span> In the language of Sheet 5: $x$ is a unit modulo $mn$ exactly when it is a unit modulo $m$ and modulo <span class="nw">$n$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$k$:</span> a positive integer, used in step 1 for <span class="nw">$m$,</span> $n$ and $mn$ in turn.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$k$</dt><dd>a positive integer, used in step 1 for <span class="nw">$m$,</span> $n$ and $mn$ in turn</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> A GCD is greater than $1$ exactly when some prime divides both numbers. So rewrite the claim as a statement about primes, and use the fact that a prime that divides $mn$ divides $m$ or <span class="nw">$n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A GCD above $1$ means a common prime.</strong> If <span class="nw">$\gcd(x, k) &gt; 1$,</span> then this GCD has a prime divisor $p$ (Sheet 4, Theorem 1), and $p$ divides both $x$ and <span class="nw">$k$.</span> In the other direction, a prime $p$ that divides both $x$ and $k$ is a common divisor, so <span class="nw">$\gcd(x, k) \ge p &gt; 1$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A prime divides $mn$ exactly when it divides $m$ or <span class="nw">$n$.</span></strong> If <span class="nw">$p \mid mn$,</span> then $p \mid m$ or $p \mid n$ (Sheet 4, Theorem 5). And if $p \mid m$ or <span class="nw">$p \mid n$,</span> then <span class="nw">$p \mid mn$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A GCD above $1$ means a common prime.</strong> If <span class="nw">$\gcd(x, k) &gt; 1$,</span> then this GCD has a prime divisor $p$ (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t1">Sheet 4, Theorem 1</a>), and $p$ divides both $x$ and <span class="nw">$k$.</span> In the other direction, a prime $p$ that divides both $x$ and $k$ is a common divisor, so <span class="nw">$\gcd(x, k) \ge p &gt; 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A prime divides $mn$ exactly when it divides $m$ or <span class="nw">$n$.</span></strong> If <span class="nw">$p \mid mn$,</span> then $p \mid m$ or $p \mid n$ (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t5">Sheet 4, Theorem 5</a>). And if $p \mid m$ or <span class="nw">$p \mid n$,</span> then <span class="nw">$p \mid mn$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Put the two steps together.</strong> $\gcd(x, mn) &gt; 1$ exactly when some prime divides $x$ and $mn$ (step 1). That happens exactly when some prime divides $x$ and <span class="nw">$m$,</span> or $x$ and $n$ (step 2). And that happens exactly when $\gcd(x, m) &gt; 1$ or $\gcd(x, n) &gt; 1$ (step 1 again).</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Take the opposite of both sides: $\gcd(x, mn) = 1$ exactly when $\gcd(x, m) = 1$ and <span class="nw">$\gcd(x, n) = 1$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1261,37 +1320,40 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>The theorem for several moduli</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: the Chinese remainder theorem for several moduli <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$k$:</span> the number of congruences, with <span class="nw">$k \ge 2$.</span> <span class="nw">$n_1, n_2, \ldots, n_k$:</span> integers that are at least $2$ and pairwise coprime, so $\gcd(n_i, n_j) = 1$ whenever <span class="nw">$i \ne j$.</span> <span class="nw">$N = n_1 n_2 \cdots n_k$.</span> <span class="nw">$a_1, a_2, \ldots, a_k$:</span> any integers.</div>
+            <div class="formula-card thm" id="ref-thm6"><div class="fc-title">Theorem 6: the Chinese remainder theorem for several moduli <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the number of congruences, with $k \ge 2$</dd><dt>$n_1, n_2, \ldots, n_k$</dt><dd>integers that are at least $2$ and pairwise coprime, so $\gcd(n_i, n_j) = 1$ whenever $i \ne j$</dd><dt>$N$</dt><dd>$= n_1 n_2 \cdots n_k$</dd><dt>$a_1, a_2, \ldots, a_k$</dt><dd>any integers</dd></dl></div>
                 <p style="margin:8px 0 0;">If the moduli are pairwise coprime, then the system</p>
                 $$\boxed{\begin{aligned} x & \equiv a_1 \pmod{n_1} \\ x & \equiv a_2 \pmod{n_2} \\ & \ \ \vdots \\ x & \equiv a_k \pmod{n_k} \end{aligned}}$$
                 <p style="margin:0;">has exactly one solution $x$ from $0$ to <span class="nw">$N - 1$.</span> The integers that solve the system are exactly the members of the class of that solution modulo <span class="nw">$N$.</span></p>
                 <p class="fc-vars">Example: <span class="nw">$3$,</span> $5$ and $7$ are pairwise coprime and <span class="nw">$N = 105$.</span> Sunzi's system has the one solution $23$ from $0$ to <span class="nw">$104$,</span> and all its solutions are <span class="nw">$x \equiv 23 \pmod{105}$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 6, by induction on $k$</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$P(k)$:</span> the statement of the theorem for every list of $k$ pairwise coprime moduli and every list of $k$ remainders. <span class="nw">$M = n_1 n_2 \cdots n_k$:</span> the product of the first $k$ moduli. <span class="nw">$c$:</span> the solution of the first $k$ congruences from $0$ to <span class="nw">$M - 1$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Two congruences are Theorem 2. For one more congruence, replace the first $k$ congruences by the single congruence they amount to, and use Theorem 2 once more. Theorem 5 supplies the coprime moduli that Theorem 2 needs.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$P(k)$</dt><dd>the statement of the theorem for every list of $k$ pairwise coprime moduli and every list of $k$ remainders</dd><dt>$M = n_1 n_2 \cdots n_k$</dt><dd>the product of the first $k$ moduli</dd><dt>$c$</dt><dd>the solution of the first $k$ congruences from $0$ to $M - 1$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Two congruences are <a class="ref" href="#" data-ref="thm2">Theorem 2</a>. For one more congruence, replace the first $k$ congruences by the single congruence they amount to, and use <a class="ref" href="#" data-ref="thm2">Theorem 2</a> once more. <a class="ref" href="#" data-ref="thm5">Theorem 5</a> supplies the coprime moduli that <a class="ref" href="#" data-ref="thm2">Theorem 2</a> needs.</p></div></div>
                 <div class="ind-part"><span class="step-label">Base case</span>
-                    <p>$P(2)$ is Theorem 2.</p></div>
+                    <p>$P(2)$ is <a class="ref" href="#" data-ref="thm2">Theorem 2</a>.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(k)$ is true for some integer <span class="nw">$k \ge 2$.</span> This is the inductive hypothesis. The goal is to show <span class="nw">$P(k + 1)$.</span></p>
+                    <p>Assume $P(k)$ is true for some integer <span class="nw">$k \ge 2$.</span> That is, assume:</p>
+                    <p style="margin-left:14px;"><em>"For every list of $k$ pairwise coprime moduli $n_1, \ldots, n_k$ and every list of $k$ remainders <span class="nw">$a_1, \ldots, a_k$,</span> the system <span class="nw">$x \equiv a_1 \pmod{n_1}$,</span> <span class="nw">$\ldots$,</span> $x \equiv a_k \pmod{n_k}$ has exactly one solution from $0$ to <span class="nw">$M - 1$,</span> where <span class="nw">$M = n_1 n_2 \cdots n_k$.</span> The integers that solve the system are exactly the members of the class of that solution modulo <span class="nw">$M$."</span></em></p>
+                    <p>This is the inductive hypothesis. The goal is to show <span class="nw">$P(k + 1)$,</span> that is:</p>
+                    <p style="margin-left:14px;"><em>"For every list of $k + 1$ pairwise coprime moduli $n_1, \ldots, n_{k + 1}$ and every list of $k + 1$ remainders <span class="nw">$a_1, \ldots, a_{k + 1}$,</span> the system <span class="nw">$x \equiv a_1 \pmod{n_1}$,</span> <span class="nw">$\ldots$,</span> $x \equiv a_{k + 1} \pmod{n_{k + 1}}$ has exactly one solution from $0$ to <span class="nw">$M n_{k + 1} - 1$,</span> where <span class="nw">$M n_{k + 1} = n_1 n_2 \cdots n_{k + 1}$.</span> The integers that solve the system are exactly the members of the class of that solution modulo <span class="nw">$M n_{k + 1}$."</span></em></p>
                     <p>Take pairwise coprime moduli $n_1, \ldots, n_k, n_{k + 1}$ and remainders <span class="nw">$a_1, \ldots, a_k, a_{k + 1}$.</span></p>
                     <p><strong>Merge the first $k$ congruences.</strong> The first $k$ moduli are pairwise coprime. By the inductive hypothesis, an integer $x$ satisfies the first $k$ congruences exactly when <span class="nw">$x \equiv c \pmod M$.</span></p>
-                    <p><strong>The new modulus is coprime to <span class="nw">$M$.</span></strong> The modulus $n_{k + 1}$ is coprime to $n_1$ and to <span class="nw">$n_2$,</span> so by Theorem 5 it is coprime to <span class="nw">$n_1 n_2$.</span> It is also coprime to <span class="nw">$n_3$,</span> so by Theorem 5 again it is coprime to <span class="nw">$n_1 n_2 n_3$.</span> Going on in this way, <span class="nw">$\gcd(n_{k + 1}, M) = 1$.</span></p>
-                    <p><strong>Use Theorem 2.</strong> The whole system is now the pair $x \equiv c \pmod M$ and <span class="nw">$x \equiv a_{k + 1} \pmod{n_{k + 1}}$,</span> with coprime moduli. By Theorem 2 it has exactly one solution from $0$ to <span class="nw">$M n_{k + 1} - 1$,</span> and its solutions are one class modulo <span class="nw">$M n_{k + 1} = n_1 n_2 \cdots n_{k + 1}$.</span> So $P(k + 1)$ is true.</p></div>
+                    <p><strong>The new modulus is coprime to <span class="nw">$M$.</span></strong> The modulus $n_{k + 1}$ is coprime to $n_1$ and to <span class="nw">$n_2$,</span> so by <a class="ref" href="#" data-ref="thm5">Theorem 5</a> it is coprime to <span class="nw">$n_1 n_2$.</span> It is also coprime to <span class="nw">$n_3$,</span> so by <a class="ref" href="#" data-ref="thm5">Theorem 5</a> again it is coprime to <span class="nw">$n_1 n_2 n_3$.</span> Going on in this way, <span class="nw">$\gcd(n_{k + 1}, M) = 1$.</span></p>
+                    <p><strong>Use <a class="ref" href="#" data-ref="thm2">Theorem 2</a>.</strong> The whole system is now the pair $x \equiv c \pmod M$ and <span class="nw">$x \equiv a_{k + 1} \pmod{n_{k + 1}}$,</span> with coprime moduli. By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> it has exactly one solution from $0$ to <span class="nw">$M n_{k + 1} - 1$,</span> and its solutions are one class modulo <span class="nw">$M n_{k + 1} = n_1 n_2 \cdots n_{k + 1}$.</span> That is the statement of <span class="nw">$P(k + 1)$,</span> so $P(k + 1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(2)$ is true, and whenever $P(k)$ is true, $P(k + 1)$ is true. By induction, $P(k)$ is true for every integer <span class="nw">$k \ge 2$.</span></p></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="rule-ex">
-                <div><div class="rl">Reading the proof with numbers</div>For Sunzi's system with $k = 2$ merged congruences: $M = 15$ and <span class="nw">$c = 8$.</span> The new modulus $7$ is coprime to $3$ and to <span class="nw">$5$,</span> so it is coprime to <span class="nw">$15$.</span> Theorem 2 then gives one class modulo <span class="nw">$15 \cdot 7 = 105$.</span></div>
+                <div><div class="rl">Reading the proof with numbers</div>For Sunzi's system with $k = 2$ merged congruences: $M = 15$ and <span class="nw">$c = 8$.</span> The new modulus $7$ is coprime to $3$ and to <span class="nw">$5$,</span> so it is coprime to <span class="nw">$15$.</span> <a class="ref" href="#" data-ref="thm2">Theorem 2</a> then gives one class modulo <span class="nw">$15 \cdot 7 = 105$.</span></div>
                 <div><div class="rl ex">Pairwise coprime is the condition</div>The moduli <span class="nw">$6$,</span> $10$ and $15$ have no factor common to all three, but <span class="nw">$\gcd(6, 10) = 2$,</span> $\gcd(6, 15) = 3$ and <span class="nw">$\gcd(10, 15) = 5$.</span> The theorem does not apply. For example $x \equiv 1 \pmod 6$ and $x \equiv 2 \pmod{10}$ cannot both hold: the first makes $x$ odd and the second makes it even.</div>
             </div>
 
             <div class="formula-card" style="margin-top:14px;"><div class="fc-title">The formula for several moduli</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n_1, \ldots, n_k$:</span> pairwise coprime moduli, with product <span class="nw">$N$.</span> <span class="nw">$N_i = N / n_i$:</span> the product of all the moduli except <span class="nw">$n_i$.</span> <span class="nw">$y_i$:</span> the inverse of $N_i$ modulo <span class="nw">$n_i$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n_1, \ldots, n_k$</dt><dd>pairwise coprime moduli, with product $N$</dd><dt>$N_i = N / n_i$</dt><dd>the product of all the moduli except $n_i$</dd><dt>$y_i$</dt><dd>the inverse of $N_i$ modulo $n_i$</dd></dl></div>
                 $$\boxed{\begin{aligned} x \equiv\ & a_1 N_1 y_1 + a_2 N_2 y_2 + \cdots \\ & + a_k N_k y_k \pmod N \end{aligned}}$$
-                <p class="fc-vars"><strong>Why it works.</strong> By Theorem 5, $N_i$ is coprime to <span class="nw">$n_i$,</span> so the inverse $y_i$ exists (Sheet 5, Theorem 1) and <span class="nw">$N_i y_i \equiv 1 \pmod{n_i}$.</span> Every other modulus $n_j$ divides <span class="nw">$N_i$,</span> so <span class="nw">$N_i y_i \equiv 0 \pmod{n_j}$.</span> Modulo $n_i$ only the term with $a_i$ is left, and it is congruent to <span class="nw">$a_i$.</span> So the sum is a solution, and by Theorem 6 the solutions are its class modulo <span class="nw">$N$.</span> For two moduli this is Theorem 4.</p>
+                <p class="fc-vars"><strong>Why it works.</strong> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, $N_i$ is coprime to <span class="nw">$n_i$,</span> so the inverse $y_i$ exists (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Sheet 5, Theorem 1</a>) and <span class="nw">$N_i y_i \equiv 1 \pmod{n_i}$.</span> Every other modulus $n_j$ divides <span class="nw">$N_i$,</span> so <span class="nw">$N_i y_i \equiv 0 \pmod{n_j}$.</span> Modulo $n_i$ only the term with $a_i$ is left, and it is congruent to <span class="nw">$a_i$.</span> So the sum is a solution, and by <a class="ref" href="#" data-ref="thm6">Theorem 6</a> the solutions are its class modulo <span class="nw">$N$.</span> For two moduli this is <a class="ref" href="#" data-ref="thm4">Theorem 4</a>.</p>
             </div>
             <p>For Sunzi's system, <span class="nw">$N = 3 \cdot 5 \cdot 7 = 105$:</span></p>
             <div class="tbl-wrap"><table class="cmp">
@@ -1305,19 +1367,19 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Moduli that share a factor</h3>
-            <p>Tab 1 showed that for $4$ and $6$ only half of the pairs of remainders occur. Theorem 7 says which pairs occur for any two moduli, and how far apart the solutions are.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 7: two moduli with a shared factor <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> any integers with $m \ge 2$ and <span class="nw">$n \ge 2$.</span> <span class="nw">$g = \gcd(m, n)$.</span> <span class="nw">$L = \operatorname{lcm}(m, n)$,</span> the smallest positive common multiple of $m$ and <span class="nw">$n$.</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> any integers.</div>
+            <p>Tab 1 showed that for $4$ and $6$ only half of the pairs of remainders occur. <a class="ref" href="#" data-ref="thm7">Theorem 7</a> says which pairs occur for any two moduli, and how far apart the solutions are.</p>
+            <div class="formula-card thm" id="ref-thm7"><div class="fc-title">Theorem 7: two moduli with a shared factor <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>any integers with $m \ge 2$ and $n \ge 2$</dd><dt>$g$</dt><dd>$= \gcd(m, n)$</dd><dt>$L$</dt><dd><span class="nw">$= \operatorname{lcm}(m, n)$,</span> the smallest positive common multiple of $m$ and $n$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers</dd></dl></div>
                 <p style="margin:8px 0 0;">The pair <span class="nw">$x \equiv a \pmod m$,</span> $x \equiv b \pmod n$ has a solution exactly when</p>
                 $$\boxed{g \mid (b - a)}$$
                 <p style="margin:0;">When it has a solution, the integers that solve it are exactly one class modulo <span class="nw">$L$.</span></p>
-                <p class="fc-vars">Example with <span class="nw">$m = 4$,</span> <span class="nw">$n = 6$,</span> <span class="nw">$g = 2$,</span> <span class="nw">$L = 12$:</span> the pair <span class="nw">$x \equiv 1 \pmod 4$,</span> $x \equiv 3 \pmod 6$ has <span class="nw">$b - a = 2$,</span> and its solutions are <span class="nw">$x \equiv 9 \pmod{12}$.</span> The pair <span class="nw">$x \equiv 1 \pmod 4$,</span> $x \equiv 2 \pmod 6$ has <span class="nw">$b - a = 1$,</span> and no solution. For $g = 1$ this is Theorem 2: $1$ divides every number, and <span class="nw">$L = mn$.</span></p>
+                <p class="fc-vars">Example with <span class="nw">$m = 4$,</span> <span class="nw">$n = 6$,</span> <span class="nw">$g = 2$,</span> <span class="nw">$L = 12$:</span> the pair <span class="nw">$x \equiv 1 \pmod 4$,</span> $x \equiv 3 \pmod 6$ has <span class="nw">$b - a = 2$,</span> and its solutions are <span class="nw">$x \equiv 9 \pmod{12}$.</span> The pair <span class="nw">$x \equiv 1 \pmod 4$,</span> $x \equiv 2 \pmod 6$ has <span class="nw">$b - a = 1$,</span> and no solution. For $g = 1$ this is <a class="ref" href="#" data-ref="thm2">Theorem 2</a>: $1$ divides every number, and <span class="nw">$L = mn$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$t$:</span> the integer in <span class="nw">$x = a + mt$.</span> <span class="nw">$w$:</span> a common multiple of $m$ and <span class="nw">$n$.</span> <span class="nw">$q$,</span> <span class="nw">$r$:</span> the quotient and remainder when $w$ is divided by <span class="nw">$L$.</span> <span class="nw">$x_0$:</span> one solution.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Substitute $x = a + mt$ as in Theorem 3. Sheet 5 says exactly when the congruence for $t$ can be solved. For the second part, show that two solutions differ by a common multiple of $m$ and <span class="nw">$n$,</span> and that every common multiple is a multiple of <span class="nw">$L$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>When a solution exists.</strong> The solutions of the first congruence are the numbers <span class="nw">$x = a + mt$.</span> Such an $x$ satisfies the second congruence exactly when <span class="nw">$mt \equiv b - a \pmod n$.</span> This congruence has a solution $t$ exactly when $\gcd(m, n)$ divides $b - a$ (Sheet 5, Theorem 5).</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Every common multiple is a multiple of <span class="nw">$L$.</span></strong> Let $w$ be a common multiple of $m$ and <span class="nw">$n$.</span> Divide: $w = qL + r$ with $0 \le r &lt; L$ (Sheet 1, Theorem 2). Both $m$ and $n$ divide $w$ and <span class="nw">$L$,</span> so they divide <span class="nw">$r = w - qL$.</span> So $r$ is a common multiple that is smaller than <span class="nw">$L$.</span> Since $L$ is the smallest positive one, <span class="nw">$r = 0$,</span> and <span class="nw">$L \mid w$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$t$</dt><dd>the integer in $x = a + mt$</dd><dt>$w$</dt><dd>a common multiple of $m$ and $n$</dd><dt><span class="nw">$q$,</span> $r$</dt><dd>the quotient and remainder when $w$ is divided by $L$</dd><dt>$x_0$</dt><dd>one solution</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Substitute $x = a + mt$ as in <a class="ref" href="#" data-ref="thm3">Theorem 3</a>. Sheet 5 says exactly when the congruence for $t$ can be solved. For the second part, show that two solutions differ by a common multiple of $m$ and <span class="nw">$n$,</span> and that every common multiple is a multiple of <span class="nw">$L$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>When a solution exists.</strong> The solutions of the first congruence are the numbers <span class="nw">$x = a + mt$.</span> Such an $x$ satisfies the second congruence exactly when <span class="nw">$mt \equiv b - a \pmod n$.</span> This congruence has a solution $t$ exactly when $\gcd(m, n)$ divides $b - a$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t5">Sheet 5, Theorem 5</a>).</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Every common multiple is a multiple of <span class="nw">$L$.</span></strong> Let $w$ be a common multiple of $m$ and <span class="nw">$n$.</span> Divide: $w = qL + r$ with $0 \le r &lt; L$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">Sheet 1, Theorem 2</a>). Both $m$ and $n$ divide $w$ and <span class="nw">$L$,</span> so they divide <span class="nw">$r = w - qL$.</span> So $r$ is a common multiple that is smaller than <span class="nw">$L$.</span> Since $L$ is the smallest positive one, <span class="nw">$r = 0$,</span> and <span class="nw">$L \mid w$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Two solutions agree modulo <span class="nw">$L$.</span></strong> If $x$ and $x_0$ both solve the pair, then $x \equiv x_0 \pmod m$ and <span class="nw">$x \equiv x_0 \pmod n$.</span> So $x - x_0$ is a common multiple of $m$ and <span class="nw">$n$,</span> and by step 2, <span class="nw">$x \equiv x_0 \pmod L$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Every member of the class is a solution.</strong> If <span class="nw">$x \equiv x_0 \pmod L$,</span> then $x - x_0$ is a multiple of <span class="nw">$L$,</span> and so of $m$ and of <span class="nw">$n$.</span> So $x \equiv x_0 \equiv a \pmod m$ and <span class="nw">$x \equiv x_0 \equiv b \pmod n$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1327,7 +1389,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <ol>
                     <li>Test: <span class="nw">$b - a = 2$,</span> and <span class="nw">$2 \mid 2$.</span> A solution exists.</li>
                     <li>Substitute $x = 1 + 4t$ into the second congruence: <span class="nw">$1 + 4t \equiv 3 \pmod 6$,</span> so <span class="nw">$4t \equiv 2 \pmod 6$.</span></li>
-                    <li>Divide the congruence, modulus included, by $g = 2$ (Sheet 5, Theorem 5): <span class="nw">$2t \equiv 1 \pmod 3$.</span></li>
+                    <li>Divide the congruence, modulus included, by $g = 2$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t5">Sheet 5, Theorem 5</a>): <span class="nw">$2t \equiv 1 \pmod 3$.</span></li>
                     <li><span class="nw">$2 \cdot 2 = 4 \equiv 1 \pmod 3$,</span> so <span class="nw">$t \equiv 2 \pmod 3$.</span></li>
                     <li>Take <span class="nw">$t = 2$:</span> <span class="nw">$x = 1 + 4 \cdot 2 = 9$.</span></li>
                     <li>Check: $9 = 2 \cdot 4 + 1$ and <span class="nw">$9 = 1 \cdot 6 + 3$.</span></li>
@@ -1337,7 +1399,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Another way to see the test: split a modulus into coprime parts <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
                 <div class="givens"><span class="gk">Key</span> The modulus $6$ is split as <span class="nw">$2 \cdot 3$,</span> with <span class="nw">$\gcd(2, 3) = 1$.</span></div>
-                <p>By Theorem 1 with <span class="nw">$y = 3$,</span> the congruence $x \equiv 3 \pmod 6$ holds exactly when $x \equiv 3 \pmod 2$ and <span class="nw">$x \equiv 3 \pmod 3$,</span> that is $x \equiv 1 \pmod 2$ and <span class="nw">$x \equiv 0 \pmod 3$.</span> The other congruence, <span class="nw">$x \equiv 1 \pmod 4$,</span> already makes $x$ odd, so it agrees with <span class="nw">$x \equiv 1 \pmod 2$.</span> What is left is the pair $x \equiv 1 \pmod 4$ and $x \equiv 0 \pmod 3$ with coprime moduli, and Theorem 2 gives <span class="nw">$x \equiv 9 \pmod{12}$.</span></p>
+                <p>By <a class="ref" href="#" data-ref="thm1">Theorem 1</a> with <span class="nw">$y = 3$,</span> the congruence $x \equiv 3 \pmod 6$ holds exactly when $x \equiv 3 \pmod 2$ and <span class="nw">$x \equiv 3 \pmod 3$,</span> that is $x \equiv 1 \pmod 2$ and <span class="nw">$x \equiv 0 \pmod 3$.</span> The other congruence, <span class="nw">$x \equiv 1 \pmod 4$,</span> already makes $x$ odd, so it agrees with <span class="nw">$x \equiv 1 \pmod 2$.</span> What is left is the pair $x \equiv 1 \pmod 4$ and $x \equiv 0 \pmod 3$ with coprime moduli, and <a class="ref" href="#" data-ref="thm2">Theorem 2</a> gives <span class="nw">$x \equiv 9 \pmod{12}$.</span></p>
                 <p style="margin-bottom:0;">For $x \equiv 1 \pmod 4$ and $x \equiv 2 \pmod 6$ the same split gives $x \equiv 0 \pmod 2$ from the second congruence and $x \equiv 1 \pmod 2$ from the first. They disagree about $x$ modulo the shared factor <span class="nw">$2$,</span> so there is no solution. The test $g \mid (b - a)$ says exactly that $a$ and $b$ agree modulo <span class="nw">$g$.</span></p>
             </div>
         </div>
@@ -1345,7 +1407,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="warning-box">
             <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
             <ul style="margin-bottom:0;">
-                <li><strong>Checking only that the moduli have no factor common to all.</strong> Theorem 6 needs every two moduli to be coprime. The moduli <span class="nw">$6$,</span> $10$ and $15$ fail, although no prime divides all three.</li>
+                <li><strong>Checking only that the moduli have no factor common to all.</strong> <a class="ref" href="#" data-ref="thm6">Theorem 6</a> needs every two moduli to be coprime. The moduli <span class="nw">$6$,</span> $10$ and $15$ fail, although no prime divides all three.</li>
                 <li><strong>Inverting $n_i$ where $N_i$ is meant.</strong> In the formula, $y_i$ is the inverse of $N_i$ modulo <span class="nw">$n_i$.</span> For Sunzi's first congruence that is the inverse of $35$ modulo <span class="nw">$3$,</span> which is <span class="nw">$2$.</span></li>
                 <li><strong>Leaving the sum unreduced.</strong> $233$ solves Sunzi's system, but the standard answer is its remainder modulo <span class="nw">$105$,</span> which is <span class="nw">$23$.</span></li>
                 <li><strong>Saying "no solution" as soon as the moduli share a factor.</strong> A shared factor only adds a test. <span class="nw">$x \equiv 1 \pmod 4$,</span> $x \equiv 3 \pmod 6$ passes it and has the solutions <span class="nw">$x \equiv 9 \pmod{12}$.</span></li>
@@ -1370,7 +1432,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 4: UNITS, TOTIENT AND USES ═══════════════ -->
     <div id="tab-t4" class="tab-content">
         <div class="section-header"><div class="section-number">4</div><h2>Units, the Totient and Uses</h2></div>
-        <p>For coprime $m$ and <span class="nw">$n$,</span> a class modulo $mn$ and a pair of classes modulo $m$ and modulo $n$ carry the same information. This tab uses that in three ways. It counts the units modulo <span class="nw">$mn$,</span> which proves the rule $\varphi(mn) = \varphi(m)\,\varphi(n)$ that Sheet 6 used (Theorem 8) and the product formula for every $n$ (Theorem 9). It computes large powers one part at a time. And it previews how RSA decryption uses the two primes of its key. Start with the units in the grid.</p>
+        <p>For coprime $m$ and <span class="nw">$n$,</span> a class modulo $mn$ and a pair of classes modulo $m$ and modulo $n$ carry the same information. This tab uses that in three ways. It counts the units modulo <span class="nw">$mn$,</span> which proves the rule $\varphi(mn) = \varphi(m)\,\varphi(n)$ that Sheet 6 used (<a class="ref" href="#" data-ref="thm8">Theorem 8</a>) and the product formula for every $n$ (<a class="ref" href="#" data-ref="thm9">Theorem 9</a>). It computes large powers one part at a time. And it previews how RSA decryption uses the two primes of its key. Start with the units in the grid.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1403,19 +1465,19 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <tr><th class="u">1</th><td>10</td><td class="one">1</td><td class="one">7</td><td class="one">13</td><td class="one">4</td></tr>
                 <tr><th class="u">2</th><td>5</td><td class="one">11</td><td class="one">2</td><td class="one">8</td><td class="one">14</td></tr>
             </table></div>
-            <p>The units sit exactly in the rows $1$ and <span class="nw">$2$,</span> the units modulo <span class="nw">$3$,</span> crossed with the columns <span class="nw">$1, 2, 3, 4$,</span> the units modulo <span class="nw">$5$.</span> That is $2 \cdot 4 = 8$ cells. Theorem 8 says this always happens for coprime moduli.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 8: $\varphi(mn) = \varphi(m)\,\varphi(n)$ for coprime $m$ and $n$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and <span class="nw">$\gcd(m, n) = 1$.</span> <span class="nw">$\varphi(k)$:</span> the number of integers from $0$ to $k - 1$ that are coprime to <span class="nw">$k$.</span> For $k \ge 2$ this is the count from Sheet 6, because neither $0$ nor $k$ is coprime to <span class="nw">$k$.</span></div>
+            <p>The units sit exactly in the rows $1$ and <span class="nw">$2$,</span> the units modulo <span class="nw">$3$,</span> crossed with the columns <span class="nw">$1, 2, 3, 4$,</span> the units modulo <span class="nw">$5$.</span> That is $2 \cdot 4 = 8$ cells. <a class="ref" href="#" data-ref="thm8">Theorem 8</a> says this always happens for coprime moduli.</p>
+            <div class="formula-card thm" id="ref-thm8" data-ref-title="Theorem 8: &#36;\varphi(mn) = \varphi(m)\,\varphi(n)&#36; for coprime &#36;m&#36; and &#36;n&#36;"><div class="fc-title">Theorem 8: $\varphi(mn) = \varphi(m)\,\varphi(n)$ for coprime $m$ and $n$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt>$\varphi(k)$</dt><dd>the number of integers from $0$ to $k - 1$ that are coprime to $k$</dd></dl><p class="kv-note">For $k \ge 2$ this is the count from Sheet 6, because neither $0$ nor $k$ is coprime to <span class="nw">$k$.</span></p></div>
                 <p style="margin:8px 0 0;">If <span class="nw">$\gcd(m, n) = 1$,</span> then</p>
                 $$\boxed{\varphi(mn) = \varphi(m)\,\varphi(n)}$$
                 <p class="fc-vars">Examples: $\varphi(15)$ $= \varphi(3)\,\varphi(5)$ $= 2 \cdot 4$ $= 8$ and $\varphi(36)$ $= \varphi(4)\,\varphi(9)$ $= 2 \cdot 6$ <span class="nw">$= 12$.</span> Sheet 6 stated this rule and marked it "not proved yet: Sheet 8".</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$x$:</span> a number from $0$ to <span class="nw">$mn - 1$.</span> <span class="nw">$(r, s)$:</span> its pair of remainders, $r = x \bmod m$ and <span class="nw">$s = x \bmod n$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By Theorem 2 the numbers from $0$ to $mn - 1$ match the pairs $(r, s)$ one to one. Show that $x$ is coprime to $mn$ exactly when $r$ is coprime to $m$ and $s$ is coprime to <span class="nw">$n$.</span> Then count those pairs.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>One number for each pair.</strong> Each pair $(r, s)$ with $0 \le r &lt; m$ and $0 \le s &lt; n$ is the pair of remainders of exactly one $x$ from $0$ to $mn - 1$ (Theorem 2).</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Split the condition.</strong> By Theorem 5, $\gcd(x, mn) = 1$ exactly when $\gcd(x, m) = 1$ and <span class="nw">$\gcd(x, n) = 1$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Replace $x$ by its remainders.</strong> Since $x = qm + r$ for an integer <span class="nw">$q$,</span> Euclid's step gives $\gcd(x, m) = \gcd(m, r)$ (Sheet 2, Theorem 3). In the same way <span class="nw">$\gcd(x, n) = \gcd(n, s)$.</span> So $x$ is coprime to $mn$ exactly when $r$ is coprime to $m$ and $s$ is coprime to <span class="nw">$n$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$x$</dt><dd>a number from $0$ to $mn - 1$</dd><dt>$(r, s)$</dt><dd>its pair of remainders, $r = x \bmod m$ and $s = x \bmod n$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> the numbers from $0$ to $mn - 1$ match the pairs $(r, s)$ one to one. Show that $x$ is coprime to $mn$ exactly when $r$ is coprime to $m$ and $s$ is coprime to <span class="nw">$n$.</span> Then count those pairs.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>One number for each pair.</strong> Each pair $(r, s)$ with $0 \le r &lt; m$ and $0 \le s &lt; n$ is the pair of remainders of exactly one $x$ from $0$ to $mn - 1$ (<a class="ref" href="#" data-ref="thm2">Theorem 2</a>).</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Split the condition.</strong> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, $\gcd(x, mn) = 1$ exactly when $\gcd(x, m) = 1$ and <span class="nw">$\gcd(x, n) = 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Replace $x$ by its remainders.</strong> Since $x = qm + r$ for an integer <span class="nw">$q$,</span> Euclid's step gives $\gcd(x, m) = \gcd(m, r)$ (<a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t3">Sheet 2, Theorem 3</a>). In the same way <span class="nw">$\gcd(x, n) = \gcd(n, s)$.</span> So $x$ is coprime to $mn$ exactly when $r$ is coprime to $m$ and $s$ is coprime to <span class="nw">$n$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count.</strong> There are $\varphi(m)$ choices of $r$ that are coprime to <span class="nw">$m$,</span> and $\varphi(n)$ choices of $s$ that are coprime to <span class="nw">$n$.</span> That is $\varphi(m)\,\varphi(n)$ pairs. By steps 1 and 3 they match the numbers $x$ from $0$ to $mn - 1$ that are coprime to <span class="nw">$mn$,</span> and there are $\varphi(mn)$ of those.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1427,22 +1489,24 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>The product formula, now for every $n$</h3>
-            <p>Sheet 6 proved the formula for $\varphi(n)$ when $n$ has one or two prime factors, and checked it by counting for more. Theorem 8 finishes the job.</p>
-            <div class="formula-card thm thm-wide"><div class="fc-title">Theorem 9: the product formula for $\varphi(n)$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$n = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$:</span> its prime-power form, with different primes $p_1, \ldots, p_r$ and exponents $e_i \ge 1$ (Sheet 4). <span class="nw">$\prod_{p \mid n}$:</span> a product with one factor for each prime factor $p$ of <span class="nw">$n$.</span></div>
+            <p>Sheet 6 proved the formula for $\varphi(n)$ when $n$ has one or two prime factors, and checked it by counting for more. <a class="ref" href="#" data-ref="thm8">Theorem 8</a> finishes the job.</p>
+            <div class="formula-card thm thm-wide" id="ref-thm9" data-ref-title="Theorem 9: the product formula for &#36;\varphi(n)&#36;"><div class="fc-title">Theorem 9: the product formula for $\varphi(n)$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$n = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$</dt><dd>its prime-power form, with different primes $p_1, \ldots, p_r$ and exponents $e_i \ge 1$ (Sheet 4)</dd><dt>$\prod_{p \mid n}$</dt><dd>a product with one factor for each prime factor $p$ of $n$</dd></dl></div>
                 $$\boxed{\begin{aligned} \varphi(n) & = \left(p_1^{e_1} - p_1^{e_1 - 1}\right) \cdots \left(p_r^{e_r} - p_r^{e_r - 1}\right) \\ & = n \prod_{p \mid n}\left(1 - \frac{1}{p}\right) \end{aligned}}$$
-                <p class="fc-vars">Example: <span class="nw">$360 = 2^3 \cdot 3^2 \cdot 5$,</span> so $\varphi(360)$ $= (8 - 4)(9 - 3)(5 - 1)$ $= 4 \cdot 6 \cdot 4$ <span class="nw">$= 96$.</span> The second form gives the same: <span class="nw">$360 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} = 96$.</span></p>
+                <p class="fc-vars">Example: <span class="nw">$360 = 2^3 \cdot 3^2 \cdot 5$,</span> so <span class="vc">$$\begin{aligned} &amp; \varphi(360) \\ &amp;\quad = (8 - 4)(9 - 3)(5 - 1) \\ &amp;\quad = 4 \cdot 6 \cdot 4 \\ &amp;\quad = 96. \end{aligned}$$</span> The second form gives the same: <span class="nw">$360 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} = 96$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 9, by induction on the number of prime factors</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$P(r)$:</span> the first line of the formula for every $n$ with exactly $r$ different prime factors. <span class="nw">$M = p_1^{e_1} \cdots p_r^{e_r}$.</span> <span class="nw">$p^e$:</span> one more prime power, with a prime $p$ that is not among <span class="nw">$p_1, \ldots, p_r$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> One prime factor is Sheet 6. To add a prime power, note that it is coprime to the rest and use Theorem 8. The second line of the formula is the first line rewritten.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$P(r)$</dt><dd>the first line of the formula for every $n$ with exactly $r$ different prime factors</dd><dt>$M$</dt><dd>$= p_1^{e_1} \cdots p_r^{e_r}$</dd><dt>$p^e$</dt><dd>one more prime power, with a prime $p$ that is not among $p_1, \ldots, p_r$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> One prime factor is Sheet 6. To add a prime power, note that it is coprime to the rest and use <a class="ref" href="#" data-ref="thm8">Theorem 8</a>. The second line of the formula is the first line rewritten.</p></div></div>
                 <div class="ind-part"><span class="step-label">Base case</span>
-                    <p>$P(1)$ says <span class="nw">$\varphi(p^e) = p^e - p^{e - 1}$.</span> That is Sheet 6, Theorem 3.</p></div>
+                    <p>$P(1)$ says <span class="nw">$\varphi(p^e) = p^e - p^{e - 1}$.</span> That is <a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t3">Sheet 6, Theorem 3</a>.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(r)$ is true for some integer <span class="nw">$r \ge 1$.</span> This is the inductive hypothesis. The goal is to show <span class="nw">$P(r + 1)$.</span></p>
-                    <p>A number with $r + 1$ different prime factors can be written <span class="nw">$n = M \cdot p^e$,</span> where $M$ has the $r$ prime factors $p_1, \ldots, p_r$ and $p$ is a different prime.</p>
+                    <p>Assume $P(r)$ is true for some integer <span class="nw">$r \ge 1$.</span> That is, assume that for every number $M = p_1^{e_1} \cdots p_r^{e_r}$ with exactly $r$ different prime factors:</p>
+                    <p>$$\begin{aligned} \varphi(M) = {} &amp; \left(p_1^{e_1} - p_1^{e_1 - 1}\right) \\ &amp; \cdots \left(p_r^{e_r} - p_r^{e_r - 1}\right). \end{aligned}$$</p>
+                    <p>This is the inductive hypothesis. A number with $r + 1$ different prime factors can be written <span class="nw">$n = M \cdot p^e$,</span> where $M$ has the $r$ prime factors $p_1, \ldots, p_r$ and $p$ is a different prime. The goal is to show <span class="nw">$P(r + 1)$,</span> that is, for every such <span class="nw">$n$:</span></p>
+                    <p>$$\begin{aligned} \varphi(n) = {} &amp; \left(p_1^{e_1} - p_1^{e_1 - 1}\right) \\ &amp; \cdots \left(p_r^{e_r} - p_r^{e_r - 1}\right) \\ &amp; \cdot \left(p^e - p^{e - 1}\right). \end{aligned}$$</p>
                     <p><strong>The two parts are coprime.</strong> The only prime that divides $p^e$ is <span class="nw">$p$,</span> and $p$ does not divide <span class="nw">$M$.</span> So no prime divides both, and <span class="nw">$\gcd(M, p^e) = 1$.</span></p>
-                    <p><strong>Use Theorem 8.</strong> <span class="nw">$\varphi(n) = \varphi(M)\,\varphi(p^e)$.</span> The inductive hypothesis gives $\varphi(M)$ as the product of the $r$ factors <span class="nw">$p_i^{e_i} - p_i^{e_i - 1}$,</span> and Sheet 6, Theorem 3 gives <span class="nw">$\varphi(p^e) = p^e - p^{e - 1}$.</span> Their product is the formula for <span class="nw">$n$.</span> So $P(r + 1)$ is true.</p></div>
+                    <p><strong>Use <a class="ref" href="#" data-ref="thm8">Theorem 8</a>.</strong> <span class="nw">$\varphi(n) = \varphi(M)\,\varphi(p^e)$.</span> The inductive hypothesis gives $\varphi(M)$ as the product of the $r$ factors <span class="nw">$p_i^{e_i} - p_i^{e_i - 1}$,</span> and <a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t3">Sheet 6, Theorem 3</a> gives <span class="nw">$\varphi(p^e) = p^e - p^{e - 1}$.</span> Their product is the right side of the goal. That is the statement of <span class="nw">$P(r + 1)$,</span> so $P(r + 1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and whenever $P(r)$ is true, $P(r + 1)$ is true. By induction the first line holds for every <span class="nw">$n \ge 2$.</span></p></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The second line.</strong> Each factor can be written <span class="nw">$p^e - p^{e - 1} = p^e \left(1 - \frac{1}{p}\right)$.</span> The prime powers $p_i^{e_i}$ multiply to <span class="nw">$n$,</span> and one factor $1 - \frac{1}{p}$ is left for each prime factor <span class="nw">$p$.</span></p></div></div>
@@ -1459,8 +1523,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card">
             <h3>Computing through the parts</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> coprime moduli. <span class="nw">$x$,</span> <span class="nw">$y$:</span> integers. "Part" means a remainder modulo $m$ or modulo <span class="nw">$n$.</span></div>
-            <p>If you know the parts of $x$ and of <span class="nw">$y$,</span> you know the parts of <span class="nw">$x + y$,</span> of $xy$ and of every power <span class="nw">$x^k$:</span> add, multiply or raise the parts, and reduce. The reason is Sheet 1, Theorem 6, used once modulo $m$ and once modulo <span class="nw">$n$.</span> By Theorem 2 the parts of the result determine the result modulo <span class="nw">$mn$.</span></p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>coprime moduli</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers</dd></dl><p class="kv-note">"Part" means a remainder modulo $m$ or modulo <span class="nw">$n$.</span></p></div>
+            <p>If you know the parts of $x$ and of <span class="nw">$y$,</span> you know the parts of <span class="nw">$x + y$,</span> of $xy$ and of every power <span class="nw">$x^k$:</span> add, multiply or raise the parts, and reduce. The reason is <a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>, used once modulo $m$ and once modulo <span class="nw">$n$.</span> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> the parts of the result determine the result modulo <span class="nw">$mn$.</span></p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Number</th><th>Modulo $15$</th><th>Part modulo $3$</th><th>Part modulo $5$</th></tr>
                 <tr><td><span class="th-m">Number</span>$x$</td><td><span class="th-m">Modulo $15$</span>$7$</td><td><span class="th-m">Part modulo $3$</span>$1$</td><td><span class="th-m">Part modulo $5$</span>$2$</td></tr>
@@ -1479,8 +1543,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$a = 7$,</span> the exponent <span class="nw">$2026$,</span> and the modulus $100 = 4 \cdot 25$ with <span class="nw">$\gcd(4, 25) = 1$.</span> Wanted: <span class="nw">$7^{2026} \bmod 100$.</span></div>
                 <ol>
                     <li>Modulo <span class="nw">$4$:</span> <span class="nw">$7 \equiv 3 \equiv -1$,</span> so $7^{2026}$ $\equiv (-1)^{2026}$ <span class="nw">$= 1 \pmod 4$,</span> because the exponent is even.</li>
-                    <li>Modulo <span class="nw">$25$:</span> $\gcd(7, 25) = 1$ and <span class="nw">$\varphi(25) = 20$.</span> Since <span class="nw">$2026 = 101 \cdot 20 + 6$,</span> Euler's theorem gives $7^{2026} \equiv 7^6 \pmod{25}$ (Sheet 7, Theorem 5).</li>
-                    <li><span class="nw">$7^2 = 49 = 1 \cdot 25 + 24$,</span> so <span class="nw">$7^2 \equiv 24 \equiv -1 \pmod{25}$,</span> and $7^6$ $= (7^2)^3$ $\equiv (-1)^3$ $= -1$ <span class="nw">$\equiv 24$.</span></li>
+                    <li>Modulo <span class="nw">$25$:</span> $\gcd(7, 25) = 1$ and <span class="nw">$\varphi(25) = 20$.</span> Since <span class="nw">$2026 = 101 \cdot 20 + 6$,</span> Euler's theorem gives $7^{2026} \equiv 7^6 \pmod{25}$ (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t5">Sheet 7, Theorem 5</a>).</li>
+                    <li><span class="nw">$7^2 = 49 = 1 \cdot 25 + 24$,</span> so <span class="nw">$7^2 \equiv 24 \equiv -1 \pmod{25}$,</span> and <span class="vc">$$\begin{aligned} 7^6 &amp;= (7^2)^3 \\ &amp;\equiv (-1)^3 \\ &amp;= -1 \\ &amp;\equiv 24. \end{aligned}$$</span></li>
                     <li>Combine: $x \equiv 1 \pmod 4$ and <span class="nw">$x \equiv 24 \pmod{25}$.</span> Write <span class="nw">$x = 24 + 25t$.</span> Modulo $4$ this is <span class="nw">$0 + t$,</span> because $24 \equiv 0$ and <span class="nw">$25 \equiv 1$.</span> So <span class="nw">$t \equiv 1 \pmod 4$.</span></li>
                     <li>Take <span class="nw">$t = 1$:</span> <span class="nw">$x = 24 + 25 = 49$.</span></li>
                     <li>Check: $49 = 12 \cdot 4 + 1$ and <span class="nw">$49 = 1 \cdot 25 + 24$.</span></li>
@@ -1492,7 +1556,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card">
             <h3>Use 2: decrypting with the two primes of the key <span class="beyond-badge">preview of Sheet 9</span></h3>
-            <div class="givens"><span class="gk">Key</span> The toy key of Sheets 5 to 7: <span class="nw">$n = 55 = 5 \cdot 11$,</span> <span class="nw">$e = 7$,</span> <span class="nw">$d = 23$.</span> <span class="nw">$m$:</span> a message from $0$ to <span class="nw">$54$.</span> <span class="nw">$c \equiv m^7 \pmod{55}$:</span> the encrypted message. In this card $m$ is the message, not a modulus.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>The toy key of Sheets 5 to 7</dt><dd><span class="nw">$n = 55 = 5 \cdot 11$,</span> <span class="nw">$e = 7$,</span> $d = 23$</dd><dt>$m$</dt><dd>a message from $0$ to $54$</dd><dt>$c \equiv m^7 \pmod{55}$</dt><dd>the encrypted message</dd></dl><p class="kv-note">In this card $m$ is the message, not a modulus.</p></div>
             <p>Sheet 7 decrypted by computing $c^{23}$ modulo $55$ with a table of squarings. Someone who knows the primes $5$ and $11$ can work modulo $5$ and modulo $11$ instead, where Fermat's little theorem shrinks the exponent, and combine the two results.</p>
             <div class="step-example"><span class="step-label">Worked example: decrypt $c = 7$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$c = 7$,</span> <span class="nw">$d = 23$,</span> and <span class="nw">$55 = 5 \cdot 11$.</span> Wanted: <span class="nw">$7^{23} \bmod 55$.</span></div>
@@ -1501,7 +1565,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                     <li>Modulo <span class="nw">$11$:</span> the exponent reduces modulo <span class="nw">$10$:</span> <span class="nw">$23 = 2 \cdot 10 + 3$.</span> So $7^{23}$ $\equiv 7^3$ $= 343$ <span class="nw">$= 31 \cdot 11 + 2$,</span> which is $2$ modulo <span class="nw">$11$.</span></li>
                     <li>Combine: $x \equiv 3 \pmod 5$ and <span class="nw">$x \equiv 2 \pmod{11}$.</span> Write <span class="nw">$x = 2 + 11t$.</span> Modulo $5$ this is <span class="nw">$2 + t$,</span> so <span class="nw">$t \equiv 1 \pmod 5$.</span></li>
                     <li>Take <span class="nw">$t = 1$:</span> <span class="nw">$x = 2 + 11 = 13$.</span></li>
-                    <li>Check by encrypting again: <span class="nw">$13^2 = 169 = 3 \cdot 55 + 4$,</span> so <span class="nw">$13^2 \equiv 4$,</span> then $13^4 \equiv 16$ and $13^7$ $= 13^4 \cdot 13^2 \cdot 13$ $\equiv 16 \cdot 4 \cdot 13$ $= 832$ <span class="nw">$= 15 \cdot 55 + 7$.</span></li>
+                    <li>Check by encrypting again: <span class="nw">$13^2 = 169 = 3 \cdot 55 + 4$,</span> so <span class="nw">$13^2 \equiv 4$,</span> then $13^4 \equiv 16$ and <span class="vc">$$\begin{aligned} 13^7 &amp;= 13^4 \cdot 13^2 \cdot 13 \\ &amp;\equiv 16 \cdot 4 \cdot 13 \\ &amp;= 832 \\ &amp;= 15 \cdot 55 + 7. \end{aligned}$$</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">The message is <span class="nw">$13$.</span> The two small powers $2^3$ and $7^3$ replaced one power with the exponent <span class="nw">$23$.</span> Many RSA programs decrypt this way. The shortcut needs the primes of the key, which only the owner of the key knows. Sheet 9 builds the whole system.</p></div>
             </div>
@@ -1511,14 +1575,14 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <h3>Two more consequences</h3>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Why no unit modulo $15$ has order $8$ <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$,</span> <span class="nw">$n$:</span> coprime moduli. <span class="nw">$a$:</span> a unit modulo <span class="nw">$mn$.</span> <span class="nw">$\operatorname{ord}_k(a)$:</span> the order of $a$ modulo $k$ (Sheet 7).</div>
-                <p>By Theorem 1, $a^k \equiv 1 \pmod{mn}$ exactly when $a^k \equiv 1 \pmod m$ and <span class="nw">$a^k \equiv 1 \pmod n$.</span> By Sheet 7, Theorem 6, that happens exactly when $k$ is a multiple of both $\operatorname{ord}_m(a)$ and <span class="nw">$\operatorname{ord}_n(a)$.</span> The smallest such $k \ge 1$ is their least common multiple: $$\operatorname{ord}_{mn}(a) = \operatorname{lcm}\bigl(\operatorname{ord}_m(a),\ \operatorname{ord}_n(a)\bigr).$$</p>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>coprime moduli</dd><dt>$a$</dt><dd>a unit modulo $mn$</dd><dt>$\operatorname{ord}_k(a)$</dt><dd>the order of $a$ modulo $k$ (Sheet 7)</dd></dl></div>
+                <p>By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $a^k \equiv 1 \pmod{mn}$ exactly when $a^k \equiv 1 \pmod m$ and <span class="nw">$a^k \equiv 1 \pmod n$.</span> By <a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t6">Sheet 7, Theorem 6</a>, that happens exactly when $k$ is a multiple of both $\operatorname{ord}_m(a)$ and <span class="nw">$\operatorname{ord}_n(a)$.</span> The smallest such $k \ge 1$ is their least common multiple: $$\operatorname{ord}_{mn}(a) = \operatorname{lcm}\bigl(\operatorname{ord}_m(a),\ \operatorname{ord}_n(a)\bigr).$$</p>
                 <p style="margin-bottom:0;">Modulo $3$ every order divides <span class="nw">$\varphi(3) = 2$,</span> and modulo $5$ every order divides <span class="nw">$\varphi(5) = 4$.</span> So modulo $15$ every order divides <span class="nw">$\operatorname{lcm}(2, 4) = 4$,</span> and no unit has order <span class="nw">$\varphi(15) = 8$.</span> That is why Sheet 7 found no primitive root modulo <span class="nw">$15$.</span> For example $\operatorname{ord}_3(2) = 2$ and <span class="nw">$\operatorname{ord}_5(2) = 4$,</span> so <span class="nw">$\operatorname{ord}_{15}(2) = 4$,</span> and indeed <span class="nw">$2^4 = 16 \equiv 1 \pmod{15}$.</span></p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Four square roots of $1$ modulo $15$ <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$x$:</span> a number from $0$ to $14$ with <span class="nw">$x^2 \equiv 1 \pmod{15}$.</span></div>
-                <p>Modulo a prime, $x^2 \equiv 1$ only for $x \equiv 1$ and $x \equiv -1$ (Sheet 5, Theorem 8). By Theorem 1, $x^2 \equiv 1 \pmod{15}$ exactly when $x^2 \equiv 1$ modulo $3$ and modulo <span class="nw">$5$.</span> So $x \equiv \pm 1 \pmod 3$ and <span class="nw">$x \equiv \pm 1 \pmod 5$,</span> with the two signs chosen separately. Four choices give four solutions:</p>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$x$</dt><dd>a number from $0$ to $14$ with $x^2 \equiv 1 \pmod{15}$</dd></dl></div>
+                <p>Modulo a prime, $x^2 \equiv 1$ only for $x \equiv 1$ and $x \equiv -1$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t8">Sheet 5, Theorem 8</a>). By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $x^2 \equiv 1 \pmod{15}$ exactly when $x^2 \equiv 1$ modulo $3$ and modulo <span class="nw">$5$.</span> So $x \equiv \pm 1 \pmod 3$ and <span class="nw">$x \equiv \pm 1 \pmod 5$,</span> with the two signs chosen separately. Four choices give four solutions:</p>
                 <div class="tbl-wrap"><table class="cmp">
                     <tr class="hrow"><th>$x \bmod 3$</th><th>$x \bmod 5$</th><th>$x$</th><th>$x^2$</th></tr>
                     <tr><td><span class="th-m">$x \bmod 3$</span>$1$</td><td><span class="th-m">$x \bmod 5$</span>$1$</td><td><span class="th-m">$x$</span>$1$</td><td><span class="th-m">$x^2$</span>$1$</td></tr>
@@ -1568,13 +1632,13 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$m = 4$,</span> <span class="nw">$n = 7$,</span> with <span class="nw">$\gcd(4, 7) = 1$,</span> and the remainders <span class="nw">$a = 2$,</span> <span class="nw">$b = 3$.</span> Wanted: the class of solutions modulo <span class="nw">$28$.</span></div>
                 <ol>
-                    <li>By Theorem 2 there is exactly one solution from $0$ to <span class="nw">$27$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> there is exactly one solution from $0$ to <span class="nw">$27$.</span></li>
                     <li>List along the larger modulus. The numbers from $0$ to $27$ that are congruent to $3$ modulo $7$ are <span class="nw">$3, 10, 17, 24$.</span></li>
                     <li>Their remainders modulo $4$ are <span class="nw">$3, 2, 1, 0$.</span></li>
                     <li>The remainder $2$ belongs to <span class="nw">$10$.</span></li>
                     <li>Check: $10 = 2 \cdot 4 + 2$ and <span class="nw">$10 = 1 \cdot 7 + 3$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 10 \pmod{28}$.</span> The four remainders in step 3 are all different, as Theorem 2 says they must be.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 10 \pmod{28}$.</span> The four remainders in step 3 are all different, as <a class="ref" href="#" data-ref="thm2">Theorem 2</a> says they must be.</p></div>
             </div>
         </div>
 
@@ -1588,7 +1652,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <ol>
                     <li>From the first congruence, <span class="nw">$x = 7 + 13t$.</span></li>
                     <li>Put it into the second: <span class="nw">$7 + 13t \equiv 4 \pmod{17}$,</span> so <span class="nw">$13t \equiv -3 \equiv 14 \pmod{17}$.</span></li>
-                    <li>Inverse of $13$ modulo <span class="nw">$17$:</span> $17 = 1 \cdot 13 + 4$ and <span class="nw">$13 = 3 \cdot 4 + 1$.</span> So $1$ $= 13 - 3 \cdot 4$ $= 13 - 3 \cdot (17 - 13)$ <span class="nw">$= 4 \cdot 13 - 3 \cdot 17$,</span> and <span class="nw">$13^{-1} \equiv 4 \pmod{17}$.</span> Check: <span class="nw">$13 \cdot 4 = 52 = 3 \cdot 17 + 1$.</span></li>
+                    <li>Inverse of $13$ modulo <span class="nw">$17$:</span> $17 = 1 \cdot 13 + 4$ and <span class="nw">$13 = 3 \cdot 4 + 1$.</span> So <span class="vc">$$\begin{aligned} 1 &amp;= 13 - 3 \cdot 4 \\ &amp;= 13 - 3 \cdot (17 - 13) \\ &amp;= 4 \cdot 13 - 3 \cdot 17, \end{aligned}$$</span> and <span class="nw">$13^{-1} \equiv 4 \pmod{17}$.</span> Check: <span class="nw">$13 \cdot 4 = 52 = 3 \cdot 17 + 1$.</span></li>
                     <li>$t$ $\equiv 4 \cdot 14$ $= 56$ <span class="nw">$= 3 \cdot 17 + 5$,</span> so <span class="nw">$t \equiv 5 \pmod{17}$.</span></li>
                     <li><span class="nw">$x = 7 + 13 \cdot 5 = 72$.</span></li>
                     <li>Check: $72 = 5 \cdot 13 + 7$ and <span class="nw">$72 = 4 \cdot 17 + 4$.</span></li>
@@ -1608,7 +1672,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                     <li>$8 \equiv 3 \pmod 5$ and <span class="nw">$3 \cdot 2 = 6 \equiv 1$,</span> so $n' = 2$ and <span class="nw">$u = 8 \cdot 2 = 16$.</span></li>
                     <li><span class="nw">$5 \cdot 5 = 25 = 3 \cdot 8 + 1$,</span> so $m' = 5$ and <span class="nw">$v = 5 \cdot 5 = 25$.</span></li>
                     <li>Check the blocks: $16 = 3 \cdot 5 + 1$ and <span class="nw">$16 = 2 \cdot 8$.</span> Also $25 = 5 \cdot 5$ and <span class="nw">$25 = 3 \cdot 8 + 1$.</span> And <span class="nw">$16 + 25 = 41 \equiv 1 \pmod{40}$.</span></li>
-                    <li>(a) $x$ $\equiv 3 \cdot 16 + 6 \cdot 25$ $= 198$ <span class="nw">$= 4 \cdot 40 + 38$,</span> so <span class="nw">$x \equiv 38 \pmod{40}$.</span> Check: $38 = 7 \cdot 5 + 3$ and <span class="nw">$38 = 4 \cdot 8 + 6$.</span></li>
+                    <li>(a) <span class="vc">$$\begin{aligned} x &amp;\equiv 3 \cdot 16 + 6 \cdot 25 \\ &amp;= 198 \\ &amp;= 4 \cdot 40 + 38, \end{aligned}$$</span> so <span class="nw">$x \equiv 38 \pmod{40}$.</span> Check: $38 = 7 \cdot 5 + 3$ and <span class="nw">$38 = 4 \cdot 8 + 6$.</span></li>
                     <li>(b) $x$ $\equiv 4 \cdot 16 + 1 \cdot 25$ $= 89$ <span class="nw">$= 2 \cdot 40 + 9$,</span> so <span class="nw">$x \equiv 9 \pmod{40}$.</span> Check: $9 = 1 \cdot 5 + 4$ and <span class="nw">$9 = 1 \cdot 8 + 1$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">The blocks are $16$ and <span class="nw">$25$.</span> The answers are (a) $x \equiv 38 \pmod{40}$ and (b) <span class="nw">$x \equiv 9 \pmod{40}$.</span> After the blocks were found, each pair took one line.</p></div>
@@ -1625,7 +1689,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <ol>
                     <li>From the second congruence, <span class="nw">$x = 7 + 10t$.</span></li>
                     <li>Put it into the first: <span class="nw">$7 + 10t \equiv 3 \pmod 7$.</span> Since $7 \equiv 0$ and <span class="nw">$10 \equiv 3$,</span> this reads <span class="nw">$3t \equiv 3 \pmod 7$.</span></li>
-                    <li><span class="nw">$\gcd(3, 7) = 1$,</span> so the $3$ can be cancelled (Sheet 5, Theorem 3): <span class="nw">$t \equiv 1 \pmod 7$.</span></li>
+                    <li><span class="nw">$\gcd(3, 7) = 1$,</span> so the $3$ can be cancelled (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t3">Sheet 5, Theorem 3</a>): <span class="nw">$t \equiv 1 \pmod 7$.</span></li>
                     <li><span class="nw">$x = 7 + 10 = 17$,</span> and all solutions are <span class="nw">$x \equiv 17 \pmod{70}$:</span> the numbers $17, 87, 157$ and so on.</li>
                     <li>Only $87$ lies between $50$ and <span class="nw">$100$.</span></li>
                     <li>Check: $87 = 12 \cdot 7 + 3$ and <span class="nw">$87 = 8 \cdot 10 + 7$.</span></li>
@@ -1649,7 +1713,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                     <li><span class="nw">$x = 17 + 20 \cdot 7 = 157$.</span></li>
                     <li>Check: <span class="nw">$157 = 39 \cdot 4 + 1$,</span> $157 = 31 \cdot 5 + 2$ and <span class="nw">$157 = 17 \cdot 9 + 4$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 157 \pmod{180}$.</span> Each merge was one use of Theorem 3, with the product of the merged moduli as the new first modulus.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 157 \pmod{180}$.</span> Each merge was one use of <a class="ref" href="#" data-ref="thm3">Theorem 3</a>, with the product of the merged moduli as the new first modulus.</p></div>
             </div>
         </div>
 
@@ -1688,7 +1752,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <ol>
                     <li>(a) <span class="nw">$b - a = 2 - 5 = -3$,</span> and <span class="nw">$3 \mid -3$.</span> A solution exists.</li>
                     <li>Substitute <span class="nw">$x = 5 + 6t$:</span> <span class="nw">$5 + 6t \equiv 2 \pmod 9$,</span> so <span class="nw">$6t \equiv -3 \equiv 6 \pmod 9$.</span></li>
-                    <li>Divide the congruence, modulus included, by $3$ (Sheet 5, Theorem 5): <span class="nw">$2t \equiv 2 \pmod 3$,</span> so <span class="nw">$t \equiv 1 \pmod 3$.</span></li>
+                    <li>Divide the congruence, modulus included, by $3$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t5">Sheet 5, Theorem 5</a>): <span class="nw">$2t \equiv 2 \pmod 3$,</span> so <span class="nw">$t \equiv 1 \pmod 3$.</span></li>
                     <li><span class="nw">$x = 5 + 6 = 11$.</span> Check: $11 = 1 \cdot 6 + 5$ and <span class="nw">$11 = 1 \cdot 9 + 2$.</span> The solutions are <span class="nw">$x \equiv 11 \pmod{18}$.</span></li>
                     <li>(b) <span class="nw">$b - a = 3 - 5 = -2$,</span> and <span class="nw">$3 \nmid -2$.</span> There is no solution.</li>
                     <li>Seen directly: $x \equiv 5 \pmod 6$ forces <span class="nw">$x \equiv 2 \pmod 3$,</span> and $x \equiv 3 \pmod 9$ forces <span class="nw">$x \equiv 0 \pmod 3$.</span></li>
@@ -1700,15 +1764,15 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="card">
             <h3>Example 8: totients from the product formula</h3>
             <span class="step-label" style="background:rgba(33,68,43,0.12); color:var(--green-dark);">Theorems 8 and 9</span>
-            <p>Compute (a) <span class="nw">$\varphi(1001)$,</span> (b) <span class="nw">$\varphi(2520)$,</span> and (c) <span class="nw">$\varphi(600)$.</span> In (c), explain why the split $600 = 20 \cdot 30$ cannot be used with Theorem 8.</p>
+            <p>Compute (a) <span class="nw">$\varphi(1001)$,</span> (b) <span class="nw">$\varphi(2520)$,</span> and (c) <span class="nw">$\varphi(600)$.</span> In (c), explain why the split $600 = 20 \cdot 30$ cannot be used with <a class="ref" href="#" data-ref="thm8">Theorem 8</a>.</p>
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> The prime-power forms <span class="nw">$1001 = 7 \cdot 11 \cdot 13$,</span> $2520 = 2^3 \cdot 3^2 \cdot 5 \cdot 7$ and <span class="nw">$600 = 2^3 \cdot 3 \cdot 5^2$.</span></div>
                 <ol>
-                    <li>(a) $\varphi(1001)$ $= (7 - 1)(11 - 1)(13 - 1)$ $= 6 \cdot 10 \cdot 12$ <span class="nw">$= 720$.</span></li>
-                    <li>(b) $\varphi(2520)$ $= (8 - 4)(9 - 3)(5 - 1)(7 - 1)$ $= 4 \cdot 6 \cdot 4 \cdot 6$ <span class="nw">$= 576$.</span></li>
-                    <li>(c) $\varphi(600)$ $= (8 - 4)(3 - 1)(25 - 5)$ $= 4 \cdot 2 \cdot 20$ <span class="nw">$= 160$.</span></li>
-                    <li>The split $600 = 20 \cdot 30$ has <span class="nw">$\gcd(20, 30) = 10$,</span> so Theorem 8 does not apply. Indeed <span class="nw">$\varphi(20)\,\varphi(30) = 8 \cdot 8 = 64$,</span> which is not <span class="nw">$160$.</span></li>
+                    <li>(a) <span class="vc">$$\begin{aligned} &amp; \varphi(1001) \\ &amp;\quad = (7 - 1)(11 - 1)(13 - 1) \\ &amp;\quad = 6 \cdot 10 \cdot 12 \\ &amp;\quad = 720. \end{aligned}$$</span></li>
+                    <li>(b) <span class="vc">$$\begin{aligned} &amp; \varphi(2520) \\ &amp;\quad = (8 - 4)(9 - 3)(5 - 1)(7 - 1) \\ &amp;\quad = 4 \cdot 6 \cdot 4 \cdot 6 \\ &amp;\quad = 576. \end{aligned}$$</span></li>
+                    <li>(c) <span class="vc">$$\begin{aligned} &amp; \varphi(600) \\ &amp;\quad = (8 - 4)(3 - 1)(25 - 5) \\ &amp;\quad = 4 \cdot 2 \cdot 20 \\ &amp;\quad = 160. \end{aligned}$$</span></li>
+                    <li>The split $600 = 20 \cdot 30$ has <span class="nw">$\gcd(20, 30) = 10$,</span> so <a class="ref" href="#" data-ref="thm8">Theorem 8</a> does not apply. Indeed <span class="nw">$\varphi(20)\,\varphi(30) = 8 \cdot 8 = 64$,</span> which is not <span class="nw">$160$.</span></li>
                     <li>A split that works: $600 = 24 \cdot 25$ with <span class="nw">$\gcd(24, 25) = 1$,</span> and <span class="nw">$\varphi(24)\,\varphi(25) = 8 \cdot 20 = 160$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$\varphi(1001) = 720$,</span> $\varphi(2520) = 576$ and <span class="nw">$\varphi(600) = 160$.</span> Splitting into prime powers always gives coprime parts.</p></div>
@@ -2017,7 +2081,7 @@ use ||| What a square root of $1$ other than $\pm 1$ gives away ||| <strong>A fa
 
         <div class="card" style="border-left-color:var(--green-dark); margin-top:22px;">
             <h3>What comes next</h3>
-            <p><strong>Sheet 9: RSA.</strong> Everything is now in place. An RSA key starts from two large primes $p$ and $q$ and the modulus <span class="nw">$n = pq$.</span> The exponents $e$ and $d$ are inverses modulo <span class="nw">$\varphi(n) = (p - 1)(q - 1)$,</span> a count that Theorem 8 of this sheet justifies. Encryption and decryption are each one fast power (Sheet 7). And the proof that decryption returns every message, including the ones that share a factor with <span class="nw">$n$,</span> works modulo $p$ and modulo $q$ and combines the two results with Theorem 1 of this sheet.</p>
+            <p><strong>Sheet 9: RSA.</strong> Everything is now in place. An RSA key starts from two large primes $p$ and $q$ and the modulus <span class="nw">$n = pq$.</span> The exponents $e$ and $d$ are inverses modulo <span class="nw">$\varphi(n) = (p - 1)(q - 1)$,</span> a count that <a class="ref" href="#" data-ref="thm8">Theorem 8</a> of this sheet justifies. Encryption and decryption are each one fast power (Sheet 7). And the proof that decryption returns every message, including the ones that share a factor with <span class="nw">$n$,</span> works modulo $p$ and modulo $q$ and combines the two results with <a class="ref" href="#" data-ref="thm1">Theorem 1</a> of this sheet.</p>
             <p style="margin-bottom:0;">Sheet 9 also returns to the question that Sheet 2 raised: computing a GCD is fast, and no fast method for factoring a large number is known. The safety of RSA rests on that gap. Sheet 10 is a side branch on probability in cryptography.</p>
         </div>
     </div>
@@ -2028,6 +2092,25 @@ use ||| What a square root of $1$ other than $\pm 1$ gives away ||| <strong>A fa
     <p><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: white; text-decoration: none; font-family: 'Switzer', 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.5px;">Learning Curve Collective</a>: Number Theory 8, The Chinese Remainder Theorem. Part of the Open Learning library.</p>
     <p style="font-size: 12px; margin-top: 10px;"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: var(--gold-light); text-decoration: none;">learningcurvecollective.com</a></p>
 </div>
+
+    <div class="ref-store" hidden>
+        <div id="ref-s1t2" data-ref-title="Sheet 1, Theorem 2: the division algorithm" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer, the number being divided</dd><dt>$n$</dt><dd>a positive integer, the modulus</dd><dt>$q$</dt><dd>the quotient</dd><dt>$r$</dt><dd>the remainder</dd></dl></div> <p style="margin:8px 0 0;">For any integer $a$ and any positive integer <span class="nw">$n$,</span> there exist unique integers $q$ and $r$ such that</p> $$\boxed{a = qn + r, \qquad 0 \le r &lt; n}$$</div>
+        <div id="ref-s1t3" data-ref-title="Sheet 1, Theorem 3" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt><span class="nw">$q_1$,</span> $q_2$</dt><dd>quotients</dd><dt>$r$</dt><dd>a remainder with $0 \le r &lt; n$</dd></dl></div> <p style="margin:8px 0 0;">$a \equiv b \pmod n$ if and only if $a$ and $b$ leave the same remainder when divided by <span class="nw">$n$.</span></p></div>
+        <div id="ref-s1t6" data-ref-title="Sheet 1, Theorem 6: arithmetic with congruences" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> <span class="nw">$b$,</span> <span class="nw">$c$,</span> $d$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>a positive integer used as an exponent</dd><dt><span class="nw">$s$,</span> $t$</dt><dd>integers that appear in the proof</dd></dl></div> <p style="margin:8px 0 0;">Suppose $a \equiv b \pmod n$ and <span class="nw">$c \equiv d \pmod n$.</span> Then, modulo <span class="nw">$n$:</span></p> $$\begin{aligned} (1)\quad &amp; a + c \equiv b + d \\ (2)\quad &amp; a - c \equiv b - d \\ (3)\quad &amp; ac \equiv bd \\ (4)\quad &amp; a^k \equiv b^k \end{aligned}$$</div>
+        <div id="ref-s2t3" data-ref-title="Sheet 2, Theorem 3: Euclid's step" data-ref-sheet="2"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer</dd><dt>$b$</dt><dd>a positive integer</dd><dt><span class="nw">$q$,</span> $r$</dt><dd>the quotient and remainder, so $a = qb + r$ and $r = a \bmod b$</dd><dt>$d$</dt><dd>a positive integer</dd></dl></div> <p style="margin:8px 0 0;">The pairs $(a, b)$ and $(b, r)$ have exactly the same common divisors. So</p> $$\boxed{\gcd(a, b) = \gcd(b,\ a \bmod b)}$$</div>
+        <div id="ref-s3t2" data-ref-title="Sheet 3, Theorem 2: B&eacute;zout's identity" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers, the coefficients that the theorem says exist</dd></dl></div> <p style="margin:8px 0 0;">There are integers $x$ and $y$ with</p> $$\boxed{ax + by = \gcd(a, b)}$$</div>
+        <div id="ref-s4t1" data-ref-title="Sheet 4, Theorem 1: a prime divisor exists" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd><dt>$d$</dt><dd>the smallest divisor of $n$ that is greater than $1$</dd></dl></div> <p style="margin:8px 0 0;">Every integer $n &gt; 1$ has at least one prime divisor. In fact,</p> <p class="thm-say">The smallest divisor of $n$ that is greater than $1$ is prime.</p></div>
+        <div id="ref-s4t5" data-ref-title="Sheet 4, Theorem 5: a prime that divides a product divides a factor" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$n$</dt><dd>the number of factors, an integer with $n \ge 1$</dd><dt>$a_1, a_2, \ldots, a_n$</dt><dd>integers</dd></dl></div> <p style="margin:8px 0 0;">If $p$ divides the product <span class="nw">$a_1 a_2 \cdots a_n$,</span> then</p> $$\boxed{p \mid a_i \ \text{ for at least one } i}$$</div>
+        <div id="ref-s5t1" data-ref-title="Sheet 5, Theorem 1: an inverse exists exactly when &#36;\gcd(a, n) = 1&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers to be found</dd></dl></div> <p style="margin:8px 0 0;">The integer $a$ has an inverse modulo $n$ if and only if</p> $$\boxed{\gcd(a, n) = 1}$$</div>
+        <div id="ref-s5t3" data-ref-title="Sheet 5, Theorem 3: cancellation" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$c$</dt><dd>the factor to cancel, with $\gcd(c, n) = 1$</dd></dl></div> <p style="margin:8px 0 0;">If $\gcd(c, n) = 1$ and <span class="nw">$ca \equiv cb \pmod n$,</span> then</p> $$\boxed{a \equiv b \pmod n}$$</div>
+        <div id="ref-s5t4" data-ref-title="Sheet 5, Theorem 4: one solution when &#36;\gcd(a, n) = 1&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers with $\gcd(a, n) = 1$</dd><dt>$x$</dt><dd>the unknown</dd></dl></div> <p style="margin:8px 0 0;">The congruence $ax \equiv b \pmod n$ has exactly one solution modulo <span class="nw">$n$,</span> namely</p> $$\boxed{x \equiv a^{-1} b \pmod n}$$</div>
+        <div id="ref-s5t5" data-ref-title="Sheet 5, Theorem 5: &#36;g&#36; solutions or none" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$g$</dt><dd>$= \gcd(a, n)$</dd><dd class="kv-n"><span class="nw">$a' = a / g$,</span> <span class="nw">$b' = b / g$,</span> $n' = n / g$ (when <span class="nw">$g \mid b$).</span></dd><dt>$x_0$</dt><dd>the one solution of $a' x \equiv b' \pmod{n'}$ from $0$ to $n' - 1$</dd></dl></div> <p style="margin:8px 0 0;">The congruence $ax \equiv b \pmod n$ has a solution if and only if <span class="nw">$g \mid b$.</span> When $g \mid b$ it has exactly $g$ solutions modulo <span class="nw">$n$:</span></p> $$\boxed{\begin{aligned} x \equiv\ & x_0,\ x_0 + n',\ x_0 + 2n',\ \ldots, \\ & x_0 + (g - 1)\,n' \pmod n \end{aligned}}$$</div>
+        <div id="ref-s5t8" data-ref-title="Sheet 5, Theorem 8: modulo a prime, &#36;x^2 \equiv 1&#36; only for &#36;x \equiv \pm 1&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$x$</dt><dd>an integer</dd><dt>$-1$</dt><dd>$\equiv p - 1 \pmod p$</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$x^2 \equiv 1 \pmod p$,</span> then</p> $$\boxed{x \equiv 1 \ \text{ or } \ x \equiv -1 \pmod p}$$</div>
+        <div id="ref-s6t3" data-ref-title="Sheet 6, Theorem 3: &#36;\varphi(p^k) = p^k - p^{k - 1}&#36;" data-ref-sheet="6"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$k$</dt><dd>an integer with $k \ge 1$</dd></dl></div> <p style="margin:8px 0 0;">For every prime power <span class="nw">$p^k$,</span></p> $$\boxed{\varphi(p^k) = p^k - p^{k - 1}}$$</div>
+        <div id="ref-s7t1" data-ref-title="Sheet 7, Theorem 1: the rearrangement" data-ref-sheet="7"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer with $\gcd(a, n) = 1$</dd><dt>$u_1, u_2, \ldots, u_{\varphi(n)}$</dt><dd>the units modulo <span class="nw">$n$,</span> written as numbers from $1$ to $n - 1$</dd></dl></div> <p style="margin:8px 0 0;">Reduce each of the products</p> $$\boxed{a u_1,\ a u_2,\ \ldots,\ a u_{\varphi(n)}}$$ <p style="margin:0;">modulo <span class="nw">$n$.</span> The remainders are the units $u_1, u_2, \ldots, u_{\varphi(n)}$ again, each exactly once, in some order.</p></div>
+        <div id="ref-s7t5" data-ref-title="Sheet 7, Theorem 5: reduce the exponent modulo &#36;\varphi(n)&#36;" data-ref-sheet="7"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer with $\gcd(a, n) = 1$</dd><dt><span class="nw">$e$,</span> $f$</dt><dd>integers with $e \ge 0$ and <span class="nw">$f \ge 0$,</span> used as exponents</dd></dl></div> <p style="margin:8px 0 0;">If $\gcd(a, n) = 1$ and <span class="nw">$e \equiv f \pmod{\varphi(n)}$,</span> then</p> $$\boxed{a^e \equiv a^f \pmod n}$$</div>
+        <div id="ref-s7t6" data-ref-title="Sheet 7, Theorem 6: &#36;a^k \equiv 1&#36; exactly when the order divides &#36;k&#36;" data-ref-sheet="7"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>a unit modulo $n$</dd><dt>$k$</dt><dd>an integer with $k \ge 0$</dd></dl></div> <p style="margin:8px 0 0;">The congruence $a^k \equiv 1 \pmod n$ holds if and only if</p> $$\boxed{\operatorname{ord}_n(a) \mid k}$$</div>
+    </div>
 
 <script>
 
@@ -3417,6 +3500,203 @@ window.__verifyHooks = function(){ var r = {};
     ugSet(3, 5); r.ug3_5 = grid('ug-grid') + ' | ' + txt('ug-out'); ugSet(4, 5); r.ug4_5 = txt('ug-out'); ugSet(4, 9); r.ug4_9 = txt('ug-out'); ugSet(7, 8); r.ug7_8 = txt('ug-out'); ugSet(2, 4); r.ug2_4 = grid('ug-grid') + ' | ' + txt('ug-out'); ugSet(4, 6); r.ug4_6 = grid('ug-grid') + ' | ' + txt('ug-out'); ugSet(3, 6); r.ug3_6 = grid('ug-grid') + ' | ' + txt('ug-out'); ugSet(2, 3); r.ug2_3 = grid('ug-grid') + ' | ' + txt('ug-out'); ugSet(3, 5);
     r.qpWhy = [qpWhy(2, 3, 3, 5), qpWhy(3, 7, 5, 11), qpWhy(5, 11, 3, 7), qpWhy(1, 4, 2, 9), qpWhy(10, 11, 0, 3), qpWhy(0, 10, 8, 11)].join(' || ');
     return r; };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

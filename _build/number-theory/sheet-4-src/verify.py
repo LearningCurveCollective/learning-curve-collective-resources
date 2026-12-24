@@ -1502,6 +1502,65 @@ if '--leftover' in sys.argv:
     for where, stmt in leftover:
         if (where.split(' ')[0], stmt) not in seen:
             seen.add((where.split(' ')[0], stmt)); print('LEFT  %-16s $%s$' % (where, stmt))
+# Each induction writes out its hypothesis and its goal in full ("That is, assume: ..."), so that a reader can match
+# them against the end of the step. The same wording is used in every sheet of the series.
+_indb = open(os.path.join(HERE, 'tabs_b.html'), encoding='utf-8').read()
+_EM = '<em>"%s"</em>'
+def _ind_check(name, start, stop, seq):
+    a = _indb.find(start)
+    b = _indb.find(stop, a) if a >= 0 else -1
+    part, pos, at = _indb[a:b] if a >= 0 and b >= 0 else '', [], 0
+    for t in seq:
+        at = part.find(t, at); pos.append(at)
+        if at < 0: break
+        at += len(t)
+    check(bool(part) and len(pos) == len(seq) and all(q >= 0 for q in pos),
+          '%s: the statement, the hypothesis and the goal are written out in full, in order: %s' % (name, pos))
+_T5 = 'If $p$ divides a product of %s integers, then $p$ divides at least one of them.'
+_ind_check('induction for Theorem 5', 'Proof of Theorem 5: induction on the number of factors', 'End of proof', [
+    'Let $P(n)$ be the statement:', _EM % (_T5 % '$n$'),
+    'Assume $P(n)$ is true for some integer $n \\ge 1$. That is, assume:', _EM % (_T5 % '$n$'),
+    'This is the inductive hypothesis. The goal is to show $P(n + 1)$, that is:', _EM % (_T5 % '$n + 1$'),
+    'In both cases $p$ divides one of the $n + 1$ factors. That is the statement of $P(n + 1)$, so $P(n + 1)$ is true.'])
+_ind_check('strong induction for Theorem 6, part 1', 'Proof of Theorem 6, part 1: a factorization exists (strong induction)', 'End of part 1', [
+    'let $P(n)$ be the statement:', _EM % '$n$ can be written as a product of primes.',
+    'assume $P(m)$ is true for every integer $m$ with $2 \\le m &lt; n$. That is, assume:',
+    _EM % 'Every integer $m$ with $2 \\le m &lt; n$ can be written as a product of primes.',
+    'This is the strong inductive hypothesis. The goal is to show $P(n)$, that is:', _EM % '$n$ can be written as a product of primes.',
+    'In both cases $n$ can be written as a product of primes. That is the statement of $P(n)$, so $P(n)$ is true.'])
+_T6 = 'If a product of %s primes equals a product of $k$ primes, then $k = %s$, and the second list is the first list in some order.'
+_ind_check('induction for Theorem 6, part 2', 'Show part 2 as a formal induction', 'So two prime factorizations of the same number are the same list.', [
+    'Let $P(j)$ be the statement:', _EM % (_T6 % ('$j$', 'j')),
+    'Assume $P(j)$ is true for some integer $j \\ge 1$. That is, assume:', _EM % (_T6 % ('$j$', 'j')),
+    'This is the inductive hypothesis. The goal is to show $P(j + 1)$, that is:', _EM % (_T6 % ('$j + 1$', 'j + 1')),
+    'Apply the inductive hypothesis with $k - 1$ in the place of $k$: it gives $k - 1 = j$',
+    '$k = j + 1$, and the full lists agree. That is the statement of $P(j + 1)$, so $P(j + 1)$ is true.'])
+
+# ───────── the proof kit: layout done while the page is assembled ─────────
+# assemble.py hands every static part to the shell's proof kit, which stacks each Key, turns each citation of a theorem
+# into a link that shows the statement, and stacks long chains of equalities (see the notes at the top of proofkit.py).
+# The sources checked above keep their plain form. This block runs the same layout on them and checks the result:
+# every citation finds its theorem, every link has a target, no Key with a "name: meaning" part is left on one line,
+# and the numbers below are the ones that were read through when they were pinned. When a number changes, read the
+# new layout (python3 <shell>/proofkit.py --report <this folder>), look at the page, and then update KIT_COUNTS.
+# NT_SHELL names the shell folder when the sources are checked away from it (the planted-error tests do that).
+SHELL = os.environ.get('NT_SHELL') or next(p for p in (os.path.join(HERE, '..', d) for d in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
+sys.path.insert(1, SHELL)
+import proofkit
+KIT_COUNTS = {'keys': 26,
+              'key rows': 59,
+              'key notes': 4,
+              'keys left as sentences': 0,
+              'links': 36,
+              'links to other sheets': 4,
+              'citations left as text': 19,
+              'statements stored': 4,
+              'chains stacked': 1}
+kit_problems, kit_counts = proofkit.verify_page(HERE, SHELL, sheet=4)
+check(not kit_problems, 'proof kit: ' + '; '.join(kit_problems[:4]))
+for _k in sorted(set(KIT_COUNTS) | set(kit_counts)):
+    check(KIT_COUNTS.get(_k) == kit_counts.get(_k), 'proof kit: %s is now %s, and %s was pinned' % (_k, kit_counts.get(_k), KIT_COUNTS.get(_k)))
+
 print('%d checks, %d statements evaluated by the scanner, %d statements with numbers left to other checks' % (checks, scanned, len(leftover)))
 print('lists: %d %s; prime/composite sentences: %d; division lines: %d; products with exponents: %d' % (lists_seen, list_kinds, claims, all_lines, power_products))
 if fails:

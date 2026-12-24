@@ -59,6 +59,7 @@ SHEETS = [
     ('SAT Grammar 1: Transitions', G1), ('SAT Grammar 2: Sentence Boundaries', G2), ('SAT Grammar 3: Commas 1', C1),
     ('SAT Grammar 4: Commas 2', C2), ('SAT Grammar 5: Commas 3', C3), ('SAT Grammar 6: Apostrophes', G6),
 ]
+G8 = SITE + 'test-prep/sat/SAT-Grammar-8-Verbs-Agreement-and-Tense.html'
 
 
 # ====================================================================== GAME PLAN
@@ -456,6 +457,7 @@ def tab_exit():
         card('<h3 style="%s">Where to go next</h3>' % h3
              + p('Use your results on the My Answers tab to choose a sheet to revisit:', 'font-size:14px;')
              + ''.join(p(ext(u, l), 'font-size:14px;margin:0 0 4px;') for l, u in SHEETS)
+             + p('The grammar series continues with ' + ext(G8, 'SAT Grammar 8: Verbs, Agreement and Tense'), 'font-size:14px;margin:12px 0 0;')
              + p('<strong>Bluebook</strong> uses the same interface you will see on test day and offers official full-length practice tests. This sheet builds the strategies; Bluebook is where you meet the real questions. ' + ext('https://satsuite.collegeboard.org/digital/digital-practice-preparation', 'Open Bluebook practice'), 'font-size:14px; margin:10px 0 0;'), style='border-left-color:#8B5E3C;'),
     ])
 

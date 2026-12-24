@@ -7,7 +7,9 @@ body_top.html, tabs_a.html and tabs_b.html. Edit the templates, never those thre
 Parts (this folder): extra.css, the three templates, fc_data.txt, practice.html,
 content_data.py (quizzes, drill, proofs, checklist), app.js, nt3.py, build_parts.py.
 Shared shell parts (../shell, ../build or ../_build, whichever holds head.html): head.html, engine.js, fc_markup_example.html, logo-base64.txt,
-and the proof kit (proofkit.py, proofkit.css, proofkit.js: stacked Keys, citation links, the marks in chains and their switch).
+and the proof kit (proofkit.py, proofkit.css, proofkit.js, proofkit_theorems.json). This sheet writes its stacked Keys, its
+citation links and the marks in its chains by hand in the templates. While the page is assembled, the kit adds the switch
+for the marks and gives any Key, citation or long chain that is still plain the same layout as on the other sheets.
 On the way into the page, a long inline chain of equalities is cut into formulas that sit side by side, so it can wrap
 on a phone (see split_chain below). Set NT_SHOW_SPLITS=1 to list the formulas that were cut."""
 import json, os, re, sys
@@ -111,11 +113,13 @@ def stack_tables(text):
         return out
     return re.sub(r'<table class="cmp[^"]*">.*?</table>', one, text, flags=re.S)
 
+KIT = proofkit.Page(HERE, SHELL, sheet=3)
+
 def static_part(name):
     text = stack_tables(rd(os.path.join(HERE, name)))
     bad = re.findall(r'<[^<>]*\$[^<>]*>', text)
     assert not bad, ('a $ inside an HTML tag in ' + name, bad[:3])
-    return proofkit.page_part(keep_punct(text))
+    return KIT.part(name, text, keep_punct)
 
 head = rd(os.path.join(SHELL, 'head.html')).replace('{{TITLE}}', TITLE)
 assert head.count('</style>') == 1
@@ -164,7 +168,7 @@ assert '</script' not in data_js.lower()
 script = '<script>\n' + data_js + rd(os.path.join(SHELL, 'engine.js')) + rd(os.path.join(HERE, 'app.js')) + proofkit.js(SHELL) + '</script>\n'
 
 html = (head.rstrip() + '\n' + body_top + static_part('tabs_a.html') + static_part('tabs_b.html')
-        + flash + static_part('practice.html') + '\n' + script + '</body>\n</html>\n')
+        + flash + static_part('practice.html') + KIT.store(keep_punct) + '\n' + script + '</body>\n</html>\n')
 
 # ── lint ──
 problems = []
@@ -198,4 +202,5 @@ print('wrote %s (%.1f KB), %d flashcards, %d + %d quiz questions, %d drill items
       % (OUT, len(html.encode('utf-8')) / 1024, len(cards), len(C.QUIZ['qa']), len(C.QUIZ['qb']), len(C.DRILL), len(C.PROOFS)))
 if problems:
     print('LINT PROBLEMS:'); [print('  -', p) for p in problems]; sys.exit(1)
+print(KIT.summary())
 print('lint ok')

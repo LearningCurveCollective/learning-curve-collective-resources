@@ -113,14 +113,19 @@ P8 = dict(ab=12, cd=15, ae=6, ed=7.5)                          # practice 8: two
 C1 = dict(top=41, bend=104, x=63)                             # challenge 1: a bend between parallel lines
 C2 = dict(bd=6)                                               # challenge 2: a 45-45-90 and a 30-60-90 triangle that share a side
 C4 = dict(ae=12, ec=6, de=5)                                  # challenge 4: a right triangle inside a larger one
+SAME = dict(bd=4, dc=6, h=5, ax=8.5)                          # Rule 9: D splits the base BC, and the height from A is 5
+ALT = dict(d=4, e=9, h=6)                                     # Rule 10: the height to the hypotenuse and the two pieces it makes
+S9 = dict(bd=6, dc=9, h=8, ax=4, area=24)                     # step 9: the area of triangle ABD is 24
+S10 = dict(d=5, e=20, h=10)                                   # step 10: pieces of the hypotenuse
+P12 = dict(d=4, e=12)                                         # practice 12: pieces of the hypotenuse; the height is 4 root 3
 
 # ───────────────────────── Tab 1: rules ─────────────────────────
 RULES = (
     r'<p class="ref-intro">Triangle questions belong to the Geometry reporting category, which ACT lists at $17$ to $20$ percent of the scored math questions. '
     r'The description that ACT publishes for that category names congruence and similarity, and solving for missing values in triangles. '
     r'This sheet covers six skills that these questions often use: angles made by lines, the angles of a triangle, the Pythagorean theorem, '
-    r'the two special right triangles, similar triangles, and area. Two less common skills complete the list: the triangle inequality, '
-    r'and how perimeters and areas change with the scale factor. ACT states that knowledge of basic formulas is assumed, so the starred rules are worth knowing from memory. '
+    r'the two special right triangles, similar triangles, and area. Four less common skills complete the list: the triangle inequality, '
+    r'how perimeters and areas change with the scale factor, triangles that share a height, and the height to the hypotenuse of a right triangle. ACT states that knowledge of basic formulas is assumed, so the starred rules are worth knowing from memory. '
     r'ACT’s directions also say that figures are not necessarily drawn to scale, so work from the numbers and marks in a figure, not from how it looks. '
     r'As you practice, start by identifying the question type. Then decide which rule connects what is given to what is asked, '
     r'and check that your answer addresses what the question asks.</p>' '\n'
@@ -266,6 +271,43 @@ RULES = (
            + ex('D', r'A photo that is $8$ inches by $10$ inches is reduced so that each side is half as long. Its area goes from $8 \cdot 10 = 80$ square inches to $\left(\dfrac{1}{2}\right)^2 \cdot 80 = 20$ square inches. A scale factor less than $1$ makes a figure smaller.')
            + note(r'Doubling the sides of a figure does not double its area. It multiplies the area by $4$.'),
            star=False)
+    + rule(9, 'Triangles with the same height',
+           r'When two triangles have the same height, their areas are in the same ratio as their bases. '
+           r'This happens when a segment from a vertex to the opposite side splits a triangle into two triangles.',
+           '<div class="fbox">\n'
+           + frow('same height', 'the ratio of the areas equals the ratio of the bases')
+           + frow('a segment from a vertex', 'a segment from a vertex to the opposite side makes two triangles with the same height. Their bases are the two pieces of that side')
+           + frow('a midpoint', 'a segment from a vertex to the midpoint of the opposite side makes two triangles with equal areas')
+           + frow('a piece and the whole', 'a triangle whose base is a fraction of the whole side has the same fraction of the whole area')
+           + frow('between parallel lines', 'triangles on the same base, each with its third vertex on one line parallel to that base, have equal areas')
+           + '</div>\n'
+           + figslot('r_same')
+           + ex('A', r'In the figure above, $D$ is on side $\overline{BC}$, and the dashed height from $A$ is $5$. It is the height of $\triangle ABD$ and of $\triangle ADC$, because both bases lie on the same line. The areas are $\dfrac{1}{2} \cdot 4 \cdot 5 = 10$ and $\dfrac{1}{2} \cdot 6 \cdot 5 = 15$. The ratio of the areas, $\dfrac{10}{15}$, equals the ratio of the bases, $\dfrac{4}{6}$. Both are $\dfrac{2}{3}$.')
+           + ex('B', r'A point on one side of a triangle splits that side into pieces of $3$ and $9$, and a segment joins that point to the opposite vertex. The triangle on the piece of $3$ has an area of $8$. The other base is $\dfrac{9}{3} = 3$ times as long, so the other triangle has an area of $3 \cdot 8 = 24$, and the whole triangle has an area of $8 + 24 = 32$.')
+           + ex('C', r'A triangle has an area of $46$. A segment from one vertex to the midpoint of the opposite side makes two triangles with equal bases and the same height, so each has an area of $\dfrac{46}{2} = 23$.')
+           + ex('D', r'A triangle has an area of $60$, and a point on one side is $\dfrac{1}{4}$ of the way along that side. The segment from the opposite vertex to that point cuts off a triangle with $\dfrac{1}{4}$ of the area: $\dfrac{1}{4} \cdot 60 = 15$. The other triangle has an area of $60 - 15 = 45$.')
+           + ex('E', r'Lines $\ell$ and $m$ are parallel and $5$ units apart. A segment of length $8$ on line $m$ is the base of a triangle whose third vertex is on line $\ell$. The area is $\dfrac{1}{2} \cdot 8 \cdot 5 = 20$, wherever that vertex is on line $\ell$.')
+           + note(r'This rule is different from Rule 8. Similar triangles have areas in the ratio $k^2$. Two triangles with the same height are usually not similar, and their areas follow their bases directly.'),
+           star=False)
+    + rule(10, 'The height to the hypotenuse',
+           r'The height from the right angle of a right triangle to its hypotenuse splits the triangle into two smaller right triangles. '
+           r'In the formulas below, the legs are $a$ and $b$, the hypotenuse is $c$, and the height to the hypotenuse is $h$. '
+           r'The height splits the hypotenuse into a piece $d$ next to leg $a$ and a piece $e$ next to leg $b$.',
+           '<div class="fbox">\n'
+           + frow('three similar triangles', 'each small triangle shares an acute angle with the whole triangle and has a right angle, so the two small triangles and the whole triangle are similar')
+           + frow('the height', r'$h^2 = d \cdot e$')
+           + frow('the legs', r'$a^2 = d \cdot c$ and $b^2 = e \cdot c$')
+           + frow('from the area', r'$h = \dfrac{a \cdot b}{c}$, because the area is both $\dfrac{1}{2} \cdot a \cdot b$ and $\dfrac{1}{2} \cdot c \cdot h$')
+           + frow('the hypotenuse', r'$c = d + e$')
+           + '</div>\n'
+           + figslot('r_alt')
+           + ex('A', r'In the figure above, the height from the right angle splits the hypotenuse into pieces of $4$ and $9$. Then $h^2 = 4 \cdot 9 = 36$, so $h = 6$.')
+           + ex('B', r'In the same figure, the hypotenuse is $4 + 9 = 13$. The leg next to the piece of $4$ has a square of $4 \cdot 13 = 52$, so that leg is $\sqrt{52} = 2\sqrt{13}$, which is about $7.21$. The small right triangle on the left agrees: $4^2 + 6^2 = 52$.')
+           + ex('C', r'A right triangle has legs of $30$ and $40$, so its hypotenuse is $50$. This is the $3\text{-}4\text{-}5$ triple times $10$. The height to the hypotenuse is $\dfrac{30 \cdot 40}{50} = 24$. Both ways of writing the area agree: $\dfrac{1}{2} \cdot 30 \cdot 40 = 600$ and $\dfrac{1}{2} \cdot 50 \cdot 24 = 600$.')
+           + ex('D', r'The height to the hypotenuse of a right triangle is $8$, and one piece of the hypotenuse is $4$. The other piece is $\dfrac{8^2}{4} = 16$, so the hypotenuse is $4 + 16 = 20$.')
+           + ex('E', r'The height to the hypotenuse splits it into pieces of $9$ and $16$, so the hypotenuse is $9 + 16 = 25$. The legs are $\sqrt{9 \cdot 25} = 15$ and $\sqrt{16 \cdot 25} = 20$, and the height is $\sqrt{9 \cdot 16} = 12$.')
+           + note(r'These formulas apply only when the height runs from the right angle to the hypotenuse. Each one is a proportion between two of the three similar triangles.'),
+           star=False)
     + '\n<hr class="ref-divider"><div class="ref-h">Common mistakes and what to check</div>\n'
       '<p>These are common setup mistakes. Review them so you know what to check when an answer seems off.</p>\n'
     + mistake(1, 'adding the squares when the hypotenuse is given', r'A right triangle has a hypotenuse of $13$ and a leg of $5$. The other leg is $\sqrt{13^2 - 5^2} = 12$, not $\sqrt{13^2 + 5^2}$, which is about $13.9$. Add the squares only when both given sides are legs.')
@@ -276,6 +318,8 @@ RULES = (
     + mistake(6, 'reading a base angle as the vertex angle', r'In an isosceles triangle with a base angle of $35^\circ$, the vertex angle is $180^\circ - 2 \cdot 35^\circ = 110^\circ$. Reading $35^\circ$ as the vertex angle would give base angles of $72.5^\circ$.')
     + mistake(7, 'including the ends of the range', r'With sides of $8$ and $5$, the third side can be $4$ or $12$, but not $3$ or $13$. A third side of $3$ gives $3 + 5 = 8$, and the figure is flat.')
     + mistake(8, 'multiplying an area by the scale factor', r'When each side of a triangle is multiplied by $3$, its area is multiplied by $3^2 = 9$, not by $3$. An area of $8$ becomes $72$, not $24$.')
+    + mistake(9, 'reading a ratio of two pieces as a share of the whole', r'A point splits one side of a triangle into pieces of $2$ and $6$, and a segment joins it to the opposite vertex. The triangle on the piece of $2$ has $\dfrac{2}{2 + 6} = \dfrac{1}{4}$ of the whole area, not $\dfrac{2}{6} = \dfrac{1}{3}$. With a whole area of $48$, its area is $12$, not $16$.')
+    + mistake(10, 'multiplying the two pieces to find a leg', r'The height to the hypotenuse uses both pieces. A leg uses one piece and the whole hypotenuse. With pieces of $2$ and $8$, the height is $\sqrt{2 \cdot 8} = 4$, and the shorter leg is $\sqrt{2 \cdot 10} = \sqrt{20}$, which is about $4.47$, not $4$.')
 )
 RULES = nw(RULES)
 assert not re.search(r'[\x00-\x08\x0b-\x1f]|\t', RULES), 'control character in the rules (a string is missing its r prefix)'
@@ -352,6 +396,24 @@ STEPS = [
          trap=r'Multiplying the area by $2.5$, which gives $90$. The base and the height are each $2.5$ times as long, so the area is multiplied by $2.5$ twice.',
          micro=dict(q=r'Each side of a triangle is multiplied by $4$. The area of the triangle is multiplied by', accept=['16'],
                     exp=r'An area is multiplied by the square of the scale factor: $4^2 = 16$.')),
+    dict(ess=False, name='Rule 9: Triangles with the same height',
+         rule=r'same height: the areas are in the ratio of the bases',
+         say='Find the vertex that the two triangles share. Their bases lie on one line, so they have the same height.',
+         fig='s9',
+         prob=r'In the figure above, $D$ is on side $\overline{BC}$ of $\triangle ABC$, and the area of $\triangle ABD$ is $24$. What is the area of $\triangle ADC$? What is the area of $\triangle ABC$?',
+         sol=r'<strong>Given:</strong> pieces of $6$ and $9$ along the base, and an area of $24$ for the triangle on the piece of $6$.<br><strong>Step 1: name the shared height.</strong> Both triangles have the vertex $A$, and both bases are on the line through $B$ and $C$, so they have the same height.<br><strong>Step 2: compare the bases.</strong> $\dfrac{9}{6} = 1.5$.<br><strong>Step 3: scale the area.</strong> The area of $\triangle ADC$ is $1.5 \cdot 24 = 36$.<br><strong>Step 4: add.</strong> The area of $\triangle ABC$ is $24 + 36 = 60$.<br><strong>Check:</strong> the shared height is $\dfrac{2 \cdot 24}{6} = 8$. The whole base is $6 + 9 = 15$, and $\dfrac{1}{2} \cdot 15 \cdot 8 = 60$.',
+         trap=r'Squaring the ratio of the bases, which gives $1.5^2 \cdot 24 = 54$. Squaring fits similar triangles. These two triangles are not similar. They have the same height, so their areas follow their bases.',
+         micro=dict(q=r'A segment from one vertex of a triangle to the midpoint of the opposite side makes two triangles. The area of the whole triangle is $34$. The area of each of the two triangles is', accept=['17'],
+                    exp=r'The two bases are equal and the height is the same, so each area is $\dfrac{34}{2} = 17$.')),
+    dict(ess=False, name='Rule 10: The height to the hypotenuse',
+         rule=r'$h^2 = d \cdot e$ &nbsp;·&nbsp; $a^2 = d \cdot c$, where $d$ is the piece next to leg $a$',
+         say='Multiply the two pieces for the height. For a leg, multiply the piece next to it by the whole hypotenuse. Then take the square root.',
+         fig='s10',
+         prob=r'In the figure above, $\angle ACB$ is a right angle, and $\overline{CD}$ is perpendicular to $\overline{AB}$. What is the length of $\overline{CD}$? What is the length of $\overline{AC}$?',
+         sol=r'<strong>Given:</strong> a right triangle whose height splits the hypotenuse into pieces of $5$ and $20$.<br><strong>Step 1: find the height.</strong> Its square is the product of the pieces, $5 \cdot 20 = 100$, so the length of $\overline{CD}$ is $\sqrt{100} = 10$.<br><strong>Step 2: find the hypotenuse.</strong> $5 + 20 = 25$.<br><strong>Step 3: find the leg.</strong> The piece next to $\overline{AC}$ is $5$, so the square of $\overline{AC}$ is $5 \cdot 25 = 125$. The length of $\overline{AC}$ is $\sqrt{125} = 5\sqrt{5}$, which is about $11.2$.<br><strong>Check:</strong> the small right triangle on the left has legs of $5$ and $10$, and $5^2 + 10^2 = 125$.',
+         trap=r'Taking the height as the average of the two pieces, $\dfrac{5 + 20}{2} = 12.5$. The square of the height is the product of the pieces, so the height is $10$.',
+         micro=dict(q=r'The height to the hypotenuse of a right triangle splits the hypotenuse into pieces of $3$ and $12$. The length of that height is', accept=['6'],
+                    exp=r'The square of the height is $3 \cdot 12 = 36$, so the height is $\sqrt{36} = 6$.')),
 ]
 LAST_STARRED_STEP_INDEX = 5
 
@@ -408,6 +470,26 @@ FLUENCY = [
         dict(q=r'Two similar triangles have a scale factor of $5$, and the smaller triangle has an area of $7$. The area of the larger triangle is', accept=['175'],
              exp=r'Areas are multiplied by the square of the scale factor: $5^2 \cdot 7 = 25 \cdot 7 = 175$.'),
     ]),
+    dict(sec='F. Triangles with the same height', items=[
+        dict(q=r'A point on one side of a triangle splits that side into pieces of $5$ and $15$. A segment from the opposite vertex to that point makes two triangles, and the one on the piece of $5$ has an area of $14$. The area of the other triangle is', accept=['42'],
+             exp=r'The bases are in the ratio $\dfrac{15}{5} = 3$, and the height is the same, so the area is $3 \cdot 14 = 42$.'),
+        dict(q=r'A point on one side of a triangle splits that side into pieces of $8$ and $12$, and the area of the whole triangle is $90$. A segment from the opposite vertex to that point makes two triangles. The area of the one on the piece of $8$ is', accept=['36'],
+             exp=r'That triangle has $\dfrac{8}{8 + 12} = \dfrac{2}{5}$ of the whole base and the same height, so its area is $\dfrac{2}{5} \cdot 90 = 36$.'),
+        dict(q=r'A segment from one vertex of a triangle to the midpoint of the opposite side makes two triangles, and one of them has an area of $19.5$. The area of the whole triangle is', accept=['39'],
+             exp=r'The two triangles have equal areas, so the whole area is $2 \cdot 19.5 = 39$.'),
+        dict(q=r'Two triangles have the same height. Their bases are $9$ and $36$, and the triangle with the shorter base has an area of $11$. The area of the other triangle is', accept=['44'],
+             exp=r'The bases are in the ratio $\dfrac{36}{9} = 4$, so the area is $4 \cdot 11 = 44$.'),
+    ]),
+    dict(sec='G. The height to the hypotenuse', items=[
+        dict(q=r'The height to the hypotenuse of a right triangle splits the hypotenuse into pieces of $2$ and $32$. The length of the height is', accept=['8'],
+             exp=r'The square of the height is $2 \cdot 32 = 64$, so the height is $\sqrt{64} = 8$.'),
+        dict(q=r'A right triangle has legs of $45$ and $60$. The length of the height to its hypotenuse is', accept=['36'],
+             exp=r'The hypotenuse is $75$, from the $3\text{-}4\text{-}5$ triple times $15$. The height is $\dfrac{45 \cdot 60}{75} = 36$.'),
+        dict(q=r'The height to the hypotenuse of a right triangle is $12$. It splits the hypotenuse into two pieces, and one piece is $6$. The length of the other piece is', accept=['24'],
+             exp=r'The product of the pieces is $12^2 = 144$, so the other piece is $\dfrac{144}{6} = 24$.'),
+        dict(q=r'The height to the hypotenuse of a right triangle splits the hypotenuse into pieces of $7$ and $21$. The length of the shorter leg is', accept=['14'],
+             exp=r'The hypotenuse is $7 + 21 = 28$. The shorter leg is next to the shorter piece, and its square is $7 \cdot 28 = 196$, so it is $\sqrt{196} = 14$.'),
+    ]),
 ]
 
 # ───────────────────────── Tab 4: ACT-Style Practice ─────────────────────────
@@ -462,6 +544,16 @@ GAUNTLET = [
          options=['$8$', '$18$', '$27$', '$52$'], correct=1,
          sol=r'<strong>Given:</strong> areas of $32$ and $72$, and a shortest side of $12$ in the smaller triangle.<br><br><strong>Compare the areas:</strong> $\dfrac{72}{32} = 2.25$.<br><strong>Find the scale factor:</strong> areas are multiplied by the square of the scale factor, so the scale factor is $\sqrt{2.25} = 1.5$.<br><strong>Scale the side:</strong> $1.5 \cdot 12 = 18$ centimeters.',
          trap=r'A ratio of areas is the square of the scale factor. Choice C multiplies the side by the ratio of the areas, $2.25$. Choice A divides the side by the scale factor, and choice D adds the difference between the areas, $40$, to the side.'),
+    dict(ess=False, type='mc', diff='Medium-hard',
+         stem=r'In $\triangle ABC$, point $D$ is on side $\overline{BC}$. The length of $\overline{BD}$ is $4$ inches, the length of $\overline{DC}$ is $10$ inches, and the area of $\triangle ABD$ is $18$ square inches. What is the area, in square inches, of $\triangle ABC$?',
+         options=['$25.2$', '$45$', '$63$', '$112.5$'], correct=2,
+         sol=r'<strong>Given:</strong> pieces of $4$ and $10$ along one side, and an area of $18$ for the triangle on the piece of $4$.<br><br><strong>Name the shared height:</strong> $\triangle ABD$ and $\triangle ADC$ both have the vertex $A$, and their bases are on the same line, so they have the same height.<br><strong>Compare the bases:</strong> $\dfrac{10}{4} = 2.5$.<br><strong>Scale the area:</strong> the area of $\triangle ADC$ is $2.5 \cdot 18 = 45$.<br><strong>Add the two areas:</strong> $18 + 45 = 63$.',
+         trap=r'The question asks for the whole triangle. Choice B stops at the area of $\triangle ADC$. Choice D squares the ratio of the bases, $2.5^2 \cdot 18$, which fits similar triangles and not these two. Choice A turns the ratio upside down: $18 + 0.4 \cdot 18$.'),
+    dict(ess=False, type='mc', diff='Medium-hard', fig='p12',
+         stem=r'In the figure shown, $\angle ACB$ is a right angle, and $\overline{CD}$ is perpendicular to $\overline{AB}$. What is the length of $\overline{CD}$?',
+         options=[r'$4\sqrt{3}$', '$8$', r'$8\sqrt{3}$', '$48$'], correct=0,
+         sol=r'<strong>Given:</strong> a right triangle whose height splits the hypotenuse into pieces of $4$ and $12$.<br><br><strong>Use the height rule:</strong> the square of the height is the product of the two pieces, $4 \cdot 12 = 48$.<br><strong>Take the square root:</strong> $\sqrt{48} = 4\sqrt{3}$, which is about $6.9$.',
+         trap=r'The height uses both pieces, and the last step is a square root. Choice D stops at $48$. Choices B and C are the two legs: $\sqrt{4 \cdot 16} = 8$ and $\sqrt{12 \cdot 16} = 8\sqrt{3}$.'),
 ]
 
 # ───────────────────────── Tab 5: Challenge ─────────────────────────
@@ -813,6 +905,33 @@ def nested_right(ae, ec, de, w=340):
     return f
 
 
+def split_triangle(bd, dc, ax, height, w=300, show_height=None):
+    """Triangle ABC on the base BC, with D on BC and the segment AD. With show_height, the dashed height from A is drawn and labeled."""
+    b, d, c, a = pt(0, 0), pt(bd, 0), pt(bd + dc, 0), pt(ax, height)
+    f = frame([a, b, c], w, ml=24, mr=24, mb=30, mt=24)
+    f['segs'] = [seg(a, b), seg(a, c), seg(b, c), seg(a, d)]
+    f['sides'] = [side(b, d, num(bd), -14), side(d, c, num(dc), -14)]
+    if show_height:
+        ft = pt(ax, 0)
+        f['segs'].append(seg(a, ft, 'dash'))
+        f['rights'] = [right(ft, a, c, 7)]
+        f['sides'].append(side(ft, a, show_height, 11))
+    f['pts'] = [letter(a, 'A', 90), letter(b, 'B', 200), letter(c, 'C', -20), letter(d, 'D', 270)]
+    return f
+
+
+def right_height(d, e, lab, w=320):
+    """Right triangle ABC with its right angle at C, drawn on its hypotenuse AB. The height CD splits AB into AD = d and DB = e."""
+    h = math.sqrt(d * e)
+    a, ft, b, c = pt(0, 0), pt(d, 0), pt(d + e, 0), pt(d, h)
+    f = frame([a, b, c], w, ml=24, mr=24, mb=30, mt=24)
+    f['segs'] = [seg(a, c), seg(c, b), seg(a, b), seg(c, ft, 'dash')]
+    f['rights'] = [right(c, a, b, 8), right(ft, c, b, 7)]
+    f['sides'] = [side(a, ft, lab['d'], -14), side(ft, b, lab['e'], -14)] + ([side(ft, c, lab['h'], -12)] if lab.get('h') else [])
+    f['pts'] = [letter(a, 'A', 200), letter(b, 'B', -20), letter(c, 'C', 90), letter(ft, 'D', 270)]
+    return f
+
+
 FIGS = {}
 FIGS['r_par'] = parallel_lines(PAR['deg'], [(k, region, '%d%s' % (PAR['deg'] if region % 2 == 0 else 180 - PAR['deg'], DEG),
                                              dict(r=0, lr=31) if region % 2 == 0 else dict(r=0, lr=23)) for k in (0, 1) for region in range(4)])
@@ -875,6 +994,21 @@ FIGS['c4'] = nested_right(C4['ae'], C4['ec'], C4['de'])
 FIGS['c4']['alt'] = ('right triangle ABC with the right angle at C; E is on side AC and D is on side AB, and segment DE meets AC at a right angle; '
                      'AE = 12, EC = 6 and DE = 5')
 
+FIGS['r_same'] = split_triangle(SAME['bd'], SAME['dc'], SAME['ax'], SAME['h'], show_height=num(SAME['h']))
+FIGS['r_same']['alt'] = ('triangle ABC with the point D on side BC and a segment from A to D; BD = 4 and DC = 6; '
+                         'a dashed height of 5 runs from A to side BC and meets it at a right angle between D and C')
+FIGS['r_alt'] = right_height(ALT['d'], ALT['e'], dict(d=num(ALT['d']), e=num(ALT['e']), h='h'))
+FIGS['r_alt']['alt'] = ('right triangle ABC with the right angle at C; a dashed height from C meets the hypotenuse AB at the point D, at a right angle; '
+                        'AD = 4 and DB = 9, and the height CD is labeled h')
+FIGS['s9'] = split_triangle(S9['bd'], S9['dc'], S9['ax'], S9['h'], w=320)
+FIGS['s9']['alt'] = 'triangle ABC with the point D on side BC and a segment from A to D; BD = 6 and DC = 9'
+FIGS['s10'] = right_height(S10['d'], S10['e'], dict(d=num(S10['d']), e=num(S10['e'])), w=340)
+FIGS['s10']['alt'] = ('right triangle ABC with the right angle at C; a dashed height from C meets the hypotenuse AB at the point D, at a right angle; '
+                      'AD = 5 and DB = 20')
+FIGS['p12'] = right_height(P12['d'], P12['e'], dict(d=num(P12['d']), e=num(P12['e'])))
+FIGS['p12']['alt'] = ('right triangle ABC with the right angle at C; a dashed height from C meets the hypotenuse AB at the point D, at a right angle; '
+                      'AD = 4 and DB = 12')
+
 TEST = dict(grader=[
     ('17.5', ['17.5', '35/2'], True), ('35/2', ['17.5', '35/2'], True), ('17.50', ['17.5', '35/2'], True), ('17', ['17.5', '35/2'], False), ('18', ['17.5', '35/2'], False),
     ('143', ['143'], True), ('143.0', ['143'], True), ('37', ['143'], False), ('143°', ['143'], False),
@@ -925,8 +1059,11 @@ def js_data(obj):
     return json.dumps(walk(obj), ensure_ascii=False).replace('</', '<\\/')
 
 
+NUMBER_WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen'}
+
+
 def count_words(n, one, many):
-    return '%s %s' % ({1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six'}[n], one if n == 1 else many)
+    return '%s %s' % (NUMBER_WORDS[n], one if n == 1 else many)
 
 
 def build(shell):
@@ -1015,9 +1152,8 @@ def build(shell):
     n_figs = sum(1 for q in GAUNTLET if q.get('fig'))
     n_tabs = sum(1 for q in GAUNTLET if '<table' in q['stem'])
     parts = ([count_words(n_figs, 'includes a figure', 'include a figure')] if n_figs else []) + ([count_words(n_tabs, 'includes a table', 'include a table')] if n_tabs else [])
-    assert len(GAUNTLET) == 10 and len(CHALLENGE) == 6
     sub(r'<p>Ten SAT-style questions in the two digital-test formats:.*?</p>',
-        nw('<p>Ten ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
+        nw('<p>' + NUMBER_WORDS[len(GAUNTLET)].capitalize() + ' ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
            + (', and ' + ' and '.join(parts) if parts else '') + '. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. '
            + PAGE['ask'] + ' '
            'A calculator is permitted on the ACT Math test, so the Desmos button is available here. ' + PAGE['calc'] + ' '
@@ -1028,7 +1164,7 @@ def build(shell):
 
     # tab 5
     sub(r'<p>These eight questions build on the practice set,.*?</p>',
-        nw('<p>These six questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
+        nw('<p>These ' + NUMBER_WORDS[len(CHALLENGE)] + ' questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
            'Each is a rule you already have, paired with a second idea (' + PAGE['second_ideas'] + '). Work each one, then check it right away. '
            'Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; '
            'the ones marked <em>extra</em> lean on the unstarred rules or on a note.</p>'))

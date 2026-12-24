@@ -3213,6 +3213,32 @@ T(r'Wanted: three probabilities.', F(1, 16) == F(1, 2) ** 4)
 T(r'With a modulus that is not prime, the GCD condition needs a real check.', lcg_fit(1000, 5, 112, 359) == [(21, 7)] and g(112 - 5, 1000) == 1 and (21 * 359 + 7) % 1000 == 546)
 T(r"Example 10: a generator that squares extra depth Theorem 9 Run the generator of tab 4's extra depth with $p = 7$, $q = 19$ and the seed $s = 2$.", bbs(7, 19, 2, 6) == [4, 16, 123, 100, 25, 93, 4])
 
+# ───────── the proof kit: layout done while the page is assembled ─────────
+# assemble.py hands every static part to the shell's proof kit, which stacks each Key, turns each citation of a theorem
+# into a link that shows the statement, and stacks long chains of equalities (see the notes at the top of proofkit.py).
+# The sources checked above keep their plain form. This block runs the same layout on them and checks the result:
+# every citation finds its theorem, every link has a target, no Key with a "name: meaning" part is left on one line,
+# and the numbers below are the ones that were read through when they were pinned. When a number changes, read the
+# new layout (python3 <shell>/proofkit.py --report <this folder>), look at the page, and then update KIT_COUNTS.
+# NT_SHELL names the shell folder when the sources are checked away from it (the planted-error tests do that).
+SHELL = os.environ.get('NT_SHELL') or next(p for p in (os.path.join(HERE, '..', d) for d in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
+sys.path.insert(1, SHELL)
+import proofkit
+KIT_COUNTS = {'keys': 35,
+              'key rows': 82,
+              'key notes': 9,
+              'keys left as sentences': 2,
+              'links': 53,
+              'links to other sheets': 21,
+              'citations left as text': 27,
+              'statements stored': 12,
+              'chains stacked': 8}
+kit_problems, kit_counts = proofkit.verify_page(HERE, SHELL, sheet=10)
+check(not kit_problems, 'proof kit: ' + '; '.join(kit_problems[:4]))
+for _k in sorted(set(KIT_COUNTS) | set(kit_counts)):
+    check(KIT_COUNTS.get(_k) == kit_counts.get(_k), 'proof kit: %s is now %s, and %s was pinned' % (_k, kit_counts.get(_k), KIT_COUNTS.get(_k)))
+
+
 # ───────── 12. reviewed numbers: nothing with a number in it changes without a new reading ─────────
 # Sections 1 to 11 test what can be computed. What is left (a general statement such as n >= 2, a number in running
 # text, a quiz distractor) was read by a person. This section records, unit by unit, a fingerprint of every statement

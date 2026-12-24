@@ -616,6 +616,65 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
     .predict { padding:12px 12px; }
     svg.fig-svg text { font-size:11px; }
 }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -818,7 +877,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
             <p>What happens when growth is proportional to the current quantity?</p>
             <p class="qb-sub">A quantity grows in proportion to itself when each hour's increase is a fixed fraction of the amount already there. This tab compares that rule with adding a fixed amount each hour.</p>
         </div>
-        <div class="givens"><span class="gk">Key</span> <span class="nw">$N(t)$:</span> the amount after $t$ hours. <span class="nw">$N_0 = N(0)$:</span> the starting amount. <span class="nw">$r$:</span> the growth rate per hour as a decimal, so $20\%$ is <span class="nw">$r = 0.2$.</span> <span class="nw">$b = 1 + r$:</span> the growth factor per hour. <span class="nw">$d$:</span> the length of a step in time.</div>
+        <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$N(t)$</dt><dd>the amount after $t$ hours</dd><dt>$N_0 = N(0)$</dt><dd>the starting amount</dd><dt>$r$</dt><dd>the growth rate per hour as a decimal, so $20\%$ is $r = 0.2$</dd><dt>$b = 1 + r$</dt><dd>the growth factor per hour</dd><dt>$d$</dt><dd>the length of a step in time</dd></dl></div>
 
         <!-- explore -->
         <div class="card ifig">
@@ -955,9 +1014,9 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
         <!-- the result -->
         <div class="card result">
             <span class="stage-tag result">The result</span>
-            <div class="formula-card thm">
+            <div class="formula-card thm" id="ref-thm1">
                 <div class="fc-title">Theorem 1: equal steps, equal factors <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $N(t) = N_0\,b^t$ with <span class="nw">$b &gt; 0$.</span> <span class="nw">$t$:</span> any time. <span class="nw">$d$:</span> the length of a step.</div>
+                <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first">$N(t) = N_0\,b^t$ with <span class="nw">$b &gt; 0$.</span></p><dl class="kv"><dt>$t$</dt><dd>any time</dd><dt>$d$</dt><dd>the length of a step</dd></dl></div>
                 <p>For every time $t$ and every step <span class="nw">$d$:</span></p>
                 <p>$$\boxed{N(t + d) = b^{d} \cdot N(t)}$$</p>
                 <p style="margin-bottom:0;">So the change over the step is $N(t + d) - N(t)$ <span class="nw">$= (b^d - 1)\,N(t)$,</span> a fixed multiple of the current amount.</p>
@@ -971,13 +1030,13 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                     <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Split the exponent.</strong> By the exponent rule <span class="nw">$b^{m+n} = b^m \cdot b^n$:</span></p><p>$$N_0\, b^{t + d} = N_0\, b^{t} \cdot b^{d}.$$</p></div></div>
                     <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Recognize <span class="nw">$N(t)$.</span></strong> The product $N_0\,b^t$ is <span class="nw">$N(t)$,</span> so <span class="nw">$N(t + d) = b^d \cdot N(t)$.</span> The factor $b^d$ contains $d$ and does not contain <span class="nw">$t$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Subtract.</strong> $N(t + d) - N(t)$ $= b^d\,N(t) - N(t)$ <span class="nw">$= (b^d - 1)\,N(t)$.</span></p></div></div>
-                    <p class="qed">This proves Theorem 1. &#9632;</p>
+                    <p class="qed">This proves <a class="ref" href="#" data-ref="thm1">Theorem 1</a>. &#9632;</p>
                 </div>
             </div>
             <div class="idea-box">
                 <p><strong>Doubling time.</strong> The amount doubles over a step of length $d$ exactly when <span class="nw">$b^d = 2$.</span> Taking logarithms of both sides gives</p>
                 <p>$$d = \frac{\log 2}{\log b}.$$</p>
-                <p style="margin-bottom:0;">Any base of logarithm gives the same <span class="nw">$d$.</span> For $b = 1.2$ this is $\dfrac{\log 2}{\log 1.2} \approx 3.80$ hours. By Theorem 1 the same $3.80$ hours doubles the amount from any starting moment: from $100$ to <span class="nw">$200$,</span> and from $200$ to <span class="nw">$400$.</span> The same reasoning gives a fixed tripling time, <span class="nw">$\dfrac{\log 3}{\log b}$.</span></p>
+                <p style="margin-bottom:0;">Any base of logarithm gives the same <span class="nw">$d$.</span> For $b = 1.2$ this is $\dfrac{\log 2}{\log 1.2} \approx 3.80$ hours. By <a class="ref" href="#" data-ref="thm1">Theorem 1</a> the same $3.80$ hours doubles the amount from any starting moment: from $100$ to <span class="nw">$200$,</span> and from $200$ to <span class="nw">$400$.</span> The same reasoning gives a fixed tripling time, <span class="nw">$\dfrac{\log 3}{\log b}$.</span></p>
             </div>
         </div>
 
@@ -1005,7 +1064,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                     <li><strong>Formula.</strong> <span class="nw">$\dfrac{N(7)}{N_0} = b^7 = 0.88^{7}$.</span></li>
                     <li><strong>Compute.</strong> <span class="nw">$0.88^{7} \approx 0.4087$,</span> so about $40.9\%$ of the mass is left.</li>
                 </ol>
-                <p style="margin-bottom:0;">Theorem 1 holds for every <span class="nw">$b &gt; 0$.</span> A factor below $1$ gives proportional decay: equal steps in time remove equal fractions.</p>
+                <p style="margin-bottom:0;"><a class="ref" href="#" data-ref="thm1">Theorem 1</a> holds for every <span class="nw">$b &gt; 0$.</span> A factor below $1$ gives proportional decay: equal steps in time remove equal fractions.</p>
             </div>
             <div class="ask" data-ans="1.08" data-tol="0.0005">
                 <span class="ask-q">An account grows by $8\%$ per year. Enter the growth factor <span class="nw">$b$.</span></span>
@@ -1067,7 +1126,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
             <p>What happens when the same yearly rate is applied in smaller and smaller steps?</p>
             <p class="qb-sub">The answer leads to one of the most widely used numbers in mathematics. This tab is set up so that you find the number before it is named.</p>
         </div>
-        <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the number of compounding periods in one year. <span class="nw">$r$:</span> the yearly interest rate as a decimal. <span class="nw">$P$:</span> the starting balance. <span class="nw">$A$:</span> the balance at the end. <span class="nw">$t$:</span> the time in years. <strong>Compounding</strong>: adding interest to the balance, so that later interest is paid on it too.</div>
+        <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the number of compounding periods in one year</dd><dt>$r$</dt><dd>the yearly interest rate as a decimal</dd><dt>$P$</dt><dd>the starting balance</dd><dt>$A$</dt><dd>the balance at the end</dd><dt>$t$</dt><dd>the time in years</dd><dt><strong>Compounding</strong></dt><dd>adding interest to the balance, so that later interest is paid on it too</dd></dl></div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The setup: one dollar at 100% per year</h3>
@@ -1171,15 +1230,15 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <button class="quiz-btn" onclick="askCheck(this)">Check</button>
                 <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$1 + 1 + \dfrac{1}{3} + \dfrac{1}{27}$ $= \dfrac{64}{27}$ <span class="nw">$\approx 2.3704$.</span></span><span class="ask-no">Write each piece as a decimal and add: <span class="nw">$1 + 1 + 0.3333 + 0.0370$.</span></span></div>
             </div>
-            <p style="margin-bottom:0;">Every line starts with <span class="nw">$1 + 1$.</span> The third piece is <span class="nw">$\dfrac{1}{4}$,</span> then <span class="nw">$\dfrac{1}{3}$,</span> then <span class="nw">$\dfrac{3}{8}$:</span> it grows with $n$ but stays below <span class="nw">$\dfrac{1}{2}$.</span> The fourth piece stays below <span class="nw">$\dfrac{1}{4}$,</span> the fifth below <span class="nw">$\dfrac{1}{8}$.</span> So each total is less than <span class="nw">$1 + 1 + \dfrac{1}{2} + \dfrac{1}{4} + \dfrac{1}{8} + \cdots$,</span> and that sum never passes <span class="nw">$3$.</span> Theorem 2 makes this exact.</p>
+            <p style="margin-bottom:0;">Every line starts with <span class="nw">$1 + 1$.</span> The third piece is <span class="nw">$\dfrac{1}{4}$,</span> then <span class="nw">$\dfrac{1}{3}$,</span> then <span class="nw">$\dfrac{3}{8}$:</span> it grows with $n$ but stays below <span class="nw">$\dfrac{1}{2}$.</span> The fourth piece stays below <span class="nw">$\dfrac{1}{4}$,</span> the fifth below <span class="nw">$\dfrac{1}{8}$.</span> So each total is less than <span class="nw">$1 + 1 + \dfrac{1}{2} + \dfrac{1}{4} + \dfrac{1}{8} + \cdots$,</span> and that sum never passes <span class="nw">$3$.</span> <a class="ref" href="#" data-ref="thm2">Theorem 2</a> makes this exact.</p>
         </div>
 
         <!-- the result -->
         <div class="card result">
             <span class="stage-tag result">The result</span>
-            <div class="formula-card thm">
+            <div class="formula-card thm" id="ref-thm2">
                 <div class="fc-title">Theorem 2: the compounding sequence rises and stays below 3 <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a positive whole number. <span class="nw">$a_n = \left(1 + \dfrac{1}{n}\right)^{n}$:</span> the balance after one year with $n$ periods.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive whole number</dd><dt>$a_n = \left(1 + \dfrac{1}{n}\right)^{n}$</dt><dd>the balance after one year with $n$ periods</dd></dl></div>
                 <p>$$\boxed{\begin{gathered} a_1 &lt; a_2 &lt; a_3 &lt; \cdots \\ \text{and} \quad a_n &lt; 3 \ \text{ for every } n \end{gathered}}$$</p>
                 <p style="margin-bottom:0;">A sequence that keeps rising and stays below a fixed number approaches a limit. This fact about real numbers is used here without proof.</p>
             </div>
@@ -1187,21 +1246,21 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
             <div class="example-body">
                 <div class="proof">
                     <div class="proof-head">Proof of Theorem 2</div>
-                    <div class="givens"><span class="gk">Key</span> $k!$ (k factorial): the product <span class="nw">$1 \cdot 2 \cdot 3 \cdots k$,</span> with <span class="nw">$0! = 1$.</span> <span class="nw">$\dbinom{n}{k}$:</span> the binomial coefficient <span class="nw">$\dfrac{n(n-1)\cdots(n-k+1)}{k!}$,</span> the number in front of $x^k$ when $(1 + x)^n$ is multiplied out.</div>
+                    <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k!$ (k factorial)</dt><dd>the product <span class="nw">$1 \cdot 2 \cdot 3 \cdots k$,</span> with $0! = 1$</dd><dt>$\dbinom{n}{k}$</dt><dd>the binomial coefficient <span class="nw">$\dfrac{n(n-1)\cdots(n-k+1)}{k!}$,</span> the number in front of $x^k$ when $(1 + x)^n$ is multiplied out</dd></dl></div>
                     <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Multiply out $a_n$ with the binomial theorem. Write each piece as $\dfrac{1}{k!}$ times a product of factors that lie between $0$ and <span class="nw">$1$.</span> Those factors grow with <span class="nw">$n$,</span> which shows the sequence rises. Dropping them leaves a sum that is easy to bound.</p></div></div>
                     <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Multiply out.</strong> By the binomial theorem with <span class="nw">$x = \dfrac{1}{n}$:</span></p><p>$$a_n = \left(1 + \frac{1}{n}\right)^{n} = \sum_{k=0}^{n} \binom{n}{k} \frac{1}{n^{k}}.$$</p></div></div>
                     <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Rewrite one piece.</strong> The top of $\dbinom{n}{k}$ has $k$ factors and so does <span class="nw">$n^k$.</span> Pair them off:</p><p>$$\begin{aligned} &amp;\binom{n}{k} \frac{1}{n^{k}} \\ &amp;= \frac{1}{k!} \cdot \frac{n}{n} \cdot \frac{n-1}{n} \cdots \frac{n-k+1}{n} \\ &amp;= \frac{1}{k!}\left(1 - \frac{1}{n}\right) \cdots \left(1 - \frac{k-1}{n}\right). \end{aligned}$$</p><p>The factors after $\dfrac{1}{k!}$ are $1 - \dfrac{j}{n}$ for <span class="nw">$j = 1, 2, \ldots, k - 1$.</span> For $k = 0$ and $k = 1$ the piece is <span class="nw">$1$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The sequence rises.</strong> Replace $n$ by <span class="nw">$n + 1$.</span> Each factor $1 - \dfrac{j}{n}$ becomes <span class="nw">$1 - \dfrac{j}{n+1}$,</span> which is larger. So every piece with $k \ge 2$ gets larger, the pieces with $k = 0$ and $k = 1$ stay equal to <span class="nw">$1$,</span> and one new positive piece is added at the end. Therefore <span class="nw">$a_n &lt; a_{n+1}$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Bound each piece.</strong> Every factor $1 - \dfrac{j}{n}$ is at most <span class="nw">$1$,</span> so the piece for $k$ is at most <span class="nw">$\dfrac{1}{k!}$.</span> For <span class="nw">$k \ge 1$,</span> $k! = 1 \cdot 2 \cdot 3 \cdots k$ is a product of $1$ and $k - 1$ factors that are each at least <span class="nw">$2$,</span> so $k! \ge 2^{k-1}$ and <span class="nw">$\dfrac{1}{k!} \le \dfrac{1}{2^{k-1}}$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Add the bounds.</strong> The piece for $k = 0$ is <span class="nw">$1$.</span> By step 4 the pieces for $k = 1, 2, 3, \ldots, n$ are at most <span class="nw">$1$,</span> <span class="nw">$\dfrac{1}{2}$,</span> <span class="nw">$\dfrac{1}{4}$,</span> <span class="nw">$\ldots$,</span> <span class="nw">$\dfrac{1}{2^{n-1}}$,</span> the terms of a geometric sum:</p><p>$$\begin{aligned} a_n &amp;\le 1 + \left(1 + \frac{1}{2} + \cdots + \frac{1}{2^{n-1}}\right) \\ &amp;= 1 + \left(2 - \frac{1}{2^{n-1}}\right) &lt; 3. \end{aligned}$$</p></div></div>
-                    <p class="qed">This proves Theorem 2. &#9632;</p>
+                    <p class="qed">This proves <a class="ref" href="#" data-ref="thm2">Theorem 2</a>. &#9632;</p>
                 </div>
             </div>
             <div class="formula-card" style="margin-top:16px;">
                 <div class="fc-title">Definition: the number e</div>
                 <p>The limit of the compounding sequence is called <span class="nw">$e$:</span></p>
                 <p>$$\boxed{\begin{aligned} e &amp;= \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^{n} \\ &amp;= 2.718281828\ldots \end{aligned}}$$</p>
-                <p class="fc-vars" style="margin-bottom:0;">By Theorem 2, $e$ lies between $a_1 = 2$ and <span class="nw">$3$.</span> Jacob Bernoulli met this limit in 1683 while studying compound interest. Leonhard Euler later gave it the letter <span class="nw">$e$.</span> The number $e$ is irrational: its decimal digits do not end or repeat. That fact is not proved on this sheet.</p>
+                <p class="fc-vars" style="margin-bottom:0;">By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, $e$ lies between $a_1 = 2$ and <span class="nw">$3$.</span> Jacob Bernoulli met this limit in 1683 while studying compound interest. Leonhard Euler later gave it the letter <span class="nw">$e$.</span> The number $e$ is irrational: its decimal digits do not end or repeat. That fact is not proved on this sheet.</p>
             </div>
         </div>
 
@@ -1246,15 +1305,15 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <button class="quiz-btn" onclick="askCheck(this)">Check</button>
                 <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The balances approach about <span class="nw">$7.3891$,</span> and $e^{2} \approx 7.3891$ as well.</span><span class="ask-no">Read the last row of the table in the figure.</span></div>
             </div>
-            <p style="margin-bottom:0;">The pattern: for a yearly rate <span class="nw">$r$,</span> the ceiling is <span class="nw">$e^{r}$.</span> Theorem 3 states this and shows where it comes from.</p>
+            <p style="margin-bottom:0;">The pattern: for a yearly rate <span class="nw">$r$,</span> the ceiling is <span class="nw">$e^{r}$.</span> <a class="ref" href="#" data-ref="thm3">Theorem 3</a> states this and shows where it comes from.</p>
         </div>
 
         <!-- the result 2 -->
         <div class="card result">
             <span class="stage-tag result">The result</span>
-            <div class="formula-card thm">
+            <div class="formula-card thm" id="ref-thm3">
                 <div class="fc-title">Theorem 3: the ceiling for a yearly rate r <span class="status-pill proved">shown below for r &gt; 0</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$r$:</span> a real number, the yearly rate as a decimal. <span class="nw">$n$:</span> the number of periods, a positive whole number.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$r$</dt><dd>a real number, the yearly rate as a decimal</dd><dt>$n$</dt><dd>the number of periods, a positive whole number</dd></dl></div>
                 <p>$$\boxed{\lim_{n \to \infty} \left(1 + \frac{r}{n}\right)^{n} = e^{r}}$$</p>
                 <p style="margin-bottom:0;">The statement is true for every real number <span class="nw">$r$.</span> The argument below covers <span class="nw">$r &gt; 0$,</span> the case this sheet uses.</p>
             </div>
@@ -1271,8 +1330,8 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
             </div>
             <div class="formula-card" style="margin-top:16px;">
                 <div class="fc-title">Continuous compounding</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$P$:</span> the starting balance. <span class="nw">$r$:</span> the yearly rate as a decimal. <span class="nw">$n$:</span> periods per year. <span class="nw">$t$:</span> years. <span class="nw">$A$:</span> the balance after $t$ years.</div>
-                <p>With $n$ periods a year there are $nt$ periods in $t$ years, so <span class="nw">$A = P\left(1 + \dfrac{r}{n}\right)^{nt}$.</span> Since <span class="nw">$\left(1 + \dfrac{r}{n}\right)^{nt} = \left[\left(1 + \dfrac{r}{n}\right)^{n}\right]^{t}$,</span> Theorem 3 gives the limit as $n$ grows without bound:</p>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$P$</dt><dd>the starting balance</dd><dt>$r$</dt><dd>the yearly rate as a decimal</dd><dt>$n$</dt><dd>periods per year</dd><dt>$t$</dt><dd>years</dd><dt>$A$</dt><dd>the balance after $t$ years</dd></dl></div>
+                <p>With $n$ periods a year there are $nt$ periods in $t$ years, so <span class="nw">$A = P\left(1 + \dfrac{r}{n}\right)^{nt}$.</span> Since <span class="nw">$\left(1 + \dfrac{r}{n}\right)^{nt} = \left[\left(1 + \dfrac{r}{n}\right)^{n}\right]^{t}$,</span> <a class="ref" href="#" data-ref="thm3">Theorem 3</a> gives the limit as $n$ grows without bound:</p>
                 <p>$$\boxed{A = P\,e^{rt}}$$</p>
                 <p class="fc-vars" style="margin-bottom:0;">This limit is called <strong>continuous compounding</strong>. For <span class="nw">$P = 1$,</span> $r = 1$ and $t = 1$ it gives <span class="nw">$A = e$.</span></p>
             </div>
@@ -1288,7 +1347,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$P = 2000$,</span> <span class="nw">$r = 0.05$,</span> <span class="nw">$t = 3$.</span> Quarterly means <span class="nw">$n = 4$.</span> <span class="gk" style="margin-left:10px;">Wanted</span> $A$ for <span class="nw">$n = 4$,</span> and $A$ for continuous compounding.</div>
                 <ol class="steps-3">
                     <li><strong>Quarterly.</strong> $A = P\left(1 + \dfrac{r}{n}\right)^{nt}$ $= 2000 \cdot 1.0125^{12}$ <span class="nw">$\approx 2321.51$.</span></li>
-                    <li><strong>Continuous.</strong> $A$ $= P\,e^{rt}$ $= 2000\,e^{0.15}$ <span class="nw">$\approx 2323.67$.</span></li>
+                    <li><strong>Continuous.</strong> <span class="vc">$$\begin{aligned} A &amp;= P\,e^{rt} \\ &amp;= 2000\,e^{0.15} \\ &amp;\approx 2323.67. \end{aligned}$$</span></li>
                     <li><strong>Compare.</strong> Continuous compounding pays about $2.16$ dollars more over the three years.</li>
                 </ol>
                 <p style="margin-bottom:0;">At ordinary interest rates the gap between frequent compounding and continuous compounding is small. The formula $P\,e^{rt}$ is used widely because it is simple to work with, as tabs 3 to 5 show.</p>
@@ -1341,7 +1400,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
             <p>Why does the base of an exponential matter?</p>
             <p class="qb-sub">Every curve $y = a^x$ with $a &gt; 1$ climbs faster and faster. This tab measures how steep each curve is, and finds out what the base controls.</p>
         </div>
-        <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> the base, a positive number. <span class="nw">$h$:</span> a small step in <span class="nw">$x$.</span> Slope at <span class="nw">$x$:</span> the slope of the tangent line to the curve at <span class="nw">$x$,</span> which is the derivative <span class="nw">$f'(x)$.</span> Height at <span class="nw">$x$:</span> the value <span class="nw">$a^x$.</span> <span class="nw">$L(a)$:</span> the slope of $y = a^x$ at <span class="nw">$x = 0$.</span></div>
+        <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>the base, a positive number</dd><dt>$h$</dt><dd>a small step in $x$</dd><dt>Slope at $x$</dt><dd>the slope of the tangent line to the curve at <span class="nw">$x$,</span> which is the derivative $f'(x)$</dd><dt>Height at $x$</dt><dd>the value $a^x$</dd><dt>$L(a)$</dt><dd>the slope of $y = a^x$ at $x = 0$</dd></dl></div>
 
         <!-- explore -->
         <div class="card ifig">
@@ -1426,15 +1485,15 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <button class="quiz-btn" onclick="askCheck(this)">Check</button>
                 <div class="ask-fb"><span class="v"></span> <span class="ask-ok">It equals <span class="nw">$2^3 \cdot \dfrac{2^{0.001} - 1}{0.001}$,</span> and the second factor is about <span class="nw">$0.6934$,</span> the same number as at <span class="nw">$x = 0$.</span></span><span class="ask-no">Factor $2^3$ out of the top. What is left is the quotient for $h = 0.001$ from the last card.</span></div>
             </div>
-            <p style="margin-bottom:0;">Let $h \to 0$ in the factored form and read off the derivative. Then compare with Theorem 4.</p>
+            <p style="margin-bottom:0;">Let $h \to 0$ in the factored form and read off the derivative. Then compare with <a class="ref" href="#" data-ref="thm4">Theorem 4</a>.</p>
         </div>
 
         <!-- the result -->
         <div class="card result">
             <span class="stage-tag result">The result</span>
-            <div class="formula-card thm">
+            <div class="formula-card thm" id="ref-thm4">
                 <div class="fc-title">Theorem 4: the derivative of an exponential is a multiple of itself <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> a positive base. <span class="nw">$L(a) = \lim\limits_{h \to 0} \dfrac{a^{h} - 1}{h}$:</span> the slope of $y = a^x$ at <span class="nw">$x = 0$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>a positive base</dd><dt>$L(a) = \lim\limits_{h \to 0} \dfrac{a^{h} - 1}{h}$</dt><dd>the slope of $y = a^x$ at $x = 0$</dd></dl></div>
                 <p>$$\boxed{\frac{d}{dx}\,a^{x} = L(a) \cdot a^{x}}$$</p>
                 <p style="margin-bottom:0;">At every point, the slope equals the height times the constant <span class="nw">$L(a)$.</span> The limit $L(a)$ exists for every <span class="nw">$a &gt; 0$.</span> That fact is used here without proof.</p>
             </div>
@@ -1448,11 +1507,11 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                     <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Factor.</strong> Both terms on top contain <span class="nw">$a^x$:</span></p><p>$$\frac{a^{x} \cdot a^{h} - a^{x}}{h} = a^{x} \cdot \frac{a^{h} - 1}{h}.$$</p></div></div>
                     <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Take the limit.</strong> The factor $a^x$ does not depend on <span class="nw">$h$,</span> so it stays as it is. The other factor approaches <span class="nw">$L(a)$.</span> So the derivative is <span class="nw">$a^{x} \cdot L(a)$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>The meaning of <span class="nw">$L(a)$.</span></strong> At $x = 0$ the height is <span class="nw">$a^0 = 1$,</span> so the derivative there is <span class="nw">$L(a) \cdot 1 = L(a)$.</span> The constant is the slope of the curve where it crosses the $y$-axis.</p></div></div>
-                    <p class="qed">This proves Theorem 4. &#9632;</p>
+                    <p class="qed">This proves <a class="ref" href="#" data-ref="thm4">Theorem 4</a>. &#9632;</p>
                 </div>
             </div>
             <div class="idea-box">
-                <p style="margin-bottom:0;"><strong>This is tab 1 again, for slopes.</strong> Theorem 1 said that the change over a step is a fixed multiple of the current amount. Theorem 4 says the same about the rate of change at an instant: for <span class="nw">$N(t) = N_0\,b^t$,</span> the derivative is <span class="nw">$N'(t) = L(b) \cdot N(t)$.</span> An exponential function grows at a rate proportional to its own size. Changing the base changes only the constant of proportionality.</p>
+                <p style="margin-bottom:0;"><strong>This is tab 1 again, for slopes.</strong> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> said that the change over a step is a fixed multiple of the current amount. <a class="ref" href="#" data-ref="thm4">Theorem 4</a> says the same about the rate of change at an instant: for <span class="nw">$N(t) = N_0\,b^t$,</span> the derivative is <span class="nw">$N'(t) = L(b) \cdot N(t)$.</span> An exponential function grows at a rate proportional to its own size. Changing the base changes only the constant of proportionality.</p>
             </div>
             <div class="warning-box">
                 <p style="margin-bottom:0;"><strong>A common mistake to watch for.</strong> The power rule $\dfrac{d}{dx}\,x^n = n\,x^{n-1}$ is for a variable base and a constant exponent. In $2^x$ the variable is in the exponent, and the derivative is not <span class="nw">$x \cdot 2^{x-1}$.</span> A quick check: at $x = 0$ that expression equals <span class="nw">$0$,</span> but the curve $y = 2^x$ is rising there, with slope about <span class="nw">$0.6931$.</span></p>
@@ -1463,7 +1522,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
         <div class="card ifig">
             <span class="ifig-tag">Explore</span>
             <h3>Hunt for the base whose slope at 0 is exactly 1</h3>
-            <p>$L(2) \approx 0.6931$ is below <span class="nw">$1$,</span> and $L(3) \approx 1.0986$ is above <span class="nw">$1$.</span> So somewhere between $2$ and $3$ there should be a base with <span class="nw">$L(a) = 1$.</span> For that base, Theorem 4 would read: slope $=$ height, at every point. Slide the base until the tangent at $x = 0$ lines up with the dashed line <span class="nw">$y = 1 + x$,</span> which has slope <span class="nw">$1$.</span></p>
+            <p>$L(2) \approx 0.6931$ is below <span class="nw">$1$,</span> and $L(3) \approx 1.0986$ is above <span class="nw">$1$.</span> So somewhere between $2$ and $3$ there should be a base with <span class="nw">$L(a) = 1$.</span> For that base, <a class="ref" href="#" data-ref="thm4">Theorem 4</a> would read: slope $=$ height, at every point. Slide the base until the tangent at $x = 0$ lines up with the dashed line <span class="nw">$y = 1 + x$,</span> which has slope <span class="nw">$1$.</span></p>
             <div class="ctl-row">
                 <span class="ctl grow"><label for="fb-a">Base a</label><input type="range" id="fb-a" min="2000" max="3000" step="1" value="2000" aria-label="The base a" oninput="fbDraw()"><span class="val" id="fb-a-out">2.000</span></span>
                 <span class="step-btns"><button class="chip-btn" aria-label="Lower the base by 0.001" onclick="fbStep(-1)">&minus;0.001</button><button class="chip-btn" aria-label="Raise the base by 0.001" onclick="fbStep(1)">+0.001</button></span>
@@ -1516,7 +1575,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$f(x) = 2^x$,</span> the point <span class="nw">$x = 1$,</span> and <span class="nw">$L(2) \approx 0.6931$.</span> <span class="gk" style="margin-left:10px;">Wanted</span> the line through $(1, f(1))$ with slope <span class="nw">$f'(1)$.</span></div>
                 <ol class="steps-3">
                     <li><strong>Height.</strong> <span class="nw">$f(1) = 2^1 = 2$.</span></li>
-                    <li><strong>Slope.</strong> By Theorem 4, $f'(1)$ $= L(2) \cdot 2^1$ $\approx 0.6931 \cdot 2$ <span class="nw">$= 1.3862$.</span></li>
+                    <li><strong>Slope.</strong> By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="vc">$$\begin{aligned} f'(1) &amp;= L(2) \cdot 2^1 \\ &amp;\approx 0.6931 \cdot 2 \\ &amp;= 1.3862. \end{aligned}$$</span></li>
                     <li><strong>Line.</strong> <span class="nw">$y = 2 + 1.3862\,(x - 1)$.</span></li>
                 </ol>
                 <p style="margin-bottom:0;">Check in the figure at the top of this tab: base <span class="nw">$2$,</span> point at <span class="nw">$x = 1$.</span></p>
@@ -1531,7 +1590,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <span class="ask-q">For a certain base <span class="nw">$a$,</span> the slope of $y = a^x$ at $x = 0$ is <span class="nw">$1.5$.</span> At a point where the height is <span class="nw">$4$,</span> what is the slope?</span>
                 <input type="text" inputmode="decimal" autocomplete="off" aria-label="The slope where the height is 4" onkeydown="askKey(event, this)">
                 <button class="quiz-btn" onclick="askCheck(this)">Check</button>
-                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">Slope $= L(a) \cdot$ height <span class="nw">$= 1.5 \cdot 4 = 6$.</span></span><span class="ask-no">Theorem 4: the slope is the height times the slope at <span class="nw">$0$.</span></span></div>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">Slope $= L(a) \cdot$ height <span class="nw">$= 1.5 \cdot 4 = 6$.</span></span><span class="ask-no"><a class="ref" href="#" data-ref="thm4">Theorem 4</a>: the slope is the height times the slope at <span class="nw">$0$.</span></span></div>
             </div>
             <div class="ask" data-ans="9.88751059801" data-tol="0.015">
                 <span class="ask-q">Use $L(3) \approx 1.0986$ to find the slope of $y = 3^x$ at <span class="nw">$x = 2$.</span> Give two decimal places.</span>
@@ -1569,7 +1628,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
             <p>Why is $e^x$ its own derivative?</p>
             <p class="qb-sub">Tab 2 found the number $e$ by compounding. Tab 3 found a base near $2.718$ whose slope equals its height. This tab shows that the two are the same number, and why.</p>
         </div>
-        <div class="givens"><span class="gk">Key</span> <span class="nw">$e$:</span> the limit of <span class="nw">$\left(1 + \frac{1}{n}\right)^{n}$,</span> about $2.71828$ (tab 2). <span class="nw">$L(a)$:</span> the slope of $y = a^x$ at $x = 0$ (tab 3). <span class="nw">$h$:</span> a small step in <span class="nw">$x$.</span> <span class="nw">$\ln x$:</span> the natural logarithm, the logarithm with base <span class="nw">$e$,</span> so $\ln x = y$ means <span class="nw">$e^y = x$.</span></div>
+        <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$e$</dt><dd>the limit of <span class="nw">$\left(1 + \frac{1}{n}\right)^{n}$,</span> about $2.71828$ (tab 2)</dd><dt>$L(a)$</dt><dd>the slope of $y = a^x$ at $x = 0$ (tab 3)</dd><dt>$h$</dt><dd>a small step in $x$</dd><dt>$\ln x$</dt><dd>the natural logarithm, the logarithm with base <span class="nw">$e$,</span> so $\ln x = y$ means $e^y = x$</dd></dl></div>
 
         <!-- explore -->
         <div class="card ifig">
@@ -1628,16 +1687,16 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                     <tr><td><span class="th-m">Step $h$</span>$0.0001$</td><td><span class="th-m">Same as $n =$</span>$10{,}000$</td><td><span class="th-m">Base that gives slope $1$ over the step, $(1 + h)^{1/h}$</span>$2.7181$</td></tr>
                 </table></div>
                 <p><strong>Why the two problems are one.</strong> In tab 2, an account that pays the fraction $h$ of itself over each period of length $h$ is multiplied by $1 + h$ in that period, and by $(1 + h)^{1/h}$ over a whole year. In this tab, a curve whose slope over a step of length $h$ is $1$ rises from $1$ to $1 + h$ over that step. Both describe a quantity that grows by the fraction $h$ of itself across a step of length <span class="nw">$h$.</span></p>
-                <p style="margin-bottom:0;">As <span class="nw">$h \to 0$,</span> the line through the two points becomes the tangent at <span class="nw">$x = 0$,</span> and the base approaches <span class="nw">$e$.</span> So the base with slope $1$ at $x = 0$ should be <span class="nw">$e$.</span> Theorem 5 confirms it.</p>
+                <p style="margin-bottom:0;">As <span class="nw">$h \to 0$,</span> the line through the two points becomes the tangent at <span class="nw">$x = 0$,</span> and the base approaches <span class="nw">$e$.</span> So the base with slope $1$ at $x = 0$ should be <span class="nw">$e$.</span> <a class="ref" href="#" data-ref="thm5">Theorem 5</a> confirms it.</p>
             </div>
         </div>
 
         <!-- the result -->
         <div class="card result">
             <span class="stage-tag result">The result</span>
-            <div class="formula-card thm">
+            <div class="formula-card thm" id="ref-thm5">
                 <div class="fc-title">Theorem 5: the exponential with base e is its own derivative <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$e = \lim\limits_{n \to \infty}\left(1 + \dfrac{1}{n}\right)^{n}$.</span> <span class="nw">$L(e)$:</span> the slope of $y = e^x$ at <span class="nw">$x = 0$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$e$</dt><dd>$= \lim\limits_{n \to \infty}\left(1 + \dfrac{1}{n}\right)^{n}$</dd><dt>$L(e)$</dt><dd>the slope of $y = e^x$ at $x = 0$</dd></dl></div>
                 <p>$$\boxed{\begin{gathered} \lim_{h \to 0} \frac{e^{h} - 1}{h} = 1, \\ \text{so} \quad \frac{d}{dx}\,e^{x} = e^{x} \end{gathered}}$$</p>
                 <p style="margin-bottom:0;">In words: <span class="nw">$L(e) = 1$.</span> At every point of the curve <span class="nw">$y = e^x$,</span> the slope equals the height.</p>
             </div>
@@ -1653,9 +1712,9 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                     <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Divide by <span class="nw">$h$.</span></strong> Use $h \le \dfrac{1}{n}$ on the left and $h &gt; \dfrac{1}{n+1}$ on the right:</p><p>$$\frac{n}{n+1} &lt; \frac{e^{h} - 1}{h} &lt; \frac{n+1}{n-1}.$$</p></div></div>
                     <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Squeeze.</strong> As $h \to 0$ from the right, $n$ grows without bound, and both $\dfrac{n}{n+1}$ and $\dfrac{n+1}{n-1}$ approach <span class="nw">$1$.</span> So $\dfrac{e^{h} - 1}{h}$ approaches <span class="nw">$1$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>Negative steps.</strong> For a negative step $-h$ with <span class="nw">$h &gt; 0$,</span> change the signs of top and bottom, then factor $e^{-h}$ out of the top:</p><p>$$\begin{aligned} \frac{e^{-h} - 1}{-h} &amp;= \frac{1 - e^{-h}}{h} \\ &amp;= e^{-h} \cdot \frac{e^{h} - 1}{h}. \end{aligned}$$</p><p>As $h \to 0$ the first factor approaches $1$ and the second approaches $1$ by step 5. So the limit is $1$ from both sides.</p></div></div>
-                    <div class="derivation-step"><div class="step-num">7</div><div class="step-body"><p><strong>Conclude.</strong> <span class="nw">$L(e) = 1$,</span> and Theorem 4 gives <span class="nw">$\dfrac{d}{dx}\,e^{x} = L(e) \cdot e^{x} = e^{x}$.</span></p></div></div>
-                    <p class="qed">This proves Theorem 5. &#9632;</p>
-                    <p style="font-size:13.5px; color:var(--text-medium); margin-bottom:0;">About Fact A. Its left half is Theorem 2: the compounding sequence rises toward <span class="nw">$e$,</span> so each term is below <span class="nw">$e$.</span> Its right half says that the sequence $\left(1 + \frac{1}{n}\right)^{n+1}$ falls toward $e$ from above: <span class="nw">$4$,</span> <span class="nw">$3.375$,</span> <span class="nw">$3.1605$,</span> and so on down to $2.7196$ at <span class="nw">$n = 1000$.</span> A proof is given in most analysis courses.</p>
+                    <div class="derivation-step"><div class="step-num">7</div><div class="step-body"><p><strong>Conclude.</strong> <span class="nw">$L(e) = 1$,</span> and <a class="ref" href="#" data-ref="thm4">Theorem 4</a> gives <span class="nw">$\dfrac{d}{dx}\,e^{x} = L(e) \cdot e^{x} = e^{x}$.</span></p></div></div>
+                    <p class="qed">This proves <a class="ref" href="#" data-ref="thm5">Theorem 5</a>. &#9632;</p>
+                    <p style="font-size:13.5px; color:var(--text-medium); margin-bottom:0;">About Fact A. Its left half is <a class="ref" href="#" data-ref="thm2">Theorem 2</a>: the compounding sequence rises toward <span class="nw">$e$,</span> so each term is below <span class="nw">$e$.</span> Its right half says that the sequence $\left(1 + \frac{1}{n}\right)^{n+1}$ falls toward $e$ from above: <span class="nw">$4$,</span> <span class="nw">$3.375$,</span> <span class="nw">$3.1605$,</span> and so on down to $2.7196$ at <span class="nw">$n = 1000$.</span> A proof is given in most analysis courses.</p>
                 </div>
             </div>
         </div>
@@ -1689,7 +1748,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <button class="quiz-btn" onclick="askCheck(this)">Check</button>
                 <div class="ask-fb"><span class="v"></span> <span class="ask-ok">At <span class="nw">$x = 1$.</span> The tangent is <span class="nw">$y = e^2 + e^2 (x - 2)$,</span> which is $0$ when <span class="nw">$x - 2 = -1$.</span></span><span class="ask-no">The tangent falls by the full height over a run equal to height $\div$ slope. Here the height and the slope are equal.</span></div>
             </div>
-            <p style="margin-bottom:0;">In general, the tangent at $x$ reaches the axis exactly $1$ unit to the left of <span class="nw">$x$.</span> A line that falls by the height $e^x$ over a run of $1$ has slope <span class="nw">$e^x$.</span> That is Theorem 5 as a picture.</p>
+            <p style="margin-bottom:0;">In general, the tangent at $x$ reaches the axis exactly $1$ unit to the left of <span class="nw">$x$.</span> A line that falls by the height $e^x$ over a run of $1$ has slope <span class="nw">$e^x$.</span> That is <a class="ref" href="#" data-ref="thm5">Theorem 5</a> as a picture.</p>
         </div>
 
         <!-- derive it -->
@@ -1715,21 +1774,21 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
         <!-- the result 2 -->
         <div class="card result">
             <span class="stage-tag result">The result</span>
-            <div class="formula-card thm">
+            <div class="formula-card thm" id="ref-thm6">
                 <div class="fc-title">Theorem 6: the slope constant is the natural logarithm <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> a positive base. <span class="nw">$k$:</span> any real constant. <span class="nw">$\ln a$:</span> the natural logarithm of <span class="nw">$a$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>a positive base</dd><dt>$k$</dt><dd>any real constant</dd><dt>$\ln a$</dt><dd>the natural logarithm of $a$</dd></dl></div>
                 <p>$$\boxed{\begin{aligned} L(a) &amp;= \ln a \\ \frac{d}{dx}\,a^{x} &amp;= a^{x} \ln a \\ \frac{d}{dx}\,e^{kx} &amp;= k\,e^{kx} \end{aligned}}$$</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 6</button>
             <div class="example-body">
                 <div class="proof">
                     <div class="proof-head">Proof of Theorem 6</div>
-                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> First find the slope of $e^{kx}$ at $x = 0$ by rescaling the step, so that Theorem 5 applies. Then write $a^x$ as $e^{kx}$ with <span class="nw">$k = \ln a$.</span></p></div></div>
-                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A new base.</strong> Let <span class="nw">$k \ne 0$.</span> By the exponent rule <span class="nw">$(b^m)^n = b^{mn}$,</span> <span class="nw">$\ e^{kx} = (e^{k})^{x}$.</span> So $e^{kx}$ is the exponential with base <span class="nw">$e^k$,</span> and Theorem 4 gives <span class="nw">$\dfrac{d}{dx}\,e^{kx} = L(e^{k}) \cdot e^{kx}$.</span></p></div></div>
+                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> First find the slope of $e^{kx}$ at $x = 0$ by rescaling the step, so that <a class="ref" href="#" data-ref="thm5">Theorem 5</a> applies. Then write $a^x$ as $e^{kx}$ with <span class="nw">$k = \ln a$.</span></p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A new base.</strong> Let <span class="nw">$k \ne 0$.</span> By the exponent rule <span class="nw">$(b^m)^n = b^{mn}$,</span> <span class="nw">$\ e^{kx} = (e^{k})^{x}$.</span> So $e^{kx}$ is the exponential with base <span class="nw">$e^k$,</span> and <a class="ref" href="#" data-ref="thm4">Theorem 4</a> gives <span class="nw">$\dfrac{d}{dx}\,e^{kx} = L(e^{k}) \cdot e^{kx}$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Rescale the step.</strong> Multiply top and bottom of the quotient for $L(e^k)$ by <span class="nw">$k$:</span></p><p>$$\frac{(e^{k})^{h} - 1}{h} = k \cdot \frac{e^{kh} - 1}{kh}.$$</p></div></div>
-                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Apply Theorem 5.</strong> As <span class="nw">$h \to 0$,</span> the step $kh$ also goes to <span class="nw">$0$,</span> so <span class="nw">$\dfrac{e^{kh} - 1}{kh} \to 1$.</span> Therefore <span class="nw">$L(e^{k}) = k$,</span> and <span class="nw">$\dfrac{d}{dx}\,e^{kx} = k\,e^{kx}$.</span> For $k = 0$ the function $e^{0 \cdot x} = 1$ is constant, and its derivative is <span class="nw">$0 = 0 \cdot e^{0 \cdot x}$,</span> so the formula holds then too.</p></div></div>
-                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Any base.</strong> Let $a &gt; 0$ and put <span class="nw">$k = \ln a$.</span> Then <span class="nw">$e^{k} = a$,</span> so step 3 reads <span class="nw">$L(a) = \ln a$.</span> Theorem 4 becomes <span class="nw">$\dfrac{d}{dx}\,a^{x} = a^{x} \ln a$.</span></p></div></div>
-                    <p class="qed">This proves Theorem 6. &#9632;</p>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Apply <a class="ref" href="#" data-ref="thm5">Theorem 5</a>.</strong> As <span class="nw">$h \to 0$,</span> the step $kh$ also goes to <span class="nw">$0$,</span> so <span class="nw">$\dfrac{e^{kh} - 1}{kh} \to 1$.</span> Therefore <span class="nw">$L(e^{k}) = k$,</span> and <span class="nw">$\dfrac{d}{dx}\,e^{kx} = k\,e^{kx}$.</span> For $k = 0$ the function $e^{0 \cdot x} = 1$ is constant, and its derivative is <span class="nw">$0 = 0 \cdot e^{0 \cdot x}$,</span> so the formula holds then too.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Any base.</strong> Let $a &gt; 0$ and put <span class="nw">$k = \ln a$.</span> Then <span class="nw">$e^{k} = a$,</span> so step 3 reads <span class="nw">$L(a) = \ln a$.</span> <a class="ref" href="#" data-ref="thm4">Theorem 4</a> becomes <span class="nw">$\dfrac{d}{dx}\,a^{x} = a^{x} \ln a$.</span></p></div></div>
+                    <p class="qed">This proves <a class="ref" href="#" data-ref="thm6">Theorem 6</a>. &#9632;</p>
                 </div>
             </div>
             <div class="tbl-wrap"><table class="cmp">
@@ -1756,8 +1815,8 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$f(x) = 5e^x$,</span> <span class="nw">$g(x) = 10^x$,</span> <span class="nw">$p(x) = e^{-2x}$.</span> <span class="gk" style="margin-left:10px;">Wanted</span> <span class="nw">$f'(0)$,</span> $g'(0)$ and <span class="nw">$p'(0)$.</span></div>
                 <ol class="steps-3">
                     <li><strong>A constant multiple.</strong> A constant factor stays in front of a derivative: <span class="nw">$f'(x) = 5e^{x}$,</span> so <span class="nw">$f'(0) = 5 \cdot 1 = 5$.</span></li>
-                    <li><strong>Another base.</strong> By Theorem 6, <span class="nw">$g'(x) = 10^{x} \ln 10$,</span> so <span class="nw">$g'(0) = \ln 10 \approx 2.3026$.</span></li>
-                    <li><strong>A constant in the exponent.</strong> By Theorem 6 with <span class="nw">$k = -2$,</span> <span class="nw">$p'(x) = -2e^{-2x}$,</span> so <span class="nw">$p'(0) = -2$.</span></li>
+                    <li><strong>Another base.</strong> By <a class="ref" href="#" data-ref="thm6">Theorem 6</a>, <span class="nw">$g'(x) = 10^{x} \ln 10$,</span> so <span class="nw">$g'(0) = \ln 10 \approx 2.3026$.</span></li>
+                    <li><strong>A constant in the exponent.</strong> By <a class="ref" href="#" data-ref="thm6">Theorem 6</a> with <span class="nw">$k = -2$,</span> <span class="nw">$p'(x) = -2e^{-2x}$,</span> so <span class="nw">$p'(0) = -2$.</span></li>
                 </ol>
                 <p style="margin-bottom:0;">All three functions have height $1$ or $5$ at <span class="nw">$x = 0$,</span> and each slope is the height times a constant: <span class="nw">$1$,</span> $\ln 10$ and <span class="nw">$-2$.</span></p>
             </div>
@@ -1777,7 +1836,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <span class="ask-q">Find the slope of $y = e^{3x}$ at <span class="nw">$x = 0$.</span></span>
                 <input type="text" inputmode="decimal" autocomplete="off" aria-label="Slope of e to the 3x at x = 0" onkeydown="askKey(event, this)">
                 <button class="quiz-btn" onclick="askCheck(this)">Check</button>
-                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The derivative is <span class="nw">$3e^{3x}$,</span> and <span class="nw">$3e^0 = 3$.</span></span><span class="ask-no">Use Theorem 6 with <span class="nw">$k = 3$.</span></span></div>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The derivative is <span class="nw">$3e^{3x}$,</span> and <span class="nw">$3e^0 = 3$.</span></span><span class="ask-no">Use <a class="ref" href="#" data-ref="thm6">Theorem 6</a> with <span class="nw">$k = 3$.</span></span></div>
             </div>
         </div>
 
@@ -1808,7 +1867,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
             <p>Can we define a function entirely by how it changes and where it starts?</p>
             <p class="qb-sub">The rule is <span class="nw">$f'(x) = f(x)$:</span> at every point, the slope equals the height. The start is <span class="nw">$f(0) = 1$.</span> This tab builds a function from those two facts alone and shows that only one function fits.</p>
         </div>
-        <div class="givens"><span class="gk">Key</span> <span class="nw">$f'(x) = f(x)$:</span> the rule. An equation like this, which links a function to its own derivative, is called a <strong>differential equation</strong>. <span class="nw">$f(0) = 1$:</span> the starting value, also called the initial condition. <span class="nw">$h$:</span> the step size. <span class="nw">$n$:</span> the number of steps. <span class="nw">$k$:</span> a constant rate in the rule <span class="nw">$f' = kf$.</span> <span class="nw">$C$:</span> the starting value <span class="nw">$f(0)$.</span></div>
+        <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$f'(x) = f(x)$</dt><dd>the rule</dd><dd class="kv-n">An equation like this, which links a function to its own derivative, is called a <strong>differential equation</strong>.</dd><dt>$f(0) = 1$</dt><dd>the starting value, also called the initial condition</dd><dt>$h$</dt><dd>the step size</dd><dt>$n$</dt><dd>the number of steps</dd><dt>$k$</dt><dd>a constant rate in the rule $f' = kf$</dd><dt>$C$</dt><dd>the starting value $f(0)$</dd></dl></div>
 
         <!-- explore -->
         <div class="card ifig">
@@ -1877,7 +1936,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                     <tr><td><span class="th-m">Steps $n$</span>$64$</td><td><span class="th-m">Step length $h$</span>$0.015625$</td><td><span class="th-m">Height of the path at $x = 1$</span>$2.6973$</td></tr>
                     <tr><td><span class="th-m">Steps $n$</span>$256$</td><td><span class="th-m">Step length $h$</span>$0.00390625$</td><td><span class="th-m">Height of the path at $x = 1$</span>$2.7130$</td></tr>
                 </table></div>
-                <p>As the steps shrink, the height at $x = 1$ approaches <span class="nw">$e \approx 2.7183$.</span> To reach a general $x &gt; 0$ in $n$ steps, each step has length $\dfrac{x}{n}$ and multiplies the height by <span class="nw">$1 + \dfrac{x}{n}$.</span> The path arrives at height <span class="nw">$\left(1 + \dfrac{x}{n}\right)^{n}$,</span> and by Theorem 3 this approaches <span class="nw">$e^{x}$.</span></p>
+                <p>As the steps shrink, the height at $x = 1$ approaches <span class="nw">$e \approx 2.7183$.</span> To reach a general $x &gt; 0$ in $n$ steps, each step has length $\dfrac{x}{n}$ and multiplies the height by <span class="nw">$1 + \dfrac{x}{n}$.</span> The path arrives at height <span class="nw">$\left(1 + \dfrac{x}{n}\right)^{n}$,</span> and by <a class="ref" href="#" data-ref="thm3">Theorem 3</a> this approaches <span class="nw">$e^{x}$.</span></p>
                 <p style="margin-bottom:0;">So the paths approach the curve <span class="nw">$y = e^x$.</span> Use the button in the figure to draw it. This step-by-step procedure is known as <strong>Euler's method</strong>, after Leonhard Euler. His name returns in Sheet 3.</p>
             </div>
         </div>
@@ -1886,7 +1945,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
         <div class="card derive">
             <span class="stage-tag derive">Derive it</span>
             <h3>Is $e^x$ the only function that fits?</h3>
-            <p>By Theorem 5, $e^x$ follows the rule, and <span class="nw">$e^0 = 1$.</span> Suppose some function <span class="nw">$f$,</span> perhaps defined in a very different way, also has $f'(x) = f(x)$ for every $x$ and <span class="nw">$f(0) = 1$.</span> To compare the two, divide one by the other and study the quotient:</p>
+            <p>By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, $e^x$ follows the rule, and <span class="nw">$e^0 = 1$.</span> Suppose some function <span class="nw">$f$,</span> perhaps defined in a very different way, also has $f'(x) = f(x)$ for every $x$ and <span class="nw">$f(0) = 1$.</span> To compare the two, divide one by the other and study the quotient:</p>
             <p>$$g(x) = \frac{f(x)}{e^{x}} = f(x)\,e^{-x}.$$</p>
             <p>If $f$ really is <span class="nw">$e^x$,</span> then $g$ is the constant <span class="nw">$1$.</span> So the aim is to show that $g$ never changes.</p>
             <div class="ask" data-ans="1" data-tol="0.0005">
@@ -1899,17 +1958,17 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <span class="ask-q">Differentiate $g(x) = f(x)\,e^{-x}$ with the product rule, then replace $f'(x)$ by <span class="nw">$f(x)$.</span> What number is <span class="nw">$g'(x)$?</span></span>
                 <input type="text" inputmode="decimal" autocomplete="off" aria-label="The value of g prime" onkeydown="askKey(event, this)">
                 <button class="quiz-btn" onclick="askCheck(this)">Check</button>
-                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$g'(x)$ $= f'(x)\,e^{-x} - f(x)\,e^{-x}$ $= f(x)\,e^{-x} - f(x)\,e^{-x}$ <span class="nw">$= 0$.</span></span><span class="ask-no">The derivative of $e^{-x}$ is $-e^{-x}$ (Theorem 6 with <span class="nw">$k = -1$).</span> The two terms of the product rule then cancel.</span></div>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$g'(x)$ $= f'(x)\,e^{-x} - f(x)\,e^{-x}$ $= f(x)\,e^{-x} - f(x)\,e^{-x}$ <span class="nw">$= 0$.</span></span><span class="ask-no">The derivative of $e^{-x}$ is $-e^{-x}$ (<a class="ref" href="#" data-ref="thm6">Theorem 6</a> with <span class="nw">$k = -1$).</span> The two terms of the product rule then cancel.</span></div>
             </div>
-            <p style="margin-bottom:0;">A function whose derivative is $0$ everywhere does not change. So $g$ keeps its starting value. Theorem 7 states the conclusion, for a general rate $k$ and a general starting value <span class="nw">$C$.</span></p>
+            <p style="margin-bottom:0;">A function whose derivative is $0$ everywhere does not change. So $g$ keeps its starting value. <a class="ref" href="#" data-ref="thm7">Theorem 7</a> states the conclusion, for a general rate $k$ and a general starting value <span class="nw">$C$.</span></p>
         </div>
 
         <!-- the result -->
         <div class="card result">
             <span class="stage-tag result">The result</span>
-            <div class="formula-card thm">
+            <div class="formula-card thm" id="ref-thm7">
                 <div class="fc-title">Theorem 7: one rule and one starting value give one function <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$k$,</span> <span class="nw">$C$:</span> real constants. <span class="nw">$f$:</span> a function that has a derivative at every real number <span class="nw">$x$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$k$,</span> $C$</dt><dd>real constants</dd><dt>$f$</dt><dd>a function that has a derivative at every real number $x$</dd></dl></div>
                 <p>$$\boxed{\begin{gathered} f'(x) = k\,f(x) \ \text{ for all } x \\ \text{and} \quad f(0) = C \\ \text{exactly when} \quad f(x) = C\,e^{kx} \end{gathered}}$$</p>
                 <p style="margin-bottom:0;">With $k = 1$ and <span class="nw">$C = 1$:</span> the only function with $f' = f$ and $f(0) = 1$ is <span class="nw">$f(x) = e^{x}$.</span></p>
             </div>
@@ -1917,19 +1976,19 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
             <div class="example-body">
                 <div class="proof">
                     <div class="proof-head">Proof of Theorem 7</div>
-                    <div class="givens"><span class="gk">Uses</span> The product rule, Theorem 6, and one fact from calculus: a function whose derivative is $0$ at every real number is constant. That fact follows from the Mean Value Theorem, which is covered in the library's <a href="../calculus/ivt-mvt-rolles-theorem-study-sheet.html">IVT, MVT &amp; Rolle's Theorem</a> sheet.</div>
+                    <div class="givens"><span class="gk">Uses</span> The product rule, <a class="ref" href="#" data-ref="thm6">Theorem 6</a>, and one fact from calculus: a function whose derivative is $0$ at every real number is constant. That fact follows from the Mean Value Theorem, which is covered in the library's <a href="../calculus/ivt-mvt-rolles-theorem-study-sheet.html">IVT, MVT &amp; Rolle's Theorem</a> sheet.</div>
                     <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> There are two directions. First check that $C\,e^{kx}$ satisfies the rule and the starting value. Then take any function that satisfies both, divide it by <span class="nw">$e^{kx}$,</span> and show that the quotient is constant.</p></div></div>
-                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The formula fits.</strong> Let <span class="nw">$f(x) = C\,e^{kx}$.</span> By Theorem 6, <span class="nw">$f'(x) = C \cdot k\,e^{kx} = k\,f(x)$.</span> Also <span class="nw">$f(0) = C\,e^{0} = C$.</span></p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The formula fits.</strong> Let <span class="nw">$f(x) = C\,e^{kx}$.</span> By <a class="ref" href="#" data-ref="thm6">Theorem 6</a>, <span class="nw">$f'(x) = C \cdot k\,e^{kx} = k\,f(x)$.</span> Also <span class="nw">$f(0) = C\,e^{0} = C$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Set up the quotient.</strong> Now let $f$ be any function with $f'(x) = k\,f(x)$ for all $x$ and <span class="nw">$f(0) = C$.</span> Define <span class="nw">$g(x) = f(x)\,e^{-kx}$.</span></p></div></div>
-                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Differentiate.</strong> By the product rule, and Theorem 6 for the derivative of <span class="nw">$e^{-kx}$:</span></p><p>$$\begin{aligned} g'(x) &amp;= f'(x)\,e^{-kx} \\ &amp;\quad + f(x) \cdot \left(-k\,e^{-kx}\right). \end{aligned}$$</p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Differentiate.</strong> By the product rule, and <a class="ref" href="#" data-ref="thm6">Theorem 6</a> for the derivative of <span class="nw">$e^{-kx}$:</span></p><p>$$\begin{aligned} g'(x) &amp;= f'(x)\,e^{-kx} \\ &amp;\quad + f(x) \cdot \left(-k\,e^{-kx}\right). \end{aligned}$$</p></div></div>
                     <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Use the rule.</strong> Replace $f'(x)$ by <span class="nw">$k\,f(x)$:</span></p><p>$$\begin{aligned} g'(x) &amp;= k\,f(x)\,e^{-kx} - k\,f(x)\,e^{-kx} \\ &amp;= 0. \end{aligned}$$</p></div></div>
                     <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>A zero derivative means no change.</strong> Since $g'(x) = 0$ for every <span class="nw">$x$,</span> the function $g$ is constant. Its value is <span class="nw">$g(0) = f(0)\,e^{0} = C$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>Solve for <span class="nw">$f$.</span></strong> From <span class="nw">$f(x)\,e^{-kx} = C$,</span> multiply both sides by <span class="nw">$e^{kx}$:</span> <span class="nw">$f(x) = C\,e^{kx}$.</span></p></div></div>
-                    <p class="qed">This proves Theorem 7. &#9632;</p>
+                    <p class="qed">This proves <a class="ref" href="#" data-ref="thm7">Theorem 7</a>. &#9632;</p>
                 </div>
             </div>
             <div class="idea-box">
-                <p><strong>Back to tab 1.</strong> Tab 1 asked what happens when growth is proportional to the current amount. In the language of derivatives that is the rule $N'(t) = k\,N(t)$ with a starting amount <span class="nw">$N(0) = N_0$,</span> and Theorem 7 gives the complete answer:</p>
+                <p><strong>Back to tab 1.</strong> Tab 1 asked what happens when growth is proportional to the current amount. In the language of derivatives that is the rule $N'(t) = k\,N(t)$ with a starting amount <span class="nw">$N(0) = N_0$,</span> and <a class="ref" href="#" data-ref="thm7">Theorem 7</a> gives the complete answer:</p>
                 <p>$$N(t) = N_0\,e^{kt}.$$</p>
                 <p style="margin-bottom:0;">This is the same family as $N_0\,b^t$ from tab 1, with $b = e^{k}$ and <span class="nw">$k = \ln b$.</span> For growth of $20\%$ per hour, $b = 1.2$ and <span class="nw">$k = \ln 1.2 \approx 0.1823$.</span> At each instant the culture grows at a rate of about $18.23\%$ of its size per hour, and over a full hour that compounds to exactly <span class="nw">$20\%$.</span> The doubling time is <span class="nw">$\dfrac{\ln 2}{k}$.</span></p>
             </div>
@@ -1968,7 +2027,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <p class="we-head">A culture of $500$ bacteria grows at a rate equal to $0.3$ times its size per hour. Find <span class="nw">$N(t)$,</span> the size after $4$ hours, and the doubling time.</p>
                 <div class="givens"><span class="gk">Given</span> $N'(t) = 0.3\,N(t)$ and <span class="nw">$N(0) = 500$.</span> <span class="gk" style="margin-left:10px;">Wanted</span> <span class="nw">$N(t)$,</span> <span class="nw">$N(4)$,</span> and the time $T$ with <span class="nw">$N(T) = 1000$.</span></div>
                 <ol class="steps-3">
-                    <li><strong>Formula.</strong> By Theorem 7 with $k = 0.3$ and <span class="nw">$C = 500$:</span> <span class="nw">$N(t) = 500\,e^{0.3t}$.</span></li>
+                    <li><strong>Formula.</strong> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a> with $k = 0.3$ and <span class="nw">$C = 500$:</span> <span class="nw">$N(t) = 500\,e^{0.3t}$.</span></li>
                     <li><strong>After $4$ hours.</strong> $N(4) = 500\,e^{1.2} \approx 1660$ bacteria.</li>
                     <li><strong>Doubling time.</strong> $500\,e^{0.3T} = 1000$ means <span class="nw">$e^{0.3T} = 2$,</span> so $0.3T = \ln 2$ and $T = \dfrac{\ln 2}{0.3} \approx 2.31$ hours.</li>
                 </ol>
@@ -1979,7 +2038,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <p class="we-head">Solve $y' = -0.5\,y$ with <span class="nw">$y(0) = 8$.</span> Find $y(2)$ and the time it takes $y$ to fall to half its value.</p>
                 <div class="givens"><span class="gk">Given</span> $y'(x) = -0.5\,y(x)$ and <span class="nw">$y(0) = 8$.</span> <span class="gk" style="margin-left:10px;">Wanted</span> <span class="nw">$y(x)$,</span> <span class="nw">$y(2)$,</span> and the halving time <span class="nw">$T$.</span></div>
                 <ol class="steps-3">
-                    <li><strong>Formula.</strong> By Theorem 7 with $k = -0.5$ and <span class="nw">$C = 8$:</span> <span class="nw">$y(x) = 8\,e^{-0.5x}$.</span></li>
+                    <li><strong>Formula.</strong> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a> with $k = -0.5$ and <span class="nw">$C = 8$:</span> <span class="nw">$y(x) = 8\,e^{-0.5x}$.</span></li>
                     <li><strong>At <span class="nw">$x = 2$.</span></strong> <span class="nw">$y(2) = 8\,e^{-1} \approx 2.9430$.</span></li>
                     <li><strong>Halving time.</strong> $e^{-0.5T} = \dfrac{1}{2}$ means <span class="nw">$-0.5T = \ln \dfrac{1}{2} = -\ln 2$,</span> so <span class="nw">$T = \dfrac{\ln 2}{0.5} \approx 1.3863$.</span></li>
                 </ol>
@@ -1989,7 +2048,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <span class="ask-q">$y' = 3y$ and <span class="nw">$y(0) = 2$.</span> Enter $y(1)$ to two decimal places.</span>
                 <input type="text" inputmode="decimal" autocomplete="off" aria-label="y of 1" onkeydown="askKey(event, this)">
                 <button class="quiz-btn" onclick="askCheck(this)">Check</button>
-                <div class="ask-fb"><span class="v"></span> <span class="ask-ok"><span class="nw">$y(x) = 2e^{3x}$,</span> so <span class="nw">$y(1) = 2e^{3} \approx 40.17$.</span></span><span class="ask-no">Theorem 7 with $k = 3$ and $C = 2$ gives <span class="nw">$y(x) = 2e^{3x}$.</span></span></div>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok"><span class="nw">$y(x) = 2e^{3x}$,</span> so <span class="nw">$y(1) = 2e^{3} \approx 40.17$.</span></span><span class="ask-no"><a class="ref" href="#" data-ref="thm7">Theorem 7</a> with $k = 3$ and $C = 2$ gives <span class="nw">$y(x) = 2e^{3x}$.</span></span></div>
             </div>
             <div class="ask" data-ans="36.9452804947" data-tol="0.015">
                 <span class="ask-q">$y' = y$ and <span class="nw">$y(0) = 5$.</span> Enter $y(2)$ to two decimal places.</span>
@@ -2018,7 +2077,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
             <p>Suppose $f'(x) = f(x)$ for all $x$ and <span class="nw">$f(0) = 0$.</span> What is <span class="nw">$f$?</span> What does that say about a quantity that grows in proportion to itself?</p>
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show the answer</button>
             <div class="solution-body">
-                <p style="margin-bottom:0;">By Theorem 7 with $k = 1$ and <span class="nw">$C = 0$,</span> the only solution is $f(x) = 0 \cdot e^{x} = 0$ for every <span class="nw">$x$.</span> A quantity whose growth is proportional to its own size cannot start from nothing: with nothing there, the rule gives a growth rate of <span class="nw">$0$,</span> and it stays at <span class="nw">$0$.</span> In the last figure, choose the starting value $0$ to see it.</p>
+                <p style="margin-bottom:0;">By <a class="ref" href="#" data-ref="thm7">Theorem 7</a> with $k = 1$ and <span class="nw">$C = 0$,</span> the only solution is $f(x) = 0 \cdot e^{x} = 0$ for every <span class="nw">$x$.</span> A quantity whose growth is proportional to its own size cannot start from nothing: with nothing there, the rule gives a growth rate of <span class="nw">$0$,</span> and it stays at <span class="nw">$0$.</span> In the last figure, choose the starting value $0$ to see it.</p>
             </div>
         </div>
 
@@ -2046,7 +2105,7 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <tr><td><span class="th-m">Symbol</span>$n$</td><td class="empty"></td><td><span class="th-m">What it means</span>The number of compounding periods in a year, or the number of steps.</td></tr>
                 <tr><td><span class="th-m">Symbol</span>$e$</td><td class="empty"></td><td><span class="th-m">What it means</span>The number $\lim\limits_{n \to \infty}\left(1 + \dfrac{1}{n}\right)^{n} = 2.718281828\ldots$</td></tr>
                 <tr><td><span class="th-m">Symbol</span>$\ln x$</td><td><span class="th-m">Say it as</span>natural log of x</td><td><span class="th-m">What it means</span>The logarithm with base <span class="nw">$e$:</span> $\ln x = y$ means <span class="nw">$e^y = x$.</span> Example: <span class="nw">$\ln 2 \approx 0.6931$.</span></td></tr>
-                <tr><td><span class="th-m">Symbol</span>$L(a)$</td><td><span class="th-m">Say it as</span>L of a</td><td><span class="th-m">What it means</span>The slope of $y = a^x$ at <span class="nw">$x = 0$.</span> By Theorem 6 it equals <span class="nw">$\ln a$.</span></td></tr>
+                <tr><td><span class="th-m">Symbol</span>$L(a)$</td><td><span class="th-m">Say it as</span>L of a</td><td><span class="th-m">What it means</span>The slope of $y = a^x$ at <span class="nw">$x = 0$.</span> By <a class="ref" href="#" data-ref="thm6">Theorem 6</a> it equals <span class="nw">$\ln a$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$f'(x)$</td><td><span class="th-m">Say it as</span>f prime of x</td><td><span class="th-m">What it means</span>The derivative of $f$ at <span class="nw">$x$:</span> the slope of the tangent line.</td></tr>
                 <tr><td><span class="th-m">Symbol</span>$k$</td><td><span class="th-m">Say it as</span>the continuous rate</td><td><span class="th-m">What it means</span>The constant in the rule <span class="nw">$f' = kf$.</span> It is related to the growth factor by $b = e^k$ and <span class="nw">$k = \ln b$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$C$</td><td class="empty"></td><td><span class="th-m">What it means</span>The starting value <span class="nw">$f(0)$.</span></td></tr>
@@ -2060,19 +2119,19 @@ table.rep .ratio { color:var(--green-dark); font-weight:700; }
                 <div>
                     <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
                     <ul>
-                        <li>Theorem 1: for <span class="nw">$N(t) = N_0\,b^t$,</span> equal steps in time multiply the amount by equal factors. (tab 1)</li>
-                        <li>Theorem 2: the sequence $\left(1 + \frac{1}{n}\right)^{n}$ rises and stays below <span class="nw">$3$.</span> (tab 2)</li>
-                        <li>Theorem 4: the derivative of $a^x$ is <span class="nw">$L(a) \cdot a^x$.</span> (tab 3)</li>
-                        <li>Theorem 5: <span class="nw">$L(e) = 1$,</span> so $e^x$ is its own derivative. (tab 4)</li>
-                        <li>Theorem 6: <span class="nw">$L(a) = \ln a$,</span> and the derivative of $e^{kx}$ is <span class="nw">$k\,e^{kx}$.</span> (tab 4)</li>
-                        <li>Theorem 7: $f' = kf$ and $f(0) = C$ hold exactly when <span class="nw">$f(x) = C\,e^{kx}$.</span> (tab 5)</li>
+                        <li><a class="ref" href="#" data-ref="thm1">Theorem 1</a>: for <span class="nw">$N(t) = N_0\,b^t$,</span> equal steps in time multiply the amount by equal factors. (tab 1)</li>
+                        <li><a class="ref" href="#" data-ref="thm2">Theorem 2</a>: the sequence $\left(1 + \frac{1}{n}\right)^{n}$ rises and stays below <span class="nw">$3$.</span> (tab 2)</li>
+                        <li><a class="ref" href="#" data-ref="thm4">Theorem 4</a>: the derivative of $a^x$ is <span class="nw">$L(a) \cdot a^x$.</span> (tab 3)</li>
+                        <li><a class="ref" href="#" data-ref="thm5">Theorem 5</a>: <span class="nw">$L(e) = 1$,</span> so $e^x$ is its own derivative. (tab 4)</li>
+                        <li><a class="ref" href="#" data-ref="thm6">Theorem 6</a>: <span class="nw">$L(a) = \ln a$,</span> and the derivative of $e^{kx}$ is <span class="nw">$k\,e^{kx}$.</span> (tab 4)</li>
+                        <li><a class="ref" href="#" data-ref="thm7">Theorem 7</a>: $f' = kf$ and $f(0) = C$ hold exactly when <span class="nw">$f(x) = C\,e^{kx}$.</span> (tab 5)</li>
                     </ul>
                 </div>
                 <div>
                     <h4>Used or stated without proof <span class="status-pill later">not proved here</span></h4>
                     <ul>
                         <li>A sequence that rises and stays below a fixed number has a limit. (tab 2)</li>
-                        <li>Theorem 3, <span class="nw">$\left(1 + \frac{r}{n}\right)^{n} \to e^{r}$,</span> is argued for $r &gt; 0$ with two facts about limits taken as known. (tab 2)</li>
+                        <li><a class="ref" href="#" data-ref="thm3">Theorem 3</a>, <span class="nw">$\left(1 + \frac{r}{n}\right)^{n} \to e^{r}$,</span> is argued for $r &gt; 0$ with two facts about limits taken as known. (tab 2)</li>
                         <li>The limit $L(a)$ exists for every base <span class="nw">$a &gt; 0$.</span> (tab 3)</li>
                         <li>$e &lt; \left(1 + \frac{1}{n}\right)^{n+1}$ for every <span class="nw">$n$,</span> and $e^x$ is increasing and continuous. (tab 4)</li>
                         <li>A function whose derivative is $0$ everywhere is constant. (tab 5)</li>
@@ -2392,7 +2451,7 @@ de ||| The sign of $k$ in $f' = kf$ ||| <strong>$k &gt; 0$: growth. $k &lt; 0$: 
         </div>
 
         <div class="dr-top"><span class="score-pill" id="dr-score">Correct: 0 / 20</span><span><button class="quiz-btn" onclick="drillBuild('all')">All 20</button> <button class="quiz-btn" style="background:#E57373; color:white;" onclick="drillBuild('missed')">Missed only</button> <button class="quiz-btn" style="background:#E2E2E2;" onclick="drillReset()">Clear saved misses</button></span></div>
-        <div class="givens"><span class="gk">Key</span> <span class="nw">$N(t) = N_0\,b^t$:</span> the amount at time <span class="nw">$t$,</span> with starting amount $N_0$ and growth factor <span class="nw">$b$.</span> <span class="nw">$A = P\left(1 + \dfrac{r}{n}\right)^{nt}$:</span> a balance with $n$ compounding periods a year. <span class="nw">$A = P\,e^{rt}$:</span> continuous compounding. <span class="nw">$L(a) = \ln a$:</span> the slope of $y = a^x$ at <span class="nw">$x = 0$.</span> Round only at the end, to the number of decimal places the prompt asks for. You can enter a decimal such as 2.25 or a fraction such as 9/4.</div>
+        <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$N(t) = N_0\,b^t$</dt><dd>the amount at time <span class="nw">$t$,</span> with starting amount $N_0$ and growth factor $b$</dd><dt>$A = P\left(1 + \dfrac{r}{n}\right)^{nt}$</dt><dd>a balance with $n$ compounding periods a year</dd><dt>$A = P\,e^{rt}$</dt><dd>continuous compounding</dd><dt>$L(a) = \ln a$</dt><dd>the slope of $y = a^x$ at $x = 0$</dd></dl><p class="kv-note">Round only at the end, to the number of decimal places the prompt asks for. You can enter a decimal such as 2.25 or a fraction such as 9/4.</p></div>
         <div id="drill-wrap"></div>
     </div>
 
@@ -3708,6 +3767,203 @@ window.__verifyHooks = function(){ var r = {};
     r.qpWhy = [qpWhy(20, 3), qpWhy(5, 2), qpWhy(50, 5), qpWhy(25, 4), qpWhy(10, 5)].join(' || ');
     r.parse = ['2.25', '1,349.86', '.5', '-3', '−0.6931', '72.9%', '$901.73', '9/4', '1/0', 'abc', '', '2..5', '1e3', ' 14 '].map(function(s){ return String(parseNum(s)); }).join(' | ');
     return r; };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

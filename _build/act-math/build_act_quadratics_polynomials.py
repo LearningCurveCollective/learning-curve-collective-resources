@@ -105,6 +105,7 @@ S5 = dict(a=-0.5, r=-4, s=2)                                  # step 5: a parabo
 S8 = dict(lo=-2, hi=5)                                        # step 8: the solutions of an inequality, on a number line
 FD2 = dict(a=0.25, r=-2, s=6)                                 # skill D2: a parabola and its two crossings
 P5 = dict(a=1, r=-2, s=3)                                     # practice 5: a parabola to match with its equation
+MEET = dict(a=1, b=-2, c=-1, m=1, k=3)                        # Rule 9: the parabola y = x^2 - 2x - 1 and the line y = x + 3
 
 # ───────────────────────── Tab 1: rules ─────────────────────────
 RULES = (
@@ -112,7 +113,7 @@ RULES = (
     r'and its description of that category names polynomial relationships among the kinds of equations that the questions use. '
     r'This sheet covers six skills that questions about quadratics and polynomials often use: multiplying polynomials, factoring, solving a quadratic equation by factoring, '
     r'the quadratic formula and its discriminant, the link between zeros, factors and graphs, and the maximum or minimum of a quadratic. '
-    r'Two less common skills complete the list: rational expressions, and absolute value equations and inequalities. '
+    r'Four less common skills complete the list: rational expressions, absolute value equations and inequalities, a line that meets a parabola, and the remainder theorem. '
     r'As you practice, start by identifying the question type. Then decide which rule connects what is given to what is asked, '
     r'and check that your answer addresses what the question asks.</p>' '\n'
     '<div class="legend"><span><span class="star">&#9733;</span> <strong>Essential:</strong> the rules you will use most often. '
@@ -204,6 +205,7 @@ RULES = (
            + frow('from zeros to an equation', r'a quadratic with zeros $r$ and $s$ has the form $y = a(x - r)(x - s)$. One more point of the graph gives the value of $a$')
            + frow('test', r'substitute a number into the polynomial. The number is a zero when the result is $0$')
            + frow('sum and product', r'the zeros of $x^2 + bx + c$ add to $-b$ and multiply to $c$')
+           + frow('leading coefficient', r'when the first coefficient is not $1$, divide by it: the zeros of $ax^2 + bx + c$ add to $-\dfrac{b}{a}$ and multiply to $\dfrac{c}{a}$')
            + frow('how many', 'a quadratic has at most two real zeros, and a polynomial of degree three has at most three')
            + frow('a squared factor', r'a factor such as $(x - 3)^2$ gives a zero where the graph touches the $x$-axis and turns back')
            + '</div>\n'
@@ -215,6 +217,8 @@ RULES = (
            + ex('D', r'To test whether $2$ is a zero of $x^3 - 3x^2 + 4$, substitute it: $2^3 - 3 \cdot 2^2 + 4 = 0$. The result is $0$, so $2$ is a zero and $(x - 2)$ is a factor.')
            + ex('E', r'The polynomial $x(x + 4)(x - 1)$ has degree three, and it has three zeros: $0$, $-4$ and $1$.')
            + ex('F', r'The zeros of $x^2 - 9x + 14$ are $2$ and $7$. Their sum is $9$, the opposite of the coefficient of $x$, and their product is $14$, the constant term.')
+           + ex('G', r'The solutions of $2x^2 - 12x + 5 = 0$ are not rational, but a question may ask only for their sum or their product. '
+                     r'The sum is $-\dfrac{-12}{2} = 6$, and the product is $\dfrac{5}{2}$. Neither one requires solving the equation.')
            + note(r'The sign changes between a zero and its factor. The zero $-5$ comes from the factor $(x + 5)$, because $x + 5$ is $0$ when $x$ is $-5$.'))
     + rule(6, 'Maximum and minimum of a quadratic',
            r'The graph of a quadratic is a parabola, and its turning point is the vertex. In a word problem, the vertex gives the greatest or the least value: '
@@ -276,6 +280,43 @@ RULES = (
            + ex('E', r'The equation $|x + 4| = -2$ has no solution, because an absolute value is never negative.')
            + ex('F', r'A part must be within $3$ grams of $50$ grams. Its weight, $x$, satisfies $|x - 50| \leq 3$, which means $47 \leq x \leq 53$.')
            + note(r'A “less than” inequality gives one connected range, between two numbers. A “greater than” inequality gives two separate ranges, one on each side.'), star=False)
+    + rule(9, 'A line and a parabola',
+           r'A line and a parabola can meet at two points, at one point, or not at all. Each point where they meet is a solution of the system made of the two equations.',
+           '<div class="fbox">\n'
+           + frow('set them equal', r'when both equations are solved for $y$, set the two expressions equal to each other')
+           + frow('solve', r'move every term to one side, and solve the quadratic equation for $x$')
+           + frow('the other coordinate', r'substitute each value of $x$ into the equation of the line to find $y$')
+           + frow('how many points', 'the discriminant of that quadratic equation is positive for two points, zero for one point, and negative for no points')
+           + frow('one point', 'when the discriminant is zero, the line touches the parabola at one point. That line is tangent to the parabola')
+           + frow('with a graph', 'graph both equations in the calculator. The points where the graphs cross are the solutions')
+           + '</div>\n'
+           + figslot('r_meet')
+           + ex('A', r'The figure above shows the line $y = x + 3$ and the parabola $y = x^2 - 2x - 1$. Set the two expressions equal: $x^2 - 2x - 1 = x + 3$, so $x^2 - 3x - 4 = 0$ and $(x - 4)(x + 1) = 0$. '
+                     r'Then $x = 4$ or $x = -1$. The line gives $y = 4 + 3 = 7$ and $y = -1 + 3 = 2$, so the graphs meet at $(4, 7)$ and $(-1, 2)$.')
+           + ex('B', r'For the line $y = 2x - 4$ and the parabola $y = x^2 - 2x$, setting the expressions equal gives $x^2 - 2x = 2x - 4$, so $x^2 - 4x + 4 = 0$, which is $(x - 2)^2 = 0$. '
+                     r'The only solution is $x = 2$, where $y = 2 \cdot 2 - 4 = 0$. The line touches the parabola at the one point $(2, 0)$.')
+           + ex('C', r'For the line $y = x - 5$ and the parabola $y = x^2 + 1$, setting the expressions equal gives $x^2 + 1 = x - 5$, so $x^2 - x + 6 = 0$. '
+                     r'The discriminant is $(-1)^2 - 4 \cdot 1 \cdot 6 = -23$. It is negative, so the system has no real solutions, and the line does not meet the parabola.')
+           + ex('D', r'A horizontal line works the same way. The line $y = 7$ meets the parabola $y = x^2 - 2$ where $x^2 - 2 = 7$, so $x^2 = 9$ and $x = 3$ or $x = -3$. The points are $(3, 7)$ and $(-3, 7)$.')
+           + ex('E', r'The line $y = 2x + k$ meets the parabola $y = x^2$ at exactly one point. Setting the expressions equal gives $x^2 = 2x + k$, so $x^2 - 2x - k = 0$. '
+                     r'The discriminant, $(-2)^2 - 4 \cdot 1 \cdot (-k) = 4 + 4k$, must be $0$, so $k = -1$.')
+           + note(r'At a point where the graphs meet, the line and the parabola give the same value of $y$. The line is usually the quicker one to use, and the parabola makes a good check.'), star=False)
+    + rule(10, 'The remainder theorem',
+           r'When a polynomial is divided by an expression such as $x - 2$, there may be a remainder. The remainder theorem finds that remainder by substituting, so no long division is needed.',
+           '<div class="fbox">\n'
+           + frow('remainder', r'the remainder when a polynomial is divided by $x - a$ is the value of the polynomial at $x = a$')
+           + frow('the number to substitute', r'use the value of $x$ that makes the divisor $0$. For the divisor $x + 3$, that value is $-3$')
+           + frow('a remainder of zero', r'when the remainder is $0$, the divisor $x - a$ is a factor of the polynomial, and $a$ is a zero of it')
+           + frow('in a division', 'the polynomial equals the divisor times the quotient, plus the remainder')
+           + frow('an unknown coefficient', 'when a question gives the remainder, substitute, set the result equal to that remainder, and solve')
+           + '</div>\n'
+           + ex('A', r'When $x^3 - 4x + 5$ is divided by $x - 2$, the remainder is the value at $x = 2$: $2^3 - 4 \cdot 2 + 5 = 5$.')
+           + ex('B', r'When $2x^2 + 3x - 7$ is divided by $x + 3$, the number to substitute is $-3$: $2 \cdot (-3)^2 + 3 \cdot (-3) - 7 = 2$. The remainder is $2$.')
+           + ex('C', r'Division gives the same result. $x^2 + 5x + 1$ divided by $x - 2$ is $x + 7$ with a remainder of $15$, because $(x - 2)(x + 7) + 15$ $= x^2 + 5x + 1$. '
+                     r'The value at $x = 2$ is also $15$: $2^2 + 5 \cdot 2 + 1 = 15$.')
+           + ex('D', r'When $x^3 + kx - 6$ is divided by $x - 2$, the remainder is $10$. Substituting $x = 2$ gives $8 + 2k - 6 = 10$, so $2k = 8$ and $k = 4$.')
+           + ex('E', r'When $x^3 - 7x + 6$ is divided by $x - 2$, the remainder is $2^3 - 7 \cdot 2 + 6 = 0$. A remainder of $0$ means that $x - 2$ is a factor of the polynomial and that $2$ is a zero of it.')
+           + note(r'The remainder theorem and the zero test of Rule 5 are the same idea. A zero is a value of $x$ that gives a remainder of $0$.'), star=False)
     + '<div class="divider"></div>\n<h2>Common mistakes and what to check</h2>\n'
     + '<p>These are common sign and setup mistakes. Review them so you know what to check when an answer seems off.</p>\n'
     + mistake(1, 'squaring a binomial term by term', r'$(x + 5)^2$ is $(x + 5)(x + 5) = x^2 + 10x + 25$, not $x^2 + 25$. The middle term, $10x$, comes from the outer and inner products.')
@@ -288,6 +329,10 @@ RULES = (
     + mistake(7, 'giving the time when the question asks for the height', r'For $h = -16t^2 + 96t$, the vertex is at $t = 3$, and the maximum height is $h = -16 \cdot 3^2 + 96 \cdot 3 = 144$. '
                  r'When a question asks for the maximum height, the answer is $144$, not $3$.')
     + mistake(8, 'keeping only one case of an absolute value', r'The equation $|x - 1| = 4$ has two solutions. The case $x - 1 = 4$ gives $x = 5$, and the case $x - 1 = -4$ gives $x = -3$. Stopping after the first case leaves out $-3$.')
+    + mistake(9, 'giving one coordinate when a question asks for the points', r'The system $y = x^2$ and $y = x + 6$ leads to $x^2 - x - 6 = 0$, so $x = 3$ or $x = -2$. '
+                 r'When a question asks for the points, find $y$ as well: the points are $(3, 9)$ and $(-2, 4)$.')
+    + mistake(10, 'substituting a number with the wrong sign', r'To find the remainder when $x^2 + 4x + 1$ is divided by $x + 2$, substitute $x = -2$, not $x = 2$: $(-2)^2 + 4 \cdot (-2) + 1 = -3$. '
+                  r'Substituting $2$ gives $13$, which is the remainder for the divisor $x - 2$.')
 )
 RULES = nw(RULES)
 assert not re.search(r'[\x00-\x08\x0b-\x1f]|\t', RULES), 'control character in the rules (a string is missing its r prefix)'
@@ -360,6 +405,22 @@ STEPS = [
          trap=r'Writing only $2x - 3 \leq 7$, which gives $x \leq 5$ and leaves out the left end. A value such as $x = -10$ would pass that test, but $|2 \cdot (-10) - 3| = 23$.',
          micro=dict(q=r'The equation $|x + 5| = 9$ has two solutions. The lesser solution is', accept=['-14'],
                     exp=r'$x + 5 = 9$ gives $x = 4$, and $x + 5 = -9$ gives $x = -14$. The lesser solution is $-14$.')),
+    dict(ess=False, name='Rule 9: A line and a parabola',
+         rule=r'set the two expressions for $y$ equal, solve for $x$, then find $y$',
+         say='Set the two expressions equal first. After you solve for $x$, go back for $y$, and check what the question asks for.',
+         prob=r'The line $y = 2x + 3$ meets the parabola $y = x^2 - 5$ at two points. What are the coordinates of the two points?',
+         sol=r'<strong>Given:</strong> $y = 2x + 3$ and $y = x^2 - 5$.<br><strong>Step 1: set the expressions equal.</strong> $x^2 - 5 = 2x + 3$.<br><strong>Step 2: get zero on one side.</strong> $x^2 - 2x - 8 = 0$.<br><strong>Step 3: factor.</strong> $(x - 4)(x + 2) = 0$, so $x = 4$ or $x = -2$.<br><strong>Step 4: find $y$ from the line.</strong> $y = 2 \cdot 4 + 3 = 11$ and $y = 2 \cdot (-2) + 3 = -1$. The points are $(4, 11)$ and $(-2, -1)$.<br><strong>Check:</strong> the parabola gives $4^2 - 5 = 11$ and $(-2)^2 - 5 = -1$.',
+         trap=r'Stopping at $x = 4$ and $x = -2$. Those are the $x$-coordinates. The question asks for the points, so each one needs its $y$-coordinate.',
+         micro=dict(q=r'The line $y = 3x$ meets the parabola $y = x^2 - 10$ at two points. The greater of the two $x$-coordinates is', accept=['5'],
+                    exp=r'$x^2 - 10 = 3x$ gives $x^2 - 3x - 10 = 0$, so $(x - 5)(x + 2) = 0$ and $x = 5$ or $x = -2$. The greater one is $5$.')),
+    dict(ess=False, name='Rule 10: The remainder theorem',
+         rule=r'the remainder when a polynomial is divided by $x - a$ is the value of the polynomial at $x = a$',
+         say='Find the number that makes the divisor zero. Substitute it, and keep each sign.',
+         prob=r'What is the remainder when $2x^3 - 3x^2 + 4x - 5$ is divided by $x - 2$? What is the remainder when the same polynomial is divided by $x + 1$?',
+         sol=r'<strong>Given:</strong> $2x^3 - 3x^2 + 4x - 5$, divided by $x - 2$ and by $x + 1$.<br><strong>Step 1: find the number for the first divisor.</strong> $x - 2$ is $0$ at $x = 2$.<br><strong>Step 2: substitute.</strong> $2 \cdot 2^3 - 3 \cdot 2^2 + 4 \cdot 2 - 5$ $= 16 - 12 + 8 - 5 = 7$.<br><strong>Step 3: find the number for the second divisor.</strong> $x + 1$ is $0$ at $x = -1$.<br><strong>Step 4: substitute.</strong> $2 \cdot (-1)^3 - 3 \cdot (-1)^2$ ${} + 4 \cdot (-1) - 5$ $= -2 - 3 - 4 - 5 = -14$. The remainders are $7$ and $-14$.',
+         trap=r'Substituting $x = 1$ for the divisor $x + 1$. That divisor is $0$ at $x = -1$, so $-1$ is the number to substitute.',
+         micro=dict(q=r'When $x^2 + kx + 3$ is divided by $x - 1$, the remainder is $10$. The value of $k$ is', accept=['6'],
+                    exp=r'Substituting $x = 1$ gives $1 + k + 3 = 10$, so $k = 6$.')),
 ]
 LAST_STARRED_STEP_INDEX = 5
 # ───────────────────────── Tab 3: Skill Practice ─────────────────────────
@@ -415,6 +476,26 @@ FLUENCY = [
         dict(q=r'The solutions of $|x + 1| \lt 8$ are the values of $x$ with $a \lt x \lt 7$. The value of $a$ is', accept=['-9'],
              exp=r'$-8 \lt x + 1 \lt 8$, and subtracting $1$ from all three parts gives $-9 \lt x \lt 7$.'),
     ]),
+    dict(sec='F. A line and a parabola', items=[
+        dict(q=r'The line $y = 13$ meets the parabola $y = x^2 - 3$ at two points. The positive $x$-coordinate is', accept=['4'],
+             exp=r'$x^2 - 3 = 13$ gives $x^2 = 16$, so $x = 4$ or $x = -4$.'),
+        dict(q=r'The line $y = x - 4$ meets the parabola $y = x^2 - 4x$ at two points. The sum of the $x$-coordinates of the two points is', accept=['5'],
+             exp=r'$x^2 - 4x = x - 4$ gives $x^2 - 5x + 4 = 0$, so $(x - 1)(x - 4) = 0$. The $x$-coordinates are $1$ and $4$, and $1 + 4 = 5$.'),
+        dict(q=r'The line $y = 2x + 2$ meets the parabola $y = x^2 - 1$ at two points. The $y$-coordinate of the point with the greater $x$-coordinate is', accept=['8'],
+             exp=r'$x^2 - 1 = 2x + 2$ gives $x^2 - 2x - 3 = 0$, so $(x - 3)(x + 1) = 0$ and $x = 3$ or $x = -1$. At $x = 3$, the line gives $y = 2 \cdot 3 + 2 = 8$.'),
+        dict(q=r'The number of points where the line $y = 2x - 6$ meets the parabola $y = x^2 - 4x + 3$ is', accept=['1'],
+             exp=r'$x^2 - 4x + 3 = 2x - 6$ gives $x^2 - 6x + 9 = 0$, which is $(x - 3)^2 = 0$. The only solution is $x = 3$, so the graphs meet at one point.'),
+    ]),
+    dict(sec='G. Remainders, sums and products', items=[
+        dict(q=r'The remainder when $x^3 + 2x^2 - 5$ is divided by $x - 2$ is', accept=['11'],
+             exp=r'Substitute $x = 2$: $2^3 + 2 \cdot 2^2 - 5 = 11$.'),
+        dict(q=r'The remainder when $x^2 - 5x + 3$ is divided by $x + 2$ is', accept=['17'],
+             exp=r'The divisor $x + 2$ is $0$ at $x = -2$. Substituting gives $(-2)^2 - 5 \cdot (-2) + 3 = 17$.'),
+        dict(q=r'The sum of the two solutions of $3x^2 - 12x + 7 = 0$ is', accept=['4'],
+             exp=r'The sum of the solutions of $ax^2 + bx + c = 0$ is $-\dfrac{b}{a}$, which is $-\dfrac{-12}{3} = 4$.'),
+        dict(q=r'The product of the two solutions of $2x^2 + 9x - 16 = 0$ is', accept=['-8'],
+             exp=r'The product of the solutions of $ax^2 + bx + c = 0$ is $\dfrac{c}{a}$, which is $\dfrac{-16}{2} = -8$.'),
+    ]),
 ]
 
 # ───────────────────────── Tab 4: ACT-style practice ─────────────────────────
@@ -469,6 +550,16 @@ GAUNTLET = [
          options=[r'$x \lt -2$ or $x \gt 10$', r'$-2 \lt x \lt 10$', r'$x \lt -10$ or $x \gt 2$', r'$x \gt 10$'], correct=0,
          sol=r'<strong>Given:</strong> $|x - 4| \gt 6$.<br><br><strong>Write the two cases:</strong> $x - 4 \lt -6$ or $x - 4 \gt 6$.<br><strong>Add $4$ in each case:</strong> $x \lt -2$ or $x \gt 10$.',
          trap=r'The solutions are the numbers that are more than $6$ units from $4$, on either side. Choice D keeps only one case. Choice B is the solution of $|x - 4| \lt 6$. Choice C subtracts $4$ in place of adding it.'),
+    dict(ess=False, type='mc', diff='Medium-hard',
+         stem=r'The line $y = 2x + 1$ and the parabola $y = x^2 - 2x - 4$ intersect at two points. What is the sum of the $y$-coordinates of the two points?',
+         options=['$-11$', '$4$', '$10$', '$11$'], correct=2,
+         sol=r'<strong>Given:</strong> $y = 2x + 1$ and $y = x^2 - 2x - 4$.<br><br><strong>Set the expressions equal:</strong> $x^2 - 2x - 4 = 2x + 1$, so $x^2 - 4x - 5 = 0$.<br><strong>Factor:</strong> $(x - 5)(x + 1) = 0$, so $x = 5$ or $x = -1$.<br><strong>Find each $y$ from the line:</strong> $y = 2 \cdot 5 + 1 = 11$ and $y = 2 \cdot (-1) + 1 = -1$.<br><strong>Add:</strong> $11 + (-1) = 10$.',
+         trap=r'The equation gives the $x$-coordinates, and the question asks about the $y$-coordinates. Choice B is the sum of the $x$-coordinates, $5 + (-1)$. Choice D is the $y$-coordinate of one point only. Choice A multiplies the two $y$-coordinates in place of adding them.'),
+    dict(ess=False, type='mc', diff='Medium-hard',
+         stem=r'When the polynomial $x^3 - 2x^2 + kx + 5$ is divided by $x - 3$, the remainder is $2$. What is the value of $k$?',
+         options=['$-12$', '$-4$', '$2$', '$4$'], correct=1,
+         sol=r'<strong>Given:</strong> $x^3 - 2x^2 + kx + 5$, the divisor $x - 3$, and a remainder of $2$.<br><br><strong>Find the number to substitute:</strong> $x - 3$ is $0$ at $x = 3$.<br><strong>Substitute and set the result equal to the remainder:</strong> $27 - 18 + 3k + 5 = 2$.<br><strong>Solve:</strong> $3k + 14 = 2$, so $3k = -12$ and $k = -4$.',
+         trap=r'The remainder is the value of the polynomial at $x = 3$, so that value is set equal to $2$. Choice A stops at $3k = -12$ and does not divide by $3$. Choice C is the remainder, not $k$. Choice D has the wrong sign.'),
 ]
 
 # ───────────────────────── Tab 5: challenge ─────────────────────────
@@ -705,6 +796,18 @@ f['segs'] += curve(factored_pts(a_, r_, s_, top=5))
 dot(f, (r_, 0), num(r_), 45, 15); dot(f, (s_, 0), num(s_), 135, 15); dot(f, (0, a_ * r_ * s_), num(a_ * r_ * s_), 225, 16)
 f['alt'] = 'a coordinate grid with a parabola that opens upward; it crosses the x-axis at −2 and at 3, and it crosses the y-axis at −6'
 FIGS['p5'] = f
+
+# Rule 9: a line that crosses a parabola at two points; the crossings are found here from the two equations
+a_, b_, c_, lm_, lk_ = MEET['a'], MEET['b'], MEET['c'], MEET['m'], MEET['k']
+h_ = -b_ / (2.0 * a_); k_ = a_ * h_ * h_ + b_ * h_ + c_
+root_ = math.sqrt((b_ - lm_) ** 2 - 4 * a_ * (c_ - lk_))
+x1_, x2_ = (-(b_ - lm_) - root_) / (2 * a_), (-(b_ - lm_) + root_) / (2 * a_)
+f = plane((-4, 6), (-3, 8), u=22, skipx=(-4, 2), skipy=(2,))
+f['segs'] += curve(parabola_pts(a_, h_, k_, top=8))
+f['segs'].append(seg((-4, lm_ * -4 + lk_), (5, lm_ * 5 + lk_), 'ln2'))
+dot(f, (x1_, lm_ * x1_ + lk_), coords((x1_, lm_ * x1_ + lk_)), 170, 34); dot(f, (x2_, lm_ * x2_ + lk_), coords((x2_, lm_ * x2_ + lk_)), 335, 30)
+f['alt'] = 'a coordinate grid with a parabola that opens upward and a line that rises from left to right; the line crosses the parabola at (−1, 2) and at (4, 7)'
+FIGS['r_meet'] = f
 del f
 
 # extra cases for the browser test of the typed-answer grader
@@ -752,8 +855,11 @@ def js_data(obj):
     return json.dumps(walk(obj), ensure_ascii=False).replace('</', '<\\/')
 
 
+NUMBER_WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen'}
+
+
 def count_words(n, one, many):
-    return '%s %s' % ({1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six'}[n], one if n == 1 else many)
+    return '%s %s' % (NUMBER_WORDS[n], one if n == 1 else many)
 
 
 def build(shell):
@@ -842,9 +948,8 @@ def build(shell):
     n_figs = sum(1 for q in GAUNTLET if q.get('fig'))
     n_tabs = sum(1 for q in GAUNTLET if '<table' in q['stem'])
     parts = ([count_words(n_figs, 'includes a figure', 'include a figure')] if n_figs else []) + ([count_words(n_tabs, 'includes a table', 'include a table')] if n_tabs else [])
-    assert len(GAUNTLET) == 10 and len(CHALLENGE) == 6
     sub(r'<p>Ten SAT-style questions in the two digital-test formats:.*?</p>',
-        nw('<p>Ten ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
+        nw('<p>' + NUMBER_WORDS[len(GAUNTLET)].capitalize() + ' ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
            + (', and ' + ' and '.join(parts) if parts else '') + '. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. '
            + PAGE['ask'] + ' '
            'A calculator is permitted on the ACT Math test, so the Desmos button is available here. ' + PAGE['calc'] + ' '
@@ -855,7 +960,7 @@ def build(shell):
 
     # tab 5
     sub(r'<p>These eight questions build on the practice set,.*?</p>',
-        nw('<p>These six questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
+        nw('<p>These ' + NUMBER_WORDS[len(CHALLENGE)] + ' questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
            'Each is a rule you already have, paired with a second idea (' + PAGE['second_ideas'] + '). Work each one, then check it right away. '
            'Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; '
            'the ones marked <em>extra</em> lean on the unstarred rules or on a note.</p>'))

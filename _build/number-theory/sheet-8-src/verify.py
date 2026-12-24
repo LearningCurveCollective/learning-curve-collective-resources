@@ -1775,8 +1775,8 @@ LETF = {
     # equal remainders: the shortcut of tab 1
     'x \\equiv a \\pmod n': ('eq', 2, None), 'x \\equiv a \\pmod{mn}': ('eq', 2, None),
     # other settings, counted only
-    'x \\equiv a_1 \\pmod{n_1}': ('named', 1, None), 'x \\equiv a_2 \\pmod{n_2}': ('named', 1, None), 'x \\equiv a_k \\pmod{n_k}': ('named', 1, None),       # Theorem 6 and its formula
-    'x \\equiv a_i \\pmod{n_i}': ('named', 2, None), 'x \\equiv a_{k + 1} \\pmod{n_{k + 1}}': ('named', 2, None), 'x \\equiv c \\pmod M': ('named', 3, None),
+    'x \\equiv a_1 \\pmod{n_1}': ('named', 3, None), 'x \\equiv a_2 \\pmod{n_2}': ('named', 1, None), 'x \\equiv a_k \\pmod{n_k}': ('named', 2, None),       # Theorem 6, and the hypothesis and the goal of its induction, written out
+    'x \\equiv a_i \\pmod{n_i}': ('named', 2, None), 'x \\equiv a_{k + 1} \\pmod{n_{k + 1}}': ('named', 3, None), 'x \\equiv c \\pmod M': ('named', 3, None),
     'x \\equiv a_1 N_1 y_1 + a_2 N_2 y_2 + \\cdots + a_k N_k y_k \\pmod N': ('named', 1, None),
     'x \\equiv\\ a_1 N_1 y_1 + a_2 N_2 y_2 + \\cdots': ('named', 1, None), 'N_i y_i \\equiv 1 \\pmod{n_i}': ('named', 1, None), 'N_i y_i \\equiv 0 \\pmod{n_j}': ('named', 1, None),
     'x \\equiv x_0 \\pmod L': ('named', 2, None),                                                                                                  # Theorem 7
@@ -2684,6 +2684,68 @@ for name, s_ in (('tabs_a.html', tabs_a), ('tabs_b.html', tabs_b)):
         nxt = re.search(r'proof-head">Proof of Theorem (\d)', blk)
         A(pill and pill.group(1) == 'proved below' and nxt and int(nxt.group(1)) == n_, '%s: Theorem %d is marked "proved below" and its proof is the next proof on the page' % (name, n_))
 A((tabs_a + tabs_b).count('status-pill ') == 9 and body_top.count('status-pill proved">proved<') == 1 and body_top.count('status-pill later">not proved yet<') == 1, 'nine theorems, nine "proved below" pills, and the two pills of the roadmap legend')
+# ───────── the two inductions write out their hypothesis and their goal in full ─────────
+# After "Assume P(k) is true" the proof says "That is, assume:" and repeats the statement, and it does the same for the
+# goal, so that a reader can match both against the end of the step. Every sheet of the series uses this wording.
+_indb = open(os.path.join(HERE, 'tabs_b.html'), encoding='utf-8').read()
+def _ind_check(name, start, stop, seq):
+    a = _indb.find(start)
+    b = _indb.find(stop, a) if a >= 0 else -1
+    part, pos, at = _indb[a:b] if a >= 0 and b >= 0 else '', [], 0
+    for t in seq:
+        at = part.find(t, at); pos.append(at)
+        if at < 0: break
+        at += len(t)
+    check(bool(part) and len(pos) == len(seq) and all(q >= 0 for q in pos),
+          '%s: the hypothesis and the goal are written out in full, in order: %s' % (name, pos))
+_T6 = ('<em>"For every list of %(k)s pairwise coprime moduli $n_1, \\ldots, n_%(i)s$ and every list of %(k)s remainders $a_1, \\ldots, a_%(i)s$, '
+       'the system $x \\equiv a_1 \\pmod{n_1}$, $\\ldots$, $x \\equiv a_%(i)s \\pmod{n_%(i)s}$ has exactly one solution from $0$ to $%(M)s - 1$, '
+       'where $%(M)s = n_1 n_2 \\cdots n_%(i)s$. The integers that solve the system are exactly the members of the class of that solution modulo $%(M)s$."</em>')
+_ind_check('induction for Theorem 6', 'Proof of Theorem 6, by induction on $k$', 'End of proof', [
+    'Assume $P(k)$ is true for some integer $k \\ge 2$. That is, assume:', _T6 % {'k': '$k$', 'i': 'k', 'M': 'M'},
+    'This is the inductive hypothesis. The goal is to show $P(k + 1)$, that is:', _T6 % {'k': '$k + 1$', 'i': '{k + 1}', 'M': 'M n_{k + 1}'},
+    'By the inductive hypothesis, an integer $x$ satisfies the first $k$ congruences exactly when $x \\equiv c \\pmod M$.',
+    'exactly one solution from $0$ to $M n_{k + 1} - 1$, and its solutions are one class modulo $M n_{k + 1} = n_1 n_2 \\cdots n_{k + 1}$. '
+    'That is the statement of $P(k + 1)$, so $P(k + 1)$ is true.'])
+_PR = '\\left(p_1^{e_1} - p_1^{e_1 - 1}\\right) \\cdots \\left(p_r^{e_r} - p_r^{e_r - 1}\\right)'
+# In the proof the product is written on two lines, so that it fits a phone: one factor a line, the dots opening the second.
+_PB = '\\left(p_1^{e_1} - p_1^{e_1 - 1}\\right) \\\\ &amp; \\cdots \\left(p_r^{e_r} - p_r^{e_r - 1}\\right)'
+_ind_check('induction for Theorem 9', 'Proof of Theorem 9, by induction on the number of prime factors', 'End of proof', [
+    'Assume $P(r)$ is true for some integer $r \\ge 1$. That is, assume that for every number $M = p_1^{e_1} \\cdots p_r^{e_r}$ with exactly $r$ different prime factors:',
+    '$$\\begin{aligned} \\varphi(M) = {} &amp; %s. \\end{aligned}$$' % _PB,
+    'This is the inductive hypothesis. A number with $r + 1$ different prime factors can be written $n = M \\cdot p^e$',
+    'The goal is to show $P(r + 1)$, that is, for every such $n$:',
+    '$$\\begin{aligned} \\varphi(n) = {} &amp; %s \\\\ &amp; \\cdot \\left(p^e - p^{e - 1}\\right). \\end{aligned}$$' % _PB,
+    'Their product is the right side of the goal. That is the statement of $P(r + 1)$, so $P(r + 1)$ is true.'])
+# The boxed first line of Theorem 9, the hypothesis and the goal hold the same product: once on one line, twice on two.
+check(_indb.count(_PR) == 1 and _indb.count(_PB) == 2,
+      'Theorem 9: the product of the r factors is printed in the theorem, in the hypothesis and in the goal (%d on one line, %d on two)' % (_indb.count(_PR), _indb.count(_PB)))
+
+# ───────── the proof kit: layout done while the page is assembled ─────────
+# assemble.py hands every static part to the shell's proof kit, which stacks each Key, turns each citation of a theorem
+# into a link that shows the statement, and stacks long chains of equalities (see the notes at the top of proofkit.py).
+# The sources checked above keep their plain form. This block runs the same layout on them and checks the result:
+# every citation finds its theorem, every link has a target, no Key with a "name: meaning" part is left on one line,
+# and the numbers below are the ones that were read through when they were pinned. When a number changes, read the
+# new layout (python3 <shell>/proofkit.py --report <this folder>), look at the page, and then update KIT_COUNTS.
+# NT_SHELL names the shell folder when the sources are checked away from it (the planted-error tests do that).
+SHELL = os.environ.get('NT_SHELL') or next(p for p in (os.path.join(HERE, '..', d) for d in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
+sys.path.insert(1, SHELL)
+import proofkit
+KIT_COUNTS = {'keys': 26,
+              'key rows': 68,
+              'key notes': 5,
+              'keys left as sentences': 3,
+              'links': 60,
+              'links to other sheets': 31,
+              'citations left as text': 30,
+              'statements stored': 16,
+              'chains stacked': 13}
+kit_problems, kit_counts = proofkit.verify_page(HERE, SHELL, sheet=8)
+check(not kit_problems, 'proof kit: ' + '; '.join(kit_problems[:4]))
+for _k in sorted(set(KIT_COUNTS) | set(kit_counts)):
+    check(KIT_COUNTS.get(_k) == kit_counts.get(_k), 'proof kit: %s is now %s, and %s was pinned' % (_k, kit_counts.get(_k), KIT_COUNTS.get(_k)))
+
 # ───────── 12. reviewed numbers: nothing with a number in it changes without a new reading ─────────
 # Sections 1 to 11 test what can be computed. What is left (a general statement such as n >= 2, a number in running
 # text, a quiz distractor) was read by a person. This section records, unit by unit, a fingerprint of every statement

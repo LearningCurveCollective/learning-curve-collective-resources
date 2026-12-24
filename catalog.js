@@ -3566,6 +3566,72 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-grammar-8-verbs-agreement-and-tense",
+   "path": "test-prep/sat/SAT-Grammar-8-Verbs-Agreement-and-Tense.html",
+   "title": "SAT Grammar 8: Verbs, Agreement and Tense",
+   "description": "Teaches SAT verb questions as three checks: does the verb agree with its subject, does it match the time, and is it a real verb. Most of the sheet is subject-verb agreement: finding the subject behind a phrase, a pair of commas or a that piece, and subjects that only look plural. Tense is taught by time clues, with no tense names, and summed up on a timeline. Includes tap-the-subject skill practice, a 20-question practice section, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 7.35,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "grammar",
+    "verbs",
+    "subject-verb agreement",
+    "verb tense",
+    "singular or plural",
+    "finding the subject",
+    "real verb",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-grammar-2-sentence-boundaries",
+    "test-prep--sat--sat-grammar-3-commas-1-extra-information"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-grammar-9-pronouns-agreement-and-clear-reference",
+   "path": "test-prep/sat/SAT-Grammar-9-Pronouns-Agreement-and-Clear-Reference.html",
+   "title": "SAT Grammar 9: Pronouns, Agreement and Clear Reference",
+   "description": "Teaches SAT pronoun questions with one method: read the choices, find the noun the pronoun stands for and count it, then match and put the noun back. Most of the sheet is agreement: finding the noun in the sentence before, past a nearer noun or inside a phrase, and choosing it or they, its or their. Also covers the questions where a pronoun is not clear and the answer names the noun, and has a short section on who, whom and which. Includes tap-the-noun skill practice, a 20-question practice section, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 7.4,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "grammar",
+    "pronouns",
+    "pronoun agreement",
+    "antecedent",
+    "clear reference",
+    "its or their",
+    "who or whom",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-grammar-6-apostrophes",
+    "test-prep--sat--sat-grammar-8-verbs-agreement-and-tense"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-words-in-context-strategy",
    "path": "test-prep/sat/SAT-Words-in-Context-Strategy.html",
    "title": "SAT Words in Context: Strategy",
@@ -4792,7 +4858,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "test-prep--act--act-math-algebra-and-functions",
    "path": "test-prep/act/ACT-Math-Algebra-and-Functions.html",
    "title": "ACT Math: Algebra and Functions",
-   "description": "Reviews linear equations and inequalities, slope and the equation of a line, systems of equations, quadratic equations, function notation and composition, exponent rules, and arithmetic and geometric sequences on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "description": "Reviews linear equations and inequalities, slope and the equation of a line, systems of equations, systems of linear inequalities, quadratic equations, function notation and composition, exponent rules, and arithmetic and geometric sequences on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
    "subject": "act",
    "topic": "Math",
    "order": 5,
@@ -4813,6 +4879,7 @@ window.OPEN_LEARNING_CATALOG = {
     "function notation",
     "exponents",
     "sequences",
+    "systems of inequalities",
     "Desmos"
    ],
    "difficulty": "Core",
@@ -4826,7 +4893,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "test-prep--act--act-math-trigonometry",
    "path": "test-prep/act/ACT-Math-Trigonometry.html",
    "title": "ACT Math: Trigonometry",
-   "description": "Reviews sine, cosine and tangent in a right triangle, finding a side or an angle, moving from one ratio to the others, exact values and radians, the unit circle, graphs of sine and cosine, and the law of sines and the law of cosines on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "description": "Reviews sine, cosine and tangent in a right triangle, finding a side or an angle, moving from one ratio to the others, the sine and cosine of complementary angles, exact values and radians, the unit circle, graphs of sine and cosine, and the law of sines and the law of cosines on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
    "subject": "act",
    "topic": "Math",
    "order": 6,
@@ -4845,6 +4912,7 @@ window.OPEN_LEARNING_CATALOG = {
     "sine and cosine graphs",
     "law of sines",
     "law of cosines",
+    "cofunctions",
     "Desmos"
    ],
    "difficulty": "Core",
@@ -4960,7 +5028,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "test-prep--act--act-math-statistics-and-data",
    "path": "test-prep/act/ACT-Math-Statistics-and-Data.html",
    "title": "ACT Math: Statistics and Data",
-   "description": "Reviews mean, median and mode, the total behind an average, weighted averages, how a new value moves the mean and the median, reading tables and graphs, range and standard deviation, and scatterplots with lines of best fit on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "description": "Reviews mean, median and mode, the total behind an average, weighted averages, how a new value moves the mean and the median, reading tables and graphs, range and standard deviation, scatterplots with lines of best fit, quartiles and box plots, and samples and surveys on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
    "subject": "act",
    "topic": "Math",
    "order": 10,
@@ -4985,6 +5053,9 @@ window.OPEN_LEARNING_CATALOG = {
     "stem-and-leaf plots",
     "scatterplots",
     "line of best fit",
+    "quartiles",
+    "box plots",
+    "sampling",
     "Desmos"
    ],
    "difficulty": "Core",
@@ -4998,7 +5069,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "test-prep--act--act-math-ratios-rates-and-percents",
    "path": "test-prep/act/ACT-Math-Ratios-Rates-and-Percents.html",
    "title": "ACT Math: Ratios, Rates and Percents",
-   "description": "Reviews ratios, proportions and unit rates, unit conversion, percent of a number, percent change and the multiplier, distance, rate and time, percent changes in a row, and direct and inverse variation on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "description": "Reviews ratios, proportions and unit rates, unit conversion, percent of a number, percent change and the multiplier, distance, rate and time, percent changes in a row, direct and inverse variation, working together, and mixtures on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
    "subject": "act",
    "topic": "Math",
    "order": 11,
@@ -5019,6 +5090,8 @@ window.OPEN_LEARNING_CATALOG = {
     "average speed",
     "direct variation",
     "inverse variation",
+    "work rates",
+    "mixtures",
     "Desmos"
    ],
    "difficulty": "Core",
@@ -5032,7 +5105,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "test-prep--act--act-math-triangles-and-similar-figures",
    "path": "test-prep/act/ACT-Math-Triangles-and-Similar-Figures.html",
    "title": "ACT Math: Triangles and Similar Figures",
-   "description": "Reviews angles on lines and parallel lines, angles in a triangle, the Pythagorean theorem and common triples, special right triangles, similar triangles, the area and perimeter of a triangle, the triangle inequality, and how a scale factor changes perimeter and area on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "description": "Reviews angles on lines and parallel lines, angles in a triangle, the Pythagorean theorem and common triples, special right triangles, similar triangles, the area and perimeter of a triangle, the triangle inequality, how a scale factor changes perimeter and area, triangles that share a height, and the height to the hypotenuse of a right triangle on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
    "subject": "act",
    "topic": "Math",
    "order": 12,
@@ -5054,6 +5127,8 @@ window.OPEN_LEARNING_CATALOG = {
     "triangle area",
     "triangle inequality",
     "scale factor",
+    "triangles with the same height",
+    "altitude to the hypotenuse",
     "Desmos"
    ],
    "difficulty": "Core",
@@ -5109,7 +5184,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "test-prep--act--act-math-coordinate-geometry-and-conics",
    "path": "test-prep/act/ACT-Math-Coordinate-Geometry-and-Conics.html",
    "title": "ACT Math: Coordinate Geometry and Conics",
-   "description": "Reviews the distance between two points, the midpoint of a segment, the equation of a circle, completing the square for a circle, translations, reflections and rotations of points, parabolas in the plane, and ellipses on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "description": "Reviews the distance between two points, the midpoint of a segment, the equation of a circle, completing the square for a circle, translations, reflections and rotations of points, parabolas in the plane, ellipses, and the area enclosed by lines on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
    "subject": "act",
    "topic": "Math",
    "order": 14,
@@ -5132,6 +5207,7 @@ window.OPEN_LEARNING_CATALOG = {
     "vertex form",
     "ellipses",
     "conic sections",
+    "area enclosed by lines",
     "Desmos"
    ],
    "difficulty": "Core",
@@ -5145,7 +5221,7 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "test-prep--act--act-math-quadratics-and-polynomials",
    "path": "test-prep/act/ACT-Math-Quadratics-and-Polynomials.html",
    "title": "ACT Math: Quadratics and Polynomials",
-   "description": "Reviews multiplying polynomials, factoring, solving quadratic equations by factoring, the quadratic formula and the discriminant, zeros, factors and graphs, the maximum and minimum of a quadratic, rational expressions, and absolute value equations and inequalities on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "description": "Reviews multiplying polynomials, factoring, solving quadratic equations by factoring, the quadratic formula and the discriminant, zeros, factors and graphs, the maximum and minimum of a quadratic, rational expressions, absolute value equations and inequalities, where a line meets a parabola, and the remainder theorem on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
    "subject": "act",
    "topic": "Math",
    "order": 15,
@@ -5166,6 +5242,9 @@ window.OPEN_LEARNING_CATALOG = {
     "parabolas",
     "rational expressions",
     "absolute value",
+    "line and parabola",
+    "sum and product of roots",
+    "remainder theorem",
     "Desmos"
    ],
    "difficulty": "Core",

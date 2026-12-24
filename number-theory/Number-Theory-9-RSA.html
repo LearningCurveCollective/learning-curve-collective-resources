@@ -667,6 +667,65 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 .ctl-row input#kb-e, .ctl-row input#ed-e, .ctl-row input#ed-m { width:98px; }
 .at-line { display:block; padding:1px 0; }
 @media (max-width:620px) { .op-table.pv th.corner { min-width:20px; padding:0 3px; } .op-table.mp th, .op-table.mp td { width:22px; height:24px; font-size:10.5px; } }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -724,7 +783,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <tr><td><span class="th-m">Symbol</span>private key</td><td class="empty"></td><td><span class="th-m">What it means</span>The exponent <span class="nw">$d$,</span> used together with <span class="nw">$n$.</span> Example: <span class="nw">$d = 23$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$m$</td><td><span class="th-m">Say it as</span>the message</td><td><span class="th-m">What it means</span>An integer from $0$ to <span class="nw">$n - 1$.</span> Text is turned into such numbers before it is encrypted.</td></tr>
                 <tr><td><span class="th-m">Symbol</span>$c$</td><td><span class="th-m">Say it as</span>the ciphertext</td><td><span class="th-m">What it means</span>The encrypted message, <span class="nw">$c = m^e \bmod n$,</span> also an integer from $0$ to <span class="nw">$n - 1$.</span> Example: <span class="nw">$13^7 \bmod 55 = 7$.</span></td></tr>
-                <tr><td><span class="th-m">Symbol</span>$x \bmod n$</td><td><span class="th-m">Say it as</span>$x$ mod $n$</td><td><span class="th-m">What it means</span>The remainder when $x$ is divided by <span class="nw">$n$,</span> a number from $0$ to $n - 1$ (Sheet 1, Theorem 2). Example: <span class="nw">$161 \bmod 40 = 1$.</span></td></tr>
+                <tr><td><span class="th-m">Symbol</span>$x \bmod n$</td><td><span class="th-m">Say it as</span>$x$ mod $n$</td><td><span class="th-m">What it means</span>The remainder when $x$ is divided by <span class="nw">$n$,</span> a number from $0$ to $n - 1$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">Sheet 1, Theorem 2</a>). Example: <span class="nw">$161 \bmod 40 = 1$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$k$</td><td class="empty"></td><td><span class="th-m">What it means</span>The integer with <span class="nw">$ed = 1 + k\,\varphi(n)$.</span> Example: <span class="nw">$161 = 1 + 4 \cdot 40$,</span> so <span class="nw">$k = 4$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$\operatorname{lcm}(a, b)$</td><td><span class="th-m">Say it as</span>the least common multiple</td><td><span class="th-m">What it means</span>The smallest positive integer that is a multiple of both $a$ and $b$ (Sheet 2). Example: <span class="nw">$\operatorname{lcm}(4, 10) = 20$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>binary digits</td><td><span class="th-m">Say it as</span>bits</td><td><span class="th-m">What it means</span>The size of a key is the number of binary digits of <span class="nw">$n$.</span> A modulus with $2048$ binary digits has $617$ decimal digits.</td></tr>
@@ -745,7 +804,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <span class="rm-chip here"><b>9</b>RSA</span>
                 <span class="rm-chip side"><b>10</b>Side branch: Probability in Cryptography</span>
             </div>
-            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> arithmetic with congruences (Theorem 6). <strong>Used from Sheet 2:</strong> Euclid's algorithm computes a GCD quickly (Theorems 4 and 6). <strong>Used from Sheet 3:</strong> the extended Euclidean algorithm (Theorem 3). <strong>Used from Sheet 4:</strong> the divisors of a product of two primes $pq$ are <span class="nw">$1$,</span> <span class="nw">$p$,</span> $q$ and $pq$ (Theorem 7). <strong>Used from Sheet 5:</strong> an inverse modulo $n$ exists exactly when the GCD is <span class="nw">$1$,</span> and it is unique (Theorems 1 and 2). <strong>Used from Sheet 6:</strong> $\varphi(pq) = (p - 1)(q - 1)$ (Theorem 4), and $n$ with $\varphi(n)$ gives the two primes (Theorem 9). <strong>Used from Sheet 7:</strong> Fermat's little theorem (Theorem 2), Euler's theorem (Theorem 4) and square and multiply (Theorem 9). <strong>Used from Sheet 8:</strong> coprime moduli combine (Theorem 1) and the Chinese remainder theorem (Theorems 2 and 6).</p>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> arithmetic with congruences (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Theorem 6</a>). <strong>Used from Sheet 2:</strong> Euclid's algorithm computes a GCD quickly (Theorems <a class="ref ref-n" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t4">4</a> and <a class="ref ref-n" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t6">6</a>). <strong>Used from Sheet 3:</strong> the extended Euclidean algorithm (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t3">Theorem 3</a>). <strong>Used from Sheet 4:</strong> the divisors of a product of two primes $pq$ are <span class="nw">$1$,</span> <span class="nw">$p$,</span> $q$ and $pq$ (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t7">Theorem 7</a>). <strong>Used from Sheet 5:</strong> an inverse modulo $n$ exists exactly when the GCD is <span class="nw">$1$,</span> and it is unique (Theorems <a class="ref ref-n" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">1</a> and <a class="ref ref-n" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t2">2</a>). <strong>Used from Sheet 6:</strong> $\varphi(pq) = (p - 1)(q - 1)$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t4">Theorem 4</a>), and $n$ with $\varphi(n)$ gives the two primes (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t9">Theorem 9</a>). <strong>Used from Sheet 7:</strong> Fermat's little theorem (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t2">Theorem 2</a>), Euler's theorem (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t4">Theorem 4</a>) and square and multiply (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t9">Theorem 9</a>). <strong>Used from Sheet 8:</strong> coprime moduli combine (<a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Theorem 1</a>) and the Chinese remainder theorem (Theorems <a class="ref ref-n" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t2">2</a> and <a class="ref ref-n" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t6">6</a>).</p>
             <div class="rm-cols">
                 <div>
                     <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
@@ -881,7 +940,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             </svg></div>
             <div class="cs-body">
                 <h4>Quick with the primes, slow without them</h4>
-                <p class="cs-econ"><span class="cs-k">Math</span>The owner knows $p$ and <span class="nw">$q$,</span> so $\varphi(n) = (p - 1)(q - 1)$ and $d$ take a few lines. Everyone else has only $n$ and <span class="nw">$e$.</span> Finding $\varphi(n)$ would give the primes (Sheet 6, Theorem 9), and no fast method for factoring a large $n$ is known.</p>
+                <p class="cs-econ"><span class="cs-k">Math</span>The owner knows $p$ and <span class="nw">$q$,</span> so $\varphi(n) = (p - 1)(q - 1)$ and $d$ take a few lines. Everyone else has only $n$ and <span class="nw">$e$.</span> Finding $\varphi(n)$ would give the primes (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t9">Sheet 6, Theorem 9</a>), and no fast method for factoring a large $n$ is known.</p>
                 <p class="cs-plain"><span class="cs-k">Plain English</span>For a modulus with $2048$ binary digits, decrypting takes at most $4094$ multiplications. Trial division would have up to about $2 \times 10^{308}$ candidates to try.</p>
             </div>
         </div>
@@ -926,7 +985,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 1: BUILDING A KEY ═══════════════ -->
     <div id="tab-t1" class="tab-content">
         <div class="section-header"><div class="section-number">1</div><h2>Building a Key</h2></div>
-        <p>An RSA key is made of five numbers: two primes $p$ and <span class="nw">$q$,</span> their product <span class="nw">$n$,</span> and two exponents $e$ and <span class="nw">$d$.</span> This tab shows how the five are chosen, which of them are published, and why the private exponent $d$ exists and is unique (Theorem 1). Each step uses a tool from an earlier sheet. Start by building a few keys.</p>
+        <p>An RSA key is made of five numbers: two primes $p$ and <span class="nw">$q$,</span> their product <span class="nw">$n$,</span> and two exponents $e$ and <span class="nw">$d$.</span> This tab shows how the five are chosen, which of them are published, and why the private exponent $d$ exists and is unique (<a class="ref" href="#" data-ref="thm1">Theorem 1</a>). Each step uses a tool from an earlier sheet. Start by building a few keys.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -953,7 +1012,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The problem RSA solves</h3>
-            <div class="givens"><span class="gk">Key</span> sender: the person who encrypts a message. owner: the person who built the key and who decrypts. public: known to everyone, including an attacker. secret: known to the owner only.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>sender</dt><dd>the person who encrypts a message</dd><dt>owner</dt><dd>the person who built the key and who decrypts</dd><dt>public</dt><dd>known to everyone, including an attacker</dd><dt>secret</dt><dd>known to the owner only</dd></dl></div>
             <p>Sheet 5 encrypted the word MOD with the rule <span class="nw">$E(x) = 7x + 3 \bmod 26$.</span> To decrypt, the receiver needs the numbers $7$ and <span class="nw">$3$,</span> and anyone else who has them can decrypt as well. So the two people must agree on those numbers in private before the first message is sent. For two people who have never met, that is a real obstacle.</p>
             <p>A <strong>public-key</strong> system removes the obstacle. The key has two parts. One part encrypts, and the owner publishes it. The other part decrypts, and the owner keeps it. For this to be safe, knowing the published part must not make it practical to work out the secret part.</p>
             <p style="margin-bottom:0;">Whitfield Diffie and Martin Hellman described this idea in print in 1976. The first published system that carries it out for encryption came in 1977 from Ron Rivest, Adi Shamir and Leonard Adleman at MIT, and it is known by their initials. Clifford Cocks had found an equivalent system in 1973 at GCHQ, the British signals intelligence agency. His work was kept secret until 1997.</p>
@@ -966,7 +1025,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <tr class="hrow"><th>Step</th><th>What the owner does</th><th>Running example</th><th>Tool</th></tr>
                 <tr><td><span class="th-m">Step</span>$1$</td><td><span class="th-m">What the owner does</span>Choose two different primes $p$ and <span class="nw">$q$.</span></td><td><span class="th-m">Running example</span><span class="nw">$p = 5$,</span> $q = 11$</td><td><span class="th-m">Tool</span>Sheet 4</td></tr>
                 <tr><td><span class="th-m">Step</span>$2$</td><td><span class="th-m">What the owner does</span>Multiply them: <span class="nw">$n = pq$.</span></td><td><span class="th-m">Running example</span>$n = 5 \cdot 11 = 55$</td><td class="empty"></td></tr>
-                <tr><td><span class="th-m">Step</span>$3$</td><td><span class="th-m">What the owner does</span>Compute <span class="nw">$\varphi(n) = (p - 1)(q - 1)$.</span></td><td><span class="th-m">Running example</span>$\varphi(55) = 4 \cdot 10 = 40$</td><td><span class="th-m">Tool</span>Sheet 6, Theorem 4</td></tr>
+                <tr><td><span class="th-m">Step</span>$3$</td><td><span class="th-m">What the owner does</span>Compute <span class="nw">$\varphi(n) = (p - 1)(q - 1)$.</span></td><td><span class="th-m">Running example</span>$\varphi(55) = 4 \cdot 10 = 40$</td><td><span class="th-m">Tool</span><a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t4">Sheet 6, Theorem 4</a></td></tr>
                 <tr><td><span class="th-m">Step</span>$4$</td><td><span class="th-m">What the owner does</span>Choose $e$ with $1 &lt; e &lt; \varphi(n)$ and <span class="nw">$\gcd(e, \varphi(n)) = 1$.</span></td><td><span class="th-m">Running example</span><span class="nw">$e = 7$,</span> and $\gcd(7, 40) = 1$</td><td><span class="th-m">Tool</span>Sheet 2</td></tr>
                 <tr><td><span class="th-m">Step</span>$5$</td><td><span class="th-m">What the owner does</span>Compute <span class="nw">$d$,</span> the inverse of $e$ modulo <span class="nw">$\varphi(n)$.</span></td><td><span class="th-m">Running example</span><span class="nw">$d = 23$,</span> because $7 \cdot 23 = 161 = 4 \cdot 40 + 1$</td><td><span class="th-m">Tool</span>Sheets 3 and 5</td></tr>
             </table></div>
@@ -980,27 +1039,27 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <tr><td><span class="th-m">Number</span>$\varphi(n)$</td><td><span class="th-m">Running example</span>$40$</td><td><span class="th-m">Public or secret</span>secret</td><td><span class="th-m">Reason</span>It gives $d$ by step 5.</td></tr>
             </table></div>
             <div class="rule-ex">
-                <div><div class="rl">Why $\varphi(55) = 40$</div>Sheet 6, Theorem 4 counts the numbers that share a factor with <span class="nw">$pq$.</span> From $1$ to $55$ these are the $11$ multiples of $5$ and the $5$ multiples of <span class="nw">$11$,</span> with $55$ counted twice. That leaves $55 - 11 - 5 + 1 = 40$ units, and <span class="nw">$40 = (5 - 1)(11 - 1)$.</span></div>
-                <div><div class="rl">Why the primes must be different</div>For $p = q$ the modulus is <span class="nw">$p^2$,</span> and $\varphi(p^2) = p^2 - p$ (Sheet 6, Theorem 3), which is not <span class="nw">$(p - 1)^2$.</span> <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> shows that decryption then fails for some messages.</div>
+                <div><div class="rl">Why $\varphi(55) = 40$</div><a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t4">Sheet 6, Theorem 4</a> counts the numbers that share a factor with <span class="nw">$pq$.</span> From $1$ to $55$ these are the $11$ multiples of $5$ and the $5$ multiples of <span class="nw">$11$,</span> with $55$ counted twice. That leaves $55 - 11 - 5 + 1 = 40$ units, and <span class="nw">$40 = (5 - 1)(11 - 1)$.</span></div>
+                <div><div class="rl">Why the primes must be different</div>For $p = q$ the modulus is <span class="nw">$p^2$,</span> and $\varphi(p^2) = p^2 - p$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t3">Sheet 6, Theorem 3</a>), which is not <span class="nw">$(p - 1)^2$.</span> <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> shows that decryption then fails for some messages.</div>
             </div>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>Why the private exponent exists</h3>
-            <p>Step 5 asks for an inverse. Sheet 5 settled when a number has an inverse modulo another and how many inverses there are. Theorem 1 restates that answer for the two numbers of an RSA key.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1: the private exponent exists and is unique <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> two different primes. <span class="nw">$n = pq$.</span> <span class="nw">$\varphi(n) = (p - 1)(q - 1)$.</span> <span class="nw">$e$:</span> an integer.</div>
+            <p>Step 5 asks for an inverse. Sheet 5 settled when a number has an inverse modulo another and how many inverses there are. <a class="ref" href="#" data-ref="thm1">Theorem 1</a> restates that answer for the two numbers of an RSA key.</p>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1: the private exponent exists and is unique <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>two different primes</dd><dt>$n$</dt><dd>$= pq$</dd><dt>$\varphi(n)$</dt><dd>$= (p - 1)(q - 1)$</dd><dt>$e$</dt><dd>an integer</dd></dl></div>
                 <p style="margin:8px 0 0;"><strong>(A)</strong> If <span class="nw">$\gcd(e, \varphi(n)) = 1$,</span> there is exactly one integer $d$ with $1 \le d &lt; \varphi(n)$ and</p>
                 $$\boxed{ed \equiv 1 \pmod{\varphi(n)}}$$
                 <p style="margin:0;"><strong>(B)</strong> If <span class="nw">$\gcd(e, \varphi(n)) &gt; 1$,</span> no integer $d$ satisfies this congruence.</p>
                 <p class="fc-vars">Example: for $\varphi(n) = 40$ and $e = 7$ the one value is <span class="nw">$d = 23$.</span> For $e = 5$ there is none, because <span class="nw">$\gcd(5, 40) = 5$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$f = \varphi(n)$:</span> the modulus of this proof. <span class="nw">$x$:</span> an inverse of $e$ modulo <span class="nw">$f$,</span> from Sheet 5. <span class="nw">$d$,</span> <span class="nw">$d'$:</span> two candidates for the private exponent. <span class="nw">$g = \gcd(e, f)$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$f = \varphi(n)$</dt><dd>the modulus of this proof</dd><dt>$x$</dt><dd>an inverse of $e$ modulo <span class="nw">$f$,</span> from Sheet 5</dd><dt><span class="nw">$d$,</span> $d'$</dt><dd>two candidates for the private exponent</dd><dt>$g$</dt><dd>$= \gcd(e, f)$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> The congruence $ed \equiv 1 \pmod f$ says that $d$ is an inverse of $e$ modulo <span class="nw">$f$.</span> Sheet 5 proved that an inverse exists exactly when the GCD is <span class="nw">$1$,</span> and that any two inverses are congruent. What is left is to pick the inverse that lies from $1$ to <span class="nw">$f - 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The modulus is at least <span class="nw">$2$.</span></strong> The primes $p$ and $q$ are different, so one of them is at least <span class="nw">$3$.</span> Then $f$ $= (p - 1)(q - 1)$ $\ge 1 \cdot 2$ <span class="nw">$= 2$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A): a suitable $d$ exists.</strong> Suppose <span class="nw">$\gcd(e, f) = 1$.</span> By Sheet 5, Theorem 1, there is an integer $x$ with <span class="nw">$ex \equiv 1 \pmod f$.</span> Let <span class="nw">$d = x \bmod f$,</span> the remainder of <span class="nw">$x$.</span> Then $0 \le d &lt; f$ and <span class="nw">$d \equiv x$,</span> so $ed \equiv ex \equiv 1 \pmod f$ (Sheet 1, Theorem 6). And <span class="nw">$d \ne 0$,</span> because $e \cdot 0 = 0$ and $0 \not\equiv 1 \pmod f$ when <span class="nw">$f \ge 2$.</span> So <span class="nw">$1 \le d &lt; f$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(A): there is only one.</strong> Suppose $d$ and $d'$ both lie from $1$ to $f - 1$ and both satisfy the congruence. By Sheet 5, Theorem 2, two inverses of $e$ are congruent: <span class="nw">$d \equiv d' \pmod f$.</span> So $f$ divides <span class="nw">$d - d'$.</span> But $d - d'$ lies strictly between $-f$ and <span class="nw">$f$,</span> and the only multiple of $f$ in that range is <span class="nw">$0$.</span> So <span class="nw">$d = d'$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A): a suitable $d$ exists.</strong> Suppose <span class="nw">$\gcd(e, f) = 1$.</span> By <a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Sheet 5, Theorem 1</a>, there is an integer $x$ with <span class="nw">$ex \equiv 1 \pmod f$.</span> Let <span class="nw">$d = x \bmod f$,</span> the remainder of <span class="nw">$x$.</span> Then $0 \le d &lt; f$ and <span class="nw">$d \equiv x$,</span> so $ed \equiv ex \equiv 1 \pmod f$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>). And <span class="nw">$d \ne 0$,</span> because $e \cdot 0 = 0$ and $0 \not\equiv 1 \pmod f$ when <span class="nw">$f \ge 2$.</span> So <span class="nw">$1 \le d &lt; f$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(A): there is only one.</strong> Suppose $d$ and $d'$ both lie from $1$ to $f - 1$ and both satisfy the congruence. By <a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t2">Sheet 5, Theorem 2</a>, two inverses of $e$ are congruent: <span class="nw">$d \equiv d' \pmod f$.</span> So $f$ divides <span class="nw">$d - d'$.</span> But $d - d'$ lies strictly between $-f$ and <span class="nw">$f$,</span> and the only multiple of $f$ in that range is <span class="nw">$0$.</span> So <span class="nw">$d = d'$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>(B): no $d$ when the GCD is larger.</strong> Suppose $g = \gcd(e, f) &gt; 1$ and some integer $d$ had <span class="nw">$ed \equiv 1 \pmod f$.</span> Then $f$ divides <span class="nw">$ed - 1$.</span> Since $g$ divides <span class="nw">$f$,</span> it divides <span class="nw">$ed - 1$.</span> It also divides <span class="nw">$ed$,</span> because it divides <span class="nw">$e$.</span> So $g$ divides the difference <span class="nw">$ed - (ed - 1) = 1$,</span> which is impossible for <span class="nw">$g &gt; 1$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1012,8 +1071,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Finding $d$ with the extended Euclidean algorithm</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$r_k$:</span> the remainders of Euclid's algorithm on $\varphi(n)$ and <span class="nw">$e$.</span> <span class="nw">$x_k$,</span> <span class="nw">$y_k$:</span> the coefficients of row <span class="nw">$k$,</span> with $\varphi(n) \cdot x_k + e \cdot y_k = r_k$ (Sheet 3, Theorem 3).</div>
-            <p>Theorem 1 says that $d$ exists. The table of Sheet 3 computes it. The row with remainder $1$ gives integers $x$ and $y$ with $$\varphi(n) \cdot x + e \cdot y = 1.$$ Modulo $\varphi(n)$ the first term is <span class="nw">$0$,</span> so <span class="nw">$e \cdot y \equiv 1 \pmod{\varphi(n)}$.</span> The private exponent is <span class="nw">$y$,</span> moved into the range from $1$ to <span class="nw">$\varphi(n) - 1$.</span></p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$r_k$</dt><dd>the remainders of Euclid's algorithm on $\varphi(n)$ and $e$</dd><dt><span class="nw">$x_k$,</span> $y_k$</dt><dd>the coefficients of row <span class="nw">$k$,</span> with $\varphi(n) \cdot x_k + e \cdot y_k = r_k$ (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t3">Sheet 3, Theorem 3</a>)</dd></dl></div>
+            <p><a class="ref" href="#" data-ref="thm1">Theorem 1</a> says that $d$ exists. The table of Sheet 3 computes it. The row with remainder $1$ gives integers $x$ and $y$ with $$\varphi(n) \cdot x + e \cdot y = 1.$$ Modulo $\varphi(n)$ the first term is <span class="nw">$0$,</span> so <span class="nw">$e \cdot y \equiv 1 \pmod{\varphi(n)}$.</span> The private exponent is <span class="nw">$y$,</span> moved into the range from $1$ to <span class="nw">$\varphi(n) - 1$.</span></p>
             <div class="step-example"><span class="step-label">Worked example: the running key, $\varphi(n) = 40$ and $e = 7$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$\varphi(n) = 40$,</span> <span class="nw">$e = 7$.</span> Wanted: $d$ with $1 \le d &lt; 40$ and <span class="nw">$7d \equiv 1 \pmod{40}$.</span></div>
                 <div class="tbl-wrap"><table class="rep xt">
@@ -1055,13 +1114,13 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$d = 341$.</span> This sheet calls this key the second key: public <span class="nw">$(2021, 17)$,</span> private <span class="nw">$341$.</span></p></div>
             </div>
-            <p class="note-sm" style="margin-bottom:0;"><strong>How long is the table for a real key?</strong> By Sheet 2, Theorem 6, the remainder at least halves every two lines. A number with $2048$ binary digits can be halved at most $2048$ times, so the table has a few thousand lines at most. A computer fills it in well under a second.</p>
+            <p class="note-sm" style="margin-bottom:0;"><strong>How long is the table for a real key?</strong> By <a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t6">Sheet 2, Theorem 6</a>, the remainder at least halves every two lines. A number with $2048$ binary digits can be halved at most $2048$ times, so the table has a few thousand lines at most. A computer fills it in well under a second.</p>
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Which exponents can be chosen?</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$e$:</span> a candidate for the public exponent. <span class="nw">$d$:</span> its inverse modulo <span class="nw">$\varphi(n)$.</span> The table uses the running key, where <span class="nw">$\varphi(n) = 40$.</span></div>
-            <p>By Theorem 1, the usable exponents are the numbers coprime to <span class="nw">$\varphi(n)$.</span> From $1$ to $40$ these are $1, 3, 7, 9, 11, 13, 17, 19,$ $21, 23, 27, 29, 31, 33, 37,$ <span class="nw">$39$.</span> There are $\varphi(40) = 16$ of them (Sheet 6). The exponent $1$ is left out, because $m^1 = m$ hides nothing. The table shows each of the others with its inverse.</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$e$</dt><dd>a candidate for the public exponent</dd><dt>$d$</dt><dd>its inverse modulo $\varphi(n)$</dd></dl><p class="kv-note">The table uses the running key, where <span class="nw">$\varphi(n) = 40$.</span></p></div>
+            <p>By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, the usable exponents are the numbers coprime to <span class="nw">$\varphi(n)$.</span> From $1$ to $40$ these are $1, 3, 7, 9, 11, 13, 17, 19,$ $21, 23, 27, 29, 31, 33, 37,$ <span class="nw">$39$.</span> There are $\varphi(40) = 16$ of them (Sheet 6). The exponent $1$ is left out, because $m^1 = m$ hides nothing. The table shows each of the others with its inverse.</p>
             <div class="tbl-wrap"><table class="op-table row pv" aria-label="every exponent e that is coprime to 40 and its inverse d modulo 40">
                 <tr><th class="corner">$e$</th><th>3</th><th>7</th><th>9</th><th>11</th><th>13</th><th>17</th><th>19</th><th>21</th></tr>
                 <tr><th class="corner">$d$</th><td>27</td><td>23</td><td class="one">9</td><td class="one">11</td><td>37</td><td>33</td><td class="one">19</td><td class="one">21</td></tr>
@@ -1071,7 +1130,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             </table></div>
             <p>Read one column: $e = 7$ has <span class="nw">$d = 23$,</span> and $e = 23$ has <span class="nw">$d = 7$.</span> The two exponents of a key are inverses of each other, so they appear as a pair.</p>
             <p>A gold number in a row marked $d$ is an exponent that is its own inverse, such as <span class="nw">$9$:</span> <span class="nw">$9 \cdot 9 = 81 = 2 \cdot 40 + 1$.</span> With such an exponent, encrypting a second time decrypts, so the public key would also be the private key. A small modulus has many of these. A real key avoids them without effort: if $e$ is its own inverse, then $\varphi(n)$ divides <span class="nw">$e^2 - 1$,</span> which cannot happen when $e \ge 2$ and $\varphi(n)$ is larger than <span class="nw">$e^2 - 1$.</span></p>
-            <p style="margin-bottom:0;"><strong>What real keys use.</strong> A common choice is <span class="nw">$e = 65537 = 2^{16} + 1$.</span> It is prime, and its binary form $10000000000000001$ has only two ones, so encrypting takes $16$ squarings and $1$ more multiplication (Sheet 7, Theorem 9). The primes are then chosen so that <span class="nw">$\gcd(65537, \varphi(n)) = 1$.</span></p>
+            <p style="margin-bottom:0;"><strong>What real keys use.</strong> A common choice is <span class="nw">$e = 65537 = 2^{16} + 1$.</span> It is prime, and its binary form $10000000000000001$ has only two ones, so encrypting takes $16$ squarings and $1$ more multiplication (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t9">Sheet 7, Theorem 9</a>). The primes are then chosen so that <span class="nw">$\gcd(65537, \varphi(n)) = 1$.</span></p>
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
@@ -1101,8 +1160,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <p style="margin-bottom:6px;"><em>Question.</em> Build an RSA key from <span class="nw">$p = 3$,</span> $q = 11$ and <span class="nw">$e = 3$.</span></p>
             <ol style="margin-bottom:6px;">
                 <li>$n = 3 \cdot 11 = 33$ and <span class="nw">$\varphi(n) = 2 \cdot 10 = 20$.</span></li>
-                <li><span class="nw">$\gcd(3, 20) = 1$,</span> so $e = 3$ is allowed and $d$ exists (Theorem 1).</li>
-                <li>Euclid: $20 = 6 \cdot 3 + 2$ and <span class="nw">$3 = 1 \cdot 2 + 1$.</span> Working back: $1$ $= 3 - 2$ $= 3 - (20 - 6 \cdot 3)$ <span class="nw">$= 7 \cdot 3 - 20$.</span></li>
+                <li><span class="nw">$\gcd(3, 20) = 1$,</span> so $e = 3$ is allowed and $d$ exists (<a class="ref" href="#" data-ref="thm1">Theorem 1</a>).</li>
+                <li>Euclid: $20 = 6 \cdot 3 + 2$ and <span class="nw">$3 = 1 \cdot 2 + 1$.</span> Working back: <span class="vc">$$\begin{aligned} 1 &amp;= 3 - 2 \\ &amp;= 3 - (20 - 6 \cdot 3) \\ &amp;= 7 \cdot 3 - 20. \end{aligned}$$</span></li>
                 <li>So <span class="nw">$d = 7$.</span> Check: <span class="nw">$3 \cdot 7 = 21 = 1 \cdot 20 + 1$.</span></li>
             </ol>
             <p style="margin-bottom:0;">Answer: public key <span class="nw">$(33, 3)$,</span> private exponent <span class="nw">$7$.</span> Show $n$ and <span class="nw">$\varphi(n)$,</span> the GCD that allows <span class="nw">$e$,</span> the lines that produce <span class="nw">$d$,</span> and the check.</p>
@@ -1112,7 +1171,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 2: ENCRYPTING AND DECRYPTING ═══════════════ -->
     <div id="tab-t2" class="tab-content">
         <div class="section-header"><div class="section-number">2</div><h2>Encrypting and Decrypting</h2></div>
-        <p>With a key in hand, encrypting and decrypting are each one power modulo <span class="nw">$n$.</span> This tab turns a message into a number, encrypts it with the public key and decrypts it with the private exponent. It then proves that the message comes back whenever it is coprime to $n$ (Theorem 2). Tab 3 removes that condition.</p>
+        <p>With a key in hand, encrypting and decrypting are each one power modulo <span class="nw">$n$.</span> This tab turns a message into a number, encrypts it with the public key and decrypts it with the private exponent. It then proves that the message comes back whenever it is coprime to $n$ (<a class="ref" href="#" data-ref="thm2">Theorem 2</a>). Tab 3 removes that condition.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1141,7 +1200,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Messages are numbers</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$m$:</span> the message, an integer from $0$ to <span class="nw">$n - 1$.</span> Letters are numbered as in Sheet 5: A is <span class="nw">$0$,</span> B is <span class="nw">$1$,</span> and so on up to Z, which is <span class="nw">$25$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$m$</dt><dd>the message, an integer from $0$ to $n - 1$</dd></dl><p class="kv-note">Letters are numbered as in Sheet 5: A is <span class="nw">$0$,</span> B is <span class="nw">$1$,</span> and so on up to Z, which is <span class="nw">$25$.</span></p></div>
             <p>RSA encrypts integers from $0$ to <span class="nw">$n - 1$.</span> Anything else is turned into such integers first.</p>
             <ul>
                 <li>With the running key, <span class="nw">$n = 55$,</span> one letter fits in a message. The letter N is the number <span class="nw">$13$.</span></li>
@@ -1155,7 +1214,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Encrypting with the public key</h3>
             <div class="formula-card"><div class="fc-title">Encryption</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$(n, e)$:</span> the public key. <span class="nw">$m$:</span> the message, from $0$ to <span class="nw">$n - 1$.</span> <span class="nw">$c$:</span> the ciphertext.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$(n, e)$</dt><dd>the public key</dd><dt>$m$</dt><dd>the message, from $0$ to $n - 1$</dd><dt>$c$</dt><dd>the ciphertext</dd></dl></div>
                 $$\boxed{c = m^e \bmod n}$$
                 <p class="fc-vars">The sender needs only the public key. The ciphertext is again a number from $0$ to <span class="nw">$n - 1$.</span></p>
             </div>
@@ -1174,15 +1233,15 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$c = 7$.</span> The sender transmits <span class="nw">$7$.</span></p></div>
             </div>
-            <p class="note-sm" style="margin-bottom:0;"><strong>Why reduce along the way?</strong> The full power is <span class="nw">$13^7 = 62{,}748{,}517$,</span> which is still easy to write down. For a real key, the full power $c^d$ in decryption would have more digits than any computer could store. Sheet 1, Theorem 6 allows replacing a number by its remainder at any point in a product, so no number in the work needs to grow past <span class="nw">$n^2$.</span></p>
+            <p class="note-sm" style="margin-bottom:0;"><strong>Why reduce along the way?</strong> The full power is <span class="nw">$13^7 = 62{,}748{,}517$,</span> which is still easy to write down. For a real key, the full power $c^d$ in decryption would have more digits than any computer could store. <a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a> allows replacing a number by its remainder at any point in a product, so no number in the work needs to grow past <span class="nw">$n^2$.</span></p>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>Decrypting with the private exponent</h3>
             <div class="formula-card"><div class="fc-title">Decryption</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$d$:</span> the private exponent. <span class="nw">$c$:</span> the ciphertext. <span class="nw">$m$:</span> the message that comes back.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$d$</dt><dd>the private exponent</dd><dt>$c$</dt><dd>the ciphertext</dd><dt>$m$</dt><dd>the message that comes back</dd></dl></div>
                 $$\boxed{m = c^d \bmod n}$$
-                <p class="fc-vars">This is the same kind of computation as encryption, with $d$ in place of <span class="nw">$e$.</span> Theorem 2 below and Theorem 4 in tab 3 prove that the result is the original message.</p>
+                <p class="fc-vars">This is the same kind of computation as encryption, with $d$ in place of <span class="nw">$e$.</span> <a class="ref" href="#" data-ref="thm2">Theorem 2</a> below and <a class="ref" href="#" data-ref="thm4">Theorem 4</a> in tab 3 prove that the result is the original message.</p>
             </div>
             <div class="step-example"><span class="step-label">Worked example: decrypt $c = 7$ with $d = 23$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$n = 55$,</span> <span class="nw">$d = 23$,</span> <span class="nw">$c = 7$.</span> Wanted: <span class="nw">$7^{23} \bmod 55$.</span></div>
@@ -1197,7 +1256,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <ol>
                     <li><span class="nw">$23 = 16 + 4 + 2 + 1$,</span> which is $10111$ in binary. The row for the exponent $8$ is not used.</li>
                     <li>Multiply the used rows and reduce modulo $55$ after each product: <span class="nw">$7 \cdot 49 = 343 \equiv 13$,</span> then <span class="nw">$13 \cdot 36 = 468 \equiv 28$,</span> then <span class="nw">$28 \cdot 26 = 728 \equiv 13$.</span></li>
-                    <li>Cost (Sheet 7, Theorem 9): $23$ has $5$ binary digits and $4$ of them are <span class="nw">$1$,</span> so the work is $4$ squarings and $3$ more multiplications, $7$ in all.</li>
+                    <li>Cost (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t9">Sheet 7, Theorem 9</a>): $23$ has $5$ binary digits and $4$ of them are <span class="nw">$1$,</span> so the work is $4$ squarings and $3$ more multiplications, $7$ in all.</li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$m = 13$.</span> The message <span class="nw">$13$,</span> the letter N, is back.</p></div>
             </div>
@@ -1246,21 +1305,21 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Why the message comes back: the short case</h3>
             <p>Decrypting an encrypted message computes <span class="nw">$(m^e)^d = m^{ed}$.</span> The exponents were chosen so that $ed$ is $1$ more than a multiple of <span class="nw">$\varphi(n)$,</span> and Euler's theorem says what a power with exponent $\varphi(n)$ does to a unit.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: decryption returns every message that is coprime to $n$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n = pq$:</span> a product of two different primes. <span class="nw">$e$,</span> <span class="nw">$d$:</span> positive integers with <span class="nw">$ed \equiv 1 \pmod{\varphi(n)}$.</span> <span class="nw">$m$:</span> an integer with <span class="nw">$\gcd(m, n) = 1$.</span></div>
+            <div class="formula-card thm" id="ref-thm2" data-ref-title="Theorem 2: decryption returns every message that is coprime to &#36;n&#36;"><div class="fc-title">Theorem 2: decryption returns every message that is coprime to $n$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n = pq$</dt><dd>a product of two different primes</dd><dt><span class="nw">$e$,</span> $d$</dt><dd>positive integers with $ed \equiv 1 \pmod{\varphi(n)}$</dd><dt>$m$</dt><dd>an integer with $\gcd(m, n) = 1$</dd></dl></div>
                 <p style="margin:8px 0 0;">If <span class="nw">$\gcd(m, n) = 1$,</span> then</p>
                 $$\boxed{(m^e)^d \equiv m \pmod n}$$
                 <p class="fc-vars">Example: for the running key, $ed$ $= 7 \cdot 23$ $= 161$ <span class="nw">$= 1 + 4 \cdot 40$.</span> Since <span class="nw">$\gcd(13, 55) = 1$,</span> Euler's theorem gives <span class="nw">$13^{40} \equiv 1 \pmod{55}$,</span> so $13^{161}$ $= 13 \cdot (13^{40})^4$ <span class="nw">$\equiv 13 \pmod{55}$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$k$:</span> the integer with <span class="nw">$ed = 1 + k\,\varphi(n)$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the integer with $ed = 1 + k\,\varphi(n)$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write the exponent $ed$ as $1$ plus a multiple of <span class="nw">$\varphi(n)$.</span> Euler's theorem turns the multiple into a factor <span class="nw">$1$,</span> and one copy of $m$ is left.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The exponent.</strong> $ed \equiv 1 \pmod{\varphi(n)}$ says that $\varphi(n)$ divides <span class="nw">$ed - 1$.</span> Since $e \ge 1$ and <span class="nw">$d \ge 1$,</span> the number $ed - 1$ is not negative. So $ed = 1 + k\,\varphi(n)$ for an integer <span class="nw">$k \ge 0$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Split the power.</strong> $$\begin{aligned} (m^e)^d & = m^{ed} = m^{1 + k\varphi(n)} \\ & = m \cdot \bigl(m^{\varphi(n)}\bigr)^k. \end{aligned}$$</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Euler's theorem.</strong> Since <span class="nw">$\gcd(m, n) = 1$,</span> Sheet 7, Theorem 4 gives <span class="nw">$m^{\varphi(n)} \equiv 1 \pmod n$.</span> So <span class="nw">$\bigl(m^{\varphi(n)}\bigr)^k \equiv 1^k = 1$,</span> and step 2 becomes <span class="nw">$(m^e)^d \equiv m \cdot 1 = m \pmod n$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Euler's theorem.</strong> Since <span class="nw">$\gcd(m, n) = 1$,</span> <a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t4">Sheet 7, Theorem 4</a> gives <span class="nw">$m^{\varphi(n)} \equiv 1 \pmod n$.</span> So <span class="nw">$\bigl(m^{\varphi(n)}\bigr)^k \equiv 1^k = 1$,</span> and step 2 becomes <span class="nw">$(m^e)^d \equiv m \cdot 1 = m \pmod n$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
-            <p><strong>From the congruence to the decrypted number.</strong> The sender transmits <span class="nw">$c = m^e \bmod n$,</span> not the full power <span class="nw">$m^e$.</span> That changes nothing: <span class="nw">$c \equiv m^e \pmod n$,</span> so $c^d \equiv (m^e)^d \equiv m \pmod n$ by Sheet 1, Theorem 6. The numbers $c^d \bmod n$ and $m$ both lie from $0$ to $n - 1$ and are congruent modulo <span class="nw">$n$,</span> so they are equal.</p>
+            <p><strong>From the congruence to the decrypted number.</strong> The sender transmits <span class="nw">$c = m^e \bmod n$,</span> not the full power <span class="nw">$m^e$.</span> That changes nothing: <span class="nw">$c \equiv m^e \pmod n$,</span> so $c^d \equiv (m^e)^d \equiv m \pmod n$ by <a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>. The numbers $c^d \bmod n$ and $m$ both lie from $0$ to $n - 1$ and are congruent modulo <span class="nw">$n$,</span> so they are equal.</p>
             <div class="rule-ex">
                 <div><div class="rl">What Theorem 2 does not cover</div>The messages that share a factor with $55$ are the multiples of $5$ and of <span class="nw">$11$:</span> $55 - 40 = 15$ of the $55$ messages. For them step 3 fails. For example <span class="nw">$5^{40} \equiv 45 \pmod{55}$,</span> not <span class="nw">$1$.</span></div>
                 <div><div class="rl">And yet they come back</div><span class="nw">$5^{161} \equiv 5 \pmod{55}$,</span> and the table above showed <span class="nw">$10$,</span> $15$ and $22$ coming back too. <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> proves that every message from $0$ to $n - 1$ comes back.</div>
@@ -1269,7 +1328,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The other order: a first look at signatures</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$s$:</span> the signature of <span class="nw">$m$,</span> a number from $0$ to <span class="nw">$n - 1$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$s$</dt><dd>the signature of <span class="nw">$m$,</span> a number from $0$ to $n - 1$</dd></dl></div>
             <p>The exponents can be used in the other order, because <span class="nw">$(m^d)^e = m^{de} = m^{ed}$.</span> So raising to the power $d$ first and to the power $e$ second also returns <span class="nw">$m$.</span></p>
             <p>This gives a way to sign. The owner computes $s = m^d \bmod n$ and sends $m$ together with <span class="nw">$s$.</span> Anyone who has the public key checks that <span class="nw">$s^e \bmod n = m$.</span> Producing $s$ takes the private exponent. Checking it takes only $n$ and <span class="nw">$e$.</span></p>
             <p>With the running key and <span class="nw">$m = 13$:</span> the signature is <span class="nw">$s = 13^{23} \bmod 55 = 52$,</span> and the check is <span class="nw">$52^7 \bmod 55 = 13$.</span></p>
@@ -1280,7 +1339,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
             <ul style="margin-bottom:0;">
                 <li><strong>Using the wrong exponent.</strong> The sender uses $e$ and the owner uses <span class="nw">$d$.</span> Using $e$ a second time does not decrypt: <span class="nw">$7^7 \equiv 28 \pmod{55}$,</span> not <span class="nw">$13$.</span></li>
-                <li><strong>Reducing the exponent modulo <span class="nw">$n$.</span></strong> The base and the products are reduced modulo <span class="nw">$n$.</span> The exponent is not. For a unit the exponent may be reduced modulo $\varphi(n)$ (Sheet 7, Theorem 5), and only the owner knows <span class="nw">$\varphi(n)$.</span></li>
+                <li><strong>Reducing the exponent modulo <span class="nw">$n$.</span></strong> The base and the products are reduced modulo <span class="nw">$n$.</span> The exponent is not. For a unit the exponent may be reduced modulo $\varphi(n)$ (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t5">Sheet 7, Theorem 5</a>), and only the owner knows <span class="nw">$\varphi(n)$.</span></li>
                 <li><strong>Not reducing after a squaring.</strong> Each row of the table squares the reduced value of the row above. If one reduction is skipped the numbers grow, and the later rows are harder to check.</li>
                 <li><strong>Reading the binary digits in the wrong direction.</strong> The row for the exponent $1$ goes with the last binary digit. For <span class="nw">$23$,</span> which is $10111$ in binary, the unused row is the exponent <span class="nw">$8$.</span></li>
                 <li><strong>Sending a message that is not below <span class="nw">$n$.</span></strong> With $n = 55$ the messages $13$ and $68$ have the same ciphertext. Cut the message into smaller blocks.</li>
@@ -1303,7 +1362,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 3: WHY DECRYPTION WORKS ═══════════════ -->
     <div id="tab-t3" class="tab-content">
         <div class="section-header"><div class="section-number">3</div><h2>Why Decryption Works</h2></div>
-        <p>Theorem 2 covers the messages that are coprime to <span class="nw">$n$.</span> This tab proves that decryption returns every message from $0$ to $n - 1$ (Theorem 4). The proof works modulo each prime separately (Theorem 3) and joins the two results with Sheet 8. Two consequences follow. Different messages have different ciphertexts (Theorem 5), and the owner can decrypt with the two primes separately (Theorem 6). Start by looking at every message of a small key at once.</p>
+        <p><a class="ref" href="#" data-ref="thm2">Theorem 2</a> covers the messages that are coprime to <span class="nw">$n$.</span> This tab proves that decryption returns every message from $0$ to $n - 1$ (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>). The proof works modulo each prime separately (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>) and joins the two results with Sheet 8. Two consequences follow. Different messages have different ciphertexts (<a class="ref" href="#" data-ref="thm5">Theorem 5</a>), and the owner can decrypt with the two primes separately (<a class="ref" href="#" data-ref="thm6">Theorem 6</a>). Start by looking at every message of a small key at once.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1330,8 +1389,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The gap in the short proof</h3>
-            <div class="givens"><span class="gk">Key</span> unit modulo <span class="nw">$n$:</span> a number coprime to <span class="nw">$n$.</span> The running key has <span class="nw">$n = 55$,</span> <span class="nw">$e = 7$,</span> $d = 23$ and <span class="nw">$ed = 161 = 1 + 4 \cdot 40$.</span></div>
-            <p>Theorem 2 used Euler's theorem, and Euler's theorem speaks only about units. Modulo $55$ there are $\varphi(55) = 40$ units. The other $15$ numbers from $0$ to $54$ are multiples of $5$ or of <span class="nw">$11$.</span> For them the key step of the short proof is false: $5^{40} \equiv 45 \pmod{55}$ and <span class="nw">$11^{40} \equiv 11 \pmod{55}$,</span> and neither is <span class="nw">$1$.</span></p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>unit modulo $n$</dt><dd>a number coprime to $n$</dd></dl><p class="kv-note">The running key has <span class="nw">$n = 55$,</span> <span class="nw">$e = 7$,</span> $d = 23$ and <span class="nw">$ed = 161 = 1 + 4 \cdot 40$.</span></p></div>
+            <p><a class="ref" href="#" data-ref="thm2">Theorem 2</a> used Euler's theorem, and Euler's theorem speaks only about units. Modulo $55$ there are $\varphi(55) = 40$ units. The other $15$ numbers from $0$ to $54$ are multiples of $5$ or of <span class="nw">$11$.</span> For them the key step of the short proof is false: $5^{40} \equiv 45 \pmod{55}$ and <span class="nw">$11^{40} \equiv 11 \pmod{55}$,</span> and neither is <span class="nw">$1$.</span></p>
             <p>For a real key such messages are very rare. Of the $n$ messages, $p + q - 1$ share a factor with <span class="nw">$n = pq$,</span> which for primes of $1024$ binary digits is about one message in <span class="nw">$10^{308}$.</span> There are still two reasons to close the gap.</p>
             <ul style="margin-bottom:0;">
                 <li>The claim on the cheat sheet is that every message comes back. A proof has to cover what the claim says.</li>
@@ -1341,17 +1400,17 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Step one: one prime at a time</h3>
-            <p>Modulo a prime <span class="nw">$p$,</span> every integer is either a multiple of $p$ or a unit (Sheet 5, Theorem 7). There is no third kind, and that makes the next theorem short.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: one prime at a time <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$k$:</span> an integer with <span class="nw">$k \ge 0$.</span> <span class="nw">$m$:</span> any integer.</div>
+            <p>Modulo a prime <span class="nw">$p$,</span> every integer is either a multiple of $p$ or a unit (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t7">Sheet 5, Theorem 7</a>). There is no third kind, and that makes the next theorem short.</p>
+            <div class="formula-card thm" id="ref-thm3"><div class="fc-title">Theorem 3: one prime at a time <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$k$</dt><dd>an integer with $k \ge 0$</dd><dt>$m$</dt><dd>any integer</dd></dl></div>
                 <p style="margin:8px 0 0;">For every integer <span class="nw">$m$,</span></p>
                 $$\boxed{m^{1 + k(p - 1)} \equiv m \pmod p}$$
-                <p class="fc-vars">Example: for $p = 5$ and $k = 40$ the exponent is <span class="nw">$1 + 40 \cdot 4 = 161$,</span> so $m^{161} \equiv m \pmod 5$ for every integer <span class="nw">$m$.</span> With $k = 1$ the statement is <span class="nw">$m^p \equiv m \pmod p$,</span> which is Sheet 7, Theorem 3.</p>
+                <p class="fc-vars">Example: for $p = 5$ and $k = 40$ the exponent is <span class="nw">$1 + 40 \cdot 4 = 161$,</span> so $m^{161} \equiv m \pmod 5$ for every integer <span class="nw">$m$.</span> With $k = 1$ the statement is <span class="nw">$m^p \equiv m \pmod p$,</span> which is <a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t3">Sheet 7, Theorem 3</a>.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
-                <div class="givens"><span class="gk">Key</span> Case 1: $p$ does not divide <span class="nw">$m$.</span> Case 2: $p$ divides <span class="nw">$m$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>Case 1</dt><dd>$p$ does not divide $m$</dd><dt>Case 2</dt><dd>$p$ divides $m$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Split into two cases. If $p$ does not divide <span class="nw">$m$,</span> Fermat's little theorem removes the multiple of $p - 1$ from the exponent. If $p$ divides <span class="nw">$m$,</span> both sides are congruent to <span class="nw">$0$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Case 1: <span class="nw">$p \nmid m$.</span></strong> By Fermat's little theorem (Sheet 7, Theorem 2), <span class="nw">$m^{p - 1} \equiv 1 \pmod p$.</span> So $$\begin{aligned} m^{1 + k(p - 1)} & = m \cdot \bigl(m^{p - 1}\bigr)^k \\ & \equiv m \cdot 1^k = m \pmod p. \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Case 1: <span class="nw">$p \nmid m$.</span></strong> By Fermat's little theorem (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t2">Sheet 7, Theorem 2</a>), <span class="nw">$m^{p - 1} \equiv 1 \pmod p$.</span> So $$\begin{aligned} m^{1 + k(p - 1)} & = m \cdot \bigl(m^{p - 1}\bigr)^k \\ & \equiv m \cdot 1^k = m \pmod p. \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Case 2: <span class="nw">$p \mid m$.</span></strong> Then <span class="nw">$m \equiv 0 \pmod p$.</span> The exponent $1 + k(p - 1)$ is at least <span class="nw">$1$,</span> so the power $m^{1 + k(p - 1)}$ is a multiple of <span class="nw">$m$,</span> and so a multiple of <span class="nw">$p$.</span> Both sides are congruent to <span class="nw">$0$:</span> $$m^{1 + k(p - 1)} \equiv 0 \equiv m \pmod p.$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> Every integer $m$ falls into one of the two cases, and the congruence holds in both.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1364,37 +1423,37 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>Step two: combine the two primes</h3>
-            <p>The exponent $ed$ is $1$ more than a multiple of <span class="nw">$(p - 1)(q - 1)$.</span> So it is $1$ more than a multiple of <span class="nw">$p - 1$,</span> and also $1$ more than a multiple of <span class="nw">$q - 1$.</span> Theorem 3 applies twice.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4: decryption returns every message <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> two different primes. <span class="nw">$n = pq$.</span> <span class="nw">$e$,</span> <span class="nw">$d$:</span> positive integers with <span class="nw">$ed \equiv 1 \pmod{\varphi(n)}$.</span> <span class="nw">$m$:</span> any integer.</div>
+            <p>The exponent $ed$ is $1$ more than a multiple of <span class="nw">$(p - 1)(q - 1)$.</span> So it is $1$ more than a multiple of <span class="nw">$p - 1$,</span> and also $1$ more than a multiple of <span class="nw">$q - 1$.</span> <a class="ref" href="#" data-ref="thm3">Theorem 3</a> applies twice.</p>
+            <div class="formula-card thm" id="ref-thm4"><div class="fc-title">Theorem 4: decryption returns every message <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>two different primes</dd><dt>$n$</dt><dd>$= pq$</dd><dt><span class="nw">$e$,</span> $d$</dt><dd>positive integers with $ed \equiv 1 \pmod{\varphi(n)}$</dd><dt>$m$</dt><dd>any integer</dd></dl></div>
                 <p style="margin:8px 0 0;">For every integer <span class="nw">$m$,</span></p>
                 $$\boxed{m^{ed} \equiv m \pmod n}$$
                 <p style="margin:0;">In particular, if $0 \le m &lt; n$ and <span class="nw">$c = m^e \bmod n$,</span> then <span class="nw">$c^d \bmod n = m$.</span></p>
                 <p class="fc-vars">Example: $15$ shares the factor $5$ with <span class="nw">$55$,</span> and it still comes back: $15^7 \equiv 5$ and <span class="nw">$5^{23} \equiv 15 \pmod{55}$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$k$:</span> the integer with <span class="nw">$ed = 1 + k(p - 1)(q - 1)$.</span> <span class="nw">$c = m^e \bmod n$:</span> the ciphertext, used in step 5.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show $m^{ed} \equiv m$ modulo $p$ and modulo $q$ with Theorem 3. Then combine the two congruences into one modulo $pq$ with Sheet 8, Theorem 1.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The exponent.</strong> As in the proof of Theorem 2, $ed = 1 + k\,\varphi(n)$ with an integer <span class="nw">$k \ge 0$.</span> Since $\varphi(n) = (p - 1)(q - 1)$ (Sheet 6, Theorem 4), $$ed = 1 + k(p - 1)(q - 1).$$</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Modulo <span class="nw">$p$.</span></strong> Group the exponent as <span class="nw">$ed = 1 + \bigl[k(q - 1)\bigr](p - 1)$.</span> The bracket is an integer that is not negative. Theorem 3 gives <span class="nw">$m^{ed} \equiv m \pmod p$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Modulo <span class="nw">$q$.</span></strong> Group it the other way: <span class="nw">$ed = 1 + \bigl[k(p - 1)\bigr](q - 1)$.</span> Theorem 3 for the prime $q$ gives <span class="nw">$m^{ed} \equiv m \pmod q$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Combine.</strong> $p$ and $q$ are different primes, so <span class="nw">$\gcd(p, q) = 1$.</span> By Sheet 8, Theorem 1, two numbers that are congruent modulo $p$ and modulo $q$ are congruent modulo <span class="nw">$pq$.</span> With the two numbers $m^{ed}$ and <span class="nw">$m$:</span> $$m^{ed} \equiv m \pmod{pq}.$$</p></div></div>
-                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>The decrypted number.</strong> Let $0 \le m &lt; n$ and <span class="nw">$c = m^e \bmod n$.</span> Then <span class="nw">$c \equiv m^e$,</span> so $c^d \equiv m^{ed} \equiv m \pmod n$ (Sheet 1, Theorem 6). The numbers $c^d \bmod n$ and $m$ both lie from $0$ to $n - 1$ and are congruent modulo <span class="nw">$n$,</span> so they are equal.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the integer with $ed = 1 + k(p - 1)(q - 1)$</dd><dt>$c = m^e \bmod n$</dt><dd>the ciphertext, used in step 5</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show $m^{ed} \equiv m$ modulo $p$ and modulo $q$ with <a class="ref" href="#" data-ref="thm3">Theorem 3</a>. Then combine the two congruences into one modulo $pq$ with <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Sheet 8, Theorem 1</a>.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The exponent.</strong> As in the proof of <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, $ed = 1 + k\,\varphi(n)$ with an integer <span class="nw">$k \ge 0$.</span> Since $\varphi(n) = (p - 1)(q - 1)$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t4">Sheet 6, Theorem 4</a>), $$ed = 1 + k(p - 1)(q - 1).$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Modulo <span class="nw">$p$.</span></strong> Group the exponent as <span class="nw">$ed = 1 + \bigl[k(q - 1)\bigr](p - 1)$.</span> The bracket is an integer that is not negative. <a class="ref" href="#" data-ref="thm3">Theorem 3</a> gives <span class="nw">$m^{ed} \equiv m \pmod p$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Modulo <span class="nw">$q$.</span></strong> Group it the other way: <span class="nw">$ed = 1 + \bigl[k(p - 1)\bigr](q - 1)$.</span> <a class="ref" href="#" data-ref="thm3">Theorem 3</a> for the prime $q$ gives <span class="nw">$m^{ed} \equiv m \pmod q$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Combine.</strong> $p$ and $q$ are different primes, so <span class="nw">$\gcd(p, q) = 1$.</span> By <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Sheet 8, Theorem 1</a>, two numbers that are congruent modulo $p$ and modulo $q$ are congruent modulo <span class="nw">$pq$.</span> With the two numbers $m^{ed}$ and <span class="nw">$m$:</span> $$m^{ed} \equiv m \pmod{pq}.$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>The decrypted number.</strong> Let $0 \le m &lt; n$ and <span class="nw">$c = m^e \bmod n$.</span> Then <span class="nw">$c \equiv m^e$,</span> so $c^d \equiv m^{ed} \equiv m \pmod n$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>). The numbers $c^d \bmod n$ and $m$ both lie from $0$ to $n - 1$ and are congruent modulo <span class="nw">$n$,</span> so they are equal.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="rule-ex">
                 <div><div class="rl">Reading the proof with numbers</div>For the running key, <span class="nw">$161 = 1 + 4 \cdot 4 \cdot 10$.</span> Step 2 groups it as $1 + 40 \cdot 4$ and step 3 as <span class="nw">$1 + 16 \cdot 10$.</span> For <span class="nw">$m = 15$:</span> $15^{161} \equiv 15$ modulo $5$ and modulo <span class="nw">$11$,</span> so <span class="nw">$15^{161} \equiv 15 \pmod{55}$.</span></div>
-                <div><div class="rl">What the proof used</div>Fermat's little theorem for each prime, the formula <span class="nw">$\varphi(pq) = (p - 1)(q - 1)$,</span> and Sheet 8, Theorem 1. Euler's theorem is not needed. Step 4 is where the two primes must be different.</div>
+                <div><div class="rl">What the proof used</div>Fermat's little theorem for each prime, the formula <span class="nw">$\varphi(pq) = (p - 1)(q - 1)$,</span> and <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Sheet 8, Theorem 1</a>. Euler's theorem is not needed. Step 4 is where the two primes must be different.</div>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">What goes wrong when $p = q$ <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n = 9 = 3 \cdot 3$,</span> with $\varphi(9) = 9 - 3 = 6$ (Sheet 6, Theorem 3). $e = 5$ and <span class="nw">$d = 5$,</span> because <span class="nw">$5 \cdot 5 = 25 = 4 \cdot 6 + 1$.</span></div>
-                <p>These numbers satisfy <span class="nw">$ed \equiv 1 \pmod{\varphi(n)}$,</span> so Theorem 2 still holds: the units $1, 2, 4, 5, 7, 8$ come back. The message $3$ does not. Its ciphertext is <span class="nw">$3^5 = 243 = 27 \cdot 9 + 0$,</span> so <span class="nw">$c = 0$,</span> and <span class="nw">$0^5 = 0$.</span> The messages <span class="nw">$0$,</span> $3$ and $6$ all have the ciphertext <span class="nw">$0$.</span></p>
-                <p style="margin-bottom:0;">In the proof, steps 2 and 3 would both work modulo <span class="nw">$3$.</span> Step 4 would then have to pass from "congruent modulo <span class="nw">$3$"</span> to "congruent modulo <span class="nw">$9$",</span> and Sheet 8, Theorem 1 does not allow that, because <span class="nw">$\gcd(3, 3) = 3$.</span> The first widget of this tab shows the table for this case.</p>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd><span class="nw">$= 9 = 3 \cdot 3$,</span> with $\varphi(9) = 9 - 3 = 6$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t3">Sheet 6, Theorem 3</a>)</dd></dl><p class="kv-note">$e = 5$ and <span class="nw">$d = 5$,</span> because <span class="nw">$5 \cdot 5 = 25 = 4 \cdot 6 + 1$.</span></p></div>
+                <p>These numbers satisfy <span class="nw">$ed \equiv 1 \pmod{\varphi(n)}$,</span> so <a class="ref" href="#" data-ref="thm2">Theorem 2</a> still holds: the units $1, 2, 4, 5, 7, 8$ come back. The message $3$ does not. Its ciphertext is <span class="nw">$3^5 = 243 = 27 \cdot 9 + 0$,</span> so <span class="nw">$c = 0$,</span> and <span class="nw">$0^5 = 0$.</span> The messages <span class="nw">$0$,</span> $3$ and $6$ all have the ciphertext <span class="nw">$0$.</span></p>
+                <p style="margin-bottom:0;">In the proof, steps 2 and 3 would both work modulo <span class="nw">$3$.</span> Step 4 would then have to pass from "congruent modulo <span class="nw">$3$"</span> to "congruent modulo <span class="nw">$9$",</span> and <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Sheet 8, Theorem 1</a> does not allow that, because <span class="nw">$\gcd(3, 3) = 3$.</span> The first widget of this tab shows the table for this case.</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A smaller exponent that also decrypts <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$L = \operatorname{lcm}(p - 1, q - 1)$.</span> <span class="nw">$d'$:</span> the inverse of $e$ modulo <span class="nw">$L$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$L$</dt><dd>$= \operatorname{lcm}(p - 1, q - 1)$</dd><dt>$d'$</dt><dd>the inverse of $e$ modulo $L$</dd></dl></div>
                 <p>Steps 2 and 3 used only that $ed - 1$ is a multiple of $p - 1$ and a multiple of <span class="nw">$q - 1$.</span> That is the same as being a multiple of <span class="nw">$L = \operatorname{lcm}(p - 1, q - 1)$.</span> So any positive $d'$ with $e\,d' \equiv 1 \pmod L$ decrypts every message as well.</p>
                 <p>For the running key, <span class="nw">$L = \operatorname{lcm}(4, 10) = 20$,</span> and the inverse of $7$ modulo $20$ is <span class="nw">$d' = 3$,</span> because <span class="nw">$7 \cdot 3 = 21 = 1 \cdot 20 + 1$.</span> Decrypting $c = 7$ with it: <span class="nw">$7^3 = 343 = 6 \cdot 55 + 13$,</span> so <span class="nw">$7^3 \equiv 13 \pmod{55}$.</span> The message $13$ is back with the exponent $3$ in place of <span class="nw">$23$.</span></p>
                 <p style="margin-bottom:0;">Current standards define the private exponent with this least common multiple. Both definitions give exponents that decrypt correctly, and <span class="nw">$d' = d \bmod L$:</span> here <span class="nw">$23 \bmod 20 = 3$.</span></p>
@@ -1403,17 +1462,17 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Consequence 1: different messages, different ciphertexts</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5: encryption is one-to-one <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $n = pq$ with exponents $e$ and $d$ as in Theorem 4. $E(m) = m^e \bmod n$ and <span class="nw">$D(c) = c^d \bmod n$,</span> for numbers from $0$ to <span class="nw">$n - 1$.</span> <span class="nw">$m_1$,</span> <span class="nw">$m_2$:</span> two messages. <span class="nw">$c$:</span> a number from $0$ to <span class="nw">$n - 1$.</span></div>
+            <div class="formula-card thm" id="ref-thm5"><div class="fc-title">Theorem 5: encryption is one-to-one <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first">$n = pq$ with exponents $e$ and $d$ as in <a class="ref" href="#" data-ref="thm4">Theorem 4</a>. $E(m) = m^e \bmod n$ and <span class="nw">$D(c) = c^d \bmod n$,</span> for numbers from $0$ to <span class="nw">$n - 1$.</span></p><dl class="kv"><dt><span class="nw">$m_1$,</span> $m_2$</dt><dd>two messages</dd><dt>$c$</dt><dd>a number from $0$ to $n - 1$</dd></dl></div>
                 <p style="margin:8px 0 0;"><strong>(A)</strong> If <span class="nw">$E(m_1) = E(m_2)$,</span> then <span class="nw">$m_1 = m_2$.</span></p>
                 <p style="margin:0;"><strong>(B)</strong> Every number $c$ from $0$ to $n - 1$ is the ciphertext of exactly one message, and that message is <span class="nw">$D(c)$.</span></p>
                 <p class="fc-vars">Example: the table below shows the key <span class="nw">$n = 33$,</span> $e = 3$ from tab 1. Its rows marked $c$ contain every number from $0$ to $32$ exactly once.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
-                <div class="givens"><span class="gk">Key</span> $D(E(m)) = m$ for every message <span class="nw">$m$:</span> this is Theorem 4.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$D(E(m)) = m$ for every message $m$</dt><dd>this is <a class="ref" href="#" data-ref="thm4">Theorem 4</a></dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Decryption undoes encryption. A rule that can be undone cannot send two inputs to the same output. For (B), check that encryption also undoes decryption.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>(A).</strong> Suppose <span class="nw">$E(m_1) = E(m_2)$.</span> Decrypt both sides. By Theorem 4, $m_1$ $= D(E(m_1))$ $= D(E(m_2))$ <span class="nw">$= m_2$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(B): $D(c)$ has the ciphertext <span class="nw">$c$.</span></strong> $E(D(c))$ $\equiv (c^d)^e$ $= c^{de}$ $= c^{ed}$ <span class="nw">$\equiv c \pmod n$,</span> by Theorem 4 applied to the integer <span class="nw">$c$.</span> Both $E(D(c))$ and $c$ lie from $0$ to <span class="nw">$n - 1$,</span> so <span class="nw">$E(D(c)) = c$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>(A).</strong> Suppose <span class="nw">$E(m_1) = E(m_2)$.</span> Decrypt both sides. By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="vc">$$\begin{aligned} m_1 &amp;= D(E(m_1)) \\ &amp;= D(E(m_2)) \\ &amp;= m_2. \end{aligned}$$</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(B): $D(c)$ has the ciphertext <span class="nw">$c$.</span></strong> <span class="vc">$$\begin{aligned} E(D(c)) &amp;\equiv (c^d)^e \\ &amp;= c^{de} \\ &amp;= c^{ed} \\ &amp;\equiv c \pmod n, \end{aligned}$$</span> by <a class="ref" href="#" data-ref="thm4">Theorem 4</a> applied to the integer <span class="nw">$c$.</span> Both $E(D(c))$ and $c$ lie from $0$ to <span class="nw">$n - 1$,</span> so <span class="nw">$E(D(c)) = c$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B): no other message has it.</strong> If $E(m) = c$ as well, then <span class="nw">$E(m) = E(D(c))$,</span> and part (A) gives <span class="nw">$m = D(c)$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1431,30 +1490,30 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <p><strong>An exponent that is not allowed loses messages.</strong> Take $n = 55$ and <span class="nw">$e = 5$,</span> with <span class="nw">$\gcd(5, 40) = 5$.</span> Then <span class="nw">$1^5$,</span> <span class="nw">$16^5$,</span> <span class="nw">$26^5$,</span> $31^5$ and $36^5$ are all congruent to $1$ modulo <span class="nw">$55$:</span> for example $16^5 \equiv 1$ and <span class="nw">$36^5 \equiv 1$.</span> The $55$ messages have only $15$ different ciphertexts, so no rule can decrypt them. The condition $\gcd(e, \varphi(n)) = 1$ is what makes decryption possible at all.</p>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Why nine messages are their own ciphertext <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> two different odd primes. <span class="nw">$e$:</span> an odd exponent. A message $m$ is unchanged when <span class="nw">$m^e \equiv m \pmod n$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>two different odd primes</dd><dt>$e$</dt><dd>an odd exponent</dd></dl><p class="kv-note">A message $m$ is unchanged when <span class="nw">$m^e \equiv m \pmod n$.</span></p></div>
                 <p>With the running key the unchanged messages are $0, 1, 10, 11, 21, 34, 44,$ <span class="nw">$45, 54$:</span> nine of them. With $n = 33$ and $e = 3$ they are $0, 1, 10, 11, 12, 21, 22,$ <span class="nw">$23, 32$,</span> again nine.</p>
-                <p>Modulo a prime <span class="nw">$p$,</span> three remainders are unchanged by any odd power: <span class="nw">$0^e = 0$,</span> $1^e = 1$ and <span class="nw">$(-1)^e = -1$.</span> For an odd prime these are three different remainders. By Sheet 8, Theorem 1, $m^e \equiv m \pmod{pq}$ holds exactly when it holds modulo $p$ and modulo <span class="nw">$q$.</span> So a message whose remainder modulo $p$ is <span class="nw">$0$,</span> $1$ or <span class="nw">$p - 1$,</span> and whose remainder modulo $q$ is <span class="nw">$0$,</span> $1$ or <span class="nw">$q - 1$,</span> is unchanged. The Chinese remainder theorem gives one message for each of the $3 \cdot 3 = 9$ pairs.</p>
+                <p>Modulo a prime <span class="nw">$p$,</span> three remainders are unchanged by any odd power: <span class="nw">$0^e = 0$,</span> $1^e = 1$ and <span class="nw">$(-1)^e = -1$.</span> For an odd prime these are three different remainders. By <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Sheet 8, Theorem 1</a>, $m^e \equiv m \pmod{pq}$ holds exactly when it holds modulo $p$ and modulo <span class="nw">$q$.</span> So a message whose remainder modulo $p$ is <span class="nw">$0$,</span> $1$ or <span class="nw">$p - 1$,</span> and whose remainder modulo $q$ is <span class="nw">$0$,</span> $1$ or <span class="nw">$q - 1$,</span> is unchanged. The Chinese remainder theorem gives one message for each of the $3 \cdot 3 = 9$ pairs.</p>
                 <p style="margin-bottom:0;">For $n = 55$ the pair $(0, 1)$ is the message <span class="nw">$45$,</span> and the pair $(4, 1)$ is <span class="nw">$34$.</span> Every key with odd primes has at least these nine. For a real key, nine messages out of $n$ do not matter, and padding (tab 4) keeps them from being sent.</p>
             </div>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>Consequence 2: decrypting one prime at a time</h3>
-            <p>The owner knows $p$ and <span class="nw">$q$.</span> Sheet 8 previewed a way to use them: compute the message modulo $p$ and modulo $q$ with small exponents, and combine the two remainders. Theorem 6 names the small exponents to use.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: decrypting one prime at a time <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> two different odd primes. <span class="nw">$n = pq$.</span> <span class="nw">$d$:</span> the private exponent. <span class="nw">$c$:</span> a ciphertext, from $0$ to <span class="nw">$n - 1$.</span> $d_p = d \bmod (p - 1)$ and <span class="nw">$d_q = d \bmod (q - 1)$.</span> $m_p = c^{d_p} \bmod p$ and <span class="nw">$m_q = c^{d_q} \bmod q$.</span></div>
+            <p>The owner knows $p$ and <span class="nw">$q$.</span> Sheet 8 previewed a way to use them: compute the message modulo $p$ and modulo $q$ with small exponents, and combine the two remainders. <a class="ref" href="#" data-ref="thm6">Theorem 6</a> names the small exponents to use.</p>
+            <div class="formula-card thm" id="ref-thm6"><div class="fc-title">Theorem 6: decrypting one prime at a time <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>two different odd primes</dd><dt>$n$</dt><dd>$= pq$</dd><dt>$d$</dt><dd>the private exponent</dd><dt>$c$</dt><dd>a ciphertext, from $0$ to $n - 1$</dd></dl><p class="kv-note">$d_p = d \bmod (p - 1)$ and <span class="nw">$d_q = d \bmod (q - 1)$.</span> $m_p = c^{d_p} \bmod p$ and <span class="nw">$m_q = c^{d_q} \bmod q$.</span></p></div>
                 <p style="margin:8px 0 0;">The message $m = c^d \bmod n$ is the one number from $0$ to $n - 1$ that satisfies both congruences</p>
                 $$\boxed{\begin{aligned} m & \equiv m_p \pmod p \\ m & \equiv m_q \pmod q \end{aligned}}$$
                 <p class="fc-vars">Example: for the running key, $d_p = 23 \bmod 4 = 3$ and <span class="nw">$d_q = 23 \bmod 10 = 3$.</span> For <span class="nw">$c = 7$:</span> $m_p = 7^3 \bmod 5 = 3$ and <span class="nw">$m_q = 7^3 \bmod 11 = 2$.</span> The number from $0$ to $54$ with remainders $3$ and $2$ is <span class="nw">$13$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 6</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$j$:</span> the quotient in <span class="nw">$d = j(p - 1) + d_p$,</span> an integer with <span class="nw">$j \ge 0$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that <span class="nw">$c^d \equiv c^{d_p} \pmod p$,</span> with the same two cases as in Theorem 3. Do the same for <span class="nw">$q$.</span> Then the Chinese remainder theorem says that the two remainders determine <span class="nw">$m$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$j$</dt><dd>the quotient in <span class="nw">$d = j(p - 1) + d_p$,</span> an integer with $j \ge 0$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that <span class="nw">$c^d \equiv c^{d_p} \pmod p$,</span> with the same two cases as in <a class="ref" href="#" data-ref="thm3">Theorem 3</a>. Do the same for <span class="nw">$q$.</span> Then the Chinese remainder theorem says that the two remainders determine <span class="nw">$m$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>$d_p$ is at least <span class="nw">$1$.</span></strong> Since $p - 1$ divides <span class="nw">$\varphi(n)$,</span> the congruence $ed \equiv 1 \pmod{\varphi(n)}$ gives <span class="nw">$ed \equiv 1 \pmod{p - 1}$.</span> If $d_p$ were <span class="nw">$0$,</span> then $p - 1$ would divide <span class="nw">$d$,</span> and so <span class="nw">$ed \equiv 0 \pmod{p - 1}$.</span> But $p$ is odd, so $p - 1 \ge 2$ and <span class="nw">$0 \not\equiv 1 \pmod{p - 1}$.</span> So <span class="nw">$d_p \ge 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Case 1: <span class="nw">$p \nmid c$.</span></strong> By the division algorithm, <span class="nw">$d = j(p - 1) + d_p$.</span> By Fermat's little theorem, <span class="nw">$c^{p - 1} \equiv 1 \pmod p$.</span> So $$c^d = \bigl(c^{p - 1}\bigr)^j \cdot c^{d_p} \equiv c^{d_p} \pmod p.$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Case 2: <span class="nw">$p \mid c$.</span></strong> Both exponents $d$ and $d_p$ are at least <span class="nw">$1$,</span> so $c^d$ and $c^{d_p}$ are both multiples of <span class="nw">$p$.</span> Again <span class="nw">$c^d \equiv c^{d_p} \pmod p$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The two remainders of <span class="nw">$m$.</span></strong> <span class="nw">$m \equiv c^d \pmod n$,</span> and $p$ divides <span class="nw">$n$,</span> so <span class="nw">$m \equiv c^d \equiv c^{d_p} \equiv m_p \pmod p$.</span> In the same way <span class="nw">$m \equiv m_q \pmod q$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Only one such number.</strong> Since <span class="nw">$\gcd(p, q) = 1$,</span> Sheet 8, Theorem 2 says that exactly one number from $0$ to $pq - 1$ has the remainder $m_p$ modulo $p$ and $m_q$ modulo <span class="nw">$q$.</span> The message $m$ is such a number, so it is that one.</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Only one such number.</strong> Since <span class="nw">$\gcd(p, q) = 1$,</span> <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t2">Sheet 8, Theorem 2</a> says that exactly one number from $0$ to $pq - 1$ has the remainder $m_p$ modulo $p$ and $m_q$ modulo <span class="nw">$q$.</span> The message $m$ is such a number, so it is that one.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="step-example"><span class="step-label">Worked example: decrypt $c = 1159$ with the second key, one prime at a time</span>
@@ -1474,7 +1533,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 </table></div>
                 <ol start="4">
                     <li>Multiply the three used rows modulo <span class="nw">$47$:</span> <span class="nw">$31 \cdot 21 = 651 \equiv 40$,</span> then <span class="nw">$40 \cdot 25 = 1000 \equiv 13$.</span> So <span class="nw">$m_q = 13$.</span></li>
-                    <li>Combine by substitution (Sheet 8, Theorem 3). Write <span class="nw">$m = 11 + 43t$.</span> Then <span class="nw">$43t \equiv 13 - 11 = 2 \pmod{47}$.</span> The inverse of $43$ modulo $47$ is <span class="nw">$35$,</span> because $43 \cdot 35$ $= 1505$ <span class="nw">$= 32 \cdot 47 + 1$.</span> So $t$ $\equiv 35 \cdot 2$ $= 70$ <span class="nw">$\equiv 23 \pmod{47}$.</span></li>
+                    <li>Combine by substitution (<a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t3">Sheet 8, Theorem 3</a>). Write <span class="nw">$m = 11 + 43t$.</span> Then <span class="nw">$43t \equiv 13 - 11 = 2 \pmod{47}$.</span> The inverse of $43$ modulo $47$ is <span class="nw">$35$,</span> because $43 \cdot 35$ $= 1505$ <span class="nw">$= 32 \cdot 47 + 1$.</span> So $t$ $\equiv 35 \cdot 2$ $= 70$ <span class="nw">$\equiv 23 \pmod{47}$.</span></li>
                     <li><span class="nw">$m = 11 + 43 \cdot 23 = 1000$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$m = 1000$,</span> the same answer as in tab 2. The two powers took $3$ and $6$ multiplications with two-digit numbers, where the full power took $12$ with four-digit numbers.</p></div>
@@ -1485,12 +1544,12 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="warning-box">
             <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
             <ul style="margin-bottom:0;">
-                <li><strong>Saying that Euler's theorem proves RSA for every message.</strong> Euler's theorem covers the units. For the other messages the proof goes through the two primes (Theorems 3 and 4).</li>
+                <li><strong>Saying that Euler's theorem proves RSA for every message.</strong> Euler's theorem covers the units. For the other messages the proof goes through the two primes (Theorems <a class="ref ref-n" href="#" data-ref="thm3">3</a> and <a class="ref ref-n" href="#" data-ref="thm4">4</a>).</li>
                 <li><strong>Using $m^{\varphi(n)} \equiv 1$ for a message that shares a factor with <span class="nw">$n$.</span></strong> It is false there: <span class="nw">$5^{40} \equiv 45 \pmod{55}$.</span> Check $\gcd(m, n) = 1$ before using Euler's theorem.</li>
-                <li><strong>Combining modulo $p$ and modulo $q$ without naming the condition.</strong> Sheet 8, Theorem 1 needs <span class="nw">$\gcd(p, q) = 1$.</span> It holds because the primes are different. Say so.</li>
-                <li><strong>Reducing $d$ modulo $p$ in Theorem 6.</strong> The small exponent is <span class="nw">$d \bmod (p - 1)$.</span> For the second key, $341 \bmod 42 = 5$ is right, and $341 \bmod 43 = 40$ is not.</li>
+                <li><strong>Combining modulo $p$ and modulo $q$ without naming the condition.</strong> <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Sheet 8, Theorem 1</a> needs <span class="nw">$\gcd(p, q) = 1$.</span> It holds because the primes are different. Say so.</li>
+                <li><strong>Reducing $d$ modulo $p$ in <a class="ref" href="#" data-ref="thm6">Theorem 6</a>.</strong> The small exponent is <span class="nw">$d \bmod (p - 1)$.</span> For the second key, $341 \bmod 42 = 5$ is right, and $341 \bmod 43 = 40$ is not.</li>
                 <li><strong>Stopping at a congruence.</strong> <span class="nw">"$c^d \equiv m \pmod n$"</span> becomes <span class="nw">"$c^d \bmod n = m$"</span> only after noting that both numbers lie from $0$ to <span class="nw">$n - 1$.</span></li>
-                <li><strong>Expecting every message to change.</strong> Some messages are their own ciphertext, such as <span class="nw">$0$,</span> $1$ and <span class="nw">$n - 1$.</span> That does not contradict Theorem 5.</li>
+                <li><strong>Expecting every message to change.</strong> Some messages are their own ciphertext, such as <span class="nw">$0$,</span> $1$ and <span class="nw">$n - 1$.</span> That does not contradict <a class="ref" href="#" data-ref="thm5">Theorem 5</a>.</li>
             </ul>
         </div>
 
@@ -1501,7 +1560,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <li><span class="nw">$ed = 21$,</span> and $21$ $= 1 + 10 \cdot 2$ <span class="nw">$= 1 + 2 \cdot 10$.</span> So $ed$ is $1$ more than a multiple of $p - 1 = 2$ and of <span class="nw">$q - 1 = 10$.</span></li>
                 <li>Modulo <span class="nw">$3$:</span> $3$ divides <span class="nw">$6$,</span> so <span class="nw">$6^{21} \equiv 0 \equiv 6 \pmod 3$.</span></li>
                 <li>Modulo <span class="nw">$11$:</span> $11$ does not divide <span class="nw">$6$,</span> so $6^{10} \equiv 1$ by Fermat's little theorem, and $6^{21}$ $= 6 \cdot (6^{10})^2$ <span class="nw">$\equiv 6 \pmod{11}$.</span></li>
-                <li><span class="nw">$\gcd(3, 11) = 1$,</span> so by Sheet 8, Theorem 1, <span class="nw">$6^{21} \equiv 6 \pmod{33}$.</span></li>
+                <li><span class="nw">$\gcd(3, 11) = 1$,</span> so by <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Sheet 8, Theorem 1</a>, <span class="nw">$6^{21} \equiv 6 \pmod{33}$.</span></li>
                 <li>Check with numbers: <span class="nw">$6^3 = 216 = 6 \cdot 33 + 18$,</span> so <span class="nw">$c = 18$,</span> and <span class="nw">$18^7 \equiv 6 \pmod{33}$.</span></li>
             </ol>
             <p style="margin-bottom:0;">Answer: $6$ comes back because $6^{21} \equiv 6$ modulo $3$ and modulo <span class="nw">$11$.</span> Show the form of the exponent, one line for each prime with its case, the theorem that combines them with its condition, and a numerical check.</p>
@@ -1511,7 +1570,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 4: WHAT KEEPS IT SAFE ═══════════════ -->
     <div id="tab-t4" class="tab-content">
         <div class="section-header"><div class="section-number">4</div><h2>What Keeps It Safe</h2></div>
-        <p>The owner and an attacker both see $n$ and <span class="nw">$e$.</span> The owner also knows the primes. This tab asks what an attacker would have to do without them, why that is believed to be out of reach for a large <span class="nw">$n$,</span> and which mistakes give a message or a key away at any size (Theorems 7, 8 and 9). One caution first: the statements here about what is hard describe what is known today. They are not theorems.</p>
+        <p>The owner and an attacker both see $n$ and <span class="nw">$e$.</span> The owner also knows the primes. This tab asks what an attacker would have to do without them, why that is believed to be out of reach for a large <span class="nw">$n$,</span> and which mistakes give a message or a key away at any size (Theorems <a class="ref ref-n" href="#" data-ref="thm7">7</a>, <a class="ref ref-n" href="#" data-ref="thm8">8</a> and <a class="ref ref-n" href="#" data-ref="thm9">9</a>). One caution first: the statements here about what is hard describe what is known today. They are not theorems.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1550,7 +1609,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>If the attacker finds</th><th>then</th><th>How</th></tr>
                 <tr><td><span class="th-m">If the attacker finds</span>$p$ or $q$</td><td><span class="th-m">then</span>the whole key</td><td><span class="th-m">How</span>The other prime is $n$ divided by the first. Then $\varphi(n)$ and $d$ follow as in tab 1. Finding a prime factor of $n$ is the factoring problem.</td></tr>
-                <tr><td><span class="th-m">If the attacker finds</span>$\varphi(n)$</td><td><span class="th-m">then</span>$p$ and $q$</td><td><span class="th-m">How</span>Sheet 6, Theorem 9. The example below shows the steps.</td></tr>
+                <tr><td><span class="th-m">If the attacker finds</span>$\varphi(n)$</td><td><span class="th-m">then</span>$p$ and $q$</td><td><span class="th-m">How</span><a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t9">Sheet 6, Theorem 9</a>. The example below shows the steps.</td></tr>
                 <tr><td><span class="th-m">If the attacker finds</span>$d$</td><td><span class="th-m">then</span>$p$ and $q$</td><td><span class="th-m">How</span>Stated here without proof. The drop-down below shows it on the running key.</td></tr>
                 <tr><td><span class="th-m">If the attacker finds</span>$m$ directly from $c$</td><td><span class="th-m">then</span>that one message</td><td><span class="th-m">How</span>This means undoing the power $m^e$ modulo $n$ without <span class="nw">$d$.</span> No fast method is known. It is also not known whether this is as hard as factoring.</td></tr>
             </table></div>
@@ -1558,8 +1617,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="step-example"><span class="step-label">Worked example: from $n$ and $\varphi(n)$ to the primes</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 3127$ and <span class="nw">$\varphi(n) = 3016$,</span> where $n = pq$ for two primes <span class="nw">$p &gt; q$.</span> Wanted: $p$ and <span class="nw">$q$.</span></div>
                 <ol>
-                    <li>$\varphi(n)$ $= (p - 1)(q - 1)$ <span class="nw">$= pq - (p + q) + 1$,</span> so $p + q$ $= n - \varphi(n) + 1$ $= 3127 - 3016 + 1$ <span class="nw">$= 112$.</span></li>
-                    <li>$(p - q)^2$ $= (p + q)^2 - 4pq$ $= 112^2 - 4 \cdot 3127$ $= 12{,}544 - 12{,}508$ <span class="nw">$= 36$,</span> so <span class="nw">$p - q = 6$.</span></li>
+                    <li>$\varphi(n)$ $= (p - 1)(q - 1)$ <span class="nw">$= pq - (p + q) + 1$,</span> so <span class="vc">$$\begin{aligned} p + q &amp;= n - \varphi(n) + 1 \\ &amp;= 3127 - 3016 + 1 \\ &amp;= 112. \end{aligned}$$</span></li>
+                    <li><span class="vc">$$\begin{aligned} (p - q)^2 &amp;= (p + q)^2 - 4pq \\ &amp;= 112^2 - 4 \cdot 3127 \\ &amp;= 12{,}544 - 12{,}508 \\ &amp;= 36, \end{aligned}$$</span> so <span class="nw">$p - q = 6$.</span></li>
                     <li>$p = \dfrac{112 + 6}{2} = 59$ and <span class="nw">$q = \dfrac{112 - 6}{2} = 53$.</span></li>
                     <li>Check: $53 \cdot 59 = 3127$ and <span class="nw">$52 \cdot 58 = 3016$.</span></li>
                 </ol>
@@ -1567,8 +1626,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">How $d$ gives the factors, on the running key <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n = 55$,</span> <span class="nw">$e = 7$,</span> <span class="nw">$d = 23$,</span> so <span class="nw">$ed - 1 = 160 = 2^5 \cdot 5$.</span> <span class="nw">$a = 2$:</span> a base chosen by the attacker.</div>
-                <p>By Theorem 4, <span class="nw">$a^{161} \equiv a$,</span> and for a unit $a$ this gives <span class="nw">$a^{160} \equiv 1 \pmod{55}$.</span> The attacker computes $a^5$ and squares it again and again, on the way up to <span class="nw">$a^{160}$,</span> and watches for the first time the value $1$ appears.</p>
+                <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first"><span class="nw">$n = 55$,</span> <span class="nw">$e = 7$,</span> <span class="nw">$d = 23$,</span> so <span class="nw">$ed - 1 = 160 = 2^5 \cdot 5$.</span></p><dl class="kv"><dt>$a = 2$</dt><dd>a base chosen by the attacker</dd></dl></div>
+                <p>By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="nw">$a^{161} \equiv a$,</span> and for a unit $a$ this gives <span class="nw">$a^{160} \equiv 1 \pmod{55}$.</span> The attacker computes $a^5$ and squares it again and again, on the way up to <span class="nw">$a^{160}$,</span> and watches for the first time the value $1$ appears.</p>
                 <p>With <span class="nw">$a = 2$:</span> <span class="nw">$2^5 = 32$.</span> Then <span class="nw">$2^{10} = 1024 = 18 \cdot 55 + 34$,</span> so <span class="nw">$2^{10} \equiv 34$.</span> Then $2^{20}$ $\equiv 34^2$ $= 1156$ <span class="nw">$= 21 \cdot 55 + 1$,</span> so <span class="nw">$2^{20} \equiv 1 \pmod{55}$.</span></p>
                 <p>So <span class="nw">$34^2 \equiv 1$,</span> while $34$ is neither $1$ nor <span class="nw">$-1 \equiv 54$.</span> Sheet 8 met such numbers modulo <span class="nw">$15$:</span> modulo a product of two different odd primes, $1$ has four square roots. Now $55$ divides $34^2 - 1 = 33 \cdot 35$ and divides neither factor, so each factor holds one of the primes: $\gcd(33, 55) = 11$ and <span class="nw">$\gcd(35, 55) = 5$.</span></p>
                 <p style="margin-bottom:0;">It can be shown that for a real key a randomly chosen base succeeds at least half of the time, so a few tries are enough. That proof is beyond this sheet.</p>
@@ -1577,8 +1636,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Multiplying is quick, factoring is not</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$b$:</span> the number of binary digits of <span class="nw">$n$.</span> Trial division: divide $n$ by the candidates $2, 3, 4, \ldots$ up to $\sqrt{n}$ (Sheet 4, Theorem 2).</div>
-            <p>Sheet 2 pointed out a gap: a GCD is cheap at any size, and factoring is not. RSA is built on that gap. The owner's work grows slowly with the size of <span class="nw">$n$:</span> by Sheet 7, Theorem 9, a power with an exponent of $b$ binary digits takes at most $2b - 2$ multiplications. The simplest attack, trial division, has up to $\sqrt{n}$ candidates to try. The table compares the two.</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$b$</dt><dd>the number of binary digits of $n$</dd><dt>Trial division</dt><dd>divide $n$ by the candidates $2, 3, 4, \ldots$ up to $\sqrt{n}$ (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t2">Sheet 4, Theorem 2</a>)</dd></dl></div>
+            <p>Sheet 2 pointed out a gap: a GCD is cheap at any size, and factoring is not. RSA is built on that gap. The owner's work grows slowly with the size of <span class="nw">$n$:</span> by <a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t9">Sheet 7, Theorem 9</a>, a power with an exponent of $b$ binary digits takes at most $2b - 2$ multiplications. The simplest attack, trial division, has up to $\sqrt{n}$ candidates to try. The table compares the two.</p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Binary digits of $n$</th><th>Decimal digits of <span class="nw">$n$,</span> at most</th><th>Owner: multiplications to decrypt, at most</th><th>Trial division: candidates, up to about</th><th>Time for the trial divisions at one billion per second</th></tr>
                 <tr><td><span class="th-m">Binary digits of $n$</span>$11$</td><td><span class="th-m">Decimal digits of <span class="nw">$n$,</span> at most</span>$4$</td><td><span class="th-m">Owner: multiplications to decrypt, at most</span>$20$</td><td><span class="th-m">Trial division: candidates, up to about</span>$45$</td><td><span class="th-m">Time for the trial divisions at one billion per second</span>far less than a second</td></tr>
@@ -1597,13 +1656,13 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>A mistake in building keys: a shared prime</h3>
             <p>Factoring one large modulus is out of reach. Two moduli that have a prime in common are a different matter, because a common divisor can be found without factoring.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 7: two moduli that share a prime <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q_1$,</span> <span class="nw">$q_2$:</span> three different primes. $n_1 = p\,q_1$ and <span class="nw">$n_2 = p\,q_2$:</span> two RSA moduli with the prime $p$ in common.</div>
+            <div class="formula-card thm" id="ref-thm7"><div class="fc-title">Theorem 7: two moduli that share a prime <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> <span class="nw">$q_1$,</span> $q_2$</dt><dd>three different primes</dd><dt>$n_1 = p\,q_1$ and $n_2 = p\,q_2$</dt><dd>two RSA moduli with the prime $p$ in common</dd></dl></div>
                 $$\boxed{\gcd(n_1, n_2) = p}$$
                 <p class="fc-vars">Example: <span class="nw">$\gcd(8633, 7387) = 89$,</span> and then $8633 = 89 \cdot 97$ and <span class="nw">$7387 = 89 \cdot 83$.</span> One GCD factors both moduli.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
-                <div class="givens"><span class="gk">Key</span> The positive divisors of a product of two different primes $ab$ are <span class="nw">$1$,</span> <span class="nw">$a$,</span> $b$ and $ab$ (Sheet 4, Theorem 7).</div>
+                <div class="givens"><span class="gk">Key</span> The positive divisors of a product of two different primes $ab$ are <span class="nw">$1$,</span> <span class="nw">$a$,</span> $b$ and $ab$ (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t7">Sheet 4, Theorem 7</a>).</div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write out the four divisors of each modulus and see which are on both lists.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The two lists.</strong> The positive divisors of $n_1$ are <span class="nw">$1$,</span> <span class="nw">$p$,</span> $q_1$ and <span class="nw">$p\,q_1$.</span> The positive divisors of $n_2$ are <span class="nw">$1$,</span> <span class="nw">$p$,</span> $q_2$ and <span class="nw">$p\,q_2$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>$1$ and $p$ are on both lists.</strong> That is clear from step 1.</p></div></div>
@@ -1627,41 +1686,41 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Mistakes in using a key: the bare formula</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$E(m) = m^e \bmod n$:</span> encryption with the public key <span class="nw">$(n, e)$,</span> applied to the message itself with nothing added.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$E(m) = m^e \bmod n$</dt><dd>encryption with the public key <span class="nw">$(n, e)$,</span> applied to the message itself with nothing added</dd></dl></div>
             <p>Even with a well-built key, applying $E$ to a bare message gives an attacker several openings. None of them needs factoring.</p>
             <p><strong>1. The same message has the same ciphertext every time.</strong> Anyone can encrypt, so an attacker who can guess what the message might be can test each guess. If the message is one letter under the running key, there are $26$ candidates. Encrypting all of them takes a moment, and the candidate with the ciphertext $7$ is <span class="nw">$13$,</span> the letter N.</p>
             <p><strong>2. A small message with a small exponent is not hidden.</strong> Take <span class="nw">$n = 3127$,</span> $e = 3$ and <span class="nw">$m = 12$.</span> Then $m^3 = 1728$ is smaller than <span class="nw">$n$,</span> so nothing is reduced and <span class="nw">$c = 1728$.</span> The ordinary cube root of $1728$ is <span class="nw">$12$.</span></p>
             <p><strong>3. Products pass through encryption.</strong></p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 8: products pass through <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$(n, e)$:</span> a public key. <span class="nw">$E(m) = m^e \bmod n$.</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> any integers.</div>
+            <div class="formula-card thm" id="ref-thm8"><div class="fc-title">Theorem 8: products pass through <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$(n, e)$</dt><dd>a public key</dd><dt>$E(m)$</dt><dd>$= m^e \bmod n$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers</dd></dl></div>
                 $$\boxed{E(a) \cdot E(b) \equiv E(ab) \pmod n}$$
                 <p class="fc-vars">Example with the running key: $E(2) = 18$ and <span class="nw">$E(3) = 42$.</span> Their product is $18 \cdot 42$ $= 756$ <span class="nw">$= 13 \cdot 55 + 41$,</span> and <span class="nw">$E(6) = 41$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$E(a) \equiv a^e \pmod n$:</span> what the definition $E(a) = a^e \bmod n$ says as a congruence. <span class="nw">$(ab)^e$:</span> the product of $e$ copies of <span class="nw">$ab$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$E(a) \equiv a^e \pmod n$</dt><dd>what the definition $E(a) = a^e \bmod n$ says as a congruence</dd><dt>$(ab)^e$</dt><dd>the product of $e$ copies of $ab$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> A power of a product is the product of the powers. Reducing modulo $n$ does not disturb that.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Before reducing.</strong> <span class="nw">$(ab)^e = a^e \cdot b^e$,</span> because the $e$ copies of $ab$ can be reordered.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Modulo <span class="nw">$n$.</span></strong> By definition <span class="nw">$E(a) \equiv a^e$,</span> $E(b) \equiv b^e$ and <span class="nw">$E(ab) \equiv (ab)^e \pmod n$.</span> By Sheet 1, Theorem 6, $$\begin{aligned} E(a) \cdot E(b) & \equiv a^e \cdot b^e = (ab)^e \\ & \equiv E(ab) \pmod n. \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Modulo <span class="nw">$n$.</span></strong> By definition <span class="nw">$E(a) \equiv a^e$,</span> $E(b) \equiv b^e$ and <span class="nw">$E(ab) \equiv (ab)^e \pmod n$.</span> By <a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>, $$\begin{aligned} E(a) \cdot E(b) & \equiv a^e \cdot b^e = (ab)^e \\ & \equiv E(ab) \pmod n. \end{aligned}$$</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <p>What this allows: someone who sees $c = E(m)$ can compute <span class="nw">$E(2) \cdot c \bmod n$,</span> which is the ciphertext of <span class="nw">$2m$,</span> without knowing <span class="nw">$m$.</span> For signatures the effect is more direct. From the signatures of $a$ and of <span class="nw">$b$,</span> anyone can multiply to get a valid signature of <span class="nw">$ab$,</span> a message the owner never signed.</p>
             <p><strong>4. One message sent to several keys with the same small exponent.</strong></p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 9: the same message under $e$ different moduli <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$e \ge 2$:</span> a public exponent used by $e$ different owners. <span class="nw">$n_1, n_2, \ldots, n_e$:</span> their moduli, pairwise coprime. <span class="nw">$N = n_1 n_2 \cdots n_e$.</span> <span class="nw">$m$:</span> a message with $0 \le m &lt; n_i$ for every <span class="nw">$i$.</span> <span class="nw">$c_i = m^e \bmod n_i$:</span> the $e$ ciphertexts.</div>
-                <p style="margin:8px 0 0;">Let $x$ be the number from $0$ to $N - 1$ with $x \equiv c_i \pmod{n_i}$ for every $i$ (Sheet 8, Theorem 6). Then</p>
+            <div class="formula-card thm" id="ref-thm9" data-ref-title="Theorem 9: the same message under &#36;e&#36; different moduli"><div class="fc-title">Theorem 9: the same message under $e$ different moduli <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$e \ge 2$</dt><dd>a public exponent used by $e$ different owners</dd><dt>$n_1, n_2, \ldots, n_e$</dt><dd>their moduli, pairwise coprime</dd><dt>$N$</dt><dd>$= n_1 n_2 \cdots n_e$</dd><dt>$m$</dt><dd>a message with $0 \le m &lt; n_i$ for every $i$</dd><dt>$c_i = m^e \bmod n_i$</dt><dd>the $e$ ciphertexts</dd></dl></div>
+                <p style="margin:8px 0 0;">Let $x$ be the number from $0$ to $N - 1$ with $x \equiv c_i \pmod{n_i}$ for every $i$ (<a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t6">Sheet 8, Theorem 6</a>). Then</p>
                 $$\boxed{x = m^e}$$
                 <p style="margin:0;">as an integer, with nothing reduced. So $m$ is the ordinary $e$-th root of <span class="nw">$x$.</span></p>
                 <p class="fc-vars">Example: <span class="nw">$e = 3$,</span> the moduli <span class="nw">$55$,</span> $51$ and <span class="nw">$667$,</span> and <span class="nw">$m = 20$.</span> The ciphertexts are <span class="nw">$25$,</span> $44$ and <span class="nw">$663$.</span> The one number below $55 \cdot 51 \cdot 667 = 1{,}870{,}935$ with these three remainders is <span class="nw">$8000 = 20^3$.</span> Example 10 in tab 5 carries out the steps.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 9</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$x$:</span> the number from $0$ to $N - 1$ with $x \equiv c_i \pmod{n_i}$ for every <span class="nw">$i$.</span> <span class="nw">$m^e$:</span> the $e$-th power of $m$ as an ordinary integer, with nothing reduced.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$x$</dt><dd>the number from $0$ to $N - 1$ with $x \equiv c_i \pmod{n_i}$ for every $i$</dd><dt>$m^e$</dt><dd>the $e$-th power of $m$ as an ordinary integer, with nothing reduced</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> The integer $m^e$ solves the system of congruences and lies from $0$ to <span class="nw">$N - 1$.</span> Sheet 8 says there is only one such number.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>$m^e$ solves the system.</strong> $c_i$ is the remainder of $m^e$ on division by <span class="nw">$n_i$,</span> so $m^e \equiv c_i \pmod{n_i}$ for every <span class="nw">$i$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>$m^e$ is below <span class="nw">$N$.</span></strong> Each of the $e$ inequalities $0 \le m &lt; n_i$ has a different modulus on the right. Multiply them: the product of the $e$ copies of $m$ is <span class="nw">$m^e$,</span> and <span class="nw">$m^e &lt; n_1 n_2 \cdots n_e = N$.</span> Also <span class="nw">$m^e \ge 0$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Only one solution in that range.</strong> The moduli are pairwise coprime, so by Sheet 8, Theorem 6 exactly one number from $0$ to $N - 1$ solves the system. Both $x$ and $m^e$ are such numbers, so <span class="nw">$x = m^e$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Only one solution in that range.</strong> The moduli are pairwise coprime, so by <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t6">Sheet 8, Theorem 6</a> exactly one number from $0$ to $N - 1$ solves the system. Both $x$ and $m^e$ are such numbers, so <span class="nw">$x = m^e$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
-            <p>If the moduli are not pairwise coprime, two of them share a prime, and Theorem 7 breaks both keys.</p>
+            <p>If the moduli are not pairwise coprime, two of them share a prime, and <a class="ref" href="#" data-ref="thm7">Theorem 7</a> breaks both keys.</p>
             <div class="highlight-box"><p style="margin-bottom:0;"><strong>The fix: padding.</strong> Real systems do not encrypt the message itself. They first build a longer number from the message and fresh random digits, following a fixed published rule, and encrypt that. After decrypting, the receiver checks the form and removes the added digits. A widely used rule is called OAEP. With padding, the same message gives a different ciphertext each time, the number that is encrypted is not small, and a product of two padded numbers is very unlikely to have the right form.</p></div>
         </div>
 
@@ -1669,7 +1728,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <h3>What a well-built key needs</h3>
             <ul style="margin-bottom:0;">
                 <li><strong>Size.</strong> A modulus of $2048$ binary digits or more, so two primes of about $1024$ binary digits each.</li>
-                <li><strong>Randomness.</strong> Primes chosen by a good random number generator, and not used in any other key (Theorem 7).</li>
+                <li><strong>Randomness.</strong> Primes chosen by a good random number generator, and not used in any other key (<a class="ref" href="#" data-ref="thm7">Theorem 7</a>).</li>
                 <li><strong>Secrecy.</strong> <span class="nw">$d$,</span> <span class="nw">$p$,</span> $q$ and $\varphi(n)$ all stay with the owner. Any one of them gives the rest.</li>
                 <li><strong>Padding.</strong> Random padding on every message before it is encrypted, and on every fingerprint before it is signed.</li>
             </ul>
@@ -1678,11 +1737,11 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="warning-box">
             <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
             <ul style="margin-bottom:0;">
-                <li><strong>Saying that RSA is proved secure.</strong> What is proved is that decryption returns the message (Theorem 4). Security rests on a fact about the present: no fast factoring method is known.</li>
+                <li><strong>Saying that RSA is proved secure.</strong> What is proved is that decryption returns the message (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>). Security rests on a fact about the present: no fast factoring method is known.</li>
                 <li><strong>Reading the trial-division column as the strength of a key.</strong> Faster methods exist. The table shows how the simplest attack grows. It does not give the cost of the best one.</li>
                 <li><strong>Expecting the GCD attack to work on any two keys.</strong> It works only when the moduli share a prime. For $2021$ and $8633$ the GCD is <span class="nw">$1$,</span> and nothing is learned.</li>
                 <li><strong>Thinking a larger $e$ makes the key stronger.</strong> The size of $n$ sets the cost of factoring. The exponent $65537$ is common and is not a weakness.</li>
-                <li><strong>Assuming sums pass through as products do.</strong> With the running key, $E(2) + E(3)$ $= 18 + 42$ $= 60$ <span class="nw">$\equiv 5 \pmod{55}$,</span> while <span class="nw">$E(5) = 25$.</span> Theorem 8 is about products only.</li>
+                <li><strong>Assuming sums pass through as products do.</strong> With the running key, <span class="vc">$$\begin{aligned} E(2) + E(3) &amp;= 18 + 42 \\ &amp;= 60 \\ &amp;\equiv 5 \pmod{55}, \end{aligned}$$</span> while <span class="nw">$E(5) = 25$.</span> <a class="ref" href="#" data-ref="thm8">Theorem 8</a> is about products only.</li>
                 <li><strong>Treating "no method is known" as "no method exists".</strong> Write which of the two you mean.</li>
             </ul>
         </div>
@@ -1695,7 +1754,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <li>The last nonzero remainder is <span class="nw">$17$,</span> so <span class="nw">$\gcd(323, 221) = 17$.</span></li>
                 <li>$323 = 17 \cdot 19$ and <span class="nw">$221 = 17 \cdot 13$,</span> and <span class="nw">$17$,</span> $19$ and $13$ are primes.</li>
             </ol>
-            <p style="margin-bottom:0;">Answer: they share the prime <span class="nw">$17$,</span> with $323 = 17 \cdot 19$ and $221 = 13 \cdot 17$ (Theorem 7). Show the lines of the algorithm, name the GCD, and give both factorizations.</p>
+            <p style="margin-bottom:0;">Answer: they share the prime <span class="nw">$17$,</span> with $323 = 17 \cdot 19$ and $221 = 13 \cdot 17$ (<a class="ref" href="#" data-ref="thm7">Theorem 7</a>). Show the lines of the algorithm, name the GCD, and give both factorizations.</p>
         </div>
     </div>
 
@@ -1713,8 +1772,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$p = 13$,</span> <span class="nw">$q = 17$,</span> <span class="nw">$e = 11$.</span> Wanted: <span class="nw">$n$,</span> $\varphi(n)$ and the private exponent <span class="nw">$d$.</span></div>
                 <ol>
                     <li>$n = 13 \cdot 17 = 221$ and <span class="nw">$\varphi(n) = 12 \cdot 16 = 192$.</span></li>
-                    <li>Euclid's algorithm on $192$ and <span class="nw">$11$:</span> <span class="nw">$192 = 17 \cdot 11 + 5$,</span> then <span class="nw">$11 = 2 \cdot 5 + 1$,</span> then <span class="nw">$5 = 5 \cdot 1 + 0$.</span> The last nonzero remainder is <span class="nw">$1$,</span> so $\gcd(11, 192) = 1$ and $d$ exists (Theorem 1).</li>
-                    <li>Work back: $1$ $= 11 - 2 \cdot 5$ $= 11$<wbr>${} - 2 \cdot (192 - 17 \cdot 11)$ <span class="nw">$= 35 \cdot 11 - 2 \cdot 192$.</span></li>
+                    <li>Euclid's algorithm on $192$ and <span class="nw">$11$:</span> <span class="nw">$192 = 17 \cdot 11 + 5$,</span> then <span class="nw">$11 = 2 \cdot 5 + 1$,</span> then <span class="nw">$5 = 5 \cdot 1 + 0$.</span> The last nonzero remainder is <span class="nw">$1$,</span> so $\gcd(11, 192) = 1$ and $d$ exists (<a class="ref" href="#" data-ref="thm1">Theorem 1</a>).</li>
+                    <li>Work back: <span class="vc">$$\begin{aligned} 1 &amp;= 11 - 2 \cdot 5 \\ &amp;= 11 - 2 \cdot (192 - 17 \cdot 11) \\ &amp;= 35 \cdot 11 - 2 \cdot 192. \end{aligned}$$</span></li>
                     <li>So <span class="nw">$d = 35$,</span> which lies from $1$ to <span class="nw">$191$.</span></li>
                     <li>Check: $11 \cdot 35$ $= 385$ <span class="nw">$= 2 \cdot 192 + 1$.</span></li>
                 </ol>
@@ -1830,7 +1889,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$p = 7$,</span> <span class="nw">$q = 11$,</span> <span class="nw">$d = 53$,</span> <span class="nw">$c = 46$.</span> Wanted: <span class="nw">$m$,</span> from $m_p = c^{d_p} \bmod 7$ and <span class="nw">$m_q = c^{d_q} \bmod 11$.</span></div>
                 <ol>
                     <li>$d_p = 53 \bmod 6 = 5$ and <span class="nw">$d_q = 53 \bmod 10 = 3$.</span></li>
-                    <li>Modulo <span class="nw">$7$:</span> <span class="nw">$46 = 6 \cdot 7 + 4$,</span> so <span class="nw">$c \equiv 4$.</span> Then <span class="nw">$4^2 = 16 \equiv 2$,</span> <span class="nw">$4^4 \equiv 2^2 = 4$,</span> and $4^5$ $= 4^4 \cdot 4$ $\equiv 4 \cdot 4$ $= 16$ <span class="nw">$\equiv 2 \pmod 7$.</span> So <span class="nw">$m_p = 2$.</span></li>
+                    <li>Modulo <span class="nw">$7$:</span> <span class="nw">$46 = 6 \cdot 7 + 4$,</span> so <span class="nw">$c \equiv 4$.</span> Then <span class="nw">$4^2 = 16 \equiv 2$,</span> <span class="nw">$4^4 \equiv 2^2 = 4$,</span> and <span class="vc">$$\begin{aligned} 4^5 &amp;= 4^4 \cdot 4 \\ &amp;\equiv 4 \cdot 4 \\ &amp;= 16 \\ &amp;\equiv 2 \pmod 7. \end{aligned}$$</span> So <span class="nw">$m_p = 2$.</span></li>
                     <li>Modulo <span class="nw">$11$:</span> <span class="nw">$46 = 4 \cdot 11 + 2$,</span> so <span class="nw">$c \equiv 2$.</span> Then <span class="nw">$2^3 = 8$.</span> So <span class="nw">$m_q = 8$.</span></li>
                     <li>Combine: $m = 2 + 7t$ with <span class="nw">$7t \equiv 8 - 2 = 6 \pmod{11}$.</span> The inverse of $7$ modulo $11$ is <span class="nw">$8$,</span> because <span class="nw">$7 \cdot 8 = 56 = 5 \cdot 11 + 1$.</span> So <span class="nw">$t \equiv 8 \cdot 6 = 48 \equiv 4 \pmod{11}$.</span></li>
                     <li><span class="nw">$m = 2 + 7 \cdot 4 = 30$.</span></li>
@@ -1850,9 +1909,9 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <ol>
                     <li>Euler's theorem does not apply, because $14$ is not coprime to <span class="nw">$77$.</span></li>
                     <li>The exponent: $901 = 150 \cdot 6 + 1$ and <span class="nw">$901 = 90 \cdot 10 + 1$.</span> So $901$ is $1$ more than a multiple of $p - 1 = 6$ and of <span class="nw">$q - 1 = 10$.</span></li>
-                    <li>Modulo $7$ (Theorem 3, case 2): $7$ divides <span class="nw">$14$,</span> so <span class="nw">$14^{901} \equiv 0 \equiv 14 \pmod 7$.</span></li>
-                    <li>Modulo $11$ (Theorem 3, case 1): <span class="nw">$14 \equiv 3$,</span> and $3^{10} \equiv 1$ by Fermat's little theorem. So $14^{901}$ $\equiv 3 \cdot (3^{10})^{90}$ $\equiv 3$ <span class="nw">$\equiv 14 \pmod{11}$.</span></li>
-                    <li><span class="nw">$\gcd(7, 11) = 1$,</span> so by Sheet 8, Theorem 1, <span class="nw">$14^{901} \equiv 14 \pmod{77}$.</span></li>
+                    <li>Modulo $7$ (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>, case 2): $7$ divides <span class="nw">$14$,</span> so <span class="nw">$14^{901} \equiv 0 \equiv 14 \pmod 7$.</span></li>
+                    <li>Modulo $11$ (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>, case 1): <span class="nw">$14 \equiv 3$,</span> and $3^{10} \equiv 1$ by Fermat's little theorem. So <span class="vc">$$\begin{aligned} 14^{901} &amp;\equiv 3 \cdot (3^{10})^{90} \\ &amp;\equiv 3 \\ &amp;\equiv 14 \pmod{11}. \end{aligned}$$</span></li>
+                    <li><span class="nw">$\gcd(7, 11) = 1$,</span> so by <a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Sheet 8, Theorem 1</a>, <span class="nw">$14^{901} \equiv 14 \pmod{77}$.</span></li>
                     <li>With numbers: <span class="nw">$14^{17} \equiv 42 \pmod{77}$,</span> and <span class="nw">$42^{53} \equiv 14 \pmod{77}$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$14 \to 42 \to 14$.</span> The ciphertext $42$ also shares the factor $7$ with <span class="nw">$77$.</span> With a real key, a message like this would give away a prime, but meeting one by chance is not a realistic event.</p></div>
@@ -1867,8 +1926,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> $n = pq = 3649$ and $\varphi(n)$ $= (p - 1)(q - 1)$ <span class="nw">$= 3520$,</span> with <span class="nw">$p &gt; q$.</span> Wanted: $p$ and <span class="nw">$q$.</span></div>
                 <ol>
-                    <li>$p + q$ $= n - \varphi(n) + 1$ $= 3649 - 3520 + 1$ <span class="nw">$= 130$.</span></li>
-                    <li>$(p - q)^2$ $= (p + q)^2 - 4n$ $= 16{,}900 - 14{,}596$ $= 2304$ <span class="nw">$= 48^2$.</span> So <span class="nw">$p - q = 48$.</span></li>
+                    <li><span class="vc">$$\begin{aligned} p + q &amp;= n - \varphi(n) + 1 \\ &amp;= 3649 - 3520 + 1 \\ &amp;= 130. \end{aligned}$$</span></li>
+                    <li><span class="vc">$$\begin{aligned} (p - q)^2 &amp;= (p + q)^2 - 4n \\ &amp;= 16{,}900 - 14{,}596 \\ &amp;= 2304 \\ &amp;= 48^2. \end{aligned}$$</span> So <span class="nw">$p - q = 48$.</span></li>
                     <li>$p = \dfrac{130 + 48}{2} = 89$ and <span class="nw">$q = \dfrac{130 - 48}{2} = 41$.</span></li>
                     <li>Check: $41 \cdot 89 = 3649$ and <span class="nw">$40 \cdot 88 = 3520$.</span></li>
                 </ol>
@@ -1889,7 +1948,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                     <li>$4087 = 61 \cdot 67$ and <span class="nw">$4331 = 61 \cdot 71$.</span> Both moduli are factored.</li>
                     <li>For the first key, <span class="nw">$\varphi(4087) = 60 \cdot 66 = 3960$.</span></li>
                     <li>Euclid's algorithm on $3960$ and <span class="nw">$17$:</span> <span class="nw">$3960 = 232 \cdot 17 + 16$,</span> then <span class="nw">$17 = 1 \cdot 16 + 1$,</span> then <span class="nw">$16 = 16 \cdot 1 + 0$.</span></li>
-                    <li>Work back: $1$ $= 17 - 16$ $= 17 - (3960 - 232 \cdot 17)$ <span class="nw">$= 233 \cdot 17 - 3960$.</span></li>
+                    <li>Work back: <span class="vc">$$\begin{aligned} 1 &amp;= 17 - 16 \\ &amp;= 17 - (3960 - 232 \cdot 17) \\ &amp;= 233 \cdot 17 - 3960. \end{aligned}$$</span></li>
                     <li>The coefficient of $17$ is <span class="nw">$233$,</span> so <span class="nw">$d = 233$.</span> Check: $17 \cdot 233$ $= 3961$ <span class="nw">$= 1 \cdot 3960 + 1$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">$4087 = 61 \cdot 67$ and <span class="nw">$4331 = 61 \cdot 71$,</span> and the private exponent of the first key is <span class="nw">$233$.</span> The attacker used only the two public keys.</p></div>
@@ -1904,12 +1963,12 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$x \equiv 25 \pmod{55}$,</span> <span class="nw">$x \equiv 44 \pmod{51}$,</span> <span class="nw">$x \equiv 663 \pmod{667}$,</span> where $x = m^3$ and $m$ is below each modulus. Wanted: <span class="nw">$m$.</span></div>
                 <ol>
-                    <li>The moduli are pairwise coprime: Euclid's algorithm gives <span class="nw">$\gcd(55, 51) = 1$,</span> $\gcd(55, 667) = 1$ and <span class="nw">$\gcd(51, 667) = 1$.</span> By Theorem 9, the solution $x$ from $0$ to $55 \cdot 51 \cdot 667 - 1$ is $m^3$ itself.</li>
+                    <li>The moduli are pairwise coprime: Euclid's algorithm gives <span class="nw">$\gcd(55, 51) = 1$,</span> $\gcd(55, 667) = 1$ and <span class="nw">$\gcd(51, 667) = 1$.</span> By <a class="ref" href="#" data-ref="thm9">Theorem 9</a>, the solution $x$ from $0$ to $55 \cdot 51 \cdot 667 - 1$ is $m^3$ itself.</li>
                     <li>First two congruences. Write <span class="nw">$x = 25 + 55t$.</span> Then <span class="nw">$55t \equiv 44 - 25 = 19 \pmod{51}$,</span> and <span class="nw">$55 \equiv 4$,</span> so <span class="nw">$4t \equiv 19 \pmod{51}$.</span></li>
                     <li>The inverse of $4$ modulo $51$ is <span class="nw">$13$,</span> because <span class="nw">$4 \cdot 13 = 52 = 1 \cdot 51 + 1$.</span> So $t$ $\equiv 13 \cdot 19$ $= 247$ <span class="nw">$\equiv 43 \pmod{51}$.</span></li>
                     <li><span class="nw">$x = 25 + 55 \cdot 43 = 2390$,</span> so <span class="nw">$x \equiv 2390 \pmod{2805}$,</span> where <span class="nw">$2805 = 55 \cdot 51$.</span></li>
                     <li>Third congruence. Write <span class="nw">$x = 2390 + 2805s$.</span> Modulo <span class="nw">$667$:</span> $2390 = 3 \cdot 667 + 389$ and <span class="nw">$2805 = 4 \cdot 667 + 137$.</span> So <span class="nw">$389 + 137s \equiv 663$,</span> that is, <span class="nw">$137s \equiv 274 \pmod{667}$.</span></li>
-                    <li><span class="nw">$274 = 2 \cdot 137$,</span> and <span class="nw">$\gcd(137, 667) = 1$,</span> so $137$ can be cancelled (Sheet 5, Theorem 3): <span class="nw">$s \equiv 2 \pmod{667}$.</span></li>
+                    <li><span class="nw">$274 = 2 \cdot 137$,</span> and <span class="nw">$\gcd(137, 667) = 1$,</span> so $137$ can be cancelled (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t3">Sheet 5, Theorem 3</a>): <span class="nw">$s \equiv 2 \pmod{667}$.</span></li>
                     <li>$x$ $= 2390 + 2805 \cdot 2$ <span class="nw">$= 8000$.</span></li>
                     <li><span class="nw">$8000 = 20^3$,</span> so <span class="nw">$m = 20$.</span> Check: <span class="nw">$8000 = 145 \cdot 55 + 25$,</span> $8000 = 156 \cdot 51 + 44$ and <span class="nw">$8000 = 11 \cdot 667 + 663$.</span></li>
                 </ol>
@@ -2191,6 +2250,32 @@ pre ||| Why does the proof for RSA work modulo a prime first? ||| <strong>Modulo
     <p><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: white; text-decoration: none; font-family: 'Switzer', 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.5px;">Learning Curve Collective</a>: Number Theory 9, RSA. Part of the Open Learning library.</p>
     <p style="font-size: 12px; margin-top: 10px;"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: var(--gold-light); text-decoration: none;">learningcurvecollective.com</a></p>
 </div>
+
+    <div class="ref-store" hidden>
+        <div id="ref-s1t2" data-ref-title="Sheet 1, Theorem 2: the division algorithm" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer, the number being divided</dd><dt>$n$</dt><dd>a positive integer, the modulus</dd><dt>$q$</dt><dd>the quotient</dd><dt>$r$</dt><dd>the remainder</dd></dl></div> <p style="margin:8px 0 0;">For any integer $a$ and any positive integer <span class="nw">$n$,</span> there exist unique integers $q$ and $r$ such that</p> $$\boxed{a = qn + r, \qquad 0 \le r &lt; n}$$</div>
+        <div id="ref-s1t6" data-ref-title="Sheet 1, Theorem 6: arithmetic with congruences" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> <span class="nw">$b$,</span> <span class="nw">$c$,</span> $d$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>a positive integer used as an exponent</dd><dt><span class="nw">$s$,</span> $t$</dt><dd>integers that appear in the proof</dd></dl></div> <p style="margin:8px 0 0;">Suppose $a \equiv b \pmod n$ and <span class="nw">$c \equiv d \pmod n$.</span> Then, modulo <span class="nw">$n$:</span></p> $$\begin{aligned} (1)\quad &amp; a + c \equiv b + d \\ (2)\quad &amp; a - c \equiv b - d \\ (3)\quad &amp; ac \equiv bd \\ (4)\quad &amp; a^k \equiv b^k \end{aligned}$$</div>
+        <div id="ref-s2t4" data-ref-title="Sheet 2, Theorem 4" data-ref-sheet="2"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer</dd><dt>$b$</dt><dd>a positive integer</dd><dt><span class="nw">$r_0 = a$,</span> <span class="nw">$r_1 = b$,</span> $r_2, r_3, \ldots$</dt><dd>the remainder sequence</dd><dt>$r_m$</dt><dd>the last nonzero remainder</dd></dl></div> <p style="margin:8px 0 4px;"><strong>(A)</strong> The Euclidean algorithm stops after at most $b$ lines.<br><strong>(B)</strong> When it stops, the last nonzero remainder $r_m$ equals <span class="nw">$\gcd(a, b)$.</span></p></div>
+        <div id="ref-s2t6" data-ref-title="Sheet 2, Theorem 6: two lines halve the remainder" data-ref-sheet="2"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a \ge b &gt; 0$</dt><dd>integers</dd><dt><span class="nw">$r_0 = a$,</span> <span class="nw">$r_1 = b$,</span> $r_2, \ldots$</dt><dd>the remainder sequence</dd><dt>$k \ge 0$</dt><dd>an index with $r_{k+1} &gt; 0$</dd></dl></div> $$\boxed{r_{k+2} &lt; \tfrac{1}{2}\, r_k}$$</div>
+        <div id="ref-s3t3" data-ref-title="Sheet 3, Theorem 3: every row is a true equation" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer</dd><dt>$b$</dt><dd>a positive integer</dd><dt><span class="nw">$r_k$,</span> <span class="nw">$x_k$,</span> $y_k$</dt><dd>the entries of row $k$ of the table</dd><dt>$r_m$</dt><dd>the last nonzero remainder</dd></dl></div> <p style="margin:8px 0 0;">For every row $k$ of the extended Euclidean table,</p> $$\boxed{a\,x_k + b\,y_k = r_k}$$</div>
+        <div id="ref-s4t2" data-ref-title="Sheet 4, Theorem 2: the square-root bound" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a composite integer</dd><dt>$p$</dt><dd>the smallest divisor of $n$ that is greater than <span class="nw">$1$,</span> which is prime by Theorem 1</dd><dt>$m$</dt><dd>the other factor, $m = n / p$</dd></dl></div> <p style="margin:8px 0 0;">If $n$ is composite, then $n$ has a prime divisor $p$ with</p> $$\boxed{p^2 \le n}$$</div>
+        <div id="ref-s4t7" data-ref-title="Sheet 4, Theorem 7: the divisor test" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$d$,</span> $n$</dt><dd>positive integers</dd><dt>$p$</dt><dd>any prime</dd><dt>$v_p$</dt><dd>the exponent of $p$</dd></dl></div> <p style="margin:8px 0 0;">$d \mid n$ exactly when</p> $$\boxed{v_p(d) \le v_p(n) \ \text{ for every prime } p}$$</div>
+        <div id="ref-s5t1" data-ref-title="Sheet 5, Theorem 1: an inverse exists exactly when &#36;\gcd(a, n) = 1&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers to be found</dd></dl></div> <p style="margin:8px 0 0;">The integer $a$ has an inverse modulo $n$ if and only if</p> $$\boxed{\gcd(a, n) = 1}$$</div>
+        <div id="ref-s5t2" data-ref-title="Sheet 5, Theorem 2: the inverse is unique modulo &#36;n&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$a$</dt><dd>an integer</dd><dt><span class="nw">$x$,</span> $x'$</dt><dd>two inverses of $a$ modulo $n$</dd></dl></div> <p style="margin:8px 0 0;">If $ax \equiv 1$ and <span class="nw">$ax' \equiv 1 \pmod n$,</span> then</p> $$\boxed{x \equiv x' \pmod n}$$</div>
+        <div id="ref-s5t3" data-ref-title="Sheet 5, Theorem 3: cancellation" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$c$</dt><dd>the factor to cancel, with $\gcd(c, n) = 1$</dd></dl></div> <p style="margin:8px 0 0;">If $\gcd(c, n) = 1$ and <span class="nw">$ca \equiv cb \pmod n$,</span> then</p> $$\boxed{a \equiv b \pmod n}$$</div>
+        <div id="ref-s5t7" data-ref-title="Sheet 5, Theorem 7: &#36;n&#36; is prime exactly when every nonzero class is a unit" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$p$</dt><dd>a prime</dd></dl></div> <p style="margin:8px 0 0;">The following three statements about $n$ say the same thing:</p> <ol style="margin:4px 0 0;"> <li>$n$ is prime.</li> <li>Every class $a$ with $a \not\equiv 0 \pmod n$ has an inverse modulo <span class="nw">$n$.</span></li> <li>There are no zero divisors modulo <span class="nw">$n$:</span> if <span class="nw">$ab \equiv 0 \pmod n$,</span> then $a \equiv 0$ or <span class="nw">$b \equiv 0 \pmod n$.</span></li> </ol></div>
+        <div id="ref-s6t3" data-ref-title="Sheet 6, Theorem 3: &#36;\varphi(p^k) = p^k - p^{k - 1}&#36;" data-ref-sheet="6"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$k$</dt><dd>an integer with $k \ge 1$</dd></dl></div> <p style="margin:8px 0 0;">For every prime power <span class="nw">$p^k$,</span></p> $$\boxed{\varphi(p^k) = p^k - p^{k - 1}}$$</div>
+        <div id="ref-s6t4" data-ref-title="Sheet 6, Theorem 4: &#36;\varphi(pq) = (p - 1)(q - 1)&#36;" data-ref-sheet="6"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>primes with $p \ne q$</dd></dl></div> <p style="margin:8px 0 0;">For two different primes $p$ and <span class="nw">$q$,</span></p> $$\boxed{\varphi(pq) = (p - 1)(q - 1)}$$</div>
+        <div id="ref-s6t9" data-ref-title="Sheet 6, Theorem 9: for &#36;n = pq&#36;, the numbers &#36;n&#36; and &#36;\varphi(n)&#36; give &#36;p&#36; and &#36;q&#36;" data-ref-sheet="6"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>primes with $p \ne q$</dd><dt>$n$</dt><dd>$= pq$</dd><dt>$x$</dt><dd>the unknown of a quadratic equation</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$n = pq$,</span> then</p> $$\boxed{p + q = n - \varphi(n) + 1}$$ <p style="margin:0;">and $p$ and $q$ are the two solutions of <span class="nw">$x^2 - (p + q)\,x + n = 0$.</span></p></div>
+        <div id="ref-s7t2" data-ref-title="Sheet 7, Theorem 2: Fermat's little theorem" data-ref-sheet="7"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$a$</dt><dd>an integer that is not a multiple of <span class="nw">$p$,</span> written $p \nmid a$</dd></dl></div> <p style="margin:8px 0 0;">If $p$ is prime and <span class="nw">$p \nmid a$,</span> then</p> $$\boxed{a^{p - 1} \equiv 1 \pmod p}$$</div>
+        <div id="ref-s7t3" data-ref-title="Sheet 7, Theorem 3: &#36;a^p \equiv a&#36; for every integer, and the inverse as a power" data-ref-sheet="7"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$a$</dt><dd>an integer</dd></dl><p class="kv-note">In the second statement <span class="nw">$p \nmid a$.</span></p></div> <p style="margin:8px 0 0;">For every integer <span class="nw">$a$,</span></p> $$\boxed{a^p \equiv a \pmod p}$$ <p style="margin:0;">And if <span class="nw">$p \nmid a$,</span> then the inverse of $a$ modulo $p$ is a power of <span class="nw">$a$:</span></p> $$\boxed{a^{-1} \equiv a^{p - 2} \pmod p}$$</div>
+        <div id="ref-s7t4" data-ref-title="Sheet 7, Theorem 4: Euler's theorem" data-ref-sheet="7"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer with $\gcd(a, n) = 1$</dd><dt>$\varphi(n)$</dt><dd>the number of units modulo $n$ (Sheet 6)</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$\gcd(a, n) = 1$,</span> then</p> $$\boxed{a^{\varphi(n)} \equiv 1 \pmod n}$$</div>
+        <div id="ref-s7t5" data-ref-title="Sheet 7, Theorem 5: reduce the exponent modulo &#36;\varphi(n)&#36;" data-ref-sheet="7"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer with $\gcd(a, n) = 1$</dd><dt><span class="nw">$e$,</span> $f$</dt><dd>integers with $e \ge 0$ and <span class="nw">$f \ge 0$,</span> used as exponents</dd></dl></div> <p style="margin:8px 0 0;">If $\gcd(a, n) = 1$ and <span class="nw">$e \equiv f \pmod{\varphi(n)}$,</span> then</p> $$\boxed{a^e \equiv a^f \pmod n}$$</div>
+        <div id="ref-s7t9" data-ref-title="Sheet 7, Theorem 9: the cost of square and multiply" data-ref-sheet="7"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$e$</dt><dd>an integer with $e \ge 1$</dd><dt>$b$</dt><dd>the number of binary digits of $e$</dd><dt>$s$</dt><dd>the number of those digits that are $1$</dd><dt>$a$</dt><dd>an integer</dd><dt>$n$</dt><dd>the modulus</dd></dl></div> <p style="margin:8px 0 0;">The remainder of $a^e$ modulo $n$ can be computed with $b - 1$ squarings and $s - 1$ further multiplications modulo <span class="nw">$n$.</span> Since <span class="nw">$s \le b$,</span> the total is</p> $$\boxed{(b - 1) + (s - 1) \le 2b - 2}$$</div>
+        <div id="ref-s8t1" data-ref-title="Sheet 8, Theorem 1: coprime moduli combine" data-ref-sheet="8"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>any integers</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$\gcd(m, n) = 1$,</span> then the two congruences $x \equiv y \pmod m$ and $x \equiv y \pmod n$ hold together exactly when</p> $$\boxed{x \equiv y \pmod{mn}}$$</div>
+        <div id="ref-s8t2" data-ref-title="Sheet 8, Theorem 2: the Chinese remainder theorem for two moduli" data-ref-sheet="8"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers, the wanted remainders</dd><dt>$x$</dt><dd>the unknown</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$\gcd(m, n) = 1$,</span> then the pair of congruences</p> $$\boxed{\begin{aligned} x & \equiv a \pmod m \\ x & \equiv b \pmod n \end{aligned}}$$ <p style="margin:0;">has exactly one solution $x$ from $0$ to <span class="nw">$mn - 1$.</span> The integers that solve the pair are exactly the members of the class of that solution modulo <span class="nw">$mn$.</span></p></div>
+        <div id="ref-s8t3" data-ref-title="Sheet 8, Theorem 3: solving by substitution" data-ref-sheet="8"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers</dd><dt>$m^{-1}$</dt><dd>the inverse of $m$ modulo $n$</dd><dt>$t$</dt><dd>an integer</dd></dl></div> <p style="margin:8px 0 0;">An integer $x$ solves $x \equiv a \pmod m$ and $x \equiv b \pmod n$ exactly when $x = a + mt$ for an integer $t$ with</p> $$\boxed{t \equiv m^{-1}\,(b - a) \pmod n}$$</div>
+        <div id="ref-s8t6" data-ref-title="Sheet 8, Theorem 6: the Chinese remainder theorem for several moduli" data-ref-sheet="8"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the number of congruences, with $k \ge 2$</dd><dt>$n_1, n_2, \ldots, n_k$</dt><dd>integers that are at least $2$ and pairwise coprime, so $\gcd(n_i, n_j) = 1$ whenever $i \ne j$</dd><dt>$N$</dt><dd>$= n_1 n_2 \cdots n_k$</dd><dt>$a_1, a_2, \ldots, a_k$</dt><dd>any integers</dd></dl></div> <p style="margin:8px 0 0;">If the moduli are pairwise coprime, then the system</p> $$\boxed{\begin{aligned} x & \equiv a_1 \pmod{n_1} \\ x & \equiv a_2 \pmod{n_2} \\ & \ \ \vdots \\ x & \equiv a_k \pmod{n_k} \end{aligned}}$$ <p style="margin:0;">has exactly one solution $x$ from $0$ to <span class="nw">$N - 1$.</span> The integers that solve the system are exactly the members of the class of that solution modulo <span class="nw">$N$.</span></p></div>
+    </div>
 
 <script>
 
@@ -3692,6 +3777,203 @@ window.__verifyHooks = function(){ var r = {};
     r.qpWhy = [qpWhy(5, 11, 7), qpWhy(3, 11, 3), qpWhy(7, 11, 17), qpWhy(11, 13, 7), qpWhy(5, 13, 5), qpWhy(7, 13, 11)].join(' || ');
     r.qpChoices = [8, 12, 20, 24, 40, 48, 60, 72, 120].map(function(f){ return f + ': ' + qpChoices(f).join(' '); }).join(' | ');
     return r; };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

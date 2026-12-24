@@ -3291,6 +3291,31 @@ for name, s_ in (('tabs_a.html', tabs_a), ('tabs_b.html', tabs_b)):
         nxt = re.search(r'proof-head">Proof of Theorem (\d)', blk)
         A(pill and pill.group(1) == 'proved below' and nxt and int(nxt.group(1)) == n_, '%s: Theorem %d is marked "proved below" and its proof is the next proof on the page' % (name, n_))
 A((tabs_a + tabs_b).count('status-pill ') == 9 and body_top.count('status-pill proved">proved<') == 1 and len(re.findall(r'status-pill \w+">not proved here<', body_top)) == 1, 'nine theorems, nine "proved below" pills, and the two pills of the roadmap legend')
+# ───────── the proof kit: layout done while the page is assembled ─────────
+# assemble.py hands every static part to the shell's proof kit, which stacks each Key, turns each citation of a theorem
+# into a link that shows the statement, and stacks long chains of equalities (see the notes at the top of proofkit.py).
+# The sources checked above keep their plain form. This block runs the same layout on them and checks the result:
+# every citation finds its theorem, every link has a target, no Key with a "name: meaning" part is left on one line,
+# and the numbers below are the ones that were read through when they were pinned. When a number changes, read the
+# new layout (python3 <shell>/proofkit.py --report <this folder>), look at the page, and then update KIT_COUNTS.
+# NT_SHELL names the shell folder when the sources are checked away from it (the planted-error tests do that).
+SHELL = os.environ.get('NT_SHELL') or next(p for p in (os.path.join(HERE, '..', d) for d in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
+sys.path.insert(1, SHELL)
+import proofkit
+KIT_COUNTS = {'keys': 31,
+              'key rows': 72,
+              'key notes': 10,
+              'keys left as sentences': 3,
+              'links': 43,
+              'links to other sheets': 55,
+              'citations left as text': 28,
+              'statements stored': 23,
+              'chains stacked': 12}
+kit_problems, kit_counts = proofkit.verify_page(HERE, SHELL, sheet=9)
+check(not kit_problems, 'proof kit: ' + '; '.join(kit_problems[:4]))
+for _k in sorted(set(KIT_COUNTS) | set(kit_counts)):
+    check(KIT_COUNTS.get(_k) == kit_counts.get(_k), 'proof kit: %s is now %s, and %s was pinned' % (_k, kit_counts.get(_k), KIT_COUNTS.get(_k)))
+
 # ───────── 12. reviewed numbers: nothing with a number in it changes without a new reading ─────────
 # Sections 1 to 11 test what can be computed. What is left (a general statement such as n >= 2, a number in running
 # text, a quiz distractor) was read by a person. This section records, unit by unit, a fingerprint of every statement

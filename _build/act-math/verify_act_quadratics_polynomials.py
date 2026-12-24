@@ -14,8 +14,8 @@ It imports build_act_quadratics_polynomials.py (same folder) and checks:
   3. every answer key, and every answer choice (four different choices, only one equal to the recomputed answer,
      and each distractor against the mistake the sheet names for it);
   4. every typed answer, through a Python copy of the sheet's grader;
-  5. the 7 figures, read back from the coordinates that are drawn: the grid lines and the numbers along the axes,
-     each parabola on its equation, each labeled point where its label says, and each number line with its marks,
+  5. the 8 figures, read back from the coordinates that are drawn: the grid lines and the numbers along the axes,
+     each parabola on its equation, a line that crosses a parabola on its own equation, each labeled point where its label says, and each number line with its marks,
      its end circles and its thick segment where the inequality puts them;
   6. counts, repeated question data, and wording that must not appear.
 Exit status is 1 if any check fails.
@@ -934,7 +934,7 @@ def given(q):
 
 
 def item(sec, k):
-    return FL['ABCDE'.index(sec)]['items'][k - 1]
+    return FL['ABCDEFG'.index(sec)]['items'][k - 1]
 
 
 def tx(v):
@@ -1045,7 +1045,7 @@ def pm_roots(p, letter='x'):
 a_, b_, c_, k_, r_, s_ = (U[ch] for ch in 'abckrs')
 piece('rules intro', [17, 20])
 says('rules intro', PIECES['rules intro'], 'ACT lists its Algebra reporting category at $17$ to $20$ percent of the scored math questions', 'names polynomial relationships among the kinds of equations',
-     'This sheet covers six skills', 'Two less common skills complete the list')
+     'This sheet covers six skills', 'Four less common skills complete the list: rational expressions, absolute value equations and inequalities, a line that meets a parabola, and the remainder theorem')
 
 # Rule 1: multiplying polynomials
 piece('rule 1', [], Is(a_ * (b_ + c_), sides=2), Is((X_ + a_) * (X_ + b_), sides=2), Is((a_ + b_) * (a_ - b_), sides=2), Is((a_ + b_) ** 2, sides=2), Is((a_ - b_) ** 2, sides=2))
@@ -1196,8 +1196,12 @@ says('rule 4 ex F', PIECES['rule 4 ex F'], 'has exactly one real solution, and $
 piece('rule 4 note', [])
 
 # Rule 5: zeros, factors and graphs
-piece('rule 5', [0, 0], Is(X_ - r_), Holds(y=a_ * (X_ - r_) * (X_ - s_)), Is(X_ ** 2 + b_ * X_ + c_), Is(-b_), Is((X_ - 3) ** 2))
-ok('rule 5: the rows of the formula box', list(frows(5)) == ['zero and factor', 'on the graph', 'from zeros to an equation', 'test', 'sum and product', 'how many', 'a squared factor'], list(frows(5)))
+n_ = piece('rule 5', [0, 0, 1], Is(X_ - r_), Holds(y=a_ * (X_ - r_) * (X_ - s_)), Is(X_ ** 2 + b_ * X_ + c_), Is(-b_), Is(a_ * X_ ** 2 + b_ * X_ + c_), Is(-b_ / a_), Is(c_ / a_), Is((X_ - 3) ** 2))
+ok('rule 5: the rows of the formula box', list(frows(5)) == ['zero and factor', 'on the graph', 'from zeros to an equation', 'test', 'sum and product', 'leading coefficient', 'how many', 'a squared factor'], list(frows(5)))
+zg_ = sp.solve(a_ * X_ ** 2 + b_ * X_ + c_, X_)
+ok('rule 5: the zeros of ax^2 + bx + c add to -b/a and multiply to c/a, and with a = 1 those are -b and c', len(zg_) == 2 and sp.simplify(zg_[0] + zg_[1] + b_ / a_) == 0 and sp.simplify(zg_[0] * zg_[1] - c_ / a_) == 0
+   and n_[2] == 1 and (-b_ / a_).subs(a_, n_[2]) == -b_ and (c_ / a_).subs(a_, n_[2]) == c_, zg_)
+says('rule 5', PIECES['rule 5'], r'when the first coefficient is not $1$, divide by it: the zeros of $ax^2 + bx + c$ add to $-\dfrac{b}{a}$ and multiply to $\dfrac{c}{a}$')
 z2_ = sp.solve(X_ ** 2 + b_ * X_ + c_, X_)
 ok('rule 5: the zeros of x^2 + bx + c add to -b and multiply to c', sp.simplify(z2_[0] + z2_[1] + b_) == 0 and sp.simplify(z2_[0] * z2_[1] - c_) == 0, z2_)
 ok('rule 5: (x - 3)^2 is zero only at 3, and it is not negative on either side, so its graph touches the axis there', zeros((X_ - 3) ** 2) == [3] and all((v - 3) ** 2 > 0 for v in (sp.Rational(5, 2), sp.Rational(7, 2))))
@@ -1222,6 +1226,11 @@ says('rule 5 ex E', PIECES['rule 5 ex E'], 'has degree three, and it has three z
 p_ = first('rule 5 ex F'); n_ = piece('rule 5 ex F', [2, 7, 9, 14], Is(p_))
 ok('rule 5 ex F: the zeros are 2 and 7; their sum is 9, the opposite of the coefficient of x, and their product is 14, the constant term', zeros(p_) == n_[:2] and n_[0] + n_[1] == n_[2] == -coeffs(p_)[1] and n_[0] * n_[1] == n_[3] == coeffs(p_)[2], zeros(p_))
 says('rule 5 ex F', PIECES['rule 5 ex F'], 'Their sum is $9$, the opposite of the coefficient of $x$, and their product is $14$, the constant term')
+e_ = zero_form('rule 5 ex G'); a0_, b0_, c0_ = coeffs(e_); z_ = zeros(e_); piece('rule 5 ex G', [], Std0(e_), Is(-b0_ / a0_, sides=2), Is(c0_ / a0_))
+ok('rule 5 ex G: two real solutions that are not rational; their sum is 6 and their product is 5/2, each written from the coefficients', len(z_) == 2 and not any(v.is_Rational for v in z_) and disc(e_) > 0
+   and sp.simplify(z_[0] + z_[1]) == -b0_ / a0_ == 6 and sp.simplify(z_[0] * z_[1]) == c0_ / a0_ == sp.Rational(5, 2) and a0_ != 1
+   and forms(PIECES['rule 5 ex G'])[1:] == [r'-\dfrac{%s}{%s} = %s' % (b0_, a0_, -b0_ / a0_), r'\dfrac{%s}{%s}' % (c0_, a0_)], (z_, forms(PIECES['rule 5 ex G'])))
+says('rule 5 ex G', PIECES['rule 5 ex G'], 'are not rational, but a question may ask only for their sum or their product', 'The sum is', 'and the product is', 'Neither one requires solving the equation')
 n_ = piece('rule 5 note', [-5, 0, -5], Is(X_ + 5), Is(X_ + 5))
 ok('rule 5 note: x + 5 is zero at -5, a zero of Example B', zeros(X_ + 5) == [n_[0]] and n_[0] in zeros(first('rule 5 ex B')) and n_[2] == n_[0] and n_[1] == 0)
 says('rule 5 note', PIECES['rule 5 note'], 'The sign changes between a zero and its factor')
@@ -1373,6 +1382,112 @@ piece('rule 8 note', [])
 says('rule 8 note', PIECES['rule 8 note'], 'A “less than” inequality gives one connected range, between two numbers. A “greater than” inequality gives two separate ranges, one on each side')
 ok('rule 8 note: the set for "less than" is one interval, and the set for "greater than" is two', isinstance(in_, sp.Interval) and isinstance(out_, sp.Union) and len(out_.args) == 2)
 
+
+# Rule 9: a line and a parabola
+def meet(line, par):
+    """Where the line y = line meets the parabola y = par: the quadratic that is zero there (parabola minus line), its
+    real zeros in order, and the points, with each y taken from the line."""
+    e = sp.expand(par - line); z = zeros(e)
+    return e, z, [sp.Tuple(v, sp.sympify(line).subs(X_, v)) for v in z]
+
+
+def line_text(line, v):
+    """A line mx + b with a number in place of x, as the sheet writes it: 2 \\cdot 4 + 3, and 4 + 3 or -1 + 3 when m is 1."""
+    t_ = at_text(line, v)
+    return t_.replace('(%s)' % tx(v), tx(v), 1) if coeffs(line, n=1)[0] == 1 and v < 0 else t_
+
+
+def terms_at(p, v, letter='x'):
+    """The value of each term of a polynomial at a number, joined with their signs: 16 - 12 + 8 - 5."""
+    vals = [c * v ** m for (m,), c in sp.Poly(sp.expand(p), U[letter]).terms()]
+    return ''.join((('-' if t < 0 else '') if k == 0 else (' - ' if t < 0 else ' + ')) + tx(abs(t)) for k, t in enumerate(vals))
+
+
+def set_equal(par, line):
+    """The first line of the work: the two expressions for y, set equal, the parabola first."""
+    return '%s = %s' % (std_text(par), std_text(line) if sp.sympify(line).free_symbols else tx(line))
+
+
+piece('rule 9', [])
+ok('rule 9: the rows of the formula box', list(frows(9)) == ['set them equal', 'solve', 'the other coordinate', 'how many points', 'one point', 'with a graph'], list(frows(9)))
+fam_ = [meet(X_ + t, X_ ** 2) for t in (-1, sp.Rational(-1, 4), 2)]
+ok('rule 9: for the lines y = x + t and the parabola y = x^2, a negative discriminant gives no points, a zero discriminant one point, and a positive discriminant two',
+   [(kind_of(disc(e)), len(pts)) for e, _, pts in fam_] == [('negative', 0), ('zero', 1), ('positive', 2)], [(disc(e), pts) for e, _, pts in fam_])
+ok('rule 9: at every such point the line and the parabola give the same y', all(pt[1] == pt[0] ** 2 for _, _, pts in fam_ for pt in pts))
+says('rule 9', PIECES['rule 9'], 'A line and a parabola can meet at two points, at one point, or not at all', 'Each point where they meet is a solution of the system made of the two equations',
+     'when both equations are solved for $y$, set the two expressions equal to each other', 'move every term to one side, and solve the quadratic equation for $x$',
+     'substitute each value of $x$ into the equation of the line to find $y$', 'the discriminant of that quadratic equation is positive for two points, zero for one point, and negative for no points',
+     'when the discriminant is zero, the line touches the parabola at one point. That line is tangent to the parabola', 'The points where the graphs cross are the solutions')
+line_ = B.MEET['m'] * X_ + B.MEET['k']; par_ = B.MEET['a'] * X_ ** 2 + B.MEET['b'] * X_ + B.MEET['c']; e_, z_, pts_ = meet(line_, par_); lb_ = 'rule 9 ex A'
+piece(lb_, [], Holds(y=line_), Holds(y=par_), Eq('x', z_), Std0(e_), Fact0(e_), Eq('x', [z_[1]]), Eq('x', [z_[0]]), Eq('y', [pts_[1][1]]), Eq('y', [pts_[0][1]]), Is(pts_[1]), Is(pts_[0])); f_ = forms(PIECES[lb_])
+ok('rule 9 ex A: the line and the parabola of the figure meet at (-1, 2) and (4, 7); both points are on both graphs', z_ == [-1, 4] and pts_ == [sp.Tuple(-1, 2), sp.Tuple(4, 7)] and all(par_.subs(X_, pt[0]) == pt[1] for pt in pts_), pts_)
+ok('rule 9 ex A: the two equations, the expressions set equal, and each y written out from the line', f_[:3] == ['y = ' + std_text(line_), 'y = ' + std_text(par_), set_equal(par_, line_)]
+   and f_[7:9] == ['y = %s = %s' % (line_text(line_, pt[0]), pt[1]) for pt in (pts_[1], pts_[0])], f_)
+says(lb_, PIECES[lb_], 'The figure above shows the line', 'Set the two expressions equal', 'so the graphs meet at')
+lb_ = 'rule 9 ex B'; line_, par_ = lhs(lb_, 0, 1), lhs(lb_, 1, 1); e_, z_, pts_ = meet(line_, par_)
+piece(lb_, [], Holds(y=line_), Holds(y=par_), Eq('x', z_), Std0(e_), Fact0(e_), Eq('x', z_), Eq('y', [pts_[0][1]]), Is(pts_[0])); f_ = forms(PIECES[lb_])
+ok('rule 9 ex B: the discriminant is zero and the graphs meet only at (2, 0), where the parabola has the slope of the line', disc(e_) == 0 and z_ == [2] and pts_ == [sp.Tuple(2, 0)] and par_.subs(X_, 2) == 0
+   and sp.diff(par_, X_).subs(X_, z_[0]) == sp.diff(line_, X_) and sp.degree(line_, X_) == 1, (z_, pts_))
+ok('rule 9 ex B: the expressions set equal, the perfect square, and y written out from the line', f_[2] == set_equal(par_, line_) and f_[4] == '(x - 2)^2 = 0' and f_[6] == 'y = %s = %s' % (line_text(line_, z_[0]), pts_[0][1]), f_)
+says(lb_, PIECES[lb_], 'The only solution is', 'The line touches the parabola at the one point')
+lb_ = 'rule 9 ex C'; line_, par_ = lhs(lb_, 0, 1), lhs(lb_, 1, 1); e_, z_, pts_ = meet(line_, par_); d0_ = disc(e_)
+piece(lb_, [], Holds(y=line_), Holds(y=par_), Eq('x', []), Std0(e_), Is(d0_, sides=2)); f_ = forms(PIECES[lb_])
+ok('rule 9 ex C: the discriminant is written out with the coefficients; it is -23, and the graphs do not meet', d0_ == -23 and z_ == [] and pts_ == [] and f_[2] == set_equal(par_, line_) and f_[4] == disc_text(e_) + ' = %s' % d0_, (d0_, f_))
+ok('rule 9 ex C: the parabola is above the line everywhere, so the graphs stay apart', all((par_ - line_).subs(X_, v) > 0 for v in (-10, -1, 0, sp.Rational(1, 2), 3, 25)) and vertex(e_)[1] > 0 and vertex(e_)[2])
+says(lb_, PIECES[lb_], 'It is %s, so the system has no real solutions, and the line does not meet the parabola' % kind_of(d0_))
+lb_ = 'rule 9 ex D'; line_, par_ = lhs(lb_, 0, 1), lhs(lb_, 1, 1); e_, z_, pts_ = meet(line_, par_)
+piece(lb_, [], Holds(y=line_), Holds(y=par_), Eq('x', z_), Eq('x', z_), Eq('x', [z_[1]]), Eq('x', [z_[0]]), Is(pts_[1]), Is(pts_[0])); f_ = forms(PIECES[lb_])
+ok('rule 9 ex D: a horizontal line; the graphs meet at (-3, 7) and (3, 7)', sp.sympify(line_).is_number and z_ == [-3, 3] and pts_ == [sp.Tuple(-3, 7), sp.Tuple(3, 7)] and all(par_.subs(X_, pt[0]) == pt[1] for pt in pts_)
+   and f_[2] == set_equal(par_, line_) and f_[3] == 'x^2 = %s' % (line_ - par_.subs(X_, 0)), (pts_, f_))
+says(lb_, PIECES[lb_], 'A horizontal line works the same way', 'The points are')
+lb_ = 'rule 9 ex E'; line_, par_ = lhs(lb_, 0, 1), lhs(lb_, 1, 1); e_ = sp.expand(par_ - line_); dk_ = sp.discriminant(e_, X_); ks_ = rsolve(dk_, 'k'); kw_ = dict(k=ks_[0])
+ok('rule 9 ex E: the equations are the reviewed ones, y = 2x + k and y = x^2', same(line_, 2 * X_ + K_) and same(par_, X_ ** 2), (line_, par_))
+ok('rule 9 ex E: the discriminant is 4 + 4k, which is zero only for k = -1; then the graphs meet at one point, and for a k on either side at none or at two', same(dk_, 4 + 4 * K_) and ks_ == [-1]
+   and [len(zeros(e_.subs(K_, v))) for v in (-2, -1, 0)] == [0, 1, 2], (dk_, ks_))
+n_ = piece(lb_, [0], Holds(y=line_), Holds(y=par_), Eq('x', zeros(e_.subs(K_, ks_[0])), where=kw_), Eq('x', zeros(e_.subs(K_, ks_[0])), where=kw_), Is(dk_, sides=2), Eq('k', ks_)); f_ = forms(PIECES[lb_])
+ok('rule 9 ex E: the expressions set equal, the equation with zero on one side, and the discriminant written out with the coefficients', f_[2] == 'x^2 = 2x + k' and f_[3] == 'x^2 - 2x - k = 0' and same(zero_form(lb_, 3), e_)
+   and side_text(lb_, 4, 0) == r'(-2)^2 - 4 \cdot 1 \cdot (-k)' and [sp.Poly(e_, X_).coeff_monomial(X_ ** j) for j in (2, 1, 0)] == [1, -2, -K_] and n_ == [0], f_)
+says(lb_, PIECES[lb_], 'at exactly one point', 'must be $0$')
+piece('rule 9 note', [])
+says('rule 9 note', PIECES['rule 9 note'], 'the line and the parabola give the same value of $y$', 'The line is usually the quicker one to use, and the parabola makes a good check')
+
+# Rule 10: the remainder theorem
+gp_ = b_ * X_ ** 3 + c_ * X_ ** 2 + k_ * X_ + r_
+ok('rule 10: for a polynomial of degree three with any coefficients, the remainder after dividing by x - a is its value at a', sp.expand(sp.rem(gp_, X_ - a_, X_) - gp_.subs(X_, a_)) == 0 and sp.degree(gp_, X_) == 3)
+n_ = piece('rule 10', [0, -3, 0], Is(X_ - 2), Is(X_ - a_), Eq('x', [LETTERS['a']], where=dict(a=LETTERS['a'])), Is(X_ + 3), Is(X_ - a_))
+ok('rule 10: the rows of the formula box', list(frows(10)) == ['remainder', 'the number to substitute', 'a remainder of zero', 'in a division', 'an unknown coefficient'], list(frows(10)))
+ok('rule 10: the divisor x + 3 is zero at -3', zeros(first('rule 10', 3)) == [n_[1]] and n_[0] == n_[2] == 0)
+says('rule 10', PIECES['rule 10'], 'there may be a remainder', 'finds that remainder by substituting, so no long division is needed',
+     'the remainder when a polynomial is divided by $x - a$ is the value of the polynomial at $x = a$', 'use the value of $x$ that makes the divisor $0$. For the divisor $x + 3$, that value is $-3$',
+     'when the remainder is $0$, the divisor $x - a$ is a factor of the polynomial, and $a$ is a zero of it', 'the polynomial equals the divisor times the quotient, plus the remainder',
+     'when a question gives the remainder, substitute, set the result equal to that remainder, and solve')
+lb_ = 'rule 10 ex A'; p_, dv_ = first(lb_, 0), first(lb_, 1); v_ = zeros(dv_)[0]; r0_ = sp.rem(p_, dv_, X_)
+piece(lb_, [], Is(p_), Is(dv_), Eq('x', [v_]), Is(r0_, sides=2)); f_ = forms(PIECES[lb_])
+ok('rule 10 ex A: dividing by x - 2 leaves 5, which is the value at 2, written out', v_ == 2 and r0_ == 5 == p_.subs(X_, v_) and f_[0] == std_text(p_) and f_[3] == '%s = %s' % (at_text(p_, v_), r0_), (r0_, f_))
+says(lb_, PIECES[lb_], 'the remainder is the value at')
+lb_ = 'rule 10 ex B'; p_, dv_ = first(lb_, 0), first(lb_, 1); v_ = zeros(dv_)[0]; r0_ = sp.rem(p_, dv_, X_)
+n_ = piece(lb_, [-3, 2], Is(p_), Is(dv_), Is(r0_, sides=2)); f_ = forms(PIECES[lb_])
+ok('rule 10 ex B: dividing by x + 3 leaves 2, which is the value at -3, written out', n_ == [v_, r0_] == [-3, 2] and r0_ == p_.subs(X_, v_) and f_[0] == std_text(p_) and f_[2] == '%s = %s' % (at_text(p_, v_), r0_), (r0_, f_))
+says(lb_, PIECES[lb_], 'the number to substitute is $-3$', 'The remainder is $2$')
+lb_ = 'rule 10 ex C'; p_, dv_ = first(lb_, 0), first(lb_, 1); v_ = zeros(dv_)[0]; q0_, r0_ = sp.div(p_, dv_, X_)
+n_ = piece(lb_, [15, 15], Is(p_), Is(dv_), Is(q0_), Is(p_, sides=2), Eq('x', [v_]), Is(r0_, sides=2)); f_ = forms(PIECES[lb_])
+ok('rule 10 ex C: the division gives x + 7 with a remainder of 15; divisor times quotient plus remainder is the polynomial, and the value at 2 is 15', same(q0_, X_ + 7) and r0_ == 15 == p_.subs(X_, v_) and n_ == [r0_, r0_]
+   and same(dv_ * q0_ + r0_, p_) and f_[3] == '(%s)(%s) + %s = %s' % (f_[1], f_[2], r0_, std_text(p_)) and f_[0] == std_text(p_) and f_[5] == '%s = %s' % (at_text(p_, v_), r0_), (q0_, r0_, f_))
+says(lb_, PIECES[lb_], 'Division gives the same result', 'with a remainder of $15$', 'is also $15$')
+lb_ = 'rule 10 ex D'; p_, dv_ = first(lb_, 0), first(lb_, 1); v_ = zeros(dv_)[0]; rem_ = sp.rem(p_, dv_, X_); want_ = nums(PIECES[lb_])[0]; ks_ = rsolve(rem_ - want_, 'k')
+n_ = piece(lb_, [10], Is(p_), Is(dv_), Eq('x', [v_]), Eq('k', ks_), Eq('k', ks_), Eq('k', ks_)); f_ = forms(PIECES[lb_])
+ok('rule 10 ex D: the remainder is 2k + 2, which is 10 only for k = 4; the substitution is written out', same(rem_, 2 * K_ + 2) and ks_ == [4] and sp.rem(p_.subs(K_, ks_[0]), dv_, X_) == n_[0] == 10
+   and f_[3] == '%s + %sk - 6 = %s' % (v_ ** 3, v_, n_[0]) and same(lhs(lb_, 3, 0), p_.subs(X_, v_)) and same(p_, X_ ** 3 + K_ * X_ - 6), (rem_, ks_, f_))
+says(lb_, PIECES[lb_], 'the remainder is $10$', 'Substituting $x = 2$ gives')
+lb_ = 'rule 10 ex E'; p_, dv_ = first(lb_, 0), first(lb_, 1); v_ = zeros(dv_)[0]; r0_ = sp.rem(p_, dv_, X_)
+n_ = piece(lb_, [0, 2], Is(p_), Is(dv_), Is(r0_, sides=2), Is(dv_)); f_ = forms(PIECES[lb_])
+ok('rule 10 ex E: the remainder is 0, so x - 2 divides the polynomial and 2 is one of its zeros', r0_ == 0 == n_[0] and v_ == n_[1] == 2 and v_ in zeros(p_) and same(sp.cancel(p_ / dv_) * dv_, p_) and sp.cancel(p_ / dv_).is_polynomial(X_)
+   and f_[2] == '%s = %s' % (at_text(p_, v_), r0_) and f_[0] == std_text(p_), (r0_, f_))
+says(lb_, PIECES[lb_], 'A remainder of $0$ means that $x - 2$ is a factor of the polynomial and that $2$ is a zero of it')
+n_ = piece('rule 10 note', [0])
+ok('rule 10 note: Rule 5 has the zero test that the note points to', 'test' in frows(5) and 'The number is a zero when the result is $0$' in frows(5)['test'] and n_ == [0])
+says('rule 10 note', PIECES['rule 10 note'], 'The remainder theorem and the zero test of Rule 5 are the same idea', 'A zero is a value of $x$ that gives a remainder of $0$')
+
 # common mistakes
 g_ = first('mistake 1'); inner_ = groups(forms(PIECES['mistake 1'])[0])[0]; wrong_ = sum(c ** 2 * X_ ** (2 * n) for c, n in terms_of(inner_))
 piece('mistake 1', [], Is(g_), Is(g_, sides=2), Is(wrong_), Is(coeffs(g_)[1] * X_))
@@ -1404,13 +1519,23 @@ says('mistake 7', PIECES['mistake 7'], 'When a question asks for the maximum hei
 e_ = zero_form('mistake 8'); z_ = zeros(e_); n_ = piece('mistake 8', [-3], Eq('x', z_), Eq('x', [z_[1]]), Eq('x', [z_[1]]), Eq('x', [z_[0]]), Eq('x', [z_[0]]))
 ok('mistake 8: the solutions are -3 and 5, and the first case alone leaves out -3', z_ == [-3, 5] and n_[0] == z_[0] and lhs('mistake 8', 1, 1) == -lhs('mistake 8', 3, 1) == lhs('mistake 8', 0, 1), z_)
 says('mistake 8', PIECES['mistake 8'], 'has two solutions', 'Stopping after the first case leaves out $-3$')
+lb_ = 'mistake 9'; par_, line_ = lhs(lb_, 0, 1), lhs(lb_, 1, 1); e_, z_, pts_ = meet(line_, par_)
+piece(lb_, [], Holds(y=par_), Holds(y=line_), Std0(e_), Eq('x', [z_[1]]), Eq('x', [z_[0]]), Is(pts_[1]), Is(pts_[0]))
+ok('mistake 9: the graphs meet at (-2, 4) and (3, 9), and both points are on both graphs', z_ == [-2, 3] and pts_ == [sp.Tuple(-2, 4), sp.Tuple(3, 9)] and all(par_.subs(X_, pt[0]) == pt[1] for pt in pts_)
+   and sp.degree(par_, X_) == 2 and sp.degree(line_, X_) == 1, pts_)
+says(lb_, PIECES[lb_], 'When a question asks for the points, find $y$ as well')
+lb_ = 'mistake 10'; p_, dv_ = first(lb_, 0), first(lb_, 1); v_ = zeros(dv_)[0]; r0_ = sp.rem(p_, dv_, X_); other_ = first(lb_, 5)
+n_ = piece(lb_, [2, 13], Is(p_), Is(dv_), Eq('x', [v_]), Eq('x', [-v_], left=True), Is(r0_, sides=2), Is(X_ + v_)); f_ = forms(PIECES[lb_])
+ok('mistake 10: dividing by x + 2 leaves -3, the value at -2; substituting 2 gives 13, which is what dividing by x - 2 leaves', v_ == -2 and r0_ == -3 == p_.subs(X_, v_) and n_ == [-v_, p_.subs(X_, -v_)] and n_[1] == 13 == sp.rem(p_, other_, X_)
+   and zeros(other_) == [-v_] and f_[4] == '%s = %s' % (at_text(p_, v_), r0_) and f_[0] == std_text(p_), (r0_, n_, f_))
+says(lb_, PIECES[lb_], 'substitute $x = -2$, not $x = 2$', 'which is the remainder for the divisor $x - 2$')
 
-ok('the names of the rules', re.findall(r'Rule \d</span><span class="rname">(.*?)</span>', RU) == ['Multiplying polynomials', 'Factoring', 'Solving quadratic equations by factoring', 'The quadratic formula and the discriminant',
-   'Zeros, factors and graphs', 'Maximum and minimum of a quadratic', 'Rational expressions', 'Absolute value equations and inequalities'])
-ok('the names of the common mistakes', re.findall(r'Common mistake \d</span><span class="rname">(.*?)</span>', RU) == ['squaring a binomial term by term', 'giving the factors the wrong signs',
+ok('the names of the rules', re.findall(r'Rule \d+</span><span class="rname">(.*?)</span>', RU) == ['Multiplying polynomials', 'Factoring', 'Solving quadratic equations by factoring', 'The quadratic formula and the discriminant',
+   'Zeros, factors and graphs', 'Maximum and minimum of a quadratic', 'Rational expressions', 'Absolute value equations and inequalities', 'A line and a parabola', 'The remainder theorem'])
+ok('the names of the common mistakes', re.findall(r'Common mistake \d+</span><span class="rname">(.*?)</span>', RU) == ['squaring a binomial term by term', 'giving the factors the wrong signs',
    'setting a factor equal to a number other than zero', 'dividing both sides by x', 'dropping a negative sign in the discriminant', 'copying the sign of a zero into its factor',
-   'giving the time when the question asks for the height', 'keeping only one case of an absolute value'])
-ok('the examples of each rule', [''.join(TAGS[n]) for n in range(1, 9)] == ['ABCDEFG', 'ABCDEFG', 'ABCDEF', 'ABCDEF', 'ABCDEF', 'ABCDEF', 'ABCDEF', 'ABCDEF'], TAGS)
+   'giving the time when the question asks for the height', 'keeping only one case of an absolute value', 'giving one coordinate when a question asks for the points', 'substituting a number with the wrong sign'])
+ok('the examples of each rule', [''.join(TAGS[n]) for n in range(1, 11)] == ['ABCDEFG', 'ABCDEFG', 'ABCDEF', 'ABCDEF', 'ABCDEFG', 'ABCDEF', 'ABCDEF', 'ABCDEF', 'ABCDE', 'ABCDE'], TAGS)
 
 # ───────────────────────── 4. the worked examples ─────────────────────────
 def fo(label):
@@ -1597,9 +1722,54 @@ ok('step 8 quick check: the solutions are -14 and 4; the two cases are 9 and -9'
 says('step 8 quick check', quick(8)['q'], 'has two solutions. The lesser solution is'); says('step 8 quick check', quick(8)['exp'], 'The lesser solution is $-14$')
 typed('step 8 quick check', quick(8)['accept'], min(z_), ['-14', '-14.0', '−14'], ['14', '4', '-4', '9'])
 
-ok('worked examples: the first six are starred, and each is named for its rule', [s['ess'] for s in S] == [True] * 6 + [False] * 2 and B.LAST_STARRED_STEP_INDEX == 5
-   and [s['name'] for s in S] == ['Rule %d: %s' % (k + 1, nm) for k, nm in enumerate(re.findall(r'Rule \d</span><span class="rname">(.*?)</span>', RU))])
-ok('worked examples: the figures', [s.get('fig') for s in S] == [None, None, None, None, 's5', None, None, 's8'])
+# Step 9: where a line meets a parabola
+piece('step 9 rule', []); says('step 9 rule', PIECES['step 9 rule'], 'set the two expressions for $y$ equal, solve for $x$, then find $y$'); piece('step 9 say', [])
+line_, par_ = lhs('step 9 prob', 0, 1), lhs('step 9 prob', 1, 1); e_, z_, pts_ = meet(line_, par_)
+piece('step 9 prob', [], Holds(y=line_), Holds(y=par_)); says('step 9 prob', PIECES['step 9 prob'], 'meets the parabola', 'at two points. What are the coordinates of the two points?')
+piece('step 9 sol', [], Holds(y=line_), Holds(y=par_), Eq('x', z_), Std0(e_), Fact0(e_), Eq('x', [z_[1]]), Eq('x', [z_[0]]), Eq('y', [pts_[1][1]]), Eq('y', [pts_[0][1]]), Is(pts_[1]), Is(pts_[0]),
+      Is(pts_[1][1], sides=2), Is(pts_[0][1], sides=2)); f_ = fo('step 9 sol')
+ok('step 9: the graphs meet at (-2, -1) and (4, 11), and both points are on both graphs', z_ == [-2, 4] and pts_ == [sp.Tuple(-2, -1), sp.Tuple(4, 11)] and all(par_.subs(X_, pt[0]) == pt[1] for pt in pts_)
+   and sp.degree(par_, X_) == 2 and sp.degree(line_, X_) == 1 and fo('step 9 prob') == ['y = ' + std_text(line_), 'y = ' + std_text(par_)], pts_)
+ok('step 9 sol: the given, the expressions set equal, each y written out from the line, and the check written out from the parabola', f_[:2] == fo('step 9 prob') and f_[2] == set_equal(par_, line_)
+   and f_[7:9] == ['y = %s = %s' % (line_text(line_, pt[0]), pt[1]) for pt in (pts_[1], pts_[0])] and f_[11:] == ['%s = %s' % (at_text(par_, pt[0]), pt[1]) for pt in (pts_[1], pts_[0])], f_)
+says('step 9 sol', PIECES['step 9 sol'], 'Step 1: set the expressions equal.', 'Step 2: get zero on one side.', 'Step 3: factor.', 'Step 4: find $y$ from the line.', 'The points are', 'the parabola gives',
+     'so $x = %s$ or $x = %s$' % (z_[1], z_[0]))
+piece('step 9 trap', [], Eq('x', [z_[1]]), Eq('x', [z_[0]]))
+says('step 9 trap', PIECES['step 9 trap'], 'Those are the $x$-coordinates', 'The question asks for the points, so each one needs its $y$-coordinate')
+line_, par_ = lhs('step 9 quick check q', 0, 1), lhs('step 9 quick check q', 1, 1); e_, z_, pts_ = meet(line_, par_)
+piece('step 9 quick check q', [], Holds(y=line_), Holds(y=par_)); n_ = piece('step 9 quick check exp', [5], Eq('x', z_), Std0(e_), Fact0(e_), Eq('x', [z_[1]]), Eq('x', [z_[0]]))
+ok('step 9 quick check: the graphs meet where x is -2 and where x is 5, and 5 is the greater', z_ == [-2, 5] and n_ == [max(z_)] and len(pts_) == 2 and fo('step 9 quick check exp')[0] == set_equal(par_, line_)
+   and fo('step 9 quick check q') == ['y = ' + std_text(line_), 'y = ' + std_text(par_)], z_)
+says('step 9 quick check', quick(9)['q'], 'at two points. The greater of the two $x$-coordinates is'); says('step 9 quick check', quick(9)['exp'], 'The greater one is $%s$' % max(z_))
+typed('step 9 quick check', quick(9)['accept'], max(z_), ['5', '5.0'], ['-2', '2', '-5', '15', '3', '10'])
+
+# Step 10: two remainders
+piece('step 10 rule', [], Is(X_ - a_), Eq('x', [LETTERS['a']], where=dict(a=LETTERS['a'])))
+ok('step 10 rule: the first row of the formula box of Rule 10', plain(S[9]['rule']) == frows(10)['remainder'], S[9]['rule'])
+piece('step 10 say', [])
+p_, d1_, d2_ = (first('step 10 prob', k) for k in range(3)); v1_, v2_ = zeros(d1_)[0], zeros(d2_)[0]; r1_, r2_ = sp.rem(p_, d1_, X_), sp.rem(p_, d2_, X_)
+piece('step 10 prob', [], Is(p_), Is(d1_), Is(d2_)); says('step 10 prob', PIECES['step 10 prob'], 'What is the remainder when', 'What is the remainder when the same polynomial is divided by')
+n_ = piece('step 10 sol', [0, 0, 7, -14], Is(p_), Is(d1_), Is(d2_), Is(d1_), Eq('x', [v1_]), Is(r1_, sides=3), Is(d2_), Eq('x', [v2_]), Is(r2_, sides=3)); f_ = fo('step 10 sol')
+ok('step 10: dividing by x - 2 leaves 7 and dividing by x + 1 leaves -14; each is the value at the zero of its divisor', (v1_, v2_) == (2, -1) and (r1_, r2_) == (7, -14) == (p_.subs(X_, v1_), p_.subs(X_, v2_)) and n_ == [0, 0, r1_, r2_]
+   and sp.degree(p_, X_) == 3, (r1_, r2_))
+ok('step 10 sol: the given, and each substitution written out term by term, then as numbers', f_[:3] == fo('step 10 prob') and f_[0] == std_text(p_) and f_[5] == '%s = %s = %s' % (at_text(p_, v1_), terms_at(p_, v1_), r1_)
+   and f_[8] == '%s = %s = %s' % (at_text(p_, v2_), terms_at(p_, v2_), r2_), f_)
+says('step 10 sol', PIECES['step 10 sol'], 'Step 1: find the number for the first divisor.', 'Step 2: substitute.', 'Step 3: find the number for the second divisor.', 'Step 4: substitute.',
+     'The remainders are $%s$ and $%s$' % (r1_, r2_))
+n_ = piece('step 10 trap', [0, -1], Eq('x', [-v2_], left=True), Is(d2_), Eq('x', [v2_]))
+ok('step 10 trap: the divisor x + 1 is zero at -1; substituting 1 gives a different number', n_ == [0, v2_] and p_.subs(X_, -v2_) != r2_ and fo('step 10 trap')[0] == 'x = %s' % (-v2_), p_.subs(X_, -v2_))
+says('step 10 trap', PIECES['step 10 trap'], 'so $-1$ is the number to substitute')
+p_, dv_ = first('step 10 quick check q', 0), first('step 10 quick check q', 1); v_ = zeros(dv_)[0]; rem_ = sp.rem(p_, dv_, X_)
+n_ = piece('step 10 quick check q', [10], Is(p_), Is(dv_)); ks_ = rsolve(rem_ - n_[0], 'k')
+piece('step 10 quick check exp', [], Eq('x', [v_]), Eq('k', ks_), Eq('k', ks_))
+ok('step 10 quick check: the remainder is k + 4, which is 10 only for k = 6', same(rem_, K_ + 4) and ks_ == [6] and sp.rem(p_.subs(K_, ks_[0]), dv_, X_) == n_[0] and v_ == 1
+   and fo('step 10 quick check exp')[1] == '1 + k + 3 = %s' % n_[0] and same(lhs('step 10 quick check exp', 1, 0), p_.subs(X_, v_)), (rem_, ks_))
+says('step 10 quick check', quick(10)['q'], 'the remainder is $10$. The value of $k$ is')
+typed('step 10 quick check', quick(10)['accept'], ks_[0], ['6', '6.0'], ['-6', '7', '14', '10', '4'])
+
+ok('worked examples: the first six are starred, and each is named for its rule', [s['ess'] for s in S] == [True] * 6 + [False] * 4 and B.LAST_STARRED_STEP_INDEX == 5
+   and [s['name'] for s in S] == ['Rule %d: %s' % (k + 1, nm) for k, nm in enumerate(re.findall(r'Rule \d+</span><span class="rname">(.*?)</span>', RU))])
+ok('worked examples: the figures', [s.get('fig') for s in S] == [None, None, None, None, 's5', None, None, 's8', None, None])
 
 # ───────────────────────── 5. skill practice ─────────────────────────
 def sq(sec, k):
@@ -1706,8 +1876,50 @@ ok('skill E4: the solutions are the numbers between -9 and 7', set_ == between(-
    and fo(sq('E', 4))[0] == r'|x + %s| \lt 8' % n_[0], set_)
 says('skill E4', PIECES[sq('E', 4)], 'The value of $a$ is'); says('skill E4', PIECES[sx('E', 4)], 'subtracting $1$ from all three parts')
 key('E', 4, lo_, ['-9', '-9.0', '−9'], ['9', '-7', '7', '-8'])
-ok('skill practice: five sections of four, with one multiple-choice item', [sec['sec'] for sec in FL] == ['A. Multiplying and factoring', 'B. Solving quadratic equations', 'C. The quadratic formula and the discriminant', 'D. Zeros, maximum and minimum',
-   'E. Rational expressions and absolute value'] and [len(sec['items']) for sec in FL] == [4] * 5 and [(si, ii) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items']) if it.get('mc')] == [(0, 3)])
+# F. a line and a parabola
+line_, par_ = lhs(sq('F', 1), 0, 1), lhs(sq('F', 1), 1, 1); e_, z_, pts_ = meet(line_, par_)
+piece(sq('F', 1), [], Holds(y=line_), Holds(y=par_)); piece(sx('F', 1), [], Eq('x', z_), Eq('x', z_), Eq('x', [z_[1]]), Eq('x', [z_[0]]))
+ok('skill F1: a horizontal line; the graphs meet where x is -4 and where x is 4', sp.sympify(line_).is_number and z_ == [-4, 4] and fo(sx('F', 1))[0] == set_equal(par_, line_) and fo(sx('F', 1))[1] == 'x^2 = %s' % (line_ - par_.subs(X_, 0))
+   and fo(sq('F', 1)) == ['y = %s' % line_, 'y = ' + std_text(par_)], z_)
+says('skill F1', PIECES[sq('F', 1)], 'at two points. The positive $x$-coordinate is'); key('F', 1, max(z_), ['4', '4.0'], ['-4', '16', '13', '10', '3'])
+line_, par_ = lhs(sq('F', 2), 0, 1), lhs(sq('F', 2), 1, 1); e_, z_, pts_ = meet(line_, par_)
+piece(sq('F', 2), [], Holds(y=line_), Holds(y=par_)); n_ = piece(sx('F', 2), [1, 4], Eq('x', z_), Std0(e_), Fact0(e_), Is(sum(z_), sides=2))
+ok('skill F2: the graphs meet where x is 1 and where x is 4, and the sum is 5', z_ == n_ == [1, 4] and sum(z_) == 5 == -coeffs(e_)[1] and fo(sx('F', 2))[0] == set_equal(par_, line_) and fo(sx('F', 2))[3] == '%s + %s = %s' % (z_[0], z_[1], sum(z_))
+   and fo(sq('F', 2)) == ['y = ' + std_text(line_), 'y = ' + std_text(par_)], z_)
+says('skill F2', PIECES[sq('F', 2)], 'The sum of the $x$-coordinates of the two points is'); key('F', 2, sum(z_), ['5', '5.0'], ['-5', '4', '3', '-3', '1'])
+line_, par_ = lhs(sq('F', 3), 0, 1), lhs(sq('F', 3), 1, 1); e_, z_, pts_ = meet(line_, par_)
+piece(sq('F', 3), [], Holds(y=line_), Holds(y=par_)); piece(sx('F', 3), [], Eq('x', z_), Std0(e_), Fact0(e_), Eq('x', [z_[1]]), Eq('x', [z_[0]]), Eq('x', [z_[1]]), Eq('y', [pts_[1][1]]))
+ok('skill F3: the graphs meet at (-1, 0) and (3, 8); the point with the greater x has y = 8, written out from the line', pts_ == [sp.Tuple(-1, 0), sp.Tuple(3, 8)] and all(par_.subs(X_, pt[0]) == pt[1] for pt in pts_)
+   and fo(sx('F', 3))[0] == set_equal(par_, line_) and fo(sx('F', 3))[5:] == ['x = %s' % z_[1], 'y = %s = %s' % (line_text(line_, z_[1]), pts_[1][1])] and fo(sq('F', 3)) == ['y = ' + std_text(line_), 'y = ' + std_text(par_)], pts_)
+says('skill F3', PIECES[sq('F', 3)], 'The $y$-coordinate of the point with the greater $x$-coordinate is'); key('F', 3, pts_[1][1], ['8', '8.0'], ['3', '0', '-1', '4', '6'])
+line_, par_ = lhs(sq('F', 4), 0, 1), lhs(sq('F', 4), 1, 1); e_, z_, pts_ = meet(line_, par_)
+piece(sq('F', 4), [], Holds(y=line_), Holds(y=par_)); piece(sx('F', 4), [], Eq('x', z_), Std0(e_), Fact0(e_), Eq('x', z_))
+ok('skill F4: the discriminant is zero and the graphs meet at one point, where x is 3', disc(e_) == 0 and z_ == [3] and len(pts_) == 1 and par_.subs(X_, 3) == pts_[0][1] and fo(sx('F', 4))[0] == set_equal(par_, line_)
+   and fo(sx('F', 4))[2] == '(x - 3)^2 = 0' and fo(sq('F', 4)) == ['y = ' + std_text(line_), 'y = ' + std_text(par_)], (z_, pts_))
+says('skill F4', PIECES[sq('F', 4)], 'The number of points where the line'); says('skill F4', PIECES[sx('F', 4)], 'The only solution is', 'so the graphs meet at one point')
+key('F', 4, len(pts_), ['1', '1.0'], ['0', '2', '3', '9'])
+
+# G. remainders, sums and products
+p_, dv_ = first(sq('G', 1), 0), first(sq('G', 1), 1); v_ = zeros(dv_)[0]; r0_ = sp.rem(p_, dv_, X_)
+piece(sq('G', 1), [], Is(p_), Is(dv_)); piece(sx('G', 1), [], Eq('x', [v_]), Is(r0_, sides=2))
+ok('skill G1: dividing by x - 2 leaves 11, the value at 2, written out', v_ == 2 and r0_ == 11 == p_.subs(X_, v_) and fo(sx('G', 1))[1] == '%s = %s' % (at_text(p_, v_), r0_) and fo(sq('G', 1))[0] == std_text(p_), r0_)
+says('skill G1', PIECES[sq('G', 1)], 'The remainder when', 'is divided by'); key('G', 1, r0_, ['11', '11.0'], ['-11', '5', '3', '19', '-5'])
+p_, dv_ = first(sq('G', 2), 0), first(sq('G', 2), 1); v_ = zeros(dv_)[0]; r0_ = sp.rem(p_, dv_, X_)
+piece(sq('G', 2), [], Is(p_), Is(dv_)); n_ = piece(sx('G', 2), [0], Is(dv_), Eq('x', [v_]), Is(r0_, sides=2))
+ok('skill G2: dividing by x + 2 leaves 17, the value at -2, written out; the value at 2 is a different number', v_ == -2 and r0_ == 17 == p_.subs(X_, v_) and p_.subs(X_, -v_) == -3 and fo(sx('G', 2))[2] == '%s = %s' % (at_text(p_, v_), r0_)
+   and fo(sq('G', 2))[0] == std_text(p_) and n_ == [0], r0_)
+says('skill G2', PIECES[sq('G', 2)], 'The remainder when', 'is divided by'); key('G', 2, r0_, ['17', '17.0'], ['-3', '-17', '3', '9', '-2'])
+e_ = zero_form(sq('G', 3)); a0_, b0_, c0_ = coeffs(e_); z_ = zeros(e_); tot_ = sp.simplify(z_[0] + z_[1])
+piece(sq('G', 3), [], Std0(e_)); piece(sx('G', 3), [], Eq('x', z_, where=dict(a=a0_, b=b0_, c=c0_)), Is(-b_ / a_), Is(tot_, sides=2))
+ok('skill G3: two real solutions, which add to 4; the sum is written from the coefficients', len(z_) == 2 and disc(e_) > 0 and tot_ == -b0_ / a0_ == 4 and a0_ != 1 and fo(sx('G', 3))[2] == r'-\dfrac{%s}{%s} = %s' % (b0_, a0_, tot_), (z_, tot_))
+says('skill G3', PIECES[sq('G', 3)], 'The sum of the two solutions of'); says('skill G3', PIECES[sx('G', 3)], 'The sum of the solutions of'); key('G', 3, tot_, ['4', '4.0'], ['-4', '12', '-12', '7/3', '2.333'])
+e_ = zero_form(sq('G', 4)); a0_, b0_, c0_ = coeffs(e_); z_ = zeros(e_); prod_ = sp.simplify(z_[0] * z_[1])
+piece(sq('G', 4), [], Std0(e_)); piece(sx('G', 4), [], Eq('x', z_, where=dict(a=a0_, b=b0_, c=c0_)), Is(c_ / a_), Is(prod_, sides=2))
+ok('skill G4: two real solutions, which multiply to -8; the product is written from the coefficients', len(z_) == 2 and disc(e_) > 0 and prod_ == c0_ / a0_ == -8 and a0_ != 1 and fo(sx('G', 4))[2] == r'\dfrac{%s}{%s} = %s' % (c0_, a0_, prod_), (z_, prod_))
+says('skill G4', PIECES[sq('G', 4)], 'The product of the two solutions of'); says('skill G4', PIECES[sx('G', 4)], 'The product of the solutions of'); key('G', 4, prod_, ['-8', '-8.0', '−8'], ['8', '-16', '-4.5', '4.5', '16'])
+ok('skill practice: seven sections of four, with one multiple-choice item', [sec['sec'] for sec in FL] == ['A. Multiplying and factoring', 'B. Solving quadratic equations', 'C. The quadratic formula and the discriminant', 'D. Zeros, maximum and minimum',
+   'E. Rational expressions and absolute value', 'F. A line and a parabola', 'G. Remainders, sums and products'] and [len(sec['items']) for sec in FL] == [4] * 7
+   and [(si, ii) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items']) if it.get('mc')] == [(0, 3)])
 
 
 # ───────────────────────── 6. practice, challenge and exit questions ─────────────────────────
@@ -1925,6 +2137,37 @@ choices('practice 10', q, r_set('x'), eq_plain, set_, {'D': above(hi_), 'B': bet
 says('practice 10 trap', q['trap'], 'The solutions are the numbers that are more than $6$ units from $4$, on either side', 'Choice D keeps only one case', 'Choice B is the solution of', 'Choice C subtracts $4$ in place of adding it')
 named('practice 10', q['trap'], q)
 
+# practice 11: the points where a line meets a parabola
+q = G[10]; line_, par_ = lhs(stem(11), 0, 1), lhs(stem(11), 1, 1); e_, z_, pts_ = meet(line_, par_); ysum_ = pts_[0][1] + pts_[1][1]
+piece(stem(11), [], Holds(y=line_), Holds(y=par_))
+piece(sol(11), [], Holds(y=line_), Holds(y=par_), Eq('x', z_), Std0(e_), Fact0(e_), Eq('x', [z_[1]]), Eq('x', [z_[0]]), Eq('y', [pts_[1][1]]), Eq('y', [pts_[0][1]]), Is(ysum_, sides=2)); f_ = fo(sol(11))
+ok('practice 11: the graphs meet at (-1, -1) and (5, 11), both points are on both graphs, and the y-coordinates add to 10', pts_ == [sp.Tuple(-1, -1), sp.Tuple(5, 11)] and all(par_.subs(X_, pt[0]) == pt[1] for pt in pts_) and ysum_ == 10
+   and sp.degree(par_, X_) == 2 and sp.degree(line_, X_) == 1 and fo(stem(11)) == ['y = ' + std_text(line_), 'y = ' + std_text(par_)], pts_)
+ok('practice 11 sol: the given, the expressions set equal, each y written out from the line, and the sum', f_[:2] == fo(stem(11)) and f_[2] == set_equal(par_, line_)
+   and f_[7:] == ['y = %s = %s' % (line_text(line_, pt[0]), pt[1]) for pt in (pts_[1], pts_[0])] + ['%s + %s = %s' % (pts_[1][1], par(pts_[0][1]), ysum_)], f_)
+says('practice 11', q['stem'], 'intersect at two points. What is the sum of the $y$-coordinates of the two points?')
+says('practice 11', q['sol'], 'Set the expressions equal:', 'Factor:', 'Find each $y$ from the line:', 'Add:', 'so $x = %s$ or $x = %s$' % (z_[1], z_[0]))
+piece(trap(11), [], Is(sum(z_)))
+ok('practice 11 trap: the sum of the x-coordinates is written out', fo(trap(11)) == ['%s + (%s)' % (z_[1], z_[0])] and z_[0] < 0, fo(trap(11)))
+got_ = choices('practice 11', q, r_expr, eq_same, ysum_, {'B': sum(z_), 'D': pts_[1][1], 'A': pts_[0][1] * pts_[1][1]})
+ok('practice 11: no wrong choice has a second reading: the sum of the x-coordinates is not the y-coordinate of either point', sum(z_) not in (pts_[0][1], pts_[1][1]) and pts_[0][1] not in got_, (sum(z_), pts_))
+says('practice 11 trap', q['trap'], 'The equation gives the $x$-coordinates, and the question asks about the $y$-coordinates', 'Choice B is the sum of the $x$-coordinates', 'Choice D is the $y$-coordinate of one point only',
+     'Choice A multiplies the two $y$-coordinates in place of adding them'); named('practice 11', q['trap'], q)
+
+# practice 12: a remainder that gives a coefficient
+q = G[11]; p_, dv_ = first(stem(12), 0), first(stem(12), 1); v_ = zeros(dv_)[0]; rem_ = sp.rem(p_, dv_, X_)
+n_ = piece(stem(12), [2], Is(p_), Is(dv_)); ks_ = rsolve(rem_ - n_[0], 'k')
+ok('practice 12: the remainder after dividing by x - 3 is 3k + 14, which is 2 only for k = -4', v_ == 3 and same(rem_, 3 * K_ + 14) and ks_ == [-4] and sp.rem(p_.subs(K_, ks_[0]), dv_, X_) == n_[0]
+   and same(p_, X_ ** 3 - 2 * X_ ** 2 + K_ * X_ + 5), (rem_, ks_))
+n1_ = piece(sol(12), [2, 0], Is(p_), Is(dv_), Is(dv_), Eq('x', [v_]), Eq('k', ks_), Eq('k', ks_), Eq('k', ks_), Eq('k', ks_)); f_ = fo(sol(12))
+ok('practice 12 sol: the given, the substitution written out, and the remainder in the form 3k + 14', f_[:2] == fo(stem(12)) and n1_ == [n_[0], 0] and f_[4] == '%s - %s + %sk + 5 = %s' % (v_ ** 3, 2 * v_ ** 2, v_, n_[0])
+   and same(lhs(sol(12), 4, 0), p_.subs(X_, v_)) and same(lhs(sol(12), 5, 0), rem_) and side_text(sol(12), 5, 0) == '3k + 14' and lhs(sol(12), 6, 1) == n_[0] - rem_.subs(K_, 0), f_)
+says('practice 12', q['stem'], 'the remainder is $2$. What is the value of $k$?'); says('practice 12', q['sol'], 'Find the number to substitute:', 'Substitute and set the result equal to the remainder:', 'Solve:')
+n2_ = piece(trap(12), [2, 3], Eq('x', [v_]), Eq('k', ks_))
+ok('practice 12 trap: 2 is the remainder, and 3 is the number that multiplies k', n2_ == [n_[0], rem_.coeff(K_)] and fo(trap(12))[1] == '3k = %s' % (rem_.coeff(K_) * ks_[0]), n2_)
+choices('practice 12', q, r_expr, eq_same, ks_[0], {'A': rem_.coeff(K_) * ks_[0], 'C': n_[0], 'D': -ks_[0]})
+says('practice 12 trap', q['trap'], 'so that value is set equal to $2$', 'Choice A stops at $3k = -12$ and does not divide by $3$', 'Choice C is the remainder, not $k$', 'Choice D has the wrong sign'); named('practice 12', q['trap'], q)
+
 # challenge 1: a known solution gives a coefficient
 q = C[0]; e_ = zero_form(stem(1, True)); x0_ = lhs(stem(1, True), 1, 1); ks_ = rsolve(e_.subs(X_, x0_), 'k'); ek_ = e_.subs(K_, ks_[0]); z_ = zeros(ek_); other_ = [v for v in z_ if v != x0_]
 ok('challenge 1: with x = 4 as a solution, k is -1 and the other solution is -3', ks_ == [-1] and other_ == [-3] and x0_ == 4, (ks_, z_))
@@ -2061,7 +2304,8 @@ KEYWORD = (r'[xy]-ax[ie]s|[xy]-coordinates?|[xy]-intercepts?|square roots?|less 
            r'real|complex|rational|integers?|perfect|undefined|allowed|included|strict|'
            r'and|or|before|after|then|signs?|changes?|changed|keeps?|reversed|wrong|loses|'
            r'area|perimeter|width|length|height|time|price|revenue|profit|ground|seconds|feet|inches|dollars|tickets|'
-           r'crosses|touches|opens|turns|between|within|from|to|at|parabola|graph|open|filled|circles?|ends?|inside|outside|units?')
+           r'crosses|touches|opens|turns|between|within|from|to|at|parabola|graph|open|filled|circles?|ends?|inside|outside|units?|'
+           r'remainders?|divisors?|quotient|tangent|horizontal|rises')
 
 
 def keywords(text):
@@ -2084,7 +2328,7 @@ if '--keywords' in sys.argv:
     print('}')
 
 READ = {
-    'rules intro': 'at to and polynomial and polynomials multiplying polynomials factoring quadratic factoring quadratic and discriminant between zeros factors and and maximum or minimum quadratic two rational and and then to and up to after',
+    'rules intro': 'at to and polynomial and polynomials multiplying polynomials factoring quadratic factoring quadratic and discriminant between zeros factors and and maximum or minimum quadratic four rational and parabola and remainder then to and up to after',
     'rule 1': 'polynomials to multiply two polynomials multiply each term first each term second then combine terms two binomials four products first outer inner last two binomials difference squares square sum square difference subtracting sign changes sign every term inside',
     'rule 1 ex A': '[3x] multiplies both terms inside',
     'rule 1 ex B': 'four products first outer inner and last and two middle products combine',
@@ -2119,13 +2363,14 @@ READ = {
     'rule 4 ex E': 'discriminant negative no real solutions and graph not x-axis',
     'rule 4 ex F': 'one real solution and [k] positive discriminant and',
     'rule 4 note': '[a] [b] and [c] signs and negative',
-    'rule 5': 'factors and zero polynomial [x] polynomial equal each zero factor polynomial and graph x-axis zero and factor [r] zero polynomial [(x-r)] factor graph real zeros x-intercepts graph from zeros to quadratic zeros [r] and [s] one graph [a] polynomial zero sum and product zeros [x^2+bx+c] add to [-b] and multiply to [c] quadratic at most two real zeros and polynomial degree three at most three squared factor factor [(x-3)^2] zero graph touches x-axis and turns',
+    'rule 5': 'factors and zero polynomial [x] polynomial equal each zero factor polynomial and graph x-axis zero and factor [r] zero polynomial [(x-r)] factor graph real zeros x-intercepts graph from zeros to quadratic zeros [r] and [s] one graph [a] polynomial zero sum and product zeros [x^2+bx+c] add to [-b] and multiply to [c] coefficient first coefficient not divide zeros [ax^2+bx+c] add to [-\\dfrac{b}{a}] and multiply to [\\dfrac{c}{a}] quadratic at most two real zeros and polynomial degree three at most three squared factor factor [(x-3)^2] zero graph touches x-axis and turns',
     'rule 5 ex A': 'parabola above zeros and and graph crosses x-axis at two',
     'rule 5 ex B': 'zeros [x^2+2x-15] from factors zeros and',
     'rule 5 ex C': 'quadratic zeros at and and graph and',
     'rule 5 ex D': 'zero [x^3-3x^2+4] zero and [(x-2)] factor',
     'rule 5 ex E': 'polynomial [x(x+4)(x-1)] degree three and three zeros and',
     'rule 5 ex F': 'zeros [x^2-9x+14] and sum opposite coefficient [x] and product constant term',
+    'rule 5 ex G': 'solutions not rational only sum or product sum and product neither one',
     'rule 5 note': 'sign changes between zero and factor zero from factor [(x+5)] [x+5] [x]',
     'rule 6': 'and minimum quadratic graph quadratic parabola and vertex vertex greatest or least maximum height greatest area least vertex at one [a] negative parabola opens downward and vertex maximum [a] positive opens upward and vertex minimum [x] quadratic maximum or minimum halfway vertex halfway between two zeros vertex form greatest [y] and at two maximum or one',
     'rule 6 ex A': 'upward and height feet after [t] seconds vertex at maximum height feet and after seconds',
@@ -2151,6 +2396,20 @@ READ = {
     'rule 8 ex E': 'no solution never negative',
     'rule 8 ex F': 'within [x] [|x-50|\\leq3] [47\\leqx\\leq53]',
     'rule 8 note': 'less than one between two greater than two one each',
+    'rule 9': 'and parabola and parabola at two at one or not at all each solution two equal both [y] two equal to each other every term to one and quadratic [x] other each [x] to [y] discriminant quadratic positive two zero one and negative no one discriminant zero touches parabola at one tangent to parabola graph graph both solutions',
+    'rule 9 ex A': 'above and parabola two equal and then or and at and',
+    'rule 9 ex B': 'and parabola equal only solution touches parabola at one',
+    'rule 9 ex C': 'and parabola equal discriminant negative no real solutions and not parabola',
+    'rule 9 ex D': 'horizontal same parabola and or and',
+    'rule 9 ex E': 'parabola at one equal discriminant',
+    'rule 9 note': 'at and parabola same [y] one to and parabola',
+    'rule 10': 'remainder polynomial divided [x-2] remainder remainder remainder no remainder remainder polynomial divided [x-a] polynomial at to [x] divisor divisor [x+3] remainder zero remainder divisor [x-a] factor polynomial and [a] zero polynomial equals divisor quotient remainder coefficient remainder equal to remainder and',
+    'rule 10 ex A': '[x^3-4x+5] divided [x-2] remainder at',
+    'rule 10 ex B': '[2x^2+3x-7] divided [x+3] to remainder',
+    'rule 10 ex C': 'same [x^2+5x+1] divided [x-2] [x+7] remainder at',
+    'rule 10 ex D': '[x^3+kx-6] divided [x-2] remainder and',
+    'rule 10 ex E': '[x^3-7x+6] divided [x-2] remainder remainder [x-2] factor polynomial and zero',
+    'rule 10 note': 'remainder and zero same zero [x] remainder',
     'mistake 1': 'binomial term term [(x+5)^2] not [x^2+25] middle term [10x] from outer and inner products',
     'mistake 2': 'factors wrong signs and multiply to and add to product [(x+7)(x-2)] multiplies to [x^2+5x-14] wrong middle term',
     'mistake 3': 'factor equal to other zero not zero product multiply and first and solutions and',
@@ -2159,6 +2418,8 @@ READ = {
     'mistake 6': 'sign zero factor quadratic zeros and factors [(x-2)] and [(x+5)] not [(x+2)] and [(x-5)] each factor at zero',
     'mistake 7': 'time height vertex at and maximum height maximum height not',
     'mistake 8': 'only one two solutions and after first',
+    'mistake 9': 'one and to or [y] and',
+    'mistake 10': 'wrong sign to remainder [x^2+4x+1] divided [x+2] not remainder divisor [x-2]',
     'step 1 rule': '',
     'step 1 say': 'multiply each product first then combine and sign second product',
     'step 1 prob': '[(2x-5)^2-(x+3)(x-3)] polynomial standard form',
@@ -2215,6 +2476,20 @@ READ = {
     'step 8 trap': 'only [2x-3\\leq7] [x\\leq5] and left end',
     'step 8 quick check q': 'two solutions lesser solution',
     'step 8 quick check exp': 'and lesser solution',
+    'step 9 rule': 'two [y] equal [x] then [y]',
+    'step 9 say': 'two equal first after [x] [y] and',
+    'step 9 prob': 'parabola at two two',
+    'step 9 sol': 'and equal zero one factor or [y] from and and parabola and',
+    'step 9 trap': 'at and x-coordinates each one y-coordinate',
+    'step 9 quick check q': 'parabola at two greater two x-coordinates',
+    'step 9 quick check exp': 'and or greater one',
+    'step 10 rule': 'remainder polynomial divided [x-a] polynomial at',
+    'step 10 say': 'divisor zero and keep each sign',
+    'step 10 prob': 'remainder [2x^3-3x^2+4x-5] divided [x-2] remainder same polynomial divided [x+1]',
+    'step 10 sol': '[2x^3-3x^2+4x-5] divided [x-2] and [x+1] first divisor [x-2] at second divisor [x+1] at remainders and',
+    'step 10 trap': 'divisor [x+1] divisor at to',
+    'step 10 quick check q': '[x^2+kx+3] divided [x-1] remainder [k]',
+    'step 10 quick check exp': '',
     'skill A1 q': '[b]',
     'skill A1 exp': 'and',
     'skill A2 q': 'coefficient [x] [(3x-5)^2]',
@@ -2255,6 +2530,22 @@ READ = {
     'skill E3 exp': 'and',
     'skill E4 q': 'solutions [|x+1|\\lt8] [x] [a\\ltx\\lt7] [a]',
     'skill E4 exp': '[-8\\ltx+1\\lt8] and subtracting from all three [-9\\ltx\\lt7]',
+    'skill F1 q': 'parabola at two positive x-coordinate',
+    'skill F1 exp': 'or',
+    'skill F2 q': 'parabola at two sum x-coordinates two',
+    'skill F2 exp': 'x-coordinates and and',
+    'skill F3 q': 'parabola at two y-coordinate greater x-coordinate',
+    'skill F3 exp': 'and or at',
+    'skill F4 q': 'parabola',
+    'skill F4 exp': 'only solution at one',
+    'skill G1 q': 'remainder [x^3+2x^2-5] divided [x-2]',
+    'skill G1 exp': '',
+    'skill G2 q': 'remainder [x^2-5x+3] divided [x+2]',
+    'skill G2 exp': 'divisor [x+2] at',
+    'skill G3 q': 'sum two solutions',
+    'skill G3 exp': 'sum solutions [-\\dfrac{b}{a}]',
+    'skill G4 q': 'product two solutions',
+    'skill G4 exp': 'product solutions [\\dfrac{c}{a}]',
     'practice 1 stem': 'to [(3x-2)(x+5)]',
     'practice 1 sol': '[(3x-2)(x+5)] multiply each terms [3x^2+15x-2x-10] combine terms [3x^2+13x-10]',
     'practice 1 trap': 'two binomials four products keeps only first and last products adds and to middle coefficient and wrong sign last product',
@@ -2285,6 +2576,12 @@ READ = {
     'practice 10 stem': 'all solutions [|x-4|\\gt6]',
     'practice 10 sol': '[|x-4|\\gt6] two [x-4\\lt-6] or [x-4\\gt6] add each [x\\lt-2] or [x\\gt10]',
     'practice 10 trap': 'solutions more than units from either keeps only one solution [|x-4|\\lt6] subtracts adding',
+    'practice 11 stem': 'and parabola at two sum y-coordinates two',
+    'practice 11 sol': 'and equal factor or each [y] from and add',
+    'practice 11 trap': 'x-coordinates and y-coordinates sum x-coordinates y-coordinate one only multiplies two y-coordinates adding',
+    'practice 12 stem': 'polynomial [x^3-2x^2+kx+5] divided [x-3] remainder [k]',
+    'practice 12 sol': '[x^3-2x^2+kx+5] divisor [x-3] and remainder to [x-3] at and equal to remainder and',
+    'practice 12 trap': 'remainder polynomial at equal to at and not divide remainder not [k] wrong sign',
     'challenge 1 stem': 'one solution other solution',
     'challenge 1 sol': 'and solution [k] and factor other solution',
     'challenge 1 trap': 'solution coefficient and then factored [k] wrong sign and opposite [k] product two solutions constant term',
@@ -2317,12 +2614,16 @@ READ = {
     'step 6 name': 'maximum and minimum quadratic',
     'step 7 name': 'rational',
     'step 8 name': 'and',
+    'step 9 name': 'and parabola',
+    'step 10 name': 'remainder',
     'skill A': 'multiplying and factoring',
     'skill A4 choices': '[x-8] [x-5] [x+4] [x+8]',
     'skill B': 'quadratic',
     'skill C': 'quadratic and discriminant',
     'skill D': 'zeros maximum and minimum',
     'skill E': 'rational and',
+    'skill F': 'and parabola',
+    'skill G': 'remainders sums and products',
     'practice 1 choices': '[3x^2-10] [3x^2+3x-10] [3x^2+13x-10] [3x^2+13x+10]',
     'practice 2 choices': '[(x-9)(x+4)] [(x-6)(x+6)] [(x+9)(x-4)] [(x-12)(x+3)]',
     'practice 3 choices': 'and and and and',
@@ -2333,6 +2634,8 @@ READ = {
     'practice 8 choices': '',
     'practice 9 choices': '[\\dfrac{x-3}{x-5}] [\\dfrac{2x+15}{25}] [\\dfrac{x+3}{x+5}]',
     'practice 10 choices': '[x\\lt-2] or [x\\gt10] [-2\\ltx\\lt10] [x\\lt-10] or [x\\gt2] [x\\gt10]',
+    'practice 11 choices': '',
+    'practice 12 choices': '',
     'challenge 1 choices': '',
     'challenge 2 choices': '[k\\gt9] [k\\lt36] [k\\lt9]',
     'challenge 3 choices': '',
@@ -2349,6 +2652,7 @@ READ = {
     'figure s8': 'number line from to filled circles at and at and between',
     'figure f_d2': 'parabola opens upward crosses x-axis at and at',
     'figure p5': 'parabola opens upward crosses x-axis at and at and crosses y-axis at',
+    'figure r_meet': 'parabola opens upward and rises from left to right crosses parabola at and at',
     'page main_idea': 'quadratic more than one and each different factored form zeros standard form quadratic and vertex greatest or least multiplying and factoring quadratic from one to another each to and signs to',
     'page note3': 'no time each and multiply factoring to one',
     'page ask': 'before quadratic factors zeros solutions not factor vertex greatest or least then each sign',
@@ -2371,7 +2675,7 @@ def P2(p):
     return sp.Tuple(sp.nsimplify(p[0], rational=True), sp.nsimplify(p[1], rational=True))
 
 
-TICKS_LEFT_OUT = {'r_zeros': ([-2, 4], [-4]), 's5': ([-4, 2], [4]), 'f_d2': ([-2, 6], [-2]), 'p5': ([-2], [-6, -4])}     # numbers along an axis that the curve or the label of a marked point would cross
+TICKS_LEFT_OUT = {'r_zeros': ([-2, 4], [-4]), 's5': ([-4, 2], [4]), 'f_d2': ([-2, 6], [-2]), 'p5': ([-2], [-6, -4]), 'r_meet': ([-4, 2], [2])}     # numbers along an axis that the curve or the label of a marked point would cross
 
 
 def read_plane(name):
@@ -2478,6 +2782,18 @@ ok('figure f_d2: no text states how wide this parabola is, so the reviewed shape
 q_ = quad_of(B.P5)
 f = parabola_figure('p5', q_, [((B.P5['r'], 0), B.P5['r']), ((B.P5['s'], 0), B.P5['s']), ((0, q_.subs(X_, 0)), q_.subs(X_, 0))], 'top', [-2, 3, -6], 'it crosses the x-axis at −2 and at 3, and it crosses the y-axis at −6')
 ok('figure p5: the parabola of the keyed choice of practice 5', same(q_, CHOSEN['practice 5'][G[4]['correct']]))
+# Rule 9, Example A: a line that crosses a parabola at two points
+par_ = B.MEET['a'] * X_ ** 2 + B.MEET['b'] * X_ + B.MEET['c']; line_ = B.MEET['m'] * X_ + B.MEET['k']; e_, z_, pts_ = meet(line_, par_)
+f, lab_, sg_ = read_plane('r_meet'); curve_ = [s_ for s_ in sg_ if s_.get('cls') is None]; straight_ = [s_ for s_ in sg_ if s_.get('cls') == 'ln2']; gx_, gy_ = f['grid']['x'], f['grid']['y']; xv_, yv_, up_ = vertex(par_)
+ok('figure r_meet: the parabola of Example A, drawn from the top edge of the grid on one side to the top edge on the other', on_curve(curve_, par_) and curve_[0]['a'][1] == curve_[-1]['b'][1] == gy_[1] and up_
+   and gx_[0] <= curve_[0]['a'][0] < xv_ < curve_[-1]['b'][0] <= gx_[1] and gy_[0] < yv_ < gy_[1], (curve_[0], curve_[-1], xv_, yv_))
+ends_ = [P2(straight_[0][k]) for k in ('a', 'b')] if len(straight_) == 1 else []
+ok('figure r_meet: one straight line in the second color, the line of Example A, from the left edge of the grid to its top edge', len(straight_) == 1 and len(sg_) == len(curve_) + 1 and all(line_.subs(X_, pt[0]) == pt[1] for pt in ends_)
+   and ends_[0][0] == gx_[0] and ends_[1][1] == gy_[1] and gy_[0] <= ends_[0][1] and ends_[1][0] <= gx_[1], straight_)
+ok('figure r_meet: the two marked points are the points where the line meets the parabola, each labeled with its coordinates', [d_ for _, d_ in lab_] == pts_ == [sp.Tuple(-1, 2), sp.Tuple(4, 7)] and all(says_ == d_ for says_, d_ in lab_), lab_)
+ok('figure r_meet: the alt text names the two points and says how the graphs run', f['alt'] == 'a coordinate grid with a parabola that opens upward and a line that rises from left to right; the line crosses the parabola at (%s, %s) and at (%s, %s)'
+   % tuple(B.num(v) for pt in pts_ for v in pt) and sp.diff(line_, X_) > 0 and alt_numbers('r_meet') == [v for pt in pts_ for v in pt], f['alt'])
+ok('figure r_meet: the two equations are the ones that Example A prints', same(par_, lhs('rule 9 ex A', 1, 1)) and same(line_, lhs('rule 9 ex A', 0, 1)))
 
 
 def read_line(name):
@@ -2532,10 +2848,10 @@ LINES_OK = {}
 for name, f in FG.items():
     check_geo_figure(name, f, overlap_ok=OVERLAP_OK.get(name, ()))
     check_lines_clear_of_text(name, f, skip=LINES_OK.get(name, ()))
-ok('7 figures', list(FG) == ['r_zeros', 'r_min', 'r_abs', 's5', 's8', 'f_d2', 'p5'], list(FG))
-ok('figures with a question: the figure named in the data is the figure used', [s.get('fig') for s in S] == [None, None, None, None, 's5', None, None, 's8'] and [q.get('fig') for q in G] == [None, None, None, None, 'p5', None, None, None, None, None]
+ok('8 figures', list(FG) == ['r_zeros', 'r_min', 'r_abs', 's5', 's8', 'f_d2', 'p5', 'r_meet'], list(FG))
+ok('figures with a question: the figure named in the data is the figure used', [s.get('fig') for s in S] == [None, None, None, None, 's5', None, None, 's8', None, None] and [q.get('fig') for q in G] == [None, None, None, None, 'p5'] + [None] * 7
    and [q.get('fig') for q in C] == [None] * 6 and [(si, ii) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items']) if it.get('fig')] == [(3, 1)])
-ok('rules page figures, in order', re.findall(r'data-fig="(\w+)"', RU) == ['r_zeros', 'r_min', 'r_abs'], re.findall(r'data-fig="(\w+)"', RU))
+ok('rules page figures, in order', re.findall(r'data-fig="(\w+)"', RU) == ['r_zeros', 'r_min', 'r_abs', 'r_meet'], re.findall(r'data-fig="(\w+)"', RU))
 
 # ───────────────────────── 8. what each solution is given ─────────────────────────
 # A solution starts with "Given:", and what it lists there comes from its question: each number is a number of the
@@ -2556,7 +2872,7 @@ ok('the restated givens are what the questions say: the point where each parabol
 # in above): one list of cases for each place, and an equation must hold in one of them.
 KNOWN = FOUND
 ok('every piece of text on the sheet has its numbers and formulas pinned', [k_ for k_ in PIECES if k_ not in PINNED] == [], [k_ for k_ in PIECES if k_ not in PINNED])
-ok('the mistakes that the sheet shows as equations, and the equations with no solution', sorted(EXPECTED_LEFT) == sorted([('rule 8', '|x| = -3'), ('rule 8 ex E', '|x + 4| = -2'), ('mistake 3', 'x - 3 = 6')]), EXPECTED_LEFT)
+ok('the mistakes that the sheet shows as equations, and the equations with no solution', sorted(EXPECTED_LEFT) == sorted([('rule 8', '|x| = -3'), ('rule 8 ex E', '|x + 4| = -2'), ('mistake 3', 'x - 3 = 6'), ('mistake 10', 'x = 2'), ('step 10 trap', 'x = 1')]), EXPECTED_LEFT)
 ok('the formulas with a plus-or-minus sign, which this script reads as two values each', sorted(EXPECTED_SKIPPED) == sorted([('rule 4', r'x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}'), ('rule 4 ex A', r'x = \dfrac{4 \pm \sqrt{28}}{2}'),
    ('rule 4 ex A', r'x = 2 \pm \sqrt{7}'), ('rule 4 ex B', r'x = \dfrac{-3 \pm \sqrt{41}}{4}'), ('step 4 rule', r'x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}'), ('step 4 sol', r'x = \dfrac{-6 \pm \sqrt{20}}{2}'), ('step 4 sol', r'x = -3 \pm \sqrt{5}'),
    ('skill C4', r'x = \dfrac{2 \pm \sqrt{48}}{2}'), ('practice 4', r'x = \dfrac{6 \pm \sqrt{8}}{2}'), ('practice 4', r'x = 3 \pm \sqrt{2}')]), EXPECTED_SKIPPED)
@@ -2570,7 +2886,7 @@ if '--lists' in sys.argv:
 ok('no question ends with an equals sign', PROMPTS == [], PROMPTS)
 ok('no value is only named', NAMED == [], NAMED)
 
-EXPECT = dict(rules=8, starred=6, mistakes=8, keys=('CADBADBCDA', 'ADBCAB', 'CAB'), skill_typed=19, skill_mc=1)
+EXPECT = dict(rules=10, starred=6, mistakes=10, keys=('CADBADBCDACB', 'ADBCAB', 'CAB'), skill_typed=27, skill_mc=1)
 
 
 # ───────────────────────── structure, figures in use, repeated data, wording ─────────────────────────
@@ -2583,7 +2899,7 @@ ok('common mistakes are numbered in order', [int(k_) for k_ in re.findall(r'Comm
 ok('one worked step for each rule, named after it, starred the same way', len(S) == N_RULES and all(s['name'] == 'Rule %d: %s' % (k + 1, names_[k][1]) for k, s in enumerate(S))
    and [s['ess'] for s in S] == [True] * n_ess + [False] * (N_RULES - n_ess) and B.LAST_STARRED_STEP_INDEX == n_ess - 1,
    [(s['name'], names_[k][1]) for k, s in enumerate(S) if s['name'] != 'Rule %d: %s' % (k + 1, names_[k][1])])
-ok('10 practice questions, 6 challenge questions, 3 exit questions, 5 Skill Practice sections of 4', (len(G), len(C), len(E)) == (10, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 5)
+ok('12 practice questions, 6 challenge questions, 3 exit questions, 7 Skill Practice sections of 4', (len(G), len(C), len(E)) == (12, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 7)
 keys_ = (''.join('ABCD'[q['correct']] for q in G), ''.join('ABCD'[q['correct']] for q in C), ''.join('ABCD'[q['correct']] for q in E))
 ok('answer keys %s' % (EXPECT['keys'],), keys_ == tuple(EXPECT['keys']), keys_)
 for nm_, key_ in zip(('practice', 'challenge'), keys_[:2]):
@@ -2645,7 +2961,7 @@ setups = [('step %d' % (k + 1), x_['prob']) for k, x_ in enumerate(S)] + [('step
     + [('skill %s%d' % (SEC[si], ii + 1), it['q']) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items'])] \
     + [('practice %d' % (k + 1), q['stem']) for k, q in enumerate(G)] + [('challenge %d' % (k + 1), q['stem']) for k, q in enumerate(C)] \
     + [('exit %d' % (k + 1), q['q']) for k, q in enumerate(E)]
-ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 20 + 10 + 6 + 3, len(setups))
+ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 28 + 12 + 6 + 3, len(setups))
 seen_q = {}
 for label, s in setups:
     key = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()

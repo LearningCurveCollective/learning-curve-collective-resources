@@ -12,7 +12,7 @@ It imports build_act_triangles_similar_figures.py (same folder) and checks:
   3. every answer key, and every answer choice (four different choices, only one equal to the recomputed answer,
      and each distractor against the mistake the sheet names for it);
   4. every typed answer, through a Python copy of the sheet's grader;
-  5. the 21 figures, read back from the coordinates that are drawn: each labeled angle is drawn at the size its label
+  5. the 26 figures, read back from the coordinates that are drawn: each labeled angle is drawn at the size its label
      says, each labeled side at the length its label says (one scale for the whole figure), each right-angle mark sits
      on a right angle, lines that the text calls parallel are parallel, sides with the same tick marks are equal, and
      the labels are the numbers that the question and its solution use;
@@ -986,10 +986,139 @@ ok('rule 8 ex D: an 8 by 10 photo, each side half as long', n_ == [8, 10, 1], n_
 has('rule 8 ex D', x_, 'reduced so that each side is half as long', r'$\left(\dfrac{1}{2}\right)^2 \cdot 80 = 20$', r'A scale factor less than $1$ makes a figure smaller')
 ok('rule 8 note: doubling the sides multiplies the area by 4', nums(r8[r8.rindex('Doubling the sides'):]) == [4] and 2 ** 2 == 4)
 
+# Rules 9 and 10: tools
+def area3(p, q, r_):
+    """The area of the drawn triangle with these corners, in drawing units."""
+    return abs((q[0] - p[0]) * (r_[1] - p[1]) - (q[1] - p[1]) * (r_[0] - p[0])) / 2
+
+
+def hyp_height(d, e):
+    """A right triangle from the two pieces that its height makes on the hypotenuse. The height is found from the right angle
+    at the top vertex: the directions from that vertex to the two ends of the hypotenuse, (d, t) and (-e, t), are perpendicular.
+    The legs then come from the Pythagorean theorem. Returns the height, the leg next to d, the leg next to e, and the hypotenuse."""
+    t = sp.Symbol('t', positive=True)
+    sols = sp.solve(sp.Eq(sp.sympify(d) * (-sp.sympify(e)) + t * t, 0), t)
+    assert len(sols) == 1, sols
+    return sols[0], hyp(d, sols[0]), hyp(e, sols[0]), sp.sympify(d) + sp.sympify(e)
+
+
+def other_piece(h, d):
+    """The second piece of the hypotenuse, from the same right angle at the top vertex."""
+    t = sp.Symbol('t', positive=True)
+    sols = sp.solve(sp.Eq(sp.sympify(d) * (-t) + sp.sympify(h) ** 2, 0), t)
+    assert len(sols) == 1, sols
+    return sols[0]
+
+
+def height_from_legs(a, b):
+    """The distance from the right-angle vertex to the hypotenuse, measured with coordinates (the legs lie along the axes)."""
+    return sp.Point(0, 0).distance(sp.Line(sp.Point(a, 0), sp.Point(0, b)))
+
+
+def split_figure(name):
+    """A triangle ABC with the point D on the base BC and the segment AD. Returns the points A, B, C and D."""
+    f = FG[name]; L_ = letters_of(name)
+    ok('figure %s: the letters A, B, C and D' % name, sorted(L_) == list('ABCD'), sorted(L_))
+    a, b, c, d = (L_[k_] for k_ in 'ABCD')
+    ok('figure %s: the three sides and the segment from A to D, drawn as solid lines' % name, [(g_['a'], g_['b'], g_.get('cls')) for g_ in f['segs'][:4]] == [(a, b, None), (a, c, None), (b, c, None), (a, d, None)])
+    ok('figure %s: D is on side BC, between B and C, and A is off that line' % name, between(b, c, d) and not on_line(b, c, a))
+    ok('figure %s: the first two labels are on BD and on DC' % name, [(l_['a'], l_['b']) for l_ in f['sides'][:2]] == [(b, d), (d, c)])
+    return a, b, c, d
+
+
+def height_figure(name):
+    """A right triangle ABC with its right angle at C, and the dashed height CD to the hypotenuse AB. Returns A, B, C and D."""
+    f = FG[name]; L_ = letters_of(name)
+    ok('figure %s: the letters A, B, C and D' % name, sorted(L_) == list('ABCD'), sorted(L_))
+    a, b, c, d = (L_[k_] for k_ in 'ABCD')
+    ok('figure %s: the two legs, the hypotenuse and the dashed height' % name, [(g_['a'], g_['b'], g_.get('cls')) for g_ in f['segs']] == [(a, c, None), (c, b, None), (a, b, None), (c, d, 'dash')])
+    ok('figure %s: the angle at C is a right angle, and it is marked' % name, abs(angle_at(c, a, b) - 90) < ANGLE_TOL and f['rights'][0]['at'] == c and len(f['rights']) == 2)
+    ok('figure %s: D is on the hypotenuse, and the height meets it at a right angle, which is marked' % name, between(a, b, d) and abs(angle_at(d, c, b) - 90) < ANGLE_TOL and f['rights'][1]['at'] == d)
+    ok('figure %s: the first two labels are on AD and on DB' % name, [(l_['a'], l_['b']) for l_ in f['sides'][:2]] == [(a, d), (d, b)])
+    return a, b, c, d
+
+
+def check_rule_9():
+    r9 = rule_text(9)
+    has('rule 9', r9, 'their areas are in the same ratio as their bases', 'the ratio of the areas equals the ratio of the bases',
+        'makes two triangles with the same height. Their bases are the two pieces of that side', 'to the midpoint of the opposite side makes two triangles with equal areas',
+        'a triangle whose base is a fraction of the whole side has the same fraction of the whole area', 'each with its third vertex on one line parallel to that base, have equal areas')
+    x_ = ex_only(9, 'A'); n_ = nums(x_); sl_ = side_labels('r_same')
+    ok('rule 9 ex A: the height of 5 and the pieces 4 and 6 of the figure', sl_ == ['4', '6', '5'] and n_ == [5] and (B.SAME['bd'], B.SAME['dc'], B.SAME['h']) == (4, 6, 5), (sl_, n_))
+    bd, dc, h = (F(v) for v in sl_)
+    printed('rule 9 ex A', x_, tri_area(bd, h), tri_area(dc, h), tri_area(bd, h) / tri_area(dc, h), bd / dc)
+    ok('rule 9 ex A: areas 10 and 15, in the ratio of the bases', (tri_area(bd, h), tri_area(dc, h)) == (10, 15) and tri_area(bd, h) / tri_area(dc, h) == bd / dc == F(2, 3))
+    has('rule 9 ex A', x_, r'$\dfrac{1}{2} \cdot 4 \cdot 5 = 10$ and $\dfrac{1}{2} \cdot 6 \cdot 5 = 15$', r'The ratio of the areas, $\dfrac{10}{15}$, equals the ratio of the bases, $\dfrac{4}{6}$. Both are $\dfrac{2}{3}$.',
+        r'It is the height of $\triangle ABD$ and of $\triangle ADC$')
+    sc = read_figure('r_same'); a, b, c, d = split_figure('r_same'); f = FG['r_same']
+    ft = f['segs'][4]['b']
+    ok('figure r_same: the dashed height runs from A to the base, and the label 5 is on it', len(f['segs']) == 5 and f['segs'][4].get('cls') == 'dash' and f['segs'][4]['a'] == a
+       and (f['sides'][2]['a'], f['sides'][2]['b']) == (ft, a) and len(f['sides']) == 3)
+    ok('figure r_same: the height meets the base at a right angle, between D and C, and the right angle is marked', between(d, c, ft) and abs(angle_at(ft, a, c) - 90) < ANGLE_TOL and f['rights'][0]['at'] == ft)
+    ok('figure r_same: the drawn pieces are 4 and 6 and the drawn height is 5', near(drawn('r_same', b, d, sc), 4) and near(drawn('r_same', d, c, sc), 6) and near(drawn('r_same', a, ft, sc), 5))
+    ok('figure r_same: the drawn triangles ABD and ADC have areas 10 and 15', near(sc ** 2 * area3(a, b, d), 10) and near(sc ** 2 * area3(a, d, c), 15), (sc ** 2 * area3(a, b, d), sc ** 2 * area3(a, d, c)))
+    x_ = ex_only(9, 'B'); n_ = nums(x_)
+    ok('rule 9 ex B: pieces 3 and 9, and an area of 8 on the piece of 3', n_ == [3, 9, 3, 8], n_); k = n_[1] / n_[0]
+    printed('rule 9 ex B', x_, k, k * n_[3], n_[3] + k * n_[3]); ok('rule 9 ex B: 3 times as long, areas 24 and 32', (k, k * n_[3], n_[3] + k * n_[3]) == (3, 24, 32))
+    ok('rule 9 ex B: the whole area is also the small area times the whole side over its piece', n_[3] * (n_[0] + n_[1]) / n_[0] == 32)
+    has('rule 9 ex B', x_, r'The other base is $\dfrac{9}{3} = 3$ times as long', r'$3 \cdot 8 = 24$', r'$8 + 24 = 32$')
+    x_ = ex_only(9, 'C'); n_ = nums(x_)
+    ok('rule 9 ex C: an area of 46', n_ == [46], n_); printed('rule 9 ex C', x_, n_[0] / 2); ok('rule 9 ex C: 23', n_[0] / 2 == 23); has('rule 9 ex C', x_, 'to the midpoint of the opposite side', r'$\dfrac{46}{2} = 23$')
+    x_ = ex_only(9, 'D'); n_ = nums(x_); fr = [v for v in values_in(x_) if v == R(1, 4)]
+    ok('rule 9 ex D: an area of 60, and a point one fourth of the way along a side', n_ == [60] and len(fr) >= 2, (n_, fr)); printed('rule 9 ex D', x_, R(1, 4) * 60, 60 - R(1, 4) * 60)
+    ok('rule 9 ex D: 15 and 45', (R(1, 4) * 60, 60 - R(1, 4) * 60) == (15, 45))
+    has('rule 9 ex D', x_, r'a point on one side is $\dfrac{1}{4}$ of the way along that side', r'cuts off a triangle with $\dfrac{1}{4}$ of the area: $\dfrac{1}{4} \cdot 60 = 15$', r'$60 - 15 = 45$')
+    x_ = ex_only(9, 'E'); n_ = nums(x_)
+    ok('rule 9 ex E: lines 5 units apart and a base of 8', n_ == [5, 8], n_); printed('rule 9 ex E', x_, tri_area(8, 5)); ok('rule 9 ex E: 20', tri_area(8, 5) == 20)
+    has('rule 9 ex E', x_, r'Lines $\ell$ and $m$ are parallel and $5$ units apart', r'A segment of length $8$ on line $m$ is the base', r'wherever that vertex is on line $\ell$')
+    has('rule 9 note', r9, 'This rule is different from Rule 8', r'Similar triangles have areas in the ratio $k^2$', 'their areas follow their bases directly')
+    ok('rule 9 note: Rule 8 is the rule about areas and the scale factor', 'Rule 8</span><span class="rname">Scale factor: perimeter and area' in RU)
+
+
+def check_rule_10():
+    r10 = rule_text(10)
+    has('rule 10', r10, r'the legs are $a$ and $b$, the hypotenuse is $c$, and the height to the hypotenuse is $h$', r'a piece $d$ next to leg $a$ and a piece $e$ next to leg $b$',
+        r'$h^2 = d \cdot e$', r'$a^2 = d \cdot c$ and $b^2 = e \cdot c$', r'$h = \dfrac{a \cdot b}{c}$, because the area is both $\dfrac{1}{2} \cdot a \cdot b$ and $\dfrac{1}{2} \cdot c \cdot h$', r'$c = d + e$',
+        'so the two small triangles and the whole triangle are similar', 'The height from the right angle of a right triangle to its hypotenuse')
+    sl_ = side_labels('r_alt')
+    ok('rule 10: the figure is labeled 4, 9 and h', sl_ == ['4', '9', 'h'] and (B.ALT['d'], B.ALT['e'], B.ALT['h']) == (4, 9, 6), sl_)
+    d, e = F(sl_[0]), F(sl_[1]); hh = hyp_height(d, e)
+    ok('rule 10: with pieces 4 and 9, the height is 6, the hypotenuse is 13 and the legs are root 52 and root 117', hh[0] == 6 and hh[3] == 13 and same(hh[1], sp.sqrt(52)) and same(hh[2], sp.sqrt(117)), hh)
+    env = dict(h=hh[0], a=hh[1], b=hh[2], c=hh[3], d=d, e=e)
+    FOUND['rule 10'] = env                                        # the five formulas in the box, with the triangle of the figure
+    sub_ = {LETTERS[k_]: v for k_, v in env.items()}
+    ok('rule 10: the two ways of writing the area agree for the triangle of the figure', same(tex_val(r'\dfrac{1}{2} \cdot a \cdot b').subs(sub_), tex_val(r'\dfrac{1}{2} \cdot c \cdot h').subs(sub_)))
+    ok('rule 10: the height of the figure is also the distance from the right angle to the hypotenuse', same(height_from_legs(hh[1], hh[2]), hh[0]))
+    x_ = ex_only(10, 'A'); n_ = nums(x_)
+    ok('rule 10 ex A: pieces 4 and 9', n_ == [d, e], n_); FOUND['rule 10 ex A'] = {'h': hh[0]}; printed('rule 10 ex A', x_, d * e); has('rule 10 ex A', x_, r'Then $h^2 = 4 \cdot 9 = 36$, so $h = 6$.')
+    sc = read_figure('r_alt', env={'h': hh[0]}); a, b, c, dd = height_figure('r_alt'); f = FG['r_alt']
+    ok('figure r_alt: the label h is on the height', (f['sides'][2]['a'], f['sides'][2]['b']) == (dd, c) and len(f['sides']) == 3)
+    ok('figure r_alt: the drawn height is 6, and the drawn legs are root 52 and root 117', near(drawn('r_alt', c, dd, sc), 6) and near(drawn('r_alt', a, c, sc), math.sqrt(52)) and near(drawn('r_alt', c, b, sc), math.sqrt(117)))
+    x_ = ex_only(10, 'B'); n_ = nums(x_)
+    ok('rule 10 ex B: the piece of 4, and the leg to two decimal places', n_ == [d, F('7.21')], n_); printed('rule 10 ex B', x_, hh[3], d * hh[3], hh[1]); approx('rule 10 ex B', hh[1], '7.21', 2, x_)
+    ok('rule 10 ex B: the small right triangle on the left has legs 4 and 6', d ** 2 + hh[0] ** 2 == d * hh[3] == 52)
+    has('rule 10 ex B', x_, r'the hypotenuse is $4 + 9 = 13$', r'has a square of $4 \cdot 13 = 52$', r'$\sqrt{52} = 2\sqrt{13}$', r'$4^2 + 6^2 = 52$')
+    x_ = ex_only(10, 'C'); n_ = nums(x_); hv = height_from_legs(30, 40)
+    ok('rule 10 ex C: legs 30 and 40, hypotenuse 50, the triple times 10', n_ == [30, 40, 50, 10] and hyp(30, 40) == 50 and triples(x_) == [(3, 4, 5)] and [10 * v for v in (3, 4, 5)] == n_[:3], n_)
+    ok('rule 10 ex C: the height is 24', hv == 24, hv); printed('rule 10 ex C', x_, hv, tri_area(30, 40), tri_area(50, hv)); ok('rule 10 ex C: both areas are 600', tri_area(30, 40) == tri_area(50, hv) == 600)
+    has('rule 10 ex C', x_, r'$\dfrac{30 \cdot 40}{50} = 24$', r'$\dfrac{1}{2} \cdot 30 \cdot 40 = 600$ and $\dfrac{1}{2} \cdot 50 \cdot 24 = 600$')
+    x_ = ex_only(10, 'D'); n_ = nums(x_); o = other_piece(n_[0], n_[1])
+    ok('rule 10 ex D: a height of 8 and a piece of 4', n_ == [8, 4] and o == 16 and hyp_height(4, o)[0] == 8, (n_, o)); printed('rule 10 ex D', x_, o, 4 + o)
+    has('rule 10 ex D', x_, r'The other piece is $\dfrac{8^2}{4} = 16$', r'the hypotenuse is $4 + 16 = 20$')
+    x_ = ex_only(10, 'E'); n_ = nums(x_); h5 = hyp_height(9, 16)
+    ok('rule 10 ex E: pieces 9 and 16', n_ == [9, 16] and tuple(h5) == (12, 15, 20, 25), (n_, h5)); printed('rule 10 ex E', x_, h5[3], h5[1], h5[2], h5[0])
+    has('rule 10 ex E', x_, r'the hypotenuse is $9 + 16 = 25$', r'The legs are $\sqrt{9 \cdot 25} = 15$ and $\sqrt{16 \cdot 25} = 20$', r'the height is $\sqrt{9 \cdot 16} = 12$')
+    has('rule 10 note', r10, 'These formulas apply only when the height runs from the right angle to the hypotenuse', 'Each one is a proportion between two of the three similar triangles')
+
+
+check_rule_9()
+check_rule_10()
+
 # the intro: what the test covers (checked on act.org, 11 December 2026)
 intro_ = RU[:RU.index('Rule 1</span>')]
 has('rules intro', intro_, r'$17$ to $20$ percent of the scored math questions', 'names congruence and similarity, and solving for missing values in triangles',
-    'knowledge of basic formulas is assumed', 'figures are not necessarily drawn to scale', 'six skills that these questions often use', 'Two less common skills')
+    'knowledge of basic formulas is assumed', 'figures are not necessarily drawn to scale', 'six skills that these questions often use',
+    'Four less common skills complete the list: the triangle inequality, how perimeters and areas change with the scale factor, triangles that share a height, and the height to the hypotenuse of a right triangle')
 
 # common mistakes
 m_ = mistake_text(1); n_ = nums(m_)
@@ -1011,6 +1140,12 @@ m_ = mistake_text(7); n_ = nums(m_); w_ = whole_thirds(8, 5)
 ok('mistake 7: sides 8 and 5', n_ == [8, 5, w_[0], w_[-1], w_[0] - 1, w_[-1] + 1, w_[0] - 1] == [8, 5, 4, 12, 3, 13, 3], n_); has('mistake 7', m_, r'$3 + 5 = 8$')
 m_ = mistake_text(8); n_ = nums(m_)
 ok('mistake 8: sides times 3', n_ == [3, 3, 8, 72, 24] and (9 * 8, 3 * 8) == (72, 24), n_); printed('mistake 8', m_, 3 ** 2)
+m_ = mistake_text(9); n_ = nums(m_)
+ok('mistake 9: pieces 2 and 6, and a whole area of 48', n_ == [2, 6, 2, 48, 12, 16] and (48 * F(2, 2 + 6), 48 * F(2, 6)) == (12, 16), n_); printed('mistake 9', m_, R(2, 8), R(2, 6))
+has('mistake 9', m_, r'has $\dfrac{2}{2 + 6} = \dfrac{1}{4}$ of the whole area, not $\dfrac{2}{6} = \dfrac{1}{3}$', r'its area is $12$, not $16$')
+m_ = mistake_text(10); n_ = nums(m_); hh_ = hyp_height(2, 8)
+ok('mistake 10: pieces 2 and 8', n_ == [2, 8, F('4.47'), 4] and hh_[0] == 4 and same(hh_[1], sp.sqrt(20)) and hh_[3] == 10 and hh_[1] < hh_[2], (n_, hh_)); printed('mistake 10', m_, hh_[0], hh_[1]); approx('mistake 10', hh_[1], '4.47', 2, m_)
+has('mistake 10', m_, r'the height is $\sqrt{2 \cdot 8} = 4$', r'the shorter leg is $\sqrt{2 \cdot 10} = \sqrt{20}$', 'A leg uses one piece and the whole hypotenuse')
 
 # ───────────────────────── 4. worked examples and their quick checks ─────────────────────────
 def arc_mid(c_):
@@ -1194,12 +1329,60 @@ ok('step 8 trap: the area times 2.5 is 90', nums(s['trap']) == [n_[2], n_[2] * n
 m_ = s['micro']; n_ = nums(m_['q'])
 ok('step 8 quick check: sides times 4', n_ == [4], n_); typed('step 8 quick check', m_['accept'], n_[0] ** 2, ['16', '16.0'], ['4', '8', '64']); printed('step 8 quick check', m_['exp'], n_[0] ** 2)
 
+def check_step_9():
+    s = S[8]; n_ = nums(s['prob']); sl_ = side_labels('s9')
+    ok('step 9: the pieces 6 and 9 on the figure, and an area of 24', sl_ == ['6', '9'] and n_ == [24] and s.get('fig') == 's9' and (B.S9['bd'], B.S9['dc'], B.S9['area']) == (6, 9, 24), (sl_, n_))
+    bd, dc = F(sl_[0]), F(sl_[1]); ar = n_[0]; h = 2 * ar / bd; other = tri_area(dc, h); whole = tri_area(bd + dc, h)
+    ok('step 9: the shared height is 8, the other triangle is 36 and the whole triangle is 60', (h, other, whole) == (8, 36, 60) and B.S9['h'] == h, (h, other, whole))
+    printed('step 9 sol', s['sol'], dc / bd, other, whole, h, bd + dc)
+    has('step 9 sol', s['sol'], r'$\dfrac{9}{6} = 1.5$', r'The area of $\triangle ADC$ is $1.5 \cdot 24 = 36$', r'The area of $\triangle ABC$ is $24 + 36 = 60$', r'the shared height is $\dfrac{2 \cdot 24}{6} = 8$',
+        r'The whole base is $6 + 9 = 15$, and $\dfrac{1}{2} \cdot 15 \cdot 8 = 60$', r'Both triangles have the vertex $A$, and both bases are on the line through $B$ and $C$')
+    ok('step 9 sol: the givens', nums(s['sol'])[:4] == [bd, dc, ar, bd], nums(s['sol']))
+    has('step 9 prob', s['prob'], r'$D$ is on side $\overline{BC}$ of $\triangle ABC$', r'the area of $\triangle ABD$ is $24$', r'What is the area of $\triangle ADC$?', r'What is the area of $\triangle ABC$?')
+    sc = read_figure('s9'); a, b, c, d = split_figure('s9')
+    ok('step 9: the figure has the triangle, the segment and two labels', len(FG['s9']['segs']) == 4 and len(FG['s9']['sides']) == 2 and not FG['s9'].get('rights'))
+    ok('step 9: the drawn triangles ABD, ADC and ABC have areas 24, 36 and 60', near(sc ** 2 * area3(a, b, d), ar) and near(sc ** 2 * area3(a, d, c), other) and near(sc ** 2 * area3(a, b, c), whole),
+       (sc ** 2 * area3(a, b, d), sc ** 2 * area3(a, d, c)))
+    ok('step 9 trap: the ratio squared gives 54', (dc / bd) ** 2 * ar == 54); printed('step 9 trap', s['trap'], (dc / bd) ** 2 * ar)
+    has('step 9 trap', s['trap'], r'Squaring the ratio of the bases, which gives $1.5^2 \cdot 24 = 54$', 'These two triangles are not similar', 'so their areas follow their bases')
+    has('step 9 rule', s['rule'], 'same height: the areas are in the ratio of the bases')
+    m_ = s['micro']; n_ = nums(m_['q'])
+    ok('step 9 quick check: a whole area of 34', n_ == [34], n_); typed('step 9 quick check', m_['accept'], n_[0] / 2, ['17', '17.0'], ['34', '68', '8.5']); printed('step 9 quick check', m_['exp'], n_[0] / 2)
+    has('step 9 quick check', m_['q'], 'to the midpoint of the opposite side', 'The area of the whole triangle is', 'each of the two triangles')
+
+
+def check_step_10():
+    s = S[9]; sl_ = side_labels('s10')
+    ok('step 10: the pieces 5 and 20 on the figure', sl_ == ['5', '20'] and nums(s['prob']) == [] and s.get('fig') == 's10' and (B.S10['d'], B.S10['e'], B.S10['h']) == (5, 20, 10), sl_)
+    d, e = F(sl_[0]), F(sl_[1]); hh = hyp_height(d, e)
+    ok('step 10: the height is 10, the hypotenuse is 25 and the leg next to the piece of 5 is 5 root 5', hh[0] == 10 and hh[3] == 25 and same(hh[1], 5 * sp.sqrt(5)), hh)
+    FOUND['step 10 rule'] = dict(h=hh[0], a=hh[1], c=hh[3], d=d, e=e)
+    printed('step 10 sol', s['sol'], d * e, hh[0], hh[3], d * hh[3], hh[1]); approx('step 10 sol', hh[1], '11.2', 1, s['sol'])
+    has('step 10 sol', s['sol'], r'$5 \cdot 20 = 100$, so the length of $\overline{CD}$ is $\sqrt{100} = 10$', r'$5 + 20 = 25$', r'The piece next to $\overline{AC}$ is $5$, so the square of $\overline{AC}$ is $5 \cdot 25 = 125$',
+        r'The length of $\overline{AC}$ is $\sqrt{125} = 5\sqrt{5}$', r'has legs of $5$ and $10$, and $5^2 + 10^2 = 125$')
+    ok('step 10 sol: the givens', nums(s['sol'])[:2] == [d, e], nums(s['sol']))
+    has('step 10 prob', s['prob'], r'$\angle ACB$ is a right angle', r'$\overline{CD}$ is perpendicular to $\overline{AB}$', r'What is the length of $\overline{CD}$?', r'What is the length of $\overline{AC}$?')
+    has('step 10 rule', s['rule'], r'$h^2 = d \cdot e$', r'$a^2 = d \cdot c$, where $d$ is the piece next to leg $a$')
+    sc = read_figure('s10'); a, b, c, dd = height_figure('s10')
+    ok('step 10: the figure has two labels', len(FG['s10']['sides']) == 2)
+    ok('step 10: the drawn height CD is 10, and the drawn leg AC, next to the piece of 5, is 5 root 5', near(drawn('s10', c, dd, sc), 10) and near(drawn('s10', a, c, sc), 5 * math.sqrt(5)) and near(drawn('s10', a, dd, sc), 5))
+    ok('step 10 trap: the average of the pieces is 12.5', (d + e) / 2 == F('12.5')); printed('step 10 trap', s['trap'], (d + e) / 2, hh[0])
+    has('step 10 trap', s['trap'], r'Taking the height as the average of the two pieces, $\dfrac{5 + 20}{2} = 12.5$', r'so the height is $10$')
+    m_ = s['micro']; n_ = nums(m_['q']); h3 = hyp_height(*n_)
+    ok('step 10 quick check: pieces 3 and 12', n_ == [3, 12] and h3[0] == 6, (n_, h3)); typed('step 10 quick check', m_['accept'], h3[0], ['6', '6.0'], ['36', '7.5', '15']); printed('step 10 quick check', m_['exp'], n_[0] * n_[1], h3[0])
+    has('step 10 quick check', m_['q'], 'The height to the hypotenuse of a right triangle splits the hypotenuse into pieces of', 'The length of that height is')
+
+
+check_step_9()
+check_step_10()
+
 # ───────────────────────── 5. Skill Practice ─────────────────────────
 def item(sec, k):
-    return FL['ABCDE'.index(sec)]['items'][k - 1]
+    return FL['ABCDEFG'.index(sec)]['items'][k - 1]
 
 
-ok('Skill Practice sections', [sec['sec'] for sec in FL] == ['A. Angles', 'B. The Pythagorean theorem', 'C. Special right triangles', 'D. Similar triangles', 'E. Area, the triangle inequality and scale'])
+ok('Skill Practice sections', [sec['sec'] for sec in FL] == ['A. Angles', 'B. The Pythagorean theorem', 'C. Special right triangles', 'D. Similar triangles', 'E. Area, the triangle inequality and scale',
+                                                         'F. Triangles with the same height', 'G. The height to the hypotenuse'])
 # A. angles
 it = item('A', 1); d_ = degs(it['q'])
 ok('skill A1: a straight line', d_ == [37], d_); typed('skill A1', it['accept'], 180 - d_[0], ['143', '143.0'], ['37', '53', '323', '143°']); printed('skill A1', it['exp'], 180 - d_[0])
@@ -1265,6 +1448,39 @@ has('skill E3', it['q'], 'smallest whole-number length')
 it = item('E', 4); n_ = nums(it['q'])
 ok('skill E4: scale factor 5 and area 7', n_ == [5, 7], n_); typed('skill E4', it['accept'], n_[0] ** 2 * n_[1], ['175', '175.0'], ['35', '245', '25']); printed('skill E4', it['exp'], n_[0] ** 2 * n_[1]); has('skill E4', it['exp'], r'$5^2 \cdot 7 = 25 \cdot 7 = 175$')
 has('skill E4', it['q'], 'the smaller triangle has an area of')
+
+
+def check_skill_fg():
+    # F. triangles with the same height
+    it = item('F', 1); n_ = nums(it['q']); k = n_[1] / n_[0]
+    ok('skill F1: pieces 5 and 15, and an area of 14 on the piece of 5', n_ == [5, 15, 5, 14] and k == 3, n_); typed('skill F1', it['accept'], k * n_[3], ['42', '42.0'], ['14', '56', '126', '4.67']); printed('skill F1', it['exp'], k, k * n_[3])
+    ok('skill F1: the same answer from the shared height', tri_area(n_[1], 2 * n_[3] / n_[0]) == k * n_[3]); has('skill F1', it['q'], 'A segment from the opposite vertex to that point makes two triangles', 'The area of the other triangle is')
+    it = item('F', 2); n_ = nums(it['q']); fr = n_[0] / (n_[0] + n_[1])
+    ok('skill F2: pieces 8 and 12, and a whole area of 90', n_ == [8, 12, 90, 8] and fr == F(2, 5), n_); typed('skill F2', it['accept'], fr * n_[2], ['36', '36.0'], ['60', '54', '45']); printed('skill F2', it['exp'], fr, fr * n_[2])
+    has('skill F2', it['exp'], r'$\dfrac{8}{8 + 12} = \dfrac{2}{5}$', r'$\dfrac{2}{5} \cdot 90 = 36$'); has('skill F2', it['q'], 'the area of the whole triangle is', 'The area of the one on the piece of')
+    it = item('F', 3); n_ = nums(it['q'])
+    ok('skill F3: one of two equal triangles has an area of 19.5', n_ == [F('19.5')], n_); typed('skill F3', it['accept'], 2 * n_[0], ['39', '39.0'], ['19.5', '9.75', '78']); printed('skill F3', it['exp'], 2 * n_[0])
+    has('skill F3', it['q'], 'to the midpoint of the opposite side', 'The area of the whole triangle is')
+    it = item('F', 4); n_ = nums(it['q']); k = n_[1] / n_[0]
+    ok('skill F4: bases 9 and 36, and an area of 11 on the shorter base', n_ == [9, 36, 11] and k == 4, n_); typed('skill F4', it['accept'], k * n_[2], ['44', '44.0'], ['176', '2.75', '11']); printed('skill F4', it['exp'], k, k * n_[2])
+    has('skill F4', it['q'], 'Two triangles have the same height', 'the triangle with the shorter base has an area of', 'The area of the other triangle is')
+    # G. the height to the hypotenuse
+    it = item('G', 1); n_ = nums(it['q']); hh = hyp_height(*n_)
+    ok('skill G1: pieces 2 and 32', n_ == [2, 32] and hh[0] == 8, (n_, hh)); typed('skill G1', it['accept'], hh[0], ['8', '8.0'], ['64', '17', '34']); printed('skill G1', it['exp'], n_[0] * n_[1], hh[0])
+    has('skill G1', it['q'], 'splits the hypotenuse into pieces of', 'The length of the height is')
+    it = item('G', 2); n_ = nums(it['q']); hv = height_from_legs(*n_)
+    ok('skill G2: legs 45 and 60', n_ == [45, 60] and hyp(*n_) == 75 and hv == 36, (n_, hv)); typed('skill G2', it['accept'], hv, ['36', '36.0'], ['75', '52.5', '2700']); printed('skill G2', it['exp'], hyp(*n_), hv)
+    ok('skill G2: the triple times 15', triples(it['exp']) == [(3, 4, 5)] and sorted(n_ + [hyp(*n_)]) == [15 * v for v in (3, 4, 5)] and nums(it['exp']) == [75, 15], nums(it['exp']))
+    has('skill G2', it['q'], 'A right triangle has legs of', 'the height to its hypotenuse'); has('skill G2', it['exp'], r'$\dfrac{45 \cdot 60}{75} = 36$')
+    it = item('G', 3); n_ = nums(it['q']); o = other_piece(n_[0], n_[1])
+    ok('skill G3: a height of 12 and a piece of 6', n_ == [12, 6] and o == 24 and hyp_height(6, o)[0] == 12, (n_, o)); typed('skill G3', it['accept'], o, ['24', '24.0'], ['72', '2', '144', '18']); printed('skill G3', it['exp'], n_[0] ** 2, o)
+    has('skill G3', it['q'], 'The height to the hypotenuse of a right triangle is', 'one piece is', 'The length of the other piece is')
+    it = item('G', 4); n_ = nums(it['q']); hh = hyp_height(*n_)
+    ok('skill G4: pieces 7 and 21', n_ == [7, 21] and hh[3] == 28 and hh[1] == 14 and hh[1] < hh[2], (n_, hh)); typed('skill G4', it['accept'], hh[1], ['14', '14.0'], ['12.12', '12.1', '24.25', '196', '28']); printed('skill G4', it['exp'], hh[3], n_[0] * hh[3], hh[1])
+    has('skill G4', it['q'], 'The length of the shorter leg is'); has('skill G4', it['exp'], 'The shorter leg is next to the shorter piece', r'$7 \cdot 28 = 196$', r'$\sqrt{196} = 14$')
+
+
+check_skill_fg()
 
 # ───────────────────────── 6. ACT-Style Practice ─────────────────────────
 def given(q):
@@ -1342,6 +1558,32 @@ ok('practice 10: areas 32 and 72, and a side of 12', n_ == [32, 72, 12] and k_ =
 mc('practice 10', q['options'], q['correct'], k_ * n_[2], others={'C': n_[2] * n_[1] / n_[0], 'A': n_[2] / k_, 'D': n_[2] + (n_[1] - n_[0])}); printed('practice 10', q['sol'], n_[1] / n_[0], k_, k_ * n_[2])
 ok('practice 10 trap: the ratio 2.25 and the difference 40', nums(q['trap']) == [n_[1] / n_[0], n_[1] - n_[0]], nums(q['trap']))
 
+
+def check_practice_11_12():
+    q = G[10]; n_ = nums(q['stem']); k = n_[1] / n_[0]; h = 2 * n_[2] / n_[0]
+    ok('practice 11: pieces 4 and 10, and an area of 18', n_ == [4, 10, 18] and nums(given(q)) == n_ + [n_[0]] and k == F('2.5'), (n_, nums(given(q))))
+    other = tri_area(n_[1], h); whole = tri_area(n_[0] + n_[1], h)
+    ok('practice 11: from the shared height, the other triangle has an area of 45 and the whole triangle 63', (other, whole) == (45, 63), (other, whole))
+    mc('practice 11', q['options'], q['correct'], whole, others={'B': other, 'D': k ** 2 * n_[2], 'A': n_[2] + n_[2] / k}); printed('practice 11', q['sol'], k, k * n_[2], whole)
+    has('practice 11', q['stem'], r'point $D$ is on side $\overline{BC}$', r'The length of $\overline{BD}$ is $4$ inches, the length of $\overline{DC}$ is $10$ inches', r'the area of $\triangle ABD$ is $18$ square inches', r'of $\triangle ABC$?')
+    has('practice 11', q['sol'], r'$\dfrac{10}{4} = 2.5$', r'the area of $\triangle ADC$ is $2.5 \cdot 18 = 45$', r'$18 + 45 = 63$')
+    has('practice 11 trap', q['trap'], r'Choice B stops at the area of $\triangle ADC$', r'Choice D squares the ratio of the bases, $2.5^2 \cdot 18$', r'Choice A turns the ratio upside down: $18 + 0.4 \cdot 18$')
+    ok('practice 11 trap: 0.4 is the ratio upside down', 1 / k == F('0.4'))
+    q = G[11]; sl_ = side_labels('p12')
+    ok('practice 12: the pieces 4 and 12 on the figure are the givens of the solution', sl_ == ['4', '12'] and nums(given(q)) == [4, 12] and nums(q['stem']) == [] and q.get('fig') == 'p12' and (B.P12['d'], B.P12['e']) == (4, 12), (sl_, nums(given(q))))
+    d, e = F(sl_[0]), F(sl_[1]); hh = hyp_height(d, e)
+    ok('practice 12: the height is 4 root 3, the legs are 8 and 8 root 3, and the hypotenuse is 16', same(hh[0], 4 * SQ3) and hh[1] == 8 and same(hh[2], 8 * SQ3) and hh[3] == 16, hh)
+    mc('practice 12', q['options'], q['correct'], hh[0], others={'D': d * e, 'B': hh[1], 'C': hh[2]}); printed('practice 12', q['sol'], d * e, hh[0]); approx('practice 12', hh[0], '6.9', 1, q['sol'])
+    has('practice 12', q['stem'], r'$\angle ACB$ is a right angle', r'$\overline{CD}$ is perpendicular to $\overline{AB}$', r'What is the length of $\overline{CD}$?')
+    has('practice 12', q['sol'], r'the square of the height is the product of the two pieces, $4 \cdot 12 = 48$', r'$\sqrt{48} = 4\sqrt{3}$')
+    has('practice 12 trap', q['trap'], r'Choice D stops at $48$', r'Choices B and C are the two legs: $\sqrt{4 \cdot 16} = 8$ and $\sqrt{12 \cdot 16} = 8\sqrt{3}$')
+    sc = read_figure('p12'); a, b, c, dd = height_figure('p12')
+    ok('practice 12: the figure has two labels', len(FG['p12']['sides']) == 2)
+    ok('practice 12: the drawn height CD is 4 root 3, and the drawn legs are 8 and 8 root 3', near(drawn('p12', c, dd, sc), 4 * math.sqrt(3)) and near(drawn('p12', a, c, sc), 8) and near(drawn('p12', c, b, sc), 8 * math.sqrt(3)))
+
+
+check_practice_11_12()
+
 # ───────────────────────── 7. Challenge ─────────────────────────
 q = C[0]; al_ = angle_labels('c1')
 ok('challenge 1: the figure is labeled 41 degrees, x degrees and 104 degrees', al_ == ['41°', 'x°', '104°'] and degs(given(q)) == [41, 104], al_)
@@ -1417,6 +1659,9 @@ EXTRA = {                                                     # values that an e
     'step 4 quick check': [SQ2],
     'step 7': [13 + 2],                                       # the count when both ends are included by mistake
     'step 8': [F('2.5') * 36],                                # the area times the scale factor, the mistake in the note
+    'step 10': [F('11.2')],                                   # 5 root 5 to one decimal place (checked above)
+    'skill G2': [F(45, 3)],                                   # the multiple of the triple
+    'practice 12': [F('6.9')],                                # 4 root 3 to one decimal place (checked above)
     'skill B1': [F(12, 3)], 'skill B2': [F(15, 5)],           # the multiple of the triple
     'skill C1': [SQ2], 'skill C4': [SQ2, F('11.3')],
     'practice 1': [90], 'practice 3': [360, 90],              # the totals that the notes name for choices A, D and C
@@ -1537,11 +1782,11 @@ for name, f in FG.items():
     ok('figure %s: every number in the alt text is on the figure' % name, in_alt <= (in_labels | ({'4'} if name == 'r_scale' else set())), in_alt - in_labels)
     for p_ in f.get('pts', []):
         ok('figure %s: the alt text names the point %s' % (name, p_['t']), re.search(r'\b[A-Z]*%s[A-Z]*\b' % p_['t'], f['alt']) is not None)
-ok('21 figures', len(FG) == 21, len(FG))
-ok('figures with a question: the figure named in the data is the figure used', [s.get('fig') for s in S] == ['s1', 's2', 's3', 's4', 's5', 's6', None, None]
-   and [q.get('fig') for q in G] == [None, None, 'p3', None, 'p5', None, None, 'p8', None, None] and [q.get('fig') for q in C] == ['c1', 'c2', None, 'c4', None, None]
+ok('26 figures', len(FG) == 26, len(FG))
+ok('figures with a question: the figure named in the data is the figure used', [s.get('fig') for s in S] == ['s1', 's2', 's3', 's4', 's5', 's6', None, None, 's9', 's10']
+   and [q.get('fig') for q in G] == [None, None, 'p3', None, 'p5', None, None, 'p8', None, None, None, 'p12'] and [q.get('fig') for q in C] == ['c1', 'c2', None, 'c4', None, None]
    and [(si, ii) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items']) if it.get('fig')] == [(3, 2)])
-ok('rules page figures, in order', re.findall(r'data-fig="(\w+)"', RU) == ['r_par', 'r_tri', 'r_pyth', 'r_special', 'r_sim', 'r_cut', 'r_area', 'r_scale'])
+ok('rules page figures, in order', re.findall(r'data-fig="(\w+)"', RU) == ['r_par', 'r_tri', 'r_pyth', 'r_special', 'r_sim', 'r_cut', 'r_area', 'r_scale', 'r_same', 'r_alt'])
 
 # every triple that the sheet names is a Pythagorean triple
 n_triples_ = 0
@@ -1564,7 +1809,7 @@ ok('each name and each triple is one formula, so no hyphen sits between two form
 KNOWN = {label: [env] for label, env in FOUND.items()}
 KNOWN['rule 3'] = [dict(zip('abc', t_)) for t_ in tr_all[:1]]            # the theorem and its two rearrangements, with the 3-4-5 triangle of the figure
 ok('the theorem in the formula box is checked with the triangle of the figure', KNOWN['rule 3'] == [{'a': B.PYTH['a'], 'b': B.PYTH['b'], 'c': B.PYTH['c']}] and is_triple(tr_all[0]))
-ok('each place that uses a letter has a recomputed value', sorted(FOUND) == sorted(['rule 1 ex D', 'rule 1 ex E', 'rule 2 ex E', 'rule 5', 'rule 5 ex C', 'rule 5 ex D', 'rule 6', 'step 1 sol', 'step 2 sol', 'step 3 rule',
+ok('each place that uses a letter has a recomputed value', sorted(FOUND) == sorted(['rule 1 ex D', 'rule 1 ex E', 'rule 2 ex E', 'rule 5', 'rule 5 ex C', 'rule 5 ex D', 'rule 6', 'rule 10', 'rule 10 ex A', 'step 10 rule', 'step 1 sol', 'step 2 sol', 'step 3 rule',
    'step 4 sol', 'step 5 sol', 'step 6 rule', 'skill A2', 'skill A3', 'skill C3', 'skill D3', 'practice 3', 'practice 5', 'challenge 1', 'challenge 3']), sorted(FOUND))
 EXPECTED_LEFT = [
     ('step 2 trap', 'x = 180 - 52 = 128'),                                  # the mistake shown on purpose: its arithmetic is checked, and x is 116
@@ -1575,7 +1820,7 @@ if '--lists' in sys.argv:
     print('LEFT'); [print('   ', x_) for x_ in left_]
     print('SKIPPED'); [print('   ', x_) for x_ in SKIPPED]
 
-EXPECT = dict(rules=8, starred=6, mistakes=8, keys=('BDACBACDCB', 'BCADBC', 'ABC'), skill_typed=19, skill_mc=1,
+EXPECT = dict(rules=10, starred=6, mistakes=10, keys=('BDACBACDCBCA', 'BCADBC', 'ABC'), skill_typed=27, skill_mc=1,
               shared_formulas=(r'45^\circ\text{-}45^\circ\text{-}90^\circ', r'30^\circ\text{-}60^\circ\text{-}90^\circ'))
 
 
@@ -1590,7 +1835,7 @@ ok('common mistakes are numbered in order', [int(k_) for k_ in re.findall(r'Comm
 ok('one worked step for each rule, named after it, starred the same way', len(S) == N_RULES and all(s['name'] == 'Rule %d: %s' % (k + 1, names_[k][1]) for k, s in enumerate(S))
    and [s['ess'] for s in S] == [True] * n_ess + [False] * (N_RULES - n_ess) and B.LAST_STARRED_STEP_INDEX == n_ess - 1,
    [(s['name'], names_[k][1]) for k, s in enumerate(S) if s['name'] != 'Rule %d: %s' % (k + 1, names_[k][1])])
-ok('10 practice questions, 6 challenge questions, 3 exit questions, 5 Skill Practice sections of 4', (len(G), len(C), len(E)) == (10, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 5)
+ok('12 practice questions, 6 challenge questions, 3 exit questions, 7 Skill Practice sections of 4', (len(G), len(C), len(E)) == (12, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 7)
 keys_ = (''.join('ABCD'[q['correct']] for q in G), ''.join('ABCD'[q['correct']] for q in C), ''.join('ABCD'[q['correct']] for q in E))
 ok('answer keys %s' % (EXPECT['keys'],), keys_ == tuple(EXPECT['keys']), keys_)
 for nm_, key_ in zip(('practice', 'challenge'), keys_[:2]):
@@ -1651,7 +1896,7 @@ setups = [('step %d' % (k + 1), x_['prob']) for k, x_ in enumerate(S)] + [('step
     + [('skill %s%d' % (SEC[si], ii + 1), it['q']) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items'])] \
     + [('practice %d' % (k + 1), q['stem']) for k, q in enumerate(G)] + [('challenge %d' % (k + 1), q['stem']) for k, q in enumerate(C)] \
     + [('exit %d' % (k + 1), q['q']) for k, q in enumerate(E)]
-ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 20 + 10 + 6 + 3, len(setups))
+ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 28 + 12 + 6 + 3, len(setups))
 seen_q = {}
 for label, s in setups:
     key = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()

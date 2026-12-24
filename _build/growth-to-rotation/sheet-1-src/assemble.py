@@ -6,6 +6,10 @@ fc_data.tpl.txt) with the summary figures and with the numbers computed by gr1.p
 Edit the templates, never those generated files.
 Parts (this folder): extra.css, the templates, content_data.py (quizzes, drill, proofs, checklist), app.js, gr1.py, build_parts.py.
 Shared shell parts (../shell, ../build or ../_build, whichever holds head.html): head.html, engine.js, fc_markup_example.html, logo-base64.txt.
+The proof kit (proofkit.py, proofkit.css, proofkit.js) is shared with the Number Theory series and is loaded from that
+series' shell folder (see KIT_DIR below). While the page is assembled, the kit stacks each Key, turns each citation of a
+theorem into a link that shows the statement, and stacks long chains of equalities. The sources keep their plain form;
+kit_options.json, when present, names formulas the kit treats specially.
 On the way into the page, a long inline chain of equalities is cut into formulas that sit side by side, so it can wrap
 on a phone (see split_chain below). Set GR_SHOW_SPLITS=1 to list the formulas that were cut."""
 import math
@@ -14,6 +18,12 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHELL = next(p for p in (os.path.join(HERE, '..', n) for n in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
 sys.path.insert(0, HERE)
+# The proof kit lives in the shell folder of the Number Theory series: ../../number-theory/shell in the library,
+# ../../number-theory/_build in the project files. PROOFKIT_DIR names the folder when the sources are built elsewhere.
+KIT_DIR = os.environ.get('PROOFKIT_DIR') or next(p for p in [SHELL] + [os.path.join(HERE, '..', '..', 'number-theory', n) for n in ('shell', 'build', '_build')]
+                                                 if os.path.isfile(os.path.join(p, 'proofkit.py')))
+sys.path.insert(1, KIT_DIR)
+import proofkit
 import build_parts
 build_parts.main(quiet=bool(os.environ.get('GR_QUIET')))
 import content_data as C
@@ -168,15 +178,19 @@ def stack_tables(text):
         return out
     return re.sub(r'<table class="cmp[^"]*">.*?</table>', one, text, flags=re.S)
 
+KIT_PARTS = ('start.html', 'tab1.html', 'tab2.html', 'tab3.html', 'tab4.html', 'tab5.html', 'summary.html', 'practice.html')
+KIT = proofkit.Page(HERE, SHELL, sheet=1, parts=KIT_PARTS, chain_parts=KIT_PARTS[1:6])      # long chains are stacked in the five teaching tabs
+
 def static_part(name):
     text = stack_tables(rd(os.path.join(HERE, name)))
     bad = re.findall(r'<[^<>]*\$[^<>]*>', text)
     assert not bad, ('a $ inside an HTML tag in ' + name, bad[:3])
-    return keep_punct(text)
+    return KIT.part(name, text, keep_punct)
 
 head = rd(os.path.join(SHELL, 'head.html')).replace('{{TITLE}}', TITLE)
 assert head.count('</style>') == 1
 head = head.replace('</style>', rd(os.path.join(HERE, 'extra.css')) + '</style>')
+head = proofkit.head(head, SHELL, marks=False)
 
 logo = rd(os.path.join(SHELL, 'logo-base64.txt')).strip()
 body_top = static_part('start.html').replace('{{LOGO}}', logo)
@@ -226,10 +240,10 @@ data_js = ('\n/* ───────── QUIZ DATA (opts[0] is correct; shuf
            + "var FC_DL = 'gr1_exponential_growth';\n\n")
 assert '</script' not in data_js.lower()
 
-script = '<script>\n' + data_js + rd(os.path.join(SHELL, 'engine.js')) + rd(os.path.join(HERE, 'app.js')) + '</script>\n'
+script = '<script>\n' + data_js + rd(os.path.join(SHELL, 'engine.js')) + rd(os.path.join(HERE, 'app.js')) + proofkit.js(SHELL) + '</script>\n'
 
 html = (head.rstrip() + '\n' + body_top + ''.join(static_part(n + '.html') for n in ('tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'summary'))
-        + flash + static_part('practice.html') + '\n' + script + '</body>\n</html>\n')
+        + flash + static_part('practice.html') + KIT.store(keep_punct) + '\n' + script + '</body>\n</html>\n')
 
 # ── lint ──
 problems = []
@@ -272,4 +286,5 @@ print('wrote %s (%.1f KB), %d flashcards, %d + %d quiz questions, %d drill items
       % (OUT, len(html.encode('utf-8')) / 1024, len(cards), len(C.QUIZ['qa']), len(C.QUIZ['qb']), len(C.DRILL), len(C.PROOFS)))
 if problems:
     print('LINT PROBLEMS:'); [print('  -', p) for p in problems]; sys.exit(1)
+print(KIT.summary())
 print('lint ok')

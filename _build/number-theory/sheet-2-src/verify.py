@@ -1006,6 +1006,48 @@ A(F(210, 462) == F(5, 11) == F(15, 33) == F(35, 77) == F(10, 22) and (210 // 14,
 A(all(g(3 * n + 2, n) in (1, 2) for n in range(1, 2000)) and g(5, 1) == 1 and g(8, 2) == 2, 'qb9')
 A(not re.search(r'[\u2014]', body_top + tabs_a + tabs_b + practice + fc), 'no em dash in the sources')
 
+# The formal induction for part (B) writes out the inductive hypothesis and the goal in full ("That is, assume: ..."),
+# so that a reader can match them against the end of the step. The same wording is used in every sheet of the series.
+_ind = open(os.path.join(HERE, 'tabs_b.html'), encoding='utf-8').read()
+_ind = _ind[_ind.index('Show (B) as a formal induction'):]
+_ind = _ind[:_ind.index('End of proof')]
+_PM = '<em>"For every pair $(a, b)$ with $b &gt; 0$ on which the algorithm takes exactly %s lines, the output equals $\\gcd(a, b)$."</em>'
+_seq = ['Let $P(m)$ be the statement:', _PM % '$m$', 'Assume $P(m)$ is true for some integer $m \\ge 1$. That is, assume:', _PM % '$m$',
+        'This is the inductive hypothesis. The goal is to show $P(m + 1)$, that is:', _PM % '$m + 1$',
+        '$$r_{m+1} = \\gcd(b, r_2) = \\gcd(a, b).$$', 'That is the statement of $P(m + 1)$, so $P(m + 1)$ is true.']
+_pos, _at = [], 0
+for _t in _seq:
+    _at = _ind.find(_t, _at); _pos.append(_at)
+    if _at < 0: break
+    _at += len(_t)
+check(all(q >= 0 for q in _pos) and len(_pos) == len(_seq), 'formal induction for (B): the statement, the hypothesis and the goal are written out in full, in order: %s' % _pos)
+check(_ind.count(_PM % '$m$') == 2 and _ind.count(_PM % '$m + 1$') == 1, 'formal induction for (B): P(m) is quoted twice and P(m + 1) once')
+
+# ───────── the proof kit: layout done while the page is assembled ─────────
+# assemble.py hands every static part to the shell's proof kit, which stacks each Key, turns each citation of a theorem
+# into a link that shows the statement, and stacks long chains of equalities (see the notes at the top of proofkit.py).
+# The sources checked above keep their plain form. This block runs the same layout on them and checks the result:
+# every citation finds its theorem, every link has a target, no Key with a "name: meaning" part is left on one line,
+# and the numbers below are the ones that were read through when they were pinned. When a number changes, read the
+# new layout (python3 <shell>/proofkit.py --report <this folder>), look at the page, and then update KIT_COUNTS.
+# NT_SHELL names the shell folder when the sources are checked away from it (the planted-error tests do that).
+SHELL = os.environ.get('NT_SHELL') or next(p for p in (os.path.join(HERE, '..', d) for d in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
+sys.path.insert(1, SHELL)
+import proofkit
+KIT_COUNTS = {'keys': 12,
+              'key rows': 40,
+              'key notes': 1,
+              'keys left as sentences': 1,
+              'links': 17,
+              'links to other sheets': 0,
+              'citations left as text': 10,
+              'statements stored': 0,
+              'chains stacked': 0}
+kit_problems, kit_counts = proofkit.verify_page(HERE, SHELL, sheet=2)
+check(not kit_problems, 'proof kit: ' + '; '.join(kit_problems[:4]))
+for _k in sorted(set(KIT_COUNTS) | set(kit_counts)):
+    check(KIT_COUNTS.get(_k) == kit_counts.get(_k), 'proof kit: %s is now %s, and %s was pinned' % (_k, kit_counts.get(_k), KIT_COUNTS.get(_k)))
+
 print('%d checks run (%d statements read by the scanner, %d printed division lines)' % (checks, scanned, len(lines)))
 if fails:
     print('%d FAILED:' % len(fails))

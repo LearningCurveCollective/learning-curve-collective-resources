@@ -597,6 +597,65 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
 /* a toggle label with a formula in it is one flex item, so it wraps on a phone instead of pushing the button past the screen */
 .example-toggle, .solution-toggle { flex-wrap:wrap; text-align:left; }
 .example-toggle .tl, .solution-toggle .tl { flex:1 1 0; min-width:0; }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -646,14 +705,14 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             <div class="tbl-wrap"><table class="cmp key">
                 <tr class="hrow"><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
                 <tr><td><span class="th-m">Symbol</span>$n$</td><td><span class="th-m">Say it as</span>the modulus</td><td><span class="th-m">What it means</span>An integer with <span class="nw">$n \ge 2$.</span> Everything in this sheet is computed modulo <span class="nw">$n$.</span></td></tr>
-                <tr><td><span class="th-m">Symbol</span>$a \equiv b \pmod n$</td><td><span class="th-m">Say it as</span>$a$ is congruent to $b$ modulo $n$</td><td><span class="th-m">What it means</span>$n \mid (a - b)$ (Sheet 1). Congruences can be added, subtracted and multiplied (Sheet 1, Theorem 6).</td></tr>
+                <tr><td><span class="th-m">Symbol</span>$a \equiv b \pmod n$</td><td><span class="th-m">Say it as</span>$a$ is congruent to $b$ modulo $n$</td><td><span class="th-m">What it means</span>$n \mid (a - b)$ (Sheet 1). Congruences can be added, subtracted and multiplied (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>).</td></tr>
                 <tr><td><span class="th-m">Symbol</span>$a \bmod n$</td><td><span class="th-m">Say it as</span>$a$ mod $n$</td><td><span class="th-m">What it means</span>The remainder when $a$ is divided by <span class="nw">$n$:</span> one number from $0$ to $n - 1$ (Sheet 1). Example: <span class="nw">$265 \bmod 60 = 25$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$\mathbb{Z}/n\mathbb{Z}$</td><td><span class="th-m">Say it as</span>the integers modulo $n$</td><td><span class="th-m">What it means</span>The $n$ residue classes $0, 1, \ldots, n - 1$ with their arithmetic (Sheet 1). A class is named by any of its members: modulo <span class="nw">$60$,</span> the class of $-7$ is the class of <span class="nw">$53$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$a^{-1}$</td><td><span class="th-m">Say it as</span>the inverse of $a$ modulo $n$</td><td><span class="th-m">What it means</span>The number $x$ from $0$ to $n - 1$ with <span class="nw">$ax \equiv 1 \pmod n$.</span> It exists exactly when <span class="nw">$\gcd(a, n) = 1$.</span> Example: modulo <span class="nw">$7$,</span> <span class="nw">$3^{-1} = 5$,</span> because <span class="nw">$3 \cdot 5 = 15 \equiv 1 \pmod 7$.</span> It is a class, not the fraction <span class="nw">$\frac{1}{3}$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>unit</td><td class="empty"></td><td><span class="th-m">What it means</span>A class that has an inverse modulo <span class="nw">$n$.</span> Modulo $12$ the units are <span class="nw">$1, 5, 7, 11$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>zero divisor</td><td class="empty"></td><td><span class="th-m">What it means</span>A class $a \not\equiv 0$ with $ab \equiv 0 \pmod n$ for some class <span class="nw">$b \not\equiv 0$.</span> Modulo <span class="nw">$12$:</span> <span class="nw">$3 \cdot 4 \equiv 0$,</span> so $3$ and $4$ are zero divisors.</td></tr>
                 <tr><td><span class="th-m">Symbol</span><span class="nw">$\gcd(a, n)$,</span> coprime</td><td class="empty"></td><td><span class="th-m">What it means</span>The greatest common divisor (Sheet 2). $a$ and $n$ are coprime when <span class="nw">$\gcd(a, n) = 1$.</span></td></tr>
-                <tr><td><span class="th-m">Symbol</span>$ax + ny = 1$</td><td><span class="th-m">Say it as</span>B&eacute;zout's identity</td><td><span class="th-m">What it means</span>For coprime $a$ and $n$ there are integers $x$ and $y$ with $ax + ny = 1$ (Sheet 3, Theorem 2). The extended Euclidean algorithm finds them.</td></tr>
+                <tr><td><span class="th-m">Symbol</span>$ax + ny = 1$</td><td><span class="th-m">Say it as</span>B&eacute;zout's identity</td><td><span class="th-m">What it means</span>For coprime $a$ and $n$ there are integers $x$ and $y$ with $ax + ny = 1$ (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t2">Sheet 3, Theorem 2</a>). The extended Euclidean algorithm finds them.</td></tr>
                 <tr><td><span class="th-m">Symbol</span>$ax \equiv b \pmod n$</td><td><span class="th-m">Say it as</span>a linear congruence</td><td><span class="th-m">What it means</span>An equation to solve for the class <span class="nw">$x$.</span> Here $a$ and $b$ are given integers.</td></tr>
                 <tr><td><span class="th-m">Symbol</span>$g$</td><td class="empty"></td><td><span class="th-m">What it means</span>In tab 2, $g = \gcd(a, n)$ for the congruence <span class="nw">$ax \equiv b \pmod n$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$p$</td><td><span class="th-m">Say it as</span>a prime</td><td><span class="th-m">What it means</span>An integer greater than $1$ whose only positive divisors are $1$ and itself (Sheet 4).</td></tr>
@@ -678,7 +737,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                 <span class="rm-chip"><b>9</b>RSA</span>
                 <span class="rm-chip side"><b>10</b>Side branch: Probability in Cryptography</span>
             </div>
-            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> congruences, residue classes, arithmetic with congruences (Theorem 6), and the warning that cancelling a factor can fail. <strong>Used from Sheet 2:</strong> the GCD and the word coprime. <strong>Used from Sheet 3:</strong> B&eacute;zout's identity, the extended Euclidean algorithm, and three facts about combinations: every combination is a multiple of the GCD (Theorem 1), $ax + by = c$ is solvable exactly when $\gcd(a, b) \mid c$ (Theorem 4), and dividing $a$ and $b$ by their GCD leaves a coprime pair. <strong>Used from Sheet 4:</strong> primes, and Euclid's lemma (Theorem 4).</p>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> congruences, residue classes, arithmetic with congruences (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Theorem 6</a>), and the warning that cancelling a factor can fail. <strong>Used from Sheet 2:</strong> the GCD and the word coprime. <strong>Used from Sheet 3:</strong> B&eacute;zout's identity, the extended Euclidean algorithm, and three facts about combinations: every combination is a multiple of the GCD (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t1">Theorem 1</a>), $ax + by = c$ is solvable exactly when $\gcd(a, b) \mid c$ (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t4">Theorem 4</a>), and dividing $a$ and $b$ by their GCD leaves a coprime pair. <strong>Used from Sheet 4:</strong> primes, and Euclid's lemma (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t4">Theorem 4</a>).</p>
             <div class="rm-cols">
                 <div>
                     <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
@@ -883,10 +942,10 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>What an inverse is</h3>
             <div class="formula-card"><div class="fc-title">Definition: inverse modulo $n$</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$,</span> the modulus. <span class="nw">$a$,</span> <span class="nw">$x$:</span> integers.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with <span class="nw">$n \ge 2$,</span> the modulus</dd><dt><span class="nw">$a$,</span> $x$</dt><dd>integers</dd></dl></div>
                 <p style="margin:6px 0 0;">An integer $x$ is an <strong>inverse of $a$ modulo $n$</strong> if</p>
                 $$\boxed{a x \equiv 1 \pmod n}$$
-                <p class="fc-vars">A class that has an inverse is called a <strong>unit</strong> modulo <span class="nw">$n$.</span> Once Theorem 2 shows that the inverse is unique modulo <span class="nw">$n$,</span> the symbol $a^{-1}$ stands for the one inverse from $0$ to <span class="nw">$n - 1$.</span></p>
+                <p class="fc-vars">A class that has an inverse is called a <strong>unit</strong> modulo <span class="nw">$n$.</span> Once <a class="ref" href="#" data-ref="thm2">Theorem 2</a> shows that the inverse is unique modulo <span class="nw">$n$,</span> the symbol $a^{-1}$ stands for the one inverse from $0$ to <span class="nw">$n - 1$.</span></p>
             </div>
             <div class="rule-ex">
                 <div><div class="rl">An inverse exists</div>Modulo <span class="nw">$7$,</span> the inverse of $3$ is <span class="nw">$5$:</span> <span class="nw">$3 \cdot 5 = 15 = 2 \cdot 7 + 1$,</span> so <span class="nw">$3 \cdot 5 \equiv 1 \pmod 7$.</span> Also <span class="nw">$5^{-1} = 3$,</span> for the same reason.</div>
@@ -898,18 +957,18 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Exactly which classes have an inverse</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1: an inverse exists exactly when $\gcd(a, n) = 1$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$:</span> an integer. <span class="nw">$x$,</span> <span class="nw">$y$:</span> integers to be found.</div>
+            <div class="formula-card thm" id="ref-thm1" data-ref-title="Theorem 1: an inverse exists exactly when &#36;\gcd(a, n) = 1&#36;"><div class="fc-title">Theorem 1: an inverse exists exactly when $\gcd(a, n) = 1$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers to be found</dd></dl></div>
                 <p style="margin:8px 0 0;">The integer $a$ has an inverse modulo $n$ if and only if</p>
                 $$\boxed{\gcd(a, n) = 1}$$
                 <p class="fc-vars">So $3$ has an inverse modulo $7$ because <span class="nw">$\gcd(3, 7) = 1$,</span> and $4$ has none modulo $8$ because <span class="nw">$\gcd(4, 8) = 4$.</span> The test needs only a GCD, which Euclid's algorithm (Sheet 2) finds quickly even for large numbers.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$k$:</span> the integer with $ax - 1 = nk$ in the second half.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the integer with $ax - 1 = nk$ in the second half</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> The condition $ax \equiv 1 \pmod n$ says that $ax - 1$ is a multiple of <span class="nw">$n$,</span> which is the same as saying that $1$ is a linear combination of $a$ and <span class="nw">$n$.</span> Sheet 3 said exactly when $1$ is such a combination: B&eacute;zout's identity gives one direction, and "every combination is a multiple of the GCD" gives the other.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>If <span class="nw">$\gcd(a, n) = 1$,</span> an inverse exists.</strong> By B&eacute;zout's identity (Sheet 3, Theorem 2) there are integers $x$ and $y$ with <span class="nw">$ax + ny = 1$.</span> Rearranged, <span class="nw">$ax - 1 = n(-y)$,</span> a multiple of <span class="nw">$n$.</span> So <span class="nw">$ax \equiv 1 \pmod n$,</span> and $x$ is an inverse of <span class="nw">$a$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>If <span class="nw">$\gcd(a, n) = 1$,</span> an inverse exists.</strong> By B&eacute;zout's identity (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t2">Sheet 3, Theorem 2</a>) there are integers $x$ and $y$ with <span class="nw">$ax + ny = 1$.</span> Rearranged, <span class="nw">$ax - 1 = n(-y)$,</span> a multiple of <span class="nw">$n$.</span> So <span class="nw">$ax \equiv 1 \pmod n$,</span> and $x$ is an inverse of <span class="nw">$a$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>If an inverse exists, then <span class="nw">$\gcd(a, n) = 1$.</span></strong> Suppose <span class="nw">$ax \equiv 1 \pmod n$.</span> Then $n$ divides <span class="nw">$ax - 1$:</span> write $ax - 1 = nk$ for an integer <span class="nw">$k$.</span> Rearranged, <span class="nw">$ax + n(-k) = 1$.</span> So $1$ is a linear combination of $a$ and <span class="nw">$n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Use Sheet 3, Theorem 1.</strong> Every linear combination of $a$ and $n$ is a multiple of <span class="nw">$\gcd(a, n)$.</span> So $\gcd(a, n)$ divides <span class="nw">$1$.</span> The only positive divisor of $1$ is <span class="nw">$1$,</span> so <span class="nw">$\gcd(a, n) = 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Use <a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t1">Sheet 3, Theorem 1</a>.</strong> Every linear combination of $a$ and $n$ is a multiple of <span class="nw">$\gcd(a, n)$.</span> So $\gcd(a, n)$ divides <span class="nw">$1$.</span> The only positive divisor of $1$ is <span class="nw">$1$,</span> so <span class="nw">$\gcd(a, n) = 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Steps 1 and 2 to 3 are the two directions of "if and only if". An inverse exists exactly when <span class="nw">$\gcd(a, n) = 1$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -922,15 +981,15 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>There is only one inverse modulo $n$</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: the inverse is unique modulo $n$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$a$:</span> an integer. <span class="nw">$x$,</span> <span class="nw">$x'$:</span> two inverses of $a$ modulo <span class="nw">$n$.</span></div>
+            <div class="formula-card thm" id="ref-thm2" data-ref-title="Theorem 2: the inverse is unique modulo &#36;n&#36;"><div class="fc-title">Theorem 2: the inverse is unique modulo $n$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$a$</dt><dd>an integer</dd><dt><span class="nw">$x$,</span> $x'$</dt><dd>two inverses of $a$ modulo $n$</dd></dl></div>
                 <p style="margin:8px 0 0;">If $ax \equiv 1$ and <span class="nw">$ax' \equiv 1 \pmod n$,</span> then</p>
                 $$\boxed{x \equiv x' \pmod n}$$
                 <p class="fc-vars">So the inverses of $a$ form a single residue class, and there is exactly one of them from $0$ to <span class="nw">$n - 1$.</span> That one is <span class="nw">$a^{-1}$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Multiply $x$ by <span class="nw">$1$,</span> written as <span class="nw">$ax'$,</span> and regroup. Each step is a congruence that Sheet 1 allows.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Start from <span class="nw">$x$.</span></strong> Since <span class="nw">$ax' \equiv 1$,</span> multiplying both sides by $x$ gives $x(ax') \equiv x \cdot 1 = x$ (Sheet 1, Theorem 6).</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Start from <span class="nw">$x$.</span></strong> Since <span class="nw">$ax' \equiv 1$,</span> multiplying both sides by $x$ gives $x(ax') \equiv x \cdot 1 = x$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>).</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Regroup.</strong> Ordinary multiplication is associative and commutative, so <span class="nw">$x(ax') = (xa)x' = (ax)x'$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Use the other inverse.</strong> Since <span class="nw">$ax \equiv 1$,</span> multiplying both sides by $x'$ gives <span class="nw">$(ax)x' \equiv 1 \cdot x' = x'$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Put the steps in a chain, all modulo <span class="nw">$n$:</span></p><p>$$x \equiv x(ax') = (ax)x' \equiv x'.$$</p><p>So <span class="nw">$x \equiv x' \pmod n$.</span></p></div></div>
@@ -944,11 +1003,11 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
 
         <div class="card">
             <h3>Rules for inverses</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers with inverses modulo <span class="nw">$n$.</span> All congruences are modulo <span class="nw">$n$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers with inverses modulo $n$</dd></dl><p class="kv-note">All congruences are modulo <span class="nw">$n$.</span></p></div>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Rule</th><th>Why</th><th>Example</th></tr>
                 <tr><td><span class="th-m">Rule</span>$(a^{-1})^{-1} \equiv a$</td><td><span class="th-m">Why</span>$a^{-1} \cdot a \equiv 1$ is the same congruence as <span class="nw">$a \cdot a^{-1} \equiv 1$,</span> read the other way.</td><td><span class="th-m">Example</span>Modulo <span class="nw">$7$:</span> $3^{-1} = 5$ and <span class="nw">$5^{-1} = 3$.</span></td></tr>
-                <tr><td><span class="th-m">Rule</span>$(ab)^{-1} \equiv a^{-1} b^{-1}$</td><td><span class="th-m">Why</span>$(ab)(a^{-1} b^{-1})$ $= (a a^{-1})(b b^{-1})$ <span class="nw">$\equiv 1 \cdot 1$.</span> So $a^{-1}b^{-1}$ is an inverse of <span class="nw">$ab$,</span> and by Theorem 2 it is the inverse.</td><td><span class="th-m">Example</span>Modulo <span class="nw">$7$:</span> <span class="nw">$(3 \cdot 5)^{-1} = 15^{-1} = 1^{-1} = 1$,</span> and <span class="nw">$3^{-1} \cdot 5^{-1} = 5 \cdot 3 = 15 \equiv 1$.</span></td></tr>
+                <tr><td><span class="th-m">Rule</span>$(ab)^{-1} \equiv a^{-1} b^{-1}$</td><td><span class="th-m">Why</span>$(ab)(a^{-1} b^{-1})$ $= (a a^{-1})(b b^{-1})$ <span class="nw">$\equiv 1 \cdot 1$.</span> So $a^{-1}b^{-1}$ is an inverse of <span class="nw">$ab$,</span> and by <a class="ref" href="#" data-ref="thm2">Theorem 2</a> it is the inverse.</td><td><span class="th-m">Example</span>Modulo <span class="nw">$7$:</span> <span class="nw">$(3 \cdot 5)^{-1} = 15^{-1} = 1^{-1} = 1$,</span> and <span class="nw">$3^{-1} \cdot 5^{-1} = 5 \cdot 3 = 15 \equiv 1$.</span></td></tr>
                 <tr><td><span class="th-m">Rule</span>$(-a)^{-1} \equiv -a^{-1}$</td><td><span class="th-m">Why</span><span class="nw">$(-a)(-a^{-1}) = a a^{-1} \equiv 1$.</span></td><td><span class="th-m">Example</span>Modulo <span class="nw">$7$:</span> <span class="nw">$(-3)^{-1} \equiv -5 \equiv 2$.</span> Check: $-3 \equiv 4$ and <span class="nw">$4 \cdot 2 = 8 \equiv 1$.</span></td></tr>
                 <tr><td><span class="th-m">Rule</span>$1^{-1} \equiv 1$ and $(n - 1)^{-1} \equiv n - 1$</td><td><span class="th-m">Why</span><span class="nw">$1 \cdot 1 = 1$,</span> and $(n - 1)^2 = n^2 - 2n + 1 \equiv 1$ because $n^2 - 2n$ is a multiple of <span class="nw">$n$.</span></td><td><span class="th-m">Example</span>Modulo <span class="nw">$12$:</span> <span class="nw">$11 \cdot 11 = 121 = 10 \cdot 12 + 1$.</span></td></tr>
                 <tr><td><span class="th-m">Rule</span>If <span class="nw">$a \equiv b$,</span> then $a^{-1} \equiv b^{-1}$</td><td><span class="th-m">Why</span><span class="nw">$b \cdot a^{-1} \equiv a \cdot a^{-1} \equiv 1$,</span> so $a^{-1}$ is an inverse of <span class="nw">$b$.</span></td><td><span class="th-m">Example</span>Modulo <span class="nw">$7$:</span> <span class="nw">$10 \equiv 3$,</span> so <span class="nw">$10^{-1} = 3^{-1} = 5$.</span> Check: <span class="nw">$10 \cdot 5 = 50 = 7 \cdot 7 + 1$.</span></td></tr>
@@ -971,9 +1030,9 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> Does $9$ have an inverse modulo <span class="nw">$20$?</span> If it does, find it.</p>
             <ol style="margin-bottom:6px;">
-                <li><span class="nw">$\gcd(9, 20) = 1$,</span> because $20 = 2(9) + 2$ and <span class="nw">$9 = 4(2) + 1$.</span> By Theorem 1, an inverse exists.</li>
+                <li><span class="nw">$\gcd(9, 20) = 1$,</span> because $20 = 2(9) + 2$ and <span class="nw">$9 = 4(2) + 1$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, an inverse exists.</li>
                 <li>Find it: <span class="nw">$9 \cdot 9 = 81 = 4 \cdot 20 + 1$,</span> so <span class="nw">$9 \cdot 9 \equiv 1 \pmod{20}$.</span></li>
-                <li>By Theorem 2 there is no other inverse from $0$ to <span class="nw">$19$.</span> So $9^{-1} = 9$ modulo <span class="nw">$20$.</span></li>
+                <li>By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> there is no other inverse from $0$ to <span class="nw">$19$.</span> So $9^{-1} = 9$ modulo <span class="nw">$20$.</span></li>
             </ol>
             <p style="margin-bottom:0;">Name the GCD, show the product that equals <span class="nw">$1$,</span> and say why the answer is the only one. For a larger modulus, replace step 2 by the extended Euclidean algorithm (<a href="#" onclick="goTab('t2'); return false;">tab 2</a>).</p>
         </div>
@@ -982,7 +1041,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
     <!-- ═══════════════ TAB 2: FINDING INVERSES ═══════════════ -->
     <div id="tab-t2" class="tab-content">
         <div class="section-header"><div class="section-number">2</div><h2>Finding Inverses</h2></div>
-        <p>Theorem 1 says when an inverse exists. This tab finds it, by scanning a row for a small modulus and by the extended Euclidean algorithm for any modulus, and then uses it: to cancel a factor safely (Theorem 3) and to solve a linear congruence <span class="nw">$ax \equiv b \pmod n$,</span> first when $\gcd(a, n) = 1$ (Theorem 4) and then in general (Theorem 5). Try the solver first.</p>
+        <p><a class="ref" href="#" data-ref="thm1">Theorem 1</a> says when an inverse exists. This tab finds it, by scanning a row for a small modulus and by the extended Euclidean algorithm for any modulus, and then uses it: to cancel a factor safely (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>) and to solve a linear congruence <span class="nw">$ax \equiv b \pmod n$,</span> first when $\gcd(a, n) = 1$ (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>) and then in general (<a class="ref" href="#" data-ref="thm5">Theorem 5</a>). Try the solver first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1014,7 +1073,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                     <tr><th class="corner">$x$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
                     <tr><th class="corner">$3 x \bmod 7$</th><td>0</td><td>3</td><td>6</td><td>2</td><td>5</td><td class="one">1</td><td>4</td></tr>
                 </table></div>
-                <p style="margin-bottom:0;">The product $1$ appears under <span class="nw">$x = 5$:</span> <span class="nw">$3 \cdot 5 = 15 = 2 \cdot 7 + 1$.</span> So $3^{-1} = 5$ modulo <span class="nw">$7$.</span> There is only one $1$ in the row, as Theorem 2 promises.</p>
+                <p style="margin-bottom:0;">The product $1$ appears under <span class="nw">$x = 5$:</span> <span class="nw">$3 \cdot 5 = 15 = 2 \cdot 7 + 1$.</span> So $3^{-1} = 5$ modulo <span class="nw">$7$.</span> There is only one $1$ in the row, as <a class="ref" href="#" data-ref="thm2">Theorem 2</a> promises.</p>
             </div>
             <div class="step-example"><span class="step-label">When the row has no $1$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 4$ and <span class="nw">$n = 8$.</span></div>
@@ -1029,7 +1088,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Method 2: the extended Euclidean algorithm (any modulus)</h3>
-            <p>The proof of Theorem 1 says that the $x$ in $ax + ny = 1$ is an inverse of <span class="nw">$a$.</span> Sheet 3 found $x$ and $y$ with the extended Euclidean algorithm. Run it on $n$ and <span class="nw">$a$,</span> read off the coefficient of <span class="nw">$a$,</span> and reduce it to a class from $0$ to <span class="nw">$n - 1$.</span></p>
+            <p>The proof of <a class="ref" href="#" data-ref="thm1">Theorem 1</a> says that the $x$ in $ax + ny = 1$ is an inverse of <span class="nw">$a$.</span> Sheet 3 found $x$ and $y$ with the extended Euclidean algorithm. Run it on $n$ and <span class="nw">$a$,</span> read off the coefficient of <span class="nw">$a$,</span> and reduce it to a class from $0$ to <span class="nw">$n - 1$.</span></p>
             <ol>
                 <li>Run Euclid's algorithm on $n$ and <span class="nw">$a$.</span> The last nonzero remainder must be <span class="nw">$1$;</span> if it is larger, there is no inverse.</li>
                 <li>Fill in the table of Sheet 3: each row carries $x_k$ and $y_k$ with <span class="nw">$n x_k + a y_k = r_k$.</span></li>
@@ -1061,16 +1120,16 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Cancelling a factor safely</h3>
             <p>Sheet 1 showed that $2 \cdot 3 \equiv 2 \cdot 0 \pmod 6$ although <span class="nw">$3 \not\equiv 0$:</span> the factor $2$ cannot simply be cancelled. With inverses, the rule is short.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: cancellation <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers. <span class="nw">$c$:</span> the factor to cancel, with <span class="nw">$\gcd(c, n) = 1$.</span></div>
+            <div class="formula-card thm" id="ref-thm3"><div class="fc-title">Theorem 3: cancellation <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$c$</dt><dd>the factor to cancel, with $\gcd(c, n) = 1$</dd></dl></div>
                 <p style="margin:8px 0 0;">If $\gcd(c, n) = 1$ and <span class="nw">$ca \equiv cb \pmod n$,</span> then</p>
                 $$\boxed{a \equiv b \pmod n}$$
                 <p class="fc-vars">Cancelling $c$ is the same as multiplying both sides by <span class="nw">$c^{-1}$.</span> That is why the condition is <span class="nw">$\gcd(c, n) = 1$:</span> it is exactly the condition for $c^{-1}$ to exist.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Multiply both sides of $ca \equiv cb$ by $c^{-1}$ and simplify.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The inverse exists.</strong> Since <span class="nw">$\gcd(c, n) = 1$,</span> Theorem 1 gives an integer $c^{-1}$ with <span class="nw">$c^{-1} c \equiv 1 \pmod n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Multiply.</strong> From $ca \equiv cb$ and Sheet 1, Theorem 6: <span class="nw">$c^{-1}(ca) \equiv c^{-1}(cb) \pmod n$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The inverse exists.</strong> Since <span class="nw">$\gcd(c, n) = 1$,</span> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> gives an integer $c^{-1}$ with <span class="nw">$c^{-1} c \equiv 1 \pmod n$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Multiply.</strong> From $ca \equiv cb$ and <a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>: <span class="nw">$c^{-1}(ca) \equiv c^{-1}(cb) \pmod n$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Simplify both sides.</strong> <span class="nw">$c^{-1}(ca) = (c^{-1}c)a \equiv 1 \cdot a = a$,</span> and in the same way <span class="nw">$c^{-1}(cb) \equiv b$.</span> So <span class="nw">$a \equiv b \pmod n$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1080,9 +1139,9 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A second proof of Theorem 3, from Euclid's lemma, and what happens when $\gcd(c, n) &gt; 1$</span></button>
             <div class="example-body">
-                <p><strong>Second proof.</strong> $ca \equiv cb \pmod n$ means <span class="nw">$n \mid c(a - b)$.</span> Euclid's lemma in its general form (Sheet 3, Theorem 5) says: if $n$ divides a product and <span class="nw">$\gcd(n, c) = 1$,</span> then $n$ divides the other factor. So <span class="nw">$n \mid (a - b)$,</span> which is <span class="nw">$a \equiv b \pmod n$.</span> Both proofs rest on B&eacute;zout's identity; the first one goes through the inverse, the second through divisibility.</p>
+                <p><strong>Second proof.</strong> $ca \equiv cb \pmod n$ means <span class="nw">$n \mid c(a - b)$.</span> Euclid's lemma in its general form (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t5">Sheet 3, Theorem 5</a>) says: if $n$ divides a product and <span class="nw">$\gcd(n, c) = 1$,</span> then $n$ divides the other factor. So <span class="nw">$n \mid (a - b)$,</span> which is <span class="nw">$a \equiv b \pmod n$.</span> Both proofs rest on B&eacute;zout's identity; the first one goes through the inverse, the second through divisibility.</p>
                 <div class="formula-card"><div class="fc-title">Cancelling when $\gcd(c, n) = g &gt; 1$ <span class="beyond-badge">extra depth</span></div>
-                    <div class="givens"><span class="gk">Key</span> <span class="nw">$g = \gcd(c, n)$.</span> $c' = c / g$ and <span class="nw">$n' = n / g$,</span> which are coprime (Sheet 3, tab 4).</div>
+                    <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$g$</dt><dd>$= \gcd(c, n)$</dd></dl><p class="kv-note">$c' = c / g$ and <span class="nw">$n' = n / g$,</span> which are coprime (Sheet 3, tab 4).</p></div>
                     <p style="margin:6px 0 0;">If <span class="nw">$ca \equiv cb \pmod n$,</span> then <span class="nw">$a \equiv b \pmod{n / g}$.</span> The modulus shrinks by the factor that $c$ shares with <span class="nw">$n$.</span></p>
                     <p class="fc-vars">Why: $n \mid c(a - b)$ gives <span class="nw">$g n' \mid g c'(a - b)$,</span> so <span class="nw">$n' \mid c'(a - b)$.</span> Since <span class="nw">$\gcd(c', n') = 1$,</span> Euclid's lemma gives <span class="nw">$n' \mid (a - b)$.</span></p>
                 </div>
@@ -1092,23 +1151,23 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Solving $ax \equiv b \pmod n$ when $\gcd(a, n) = 1$</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4: one solution when $\gcd(a, n) = 1$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers with <span class="nw">$\gcd(a, n) = 1$.</span> <span class="nw">$x$:</span> the unknown.</div>
+            <div class="formula-card thm" id="ref-thm4" data-ref-title="Theorem 4: one solution when &#36;\gcd(a, n) = 1&#36;"><div class="fc-title">Theorem 4: one solution when $\gcd(a, n) = 1$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers with $\gcd(a, n) = 1$</dd><dt>$x$</dt><dd>the unknown</dd></dl></div>
                 <p style="margin:8px 0 0;">The congruence $ax \equiv b \pmod n$ has exactly one solution modulo <span class="nw">$n$,</span> namely</p>
                 $$\boxed{x \equiv a^{-1} b \pmod n}$$
                 <p class="fc-vars">"Exactly one solution modulo <span class="nw">$n$"</span> means: one class from $0$ to $n - 1$ works, and the integers that work are the members of that class.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$x'$:</span> any solution of the congruence.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$x'$</dt><dd>any solution of the congruence</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that $a^{-1}b$ works, then show that any solution is congruent to it, by cancelling <span class="nw">$a$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>It is a solution.</strong> $a(a^{-1}b)$ $= (a a^{-1})b$ $\equiv 1 \cdot b$ <span class="nw">$= b \pmod n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>There is no other.</strong> Let $x'$ be any solution, so <span class="nw">$ax' \equiv b$.</span> Then <span class="nw">$ax' \equiv a(a^{-1}b)$.</span> Since <span class="nw">$\gcd(a, n) = 1$,</span> Theorem 3 cancels the <span class="nw">$a$:</span> <span class="nw">$x' \equiv a^{-1}b \pmod n$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>It is a solution.</strong> <span class="vc">$$\begin{aligned} a(a^{-1}b) &amp;= (a a^{-1})b \\ &amp;\equiv 1 \cdot b \\ &amp;= b \pmod n. \end{aligned}$$</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>There is no other.</strong> Let $x'$ be any solution, so <span class="nw">$ax' \equiv b$.</span> Then <span class="nw">$ax' \equiv a(a^{-1}b)$.</span> Since <span class="nw">$\gcd(a, n) = 1$,</span> <a class="ref" href="#" data-ref="thm3">Theorem 3</a> cancels the <span class="nw">$a$:</span> <span class="nw">$x' \equiv a^{-1}b \pmod n$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="step-example"><span class="step-label">Worked example</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$17x \equiv 5 \pmod{60}$.</span> Wanted: all solutions.</div>
                 <ol>
-                    <li><span class="nw">$\gcd(17, 60) = 1$,</span> so by Theorem 4 there is exactly one solution modulo <span class="nw">$60$.</span></li>
+                    <li><span class="nw">$\gcd(17, 60) = 1$,</span> so by <a class="ref" href="#" data-ref="thm4">Theorem 4</a> there is exactly one solution modulo <span class="nw">$60$.</span></li>
                     <li>From Method 2, <span class="nw">$17^{-1} = 53$.</span></li>
                     <li>Multiply both sides by <span class="nw">$53$:</span> <span class="nw">$x \equiv 53 \cdot 5 = 265 \equiv 25 \pmod{60}$.</span></li>
                     <li>Check: <span class="nw">$17 \cdot 25 = 425 = 7 \cdot 60 + 5$.</span></li>
@@ -1119,19 +1178,19 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Solving $ax \equiv b \pmod n$ in general</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5: $g$ solutions or none <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers. <span class="nw">$g = \gcd(a, n)$.</span> <span class="nw">$a' = a / g$,</span> <span class="nw">$b' = b / g$,</span> $n' = n / g$ (when <span class="nw">$g \mid b$).</span> <span class="nw">$x_0$:</span> the one solution of $a' x \equiv b' \pmod{n'}$ from $0$ to <span class="nw">$n' - 1$.</span></div>
+            <div class="formula-card thm" id="ref-thm5" data-ref-title="Theorem 5: &#36;g&#36; solutions or none"><div class="fc-title">Theorem 5: $g$ solutions or none <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$g$</dt><dd>$= \gcd(a, n)$</dd><dd class="kv-n"><span class="nw">$a' = a / g$,</span> <span class="nw">$b' = b / g$,</span> $n' = n / g$ (when <span class="nw">$g \mid b$).</span></dd><dt>$x_0$</dt><dd>the one solution of $a' x \equiv b' \pmod{n'}$ from $0$ to $n' - 1$</dd></dl></div>
                 <p style="margin:8px 0 0;">The congruence $ax \equiv b \pmod n$ has a solution if and only if <span class="nw">$g \mid b$.</span> When $g \mid b$ it has exactly $g$ solutions modulo <span class="nw">$n$:</span></p>
                 $$\boxed{\begin{aligned} x \equiv\ & x_0,\ x_0 + n',\ x_0 + 2n',\ \ldots, \\ & x_0 + (g - 1)\,n' \pmod n \end{aligned}}$$
-                <p class="fc-vars">When $g = 1$ this is Theorem 4 again. Example: $6x \equiv 9 \pmod{15}$ has <span class="nw">$g = 3$,</span> which divides <span class="nw">$9$,</span> so there are three solutions: <span class="nw">$4$,</span> $9$ and <span class="nw">$14$.</span> The congruence $6x \equiv 7 \pmod{15}$ has none, because <span class="nw">$3 \nmid 7$.</span></p>
+                <p class="fc-vars">When $g = 1$ this is <a class="ref" href="#" data-ref="thm4">Theorem 4</a> again. Example: $6x \equiv 9 \pmod{15}$ has <span class="nw">$g = 3$,</span> which divides <span class="nw">$9$,</span> so there are three solutions: <span class="nw">$4$,</span> $9$ and <span class="nw">$14$.</span> The congruence $6x \equiv 7 \pmod{15}$ has none, because <span class="nw">$3 \nmid 7$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$y$:</span> an integer with <span class="nw">$ax - b = ny$.</span> <span class="nw">$m$,</span> <span class="nw">$q$,</span> <span class="nw">$k$:</span> integers in step 4, with $m = qg + k$ and <span class="nw">$0 \le k &lt; g$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> A congruence is a linear equation in disguise: $ax \equiv b \pmod n$ means $ax - ny = b$ for some integer <span class="nw">$y$.</span> Sheet 3 said when such an equation has solutions. When it does, divide everything by $g$ to reach a congruence that Theorem 4 solves, and then count how many classes modulo $n$ that gives.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>When a solution exists.</strong> $ax \equiv b \pmod n$ holds exactly when <span class="nw">$n \mid (ax - b)$,</span> that is, when $ax - b = ny$ for some integer <span class="nw">$y$,</span> that is, when <span class="nw">$ax + n(-y) = b$.</span> By the solvability test (Sheet 3, Theorem 4), integers $x$ and $y$ with $ax + n(-y) = b$ exist if and only if $\gcd(a, n) = g$ divides <span class="nw">$b$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$y$</dt><dd>an integer with $ax - b = ny$</dd><dt><span class="nw">$m$,</span> <span class="nw">$q$,</span> $k$</dt><dd>integers in step 4, with $m = qg + k$ and $0 \le k &lt; g$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> A congruence is a linear equation in disguise: $ax \equiv b \pmod n$ means $ax - ny = b$ for some integer <span class="nw">$y$.</span> Sheet 3 said when such an equation has solutions. When it does, divide everything by $g$ to reach a congruence that <a class="ref" href="#" data-ref="thm4">Theorem 4</a> solves, and then count how many classes modulo $n$ that gives.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>When a solution exists.</strong> $ax \equiv b \pmod n$ holds exactly when <span class="nw">$n \mid (ax - b)$,</span> that is, when $ax - b = ny$ for some integer <span class="nw">$y$,</span> that is, when <span class="nw">$ax + n(-y) = b$.</span> By the solvability test (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t4">Sheet 3, Theorem 4</a>), integers $x$ and $y$ with $ax + n(-y) = b$ exist if and only if $\gcd(a, n) = g$ divides <span class="nw">$b$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Divide by <span class="nw">$g$.</span></strong> Suppose <span class="nw">$g \mid b$,</span> and write <span class="nw">$a = g a'$,</span> <span class="nw">$b = g b'$,</span> <span class="nw">$n = g n'$.</span> Then $ax - b = ny$ becomes <span class="nw">$g(a'x - b') = g n' y$,</span> and dividing by $g$ gives <span class="nw">$a'x - b' = n'y$.</span> So $x$ solves $ax \equiv b \pmod n$ exactly when it solves <span class="nw">$a'x \equiv b' \pmod{n'}$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Solve the reduced congruence.</strong> Dividing $a$ and $n$ by their GCD leaves a coprime pair (Sheet 3, tab 4), so <span class="nw">$\gcd(a', n') = 1$.</span> By Theorem 4, $a'x \equiv b' \pmod{n'}$ has exactly one solution $x_0$ modulo <span class="nw">$n'$.</span> The integers that solve it are those with <span class="nw">$x \equiv x_0 \pmod{n'}$,</span> that is, $x = x_0 + m n'$ for an integer <span class="nw">$m$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count the classes modulo <span class="nw">$n$.</span></strong> Divide $m$ by <span class="nw">$g$:</span> $m = qg + k$ with $0 \le k &lt; g$ (Sheet 1, Theorem 2). Then $x$ $= x_0 + k n' + q g n'$ $= x_0 + k n' + qn$ <span class="nw">$\equiv x_0 + k n' \pmod n$.</span> So every solution is congruent modulo $n$ to one of $x_0 + k n'$ with <span class="nw">$k = 0, 1, \ldots, g - 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Solve the reduced congruence.</strong> Dividing $a$ and $n$ by their GCD leaves a coprime pair (Sheet 3, tab 4), so <span class="nw">$\gcd(a', n') = 1$.</span> By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, $a'x \equiv b' \pmod{n'}$ has exactly one solution $x_0$ modulo <span class="nw">$n'$.</span> The integers that solve it are those with <span class="nw">$x \equiv x_0 \pmod{n'}$,</span> that is, $x = x_0 + m n'$ for an integer <span class="nw">$m$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count the classes modulo <span class="nw">$n$.</span></strong> Divide $m$ by <span class="nw">$g$:</span> $m = qg + k$ with $0 \le k &lt; g$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">Sheet 1, Theorem 2</a>). Then <span class="vc">$$\begin{aligned} x &amp;= x_0 + k n' + q g n' \\ &amp;= x_0 + k n' + qn \\ &amp;\equiv x_0 + k n' \pmod n. \end{aligned}$$</span> So every solution is congruent modulo $n$ to one of $x_0 + k n'$ with <span class="nw">$k = 0, 1, \ldots, g - 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>The $g$ classes are different.</strong> Two of them, $x_0 + k n'$ and $x_0 + k' n'$ with <span class="nw">$0 \le k &lt; k' \le g - 1$,</span> differ by <span class="nw">$(k' - k) n'$,</span> which is at least $n'$ and at most <span class="nw">$(g - 1) n' &lt; n$.</span> A positive number smaller than $n$ is not a multiple of <span class="nw">$n$,</span> so the two are not congruent modulo <span class="nw">$n$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>Conclude.</strong> If $g \nmid b$ there is no solution. If <span class="nw">$g \mid b$,</span> the solutions form exactly $g$ classes modulo <span class="nw">$n$:</span> $x_0 + k n'$ for <span class="nw">$k = 0, 1, \ldots, g - 1$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1147,7 +1206,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 4, 9, 14 \pmod{15}$.</span> The three solutions are one class modulo <span class="nw">$5$,</span> spread over three classes modulo <span class="nw">$15$.</span></p></div>
             </div>
-            <p class="note-sm" style="margin-bottom:0;"><strong>The same thing in Sheet 3's language.</strong> $ax \equiv b \pmod n$ is the equation $ax + ny = b$ with the $y$ ignored. Sheet 3, Theorem 6 lists all its solutions as <span class="nw">$x = X + \frac{n}{g} t$,</span> and $t = 0, 1, \ldots, g - 1$ gives the $g$ classes modulo <span class="nw">$n$.</span> Theorem 5 is that result read modulo <span class="nw">$n$.</span></p>
+            <p class="note-sm" style="margin-bottom:0;"><strong>The same thing in Sheet 3's language.</strong> $ax \equiv b \pmod n$ is the equation $ax + ny = b$ with the $y$ ignored. <a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t6">Sheet 3, Theorem 6</a> lists all its solutions as <span class="nw">$x = X + \frac{n}{g} t$,</span> and $t = 0, 1, \ldots, g - 1$ gives the $g$ classes modulo <span class="nw">$n$.</span> <a class="ref" href="#" data-ref="thm5">Theorem 5</a> is that result read modulo <span class="nw">$n$.</span></p>
         </div>
 
         <div class="warning-box">
@@ -1166,8 +1225,8 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> Solve <span class="nw">$7x \equiv 4 \pmod{26}$.</span></p>
             <ol style="margin-bottom:6px;">
-                <li><span class="nw">$\gcd(7, 26) = 1$:</span> <span class="nw">$26 = 3(7) + 5$,</span> <span class="nw">$7 = 1(5) + 2$,</span> <span class="nw">$5 = 2(2) + 1$.</span> By Theorem 4 there is exactly one solution modulo <span class="nw">$26$.</span></li>
-                <li>Back up: $1$ $= 5 - 2(2)$ $= 5 - 2(7 - 5)$ $= 3(5) - 2(7)$ $= 3(26 - 3 \cdot 7) - 2(7)$ <span class="nw">$= 3(26) - 11(7)$.</span> So <span class="nw">$7 \cdot (-11) \equiv 1$,</span> and <span class="nw">$7^{-1} \equiv -11 \equiv 15 \pmod{26}$.</span> Check: <span class="nw">$7 \cdot 15 = 105 = 4 \cdot 26 + 1$.</span></li>
+                <li><span class="nw">$\gcd(7, 26) = 1$:</span> <span class="nw">$26 = 3(7) + 5$,</span> <span class="nw">$7 = 1(5) + 2$,</span> <span class="nw">$5 = 2(2) + 1$.</span> By <a class="ref" href="#" data-ref="thm4">Theorem 4</a> there is exactly one solution modulo <span class="nw">$26$.</span></li>
+                <li>Back up: <span class="vc">$$\begin{aligned} 1 &amp;= 5 - 2(2) \\ &amp;= 5 - 2(7 - 5) \\ &amp;= 3(5) - 2(7) \\ &amp;= 3(26 - 3 \cdot 7) - 2(7) \\ &amp;= 3(26) - 11(7). \end{aligned}$$</span> So <span class="nw">$7 \cdot (-11) \equiv 1$,</span> and <span class="nw">$7^{-1} \equiv -11 \equiv 15 \pmod{26}$.</span> Check: <span class="nw">$7 \cdot 15 = 105 = 4 \cdot 26 + 1$.</span></li>
                 <li>Multiply: <span class="nw">$x \equiv 15 \cdot 4 = 60 \equiv 8 \pmod{26}$.</span></li>
                 <li>Check: <span class="nw">$7 \cdot 8 = 56 = 2 \cdot 26 + 4$.</span></li>
             </ol>
@@ -1177,7 +1236,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
     <!-- ═══════════════ TAB 3: ZERO DIVISORS ═══════════════ -->
     <div id="tab-t3" class="tab-content">
         <div class="section-header"><div class="section-number">3</div><h2>Zero Divisors</h2></div>
-        <p>Modulo <span class="nw">$6$,</span> the product $2 \cdot 3$ is $0$ although neither factor is <span class="nw">$0$.</span> Nothing like that happens with ordinary numbers, and nothing like it happens modulo <span class="nw">$7$.</span> This tab sorts the nonzero classes into two kinds, units and zero divisors, proves that every nonzero class is exactly one of them (Theorem 6), and proves that the moduli with no zero divisors are exactly the primes (Theorem 7). Look at the whole table first.</p>
+        <p>Modulo <span class="nw">$6$,</span> the product $2 \cdot 3$ is $0$ although neither factor is <span class="nw">$0$.</span> Nothing like that happens with ordinary numbers, and nothing like it happens modulo <span class="nw">$7$.</span> This tab sorts the nonzero classes into two kinds, units and zero divisors, proves that every nonzero class is exactly one of them (<a class="ref" href="#" data-ref="thm6">Theorem 6</a>), and proves that the moduli with no zero divisors are exactly the primes (<a class="ref" href="#" data-ref="thm7">Theorem 7</a>). Look at the whole table first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1192,7 +1251,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Two kinds of nonzero class</h3>
             <div class="formula-card"><div class="fc-title">Definition: unit and zero divisor</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$a$:</span> an integer with <span class="nw">$a \not\equiv 0 \pmod n$.</span> <span class="nw">$b$:</span> an integer.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$a$</dt><dd>an integer with $a \not\equiv 0 \pmod n$</dd><dt>$b$</dt><dd>an integer</dd></dl></div>
                 <p style="margin:6px 0 0;">$a$ is a <strong>unit</strong> modulo $n$ if $ab \equiv 1 \pmod n$ for some integer <span class="nw">$b$:</span> that is, if $a$ has an inverse.</p>
                 <p style="margin:6px 0 0;">$a$ is a <strong>zero divisor</strong> modulo $n$ if $ab \equiv 0 \pmod n$ for some integer $b$ with <span class="nw">$b \not\equiv 0 \pmod n$.</span></p>
                 <p class="fc-vars">A zero divisor is a nonzero class that can multiply another nonzero class to give <span class="nw">$0$.</span> The class $0$ itself is left out of both definitions.</p>
@@ -1212,24 +1271,24 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                 <tr><td><span class="th-m">$a$</span>$10$</td><td><span class="th-m">$\gcd(a, 12)$</span>$2$</td><td><span class="th-m">Unit or zero divisor?</span>zero divisor</td><td><span class="th-m">Why</span>$10 \cdot 6 = 60 \equiv 0 \pmod{12}$</td></tr>
                 <tr><td><span class="th-m">$a$</span>$11$</td><td><span class="th-m">$\gcd(a, 12)$</span>$1$</td><td><span class="th-m">Unit or zero divisor?</span>unit</td><td><span class="th-m">Why</span>$11 \cdot 11 = 121 \equiv 1 \pmod{12}$</td></tr>
             </table></div>
-            <p style="margin-bottom:0;">The second column decides everything. A class with $\gcd(a, 12) = 1$ has an inverse, by Theorem 1. A class with a larger GCD has a partner $b = 12 / \gcd(a, 12)$ that multiplies it to <span class="nw">$0$:</span> for <span class="nw">$a = 8$,</span> the partner is <span class="nw">$12 / 4 = 3$,</span> and <span class="nw">$8 \cdot 3 = 24 \equiv 0 \pmod{12}$.</span></p>
+            <p style="margin-bottom:0;">The second column decides everything. A class with $\gcd(a, 12) = 1$ has an inverse, by <a class="ref" href="#" data-ref="thm1">Theorem 1</a>. A class with a larger GCD has a partner $b = 12 / \gcd(a, 12)$ that multiplies it to <span class="nw">$0$:</span> for <span class="nw">$a = 8$,</span> the partner is <span class="nw">$12 / 4 = 3$,</span> and <span class="nw">$8 \cdot 3 = 24 \equiv 0 \pmod{12}$.</span></p>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Every nonzero class is one or the other</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: unit or zero divisor, never both <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$a$:</span> an integer with <span class="nw">$a \not\equiv 0 \pmod n$.</span> <span class="nw">$g = \gcd(a, n)$.</span></div>
+            <div class="formula-card thm" id="ref-thm6"><div class="fc-title">Theorem 6: unit or zero divisor, never both <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$a$</dt><dd>an integer with $a \not\equiv 0 \pmod n$</dd><dt>$g$</dt><dd>$= \gcd(a, n)$</dd></dl></div>
                 <p style="margin:8px 0 0;">Every nonzero class modulo $n$ is either a unit or a zero divisor, and not both:</p>
                 $$\boxed{\begin{aligned} \gcd(a, n) = 1 &\Rightarrow a \text{ is a unit} \\ \gcd(a, n) &gt; 1 &\Rightarrow a \text{ is a zero divisor} \end{aligned}}$$
                 <p class="fc-vars">In the second case the partner $b = n / g$ works: $ab \equiv 0$ with <span class="nw">$b \not\equiv 0$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 6</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$b$:</span> a partner with <span class="nw">$ab \equiv 0$,</span> in steps 2 and 3.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Split by the GCD. When it is <span class="nw">$1$,</span> Theorem 1 gives an inverse, and an inverse rules out a partner. When it is larger, $n / g$ is a partner, and Theorem 1 rules out an inverse.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Case <span class="nw">$g = 1$:</span> $a$ is a unit.</strong> By Theorem 1, $a$ has an inverse <span class="nw">$a^{-1}$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$b$</dt><dd>a partner with <span class="nw">$ab \equiv 0$,</span> in steps 2 and 3</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Split by the GCD. When it is <span class="nw">$1$,</span> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> gives an inverse, and an inverse rules out a partner. When it is larger, $n / g$ is a partner, and <a class="ref" href="#" data-ref="thm1">Theorem 1</a> rules out an inverse.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Case <span class="nw">$g = 1$:</span> $a$ is a unit.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $a$ has an inverse <span class="nw">$a^{-1}$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Case <span class="nw">$g = 1$:</span> $a$ is not a zero divisor.</strong> Suppose <span class="nw">$ab \equiv 0 \pmod n$.</span> Multiply both sides by <span class="nw">$a^{-1}$:</span> <span class="nw">$b \equiv a^{-1} \cdot 0 = 0$.</span> So the only $b$ with $ab \equiv 0$ is <span class="nw">$b \equiv 0$,</span> which the definition of a zero divisor excludes.</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Case <span class="nw">$g &gt; 1$:</span> $a$ is a zero divisor.</strong> Let <span class="nw">$b = n / g$,</span> an integer because <span class="nw">$g \mid n$.</span> Since <span class="nw">$g &gt; 1$,</span> <span class="nw">$b &lt; n$,</span> and since <span class="nw">$g \le n$,</span> <span class="nw">$b \ge 1$.</span> So <span class="nw">$b \not\equiv 0 \pmod n$.</span> And <span class="nw">$ab = a \cdot \frac{n}{g} = \frac{a}{g} \cdot n$,</span> a multiple of $n$ because <span class="nw">$g \mid a$.</span> So <span class="nw">$ab \equiv 0 \pmod n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Case <span class="nw">$g &gt; 1$:</span> $a$ is not a unit.</strong> Theorem 1 says that an inverse exists only when <span class="nw">$\gcd(a, n) = 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Case <span class="nw">$g &gt; 1$:</span> $a$ is not a unit.</strong> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> says that an inverse exists only when <span class="nw">$\gcd(a, n) = 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Conclude.</strong> The GCD is either $1$ or larger. In the first case $a$ is a unit and not a zero divisor; in the second it is a zero divisor and not a unit.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1241,8 +1300,8 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Prime moduli have no zero divisors</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 7: $n$ is prime exactly when every nonzero class is a unit <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers. <span class="nw">$p$:</span> a prime.</div>
+            <div class="formula-card thm" id="ref-thm7" data-ref-title="Theorem 7: &#36;n&#36; is prime exactly when every nonzero class is a unit"><div class="fc-title">Theorem 7: $n$ is prime exactly when every nonzero class is a unit <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$p$</dt><dd>a prime</dd></dl></div>
                 <p style="margin:8px 0 0;">The following three statements about $n$ say the same thing:</p>
                 <ol style="margin:4px 0 0;">
                     <li>$n$ is prime.</li>
@@ -1252,16 +1311,16 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                 <p class="fc-vars">Statement 3 for a prime $p$ is the rule promised in Sheet 4: modulo a prime, a product is $0$ only when one of its factors is <span class="nw">$0$.</span> Modulo $6$ it fails, because <span class="nw">$2 \cdot 3 \equiv 0$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$c$,</span> <span class="nw">$d$:</span> factors of a composite $n$ in step 2.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Statements 2 and 3 are the same by Theorem 6: "every nonzero class is a unit" and "no nonzero class is a zero divisor" say the same thing. So it is enough to connect statement 1 with statement 2: a prime makes every nonzero class a unit, and a composite number produces a zero divisor.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Prime, so every nonzero class is a unit.</strong> Let $n = p$ be prime, and let $a$ be an integer with <span class="nw">$a \not\equiv 0 \pmod p$.</span> Then $\gcd(a, p)$ is a positive divisor of <span class="nw">$p$,</span> so it is $1$ or <span class="nw">$p$.</span> It is not <span class="nw">$p$,</span> because <span class="nw">$p \nmid a$.</span> So <span class="nw">$\gcd(a, p) = 1$,</span> and by Theorem 1, $a$ has an inverse.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Composite, so some nonzero class is not a unit.</strong> Let $n$ be composite: $n = cd$ with $1 &lt; c &lt; n$ and $1 &lt; d &lt; n$ (Sheet 4, tab 1). Then $c \not\equiv 0$ and <span class="nw">$d \not\equiv 0 \pmod n$,</span> but <span class="nw">$cd = n \equiv 0 \pmod n$.</span> So $c$ is a zero divisor, and by Theorem 6 it is not a unit.</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> Statement 1 gives statement 2 (step 1), and the failure of statement 1 gives the failure of statement 2 (step 2). So statements 1 and 2 are equivalent, and by Theorem 6 so is statement 3.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$c$,</span> $d$</dt><dd>factors of a composite $n$ in step 2</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Statements 2 and 3 are the same by <a class="ref" href="#" data-ref="thm6">Theorem 6</a>: "every nonzero class is a unit" and "no nonzero class is a zero divisor" say the same thing. So it is enough to connect statement 1 with statement 2: a prime makes every nonzero class a unit, and a composite number produces a zero divisor.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Prime, so every nonzero class is a unit.</strong> Let $n = p$ be prime, and let $a$ be an integer with <span class="nw">$a \not\equiv 0 \pmod p$.</span> Then $\gcd(a, p)$ is a positive divisor of <span class="nw">$p$,</span> so it is $1$ or <span class="nw">$p$.</span> It is not <span class="nw">$p$,</span> because <span class="nw">$p \nmid a$.</span> So <span class="nw">$\gcd(a, p) = 1$,</span> and by <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $a$ has an inverse.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Composite, so some nonzero class is not a unit.</strong> Let $n$ be composite: $n = cd$ with $1 &lt; c &lt; n$ and $1 &lt; d &lt; n$ (Sheet 4, tab 1). Then $c \not\equiv 0$ and <span class="nw">$d \not\equiv 0 \pmod n$,</span> but <span class="nw">$cd = n \equiv 0 \pmod n$.</span> So $c$ is a zero divisor, and by <a class="ref" href="#" data-ref="thm6">Theorem 6</a> it is not a unit.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> Statement 1 gives statement 2 (step 1), and the failure of statement 1 gives the failure of statement 2 (step 2). So statements 1 and 2 are equivalent, and by <a class="ref" href="#" data-ref="thm6">Theorem 6</a> so is statement 3.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Statement 3 for a prime, straight from Euclid's lemma</button>
             <div class="example-body">
-                <p style="margin-bottom:0;">Let $p$ be prime and <span class="nw">$ab \equiv 0 \pmod p$.</span> Then <span class="nw">$p \mid ab$.</span> By Euclid's lemma (Sheet 4, Theorem 4), $p \mid a$ or <span class="nw">$p \mid b$,</span> that is, $a \equiv 0$ or <span class="nw">$b \equiv 0 \pmod p$.</span> This is the shortest route to "no zero divisors modulo a prime", and it is the reason Sheet 4 proved the lemma. The proof above gets the same result through inverses, which is why it also tells you that each nonzero class has one.</p>
+                <p style="margin-bottom:0;">Let $p$ be prime and <span class="nw">$ab \equiv 0 \pmod p$.</span> Then <span class="nw">$p \mid ab$.</span> By Euclid's lemma (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t4">Sheet 4, Theorem 4</a>), $p \mid a$ or <span class="nw">$p \mid b$,</span> that is, $a \equiv 0$ or <span class="nw">$b \equiv 0 \pmod p$.</span> This is the shortest route to "no zero divisors modulo a prime", and it is the reason Sheet 4 proved the lemma. The proof above gets the same result through inverses, which is why it also tells you that each nonzero class has one.</p>
             </div>
             <div class="rule-ex">
                 <div><div class="rl">Modulo <span class="nw">$7$,</span> a prime</div>
@@ -1288,15 +1347,15 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             </div>
             <div class="idea-box" style="margin-top:14px;">
                 <p style="margin-bottom:8px;"><strong>Names you will meet</strong></p>
-                <p style="margin-bottom:6px;">The classes modulo $n$ with their addition and multiplication are written $\mathbb{Z}/n\mathbb{Z}$ (Sheet 1). A system where you can add, subtract and multiply by the usual rules is called a <strong>ring</strong>. A ring in which every nonzero element has an inverse is called a <strong>field</strong>. Theorem 7 says: $\mathbb{Z}/n\mathbb{Z}$ is a field exactly when $n$ is prime. For a prime <span class="nw">$p$,</span> the field $\mathbb{Z}/p\mathbb{Z}$ is also written <span class="nw">$\mathbb{F}_p$.</span></p>
+                <p style="margin-bottom:6px;">The classes modulo $n$ with their addition and multiplication are written $\mathbb{Z}/n\mathbb{Z}$ (Sheet 1). A system where you can add, subtract and multiply by the usual rules is called a <strong>ring</strong>. A ring in which every nonzero element has an inverse is called a <strong>field</strong>. <a class="ref" href="#" data-ref="thm7">Theorem 7</a> says: $\mathbb{Z}/n\mathbb{Z}$ is a field exactly when $n$ is prime. For a prime <span class="nw">$p$,</span> the field $\mathbb{Z}/p\mathbb{Z}$ is also written <span class="nw">$\mathbb{F}_p$.</span></p>
                 <p style="margin-bottom:0;">In a field, every rule of fraction arithmetic holds. Tab 4 uses that: modulo a prime you can divide by anything except <span class="nw">$0$.</span></p>
             </div>
         </div>
 
         <div class="card">
             <h3>How many units are there? <span class="beyond-badge">preview of Sheet 6</span></h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$\varphi(n)$:</span> the number of classes $a$ from $1$ to $n - 1$ with <span class="nw">$\gcd(a, n) = 1$,</span> that is, the number of units modulo <span class="nw">$n$.</span></div>
-            <p>By Theorem 1, counting the units modulo $n$ means counting the numbers from $1$ to $n - 1$ that are coprime to <span class="nw">$n$.</span> That count is called Euler's totient function, <span class="nw">$\varphi(n)$,</span> and Sheet 6 is about it.</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$\varphi(n)$</dt><dd>the number of classes $a$ from $1$ to $n - 1$ with <span class="nw">$\gcd(a, n) = 1$,</span> that is, the number of units modulo $n$</dd></dl></div>
+            <p>By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, counting the units modulo $n$ means counting the numbers from $1$ to $n - 1$ that are coprime to <span class="nw">$n$.</span> That count is called Euler's totient function, <span class="nw">$\varphi(n)$,</span> and Sheet 6 is about it.</p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>$n$</th><th>Units modulo $n$</th><th>$\varphi(n)$</th><th>Pattern</th></tr>
                 <tr><td><span class="th-m">$n$</span>$7$</td><td><span class="th-m">Units modulo $n$</span>$1, 2, 3, 4, 5, 6$</td><td><span class="th-m">$\varphi(n)$</span>$6$</td><td><span class="th-m">Pattern</span>a prime <span class="nw">$p$:</span> all of $1$ to <span class="nw">$p - 1$,</span> so $\varphi(p) = p - 1$</td></tr>
@@ -1314,7 +1373,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                 <li><strong>Treating "not <span class="nw">$0$"</span> as "has an inverse".</strong> Modulo <span class="nw">$12$,</span> the class $8$ is not $0$ and has no inverse. Check <span class="nw">$\gcd(a, n)$,</span> not whether $a$ is <span class="nw">$0$.</span></li>
                 <li><strong>Treating "divides" and "zero divisor" as the same word.</strong> $4$ is a zero divisor modulo $12$ because $4 \cdot 3 \equiv 0$ with <span class="nw">$3 \not\equiv 0$.</span> Whether $4$ divides $12$ as an integer is a related fact, not the definition.</li>
                 <li><strong>Cancelling a zero divisor.</strong> From $3x \equiv 3y \pmod{12}$ it does not follow that <span class="nw">$x \equiv y \pmod{12}$:</span> $x = 0$ and $y = 4$ satisfy the first. By the extra-depth rule of <a href="#" onclick="goTab('t2'); return false;">tab 2</a>, what follows is <span class="nw">$x \equiv y \pmod 4$.</span></li>
-                <li><strong>Concluding "$a \equiv 0$ or <span class="nw">$b \equiv 0$"</span> from $ab \equiv 0$ for a composite modulus.</strong> That step is valid modulo a prime (Theorem 7) and fails modulo <span class="nw">$6$,</span> <span class="nw">$8$,</span> $12$ and every other composite number.</li>
+                <li><strong>Concluding "$a \equiv 0$ or <span class="nw">$b \equiv 0$"</span> from $ab \equiv 0$ for a composite modulus.</strong> That step is valid modulo a prime (<a class="ref" href="#" data-ref="thm7">Theorem 7</a>) and fails modulo <span class="nw">$6$,</span> <span class="nw">$8$,</span> $12$ and every other composite number.</li>
                 <li><strong>Forgetting the class <span class="nw">$0$.</span></strong> Modulo $12$ there are $4$ units and $7$ zero divisors, which is $11$ classes. The twelfth class is <span class="nw">$0$,</span> which is neither.</li>
             </ul>
         </div>
@@ -1323,7 +1382,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> Is $14$ a unit or a zero divisor modulo <span class="nw">$21$?</span> Give a witness.</p>
             <ol style="margin-bottom:6px;">
-                <li><span class="nw">$\gcd(14, 21) = 7$,</span> which is greater than <span class="nw">$1$.</span> By Theorem 6, $14$ is a zero divisor and not a unit.</li>
+                <li><span class="nw">$\gcd(14, 21) = 7$,</span> which is greater than <span class="nw">$1$.</span> By <a class="ref" href="#" data-ref="thm6">Theorem 6</a>, $14$ is a zero divisor and not a unit.</li>
                 <li>A witness: the partner is <span class="nw">$b = 21 / 7 = 3$,</span> and <span class="nw">$14 \cdot 3 = 42 = 2 \cdot 21$,</span> so $14 \cdot 3 \equiv 0 \pmod{21}$ with <span class="nw">$3 \not\equiv 0$.</span></li>
             </ol>
             <p style="margin-bottom:0;">For a unit, the witness is the inverse and the product that shows it: <span class="nw">$10 \cdot 19 = 190 = 9 \cdot 21 + 1$,</span> so $10$ is a unit modulo $21$ with <span class="nw">$10^{-1} = 19$.</span></p>
@@ -1333,7 +1392,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
     <!-- ═══════════════ TAB 4: PRIME MODULI ═══════════════ -->
     <div id="tab-t4" class="tab-content">
         <div class="section-header"><div class="section-number">4</div><h2>Prime Moduli</h2></div>
-        <p>Modulo a prime <span class="nw">$p$,</span> every nonzero class has an inverse (Theorem 7), so you can divide by anything except <span class="nw">$0$.</span> This tab makes division precise and then proves two facts that hold modulo a prime and fail modulo most composite numbers: $x^2 \equiv 1$ has only the solutions $\pm 1$ (Theorem 8), and <span class="nw">$(p - 1)! \equiv -1$,</span> Wilson's theorem (Theorem 9). Pair up the inverses first.</p>
+        <p>Modulo a prime <span class="nw">$p$,</span> every nonzero class has an inverse (<a class="ref" href="#" data-ref="thm7">Theorem 7</a>), so you can divide by anything except <span class="nw">$0$.</span> This tab makes division precise and then proves two facts that hold modulo a prime and fail modulo most composite numbers: $x^2 \equiv 1$ has only the solutions $\pm 1$ (<a class="ref" href="#" data-ref="thm8">Theorem 8</a>), and <span class="nw">$(p - 1)! \equiv -1$,</span> Wilson's theorem (<a class="ref" href="#" data-ref="thm9">Theorem 9</a>). Pair up the inverses first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1348,9 +1407,9 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Division modulo a prime</h3>
             <div class="formula-card"><div class="fc-title">Definition: $a \div b$ modulo $n$</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$a$:</span> an integer. <span class="nw">$b$:</span> a unit modulo <span class="nw">$n$,</span> so that $b^{-1}$ exists.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$a$</dt><dd>an integer</dd><dt>$b$</dt><dd>a unit modulo <span class="nw">$n$,</span> so that $b^{-1}$ exists</dd></dl></div>
                 $$\boxed{a \div b \equiv a \cdot b^{-1} \pmod n}$$
-                <p class="fc-vars">Dividing by $b$ means multiplying by the inverse of <span class="nw">$b$.</span> The result is the one class $x$ with $bx \equiv a$ (Theorem 4). Modulo a prime <span class="nw">$p$,</span> every $b \not\equiv 0$ is a unit, so $a \div b$ is defined for every $b$ except <span class="nw">$0$.</span></p>
+                <p class="fc-vars">Dividing by $b$ means multiplying by the inverse of <span class="nw">$b$.</span> The result is the one class $x$ with $bx \equiv a$ (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>). Modulo a prime <span class="nw">$p$,</span> every $b \not\equiv 0$ is a unit, so $a \div b$ is defined for every $b$ except <span class="nw">$0$.</span></p>
             </div>
             <div class="step-example"><span class="step-label">Worked example</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> Modulo <span class="nw">$7$,</span> find <span class="nw">$2 \div 3$.</span></div>
@@ -1369,23 +1428,23 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                     <li>Divide by <span class="nw">$3$,</span> that is, multiply by <span class="nw">$3^{-1} = 5$:</span> <span class="nw">$x \equiv 5 \cdot 5 = 25 \equiv 4 \pmod 7$.</span></li>
                     <li>Check: <span class="nw">$3 \cdot 4 + 4 = 16 = 2 \cdot 7 + 2$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 4 \pmod 7$,</span> and by Theorem 4 there is no other solution.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 4 \pmod 7$,</span> and by <a class="ref" href="#" data-ref="thm4">Theorem 4</a> there is no other solution.</p></div>
             </div>
             <p class="note-sm" style="margin-bottom:0;">Division also works modulo a composite <span class="nw">$n$,</span> as long as the divisor is a unit. Modulo <span class="nw">$26$,</span> <span class="nw">$4 \div 7 \equiv 4 \cdot 15 = 60 \equiv 8$,</span> because <span class="nw">$7^{-1} = 15$.</span> What a prime modulus adds is that no nonzero divisor is ever excluded.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Square roots of $1$</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 8: modulo a prime, $x^2 \equiv 1$ only for $x \equiv \pm 1$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$x$:</span> an integer. <span class="nw">$-1 \equiv p - 1 \pmod p$.</span></div>
+            <div class="formula-card thm" id="ref-thm8" data-ref-title="Theorem 8: modulo a prime, &#36;x^2 \equiv 1&#36; only for &#36;x \equiv \pm 1&#36;"><div class="fc-title">Theorem 8: modulo a prime, $x^2 \equiv 1$ only for $x \equiv \pm 1$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$x$</dt><dd>an integer</dd><dt>$-1$</dt><dd>$\equiv p - 1 \pmod p$</dd></dl></div>
                 <p style="margin:8px 0 0;">If <span class="nw">$x^2 \equiv 1 \pmod p$,</span> then</p>
                 $$\boxed{x \equiv 1 \ \text{ or } \ x \equiv -1 \pmod p}$$
                 <p class="fc-vars">Both do work: $1^2 = 1$ and <span class="nw">$(-1)^2 = 1$.</span> So the congruence $x^2 \equiv 1 \pmod p$ has exactly two solutions when $p$ is odd, and one when <span class="nw">$p = 2$,</span> where <span class="nw">$1 \equiv -1 \pmod 2$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Move the $1$ across and factor. Then a product is $0$ modulo <span class="nw">$p$,</span> and Theorem 7 says a factor must be <span class="nw">$0$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Move the $1$ across and factor. Then a product is $0$ modulo <span class="nw">$p$,</span> and <a class="ref" href="#" data-ref="thm7">Theorem 7</a> says a factor must be <span class="nw">$0$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Factor.</strong> $x^2 \equiv 1$ means <span class="nw">$p \mid x^2 - 1$,</span> and <span class="nw">$x^2 - 1 = (x - 1)(x + 1)$.</span> So <span class="nw">$(x - 1)(x + 1) \equiv 0 \pmod p$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A factor is <span class="nw">$0$.</span></strong> By Theorem 7, statement 3, a product is $0$ modulo a prime only when a factor is <span class="nw">$0$:</span> $x - 1 \equiv 0$ or <span class="nw">$x + 1 \equiv 0 \pmod p$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A factor is <span class="nw">$0$.</span></strong> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a>, statement 3, a product is $0$ modulo a prime only when a factor is <span class="nw">$0$:</span> $x - 1 \equiv 0$ or <span class="nw">$x + 1 \equiv 0 \pmod p$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> $x \equiv 1$ or <span class="nw">$x \equiv -1 \pmod p$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1398,17 +1457,17 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Wilson's theorem</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 9: Wilson's theorem <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$(p - 1)! = 1 \cdot 2 \cdot 3 \cdots (p - 1)$,</span> the product of the nonzero classes.</div>
+            <div class="formula-card thm" id="ref-thm9"><div class="fc-title">Theorem 9: Wilson's theorem <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$(p - 1)!$</dt><dd><span class="nw">$= 1 \cdot 2 \cdot 3 \cdots (p - 1)$,</span> the product of the nonzero classes</dd></dl></div>
                 $$\boxed{(p - 1)! \equiv -1 \pmod p}$$
                 <p class="fc-vars">Example: <span class="nw">$p = 11$.</span> The product <span class="nw">$10! = 3{,}628{,}800$,</span> and <span class="nw">$10! \equiv 10 \equiv -1 \pmod{11}$.</span> The proof finds this without computing <span class="nw">$10!$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 9</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> a class from $2$ to <span class="nw">$p - 2$.</span> <span class="nw">$a^{-1}$:</span> its inverse modulo <span class="nw">$p$,</span> taken from $0$ to <span class="nw">$p - 1$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Modulo a prime, every factor of $(p - 1)!$ has an inverse among the factors. Pair each factor with its inverse: each pair multiplies to <span class="nw">$1$.</span> The only factors that cannot be paired with a different partner are $1$ and <span class="nw">$p - 1$,</span> by Theorem 8. What is left is <span class="nw">$1 \cdot (p - 1) \equiv -1$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>a class from $2$ to $p - 2$</dd><dt>$a^{-1}$</dt><dd>its inverse modulo <span class="nw">$p$,</span> taken from $0$ to $p - 1$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Modulo a prime, every factor of $(p - 1)!$ has an inverse among the factors. Pair each factor with its inverse: each pair multiplies to <span class="nw">$1$.</span> The only factors that cannot be paired with a different partner are $1$ and <span class="nw">$p - 1$,</span> by <a class="ref" href="#" data-ref="thm8">Theorem 8</a>. What is left is <span class="nw">$1 \cdot (p - 1) \equiv -1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The small primes.</strong> For <span class="nw">$p = 2$:</span> <span class="nw">$1! = 1 \equiv -1 \pmod 2$.</span> For <span class="nw">$p = 3$:</span> <span class="nw">$2! = 2 \equiv -1 \pmod 3$.</span> From now on let <span class="nw">$p \ge 5$,</span> so that the classes $2, 3, \ldots, p - 2$ exist.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Each middle class has an inverse among the middle classes.</strong> Let $a$ be a class from $2$ to <span class="nw">$p - 2$.</span> By Theorem 7, $a$ has an inverse $a^{-1}$ from $0$ to <span class="nw">$p - 1$.</span> It is not <span class="nw">$0$,</span> because <span class="nw">$a \cdot 0 = 0 \not\equiv 1$.</span> It is not <span class="nw">$1$,</span> because <span class="nw">$a \cdot 1 = a \not\equiv 1$.</span> It is not <span class="nw">$p - 1$,</span> because <span class="nw">$a(p - 1) \equiv -a \not\equiv 1$,</span> as <span class="nw">$a \not\equiv -1$.</span> So $a^{-1}$ is also a class from $2$ to <span class="nw">$p - 2$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>No middle class is its own inverse.</strong> If <span class="nw">$a^{-1} \equiv a$,</span> then <span class="nw">$a^2 \equiv 1$,</span> and by Theorem 8, $a \equiv 1$ or <span class="nw">$a \equiv p - 1$.</span> Neither is a middle class.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Each middle class has an inverse among the middle classes.</strong> Let $a$ be a class from $2$ to <span class="nw">$p - 2$.</span> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a>, $a$ has an inverse $a^{-1}$ from $0$ to <span class="nw">$p - 1$.</span> It is not <span class="nw">$0$,</span> because <span class="nw">$a \cdot 0 = 0 \not\equiv 1$.</span> It is not <span class="nw">$1$,</span> because <span class="nw">$a \cdot 1 = a \not\equiv 1$.</span> It is not <span class="nw">$p - 1$,</span> because <span class="nw">$a(p - 1) \equiv -a \not\equiv 1$,</span> as <span class="nw">$a \not\equiv -1$.</span> So $a^{-1}$ is also a class from $2$ to <span class="nw">$p - 2$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>No middle class is its own inverse.</strong> If <span class="nw">$a^{-1} \equiv a$,</span> then <span class="nw">$a^2 \equiv 1$,</span> and by <a class="ref" href="#" data-ref="thm8">Theorem 8</a>, $a \equiv 1$ or <span class="nw">$a \equiv p - 1$.</span> Neither is a middle class.</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Pair them up.</strong> Put each middle class $a$ together with <span class="nw">$a^{-1}$.</span> By step 2 the partner is a middle class, by step 3 it is a different one, and the partner of $a^{-1}$ is $a$ (tab 1, rule 1). So the $p - 3$ middle classes split into $\frac{p - 3}{2}$ pairs, and each pair has product <span class="nw">$a \cdot a^{-1} \equiv 1 \pmod p$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Multiply everything.</strong> $(p - 1)!$ <span class="nw">$= 1 \cdot \big(2 \cdot 3 \cdots (p - 2)\big) \cdot (p - 1)$.</span> The middle product is a product of pairs, each congruent to <span class="nw">$1$,</span> so it is congruent to <span class="nw">$1$.</span> Therefore $(p - 1)!$ $\equiv 1 \cdot 1 \cdot (p - 1)$ <span class="nw">$\equiv -1 \pmod p$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1416,22 +1475,22 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             <div class="idea-box" style="margin-top:14px;">
                 <p style="margin-bottom:8px;"><strong>Follow the proof with $p = 11$</strong></p>
                 <p>The middle classes are $2$ to <span class="nw">$9$.</span> The pairs: <span class="nw">$2 \cdot 6 = 12 \equiv 1 \pmod{11}$,</span> <span class="nw">$3 \cdot 4 = 12 \equiv 1 \pmod{11}$,</span> <span class="nw">$5 \cdot 9 = 45 \equiv 1 \pmod{11}$,</span> <span class="nw">$7 \cdot 8 = 56 \equiv 1 \pmod{11}$.</span></p>
-                <p style="margin-bottom:0;">So $10!$ $= 1 \cdot (2 \cdot 6)(3 \cdot 4)(5 \cdot 9)(7 \cdot 8) \cdot 10$ $\equiv 1 \cdot 1 \cdot 1 \cdot 1 \cdot 1 \cdot 10$ <span class="nw">$\equiv -1 \pmod{11}$.</span></p>
+                <p style="margin-bottom:0;">So <span class="vc">$$\begin{aligned} &amp; 10! \\ &amp;\quad = 1 \cdot (2 \cdot 6)(3 \cdot 4)(5 \cdot 9)(7 \cdot 8) \cdot 10 \\ &amp;\quad \equiv 1 \cdot 1 \cdot 1 \cdot 1 \cdot 1 \cdot 10 \\ &amp;\quad \equiv -1 \pmod{11}. \end{aligned}$$</span></p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">The converse: for a composite <span class="nw">$n &gt; 4$,</span> $(n - 1)! \equiv 0 \pmod n$ <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a composite integer with <span class="nw">$n &gt; 4$.</span> <span class="nw">$c$,</span> <span class="nw">$d$:</span> integers with $n = cd$ and <span class="nw">$1 &lt; c \le d &lt; n$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a composite integer with $n &gt; 4$</dd><dt><span class="nw">$c$,</span> $d$</dt><dd>integers with $n = cd$ and $1 &lt; c \le d &lt; n$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Two different factors.</strong> If <span class="nw">$c \ne d$,</span> then $c$ and $d$ are two different numbers from $2$ to <span class="nw">$n - 1$,</span> so both appear as factors of <span class="nw">$(n - 1)!$.</span> Hence $n = cd$ divides <span class="nw">$(n - 1)!$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A square.</strong> If <span class="nw">$c = d$,</span> then $n = c^2$ with <span class="nw">$c \ge 3$,</span> because <span class="nw">$n &gt; 4$.</span> Then <span class="nw">$c &lt; 2c &lt; c^2 = n$:</span> the numbers $c$ and $2c$ are two different factors of <span class="nw">$(n - 1)!$,</span> so $2c^2 = 2n$ divides <span class="nw">$(n - 1)!$,</span> and so does <span class="nw">$n$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> In both cases <span class="nw">$(n - 1)! \equiv 0 \pmod n$.</span> The one composite number left out, <span class="nw">$n = 4$,</span> has <span class="nw">$3! = 6 \equiv 2 \pmod 4$.</span></p></div></div>
-                <p style="margin-bottom:0;"><strong>Together with Theorem 9</strong> this is a test: for <span class="nw">$n &gt; 4$,</span> $n$ is prime exactly when <span class="nw">$(n - 1)! \equiv -1 \pmod n$.</span> Examples: <span class="nw">$6! = 720 = 102 \cdot 7 + 6$,</span> so <span class="nw">$6! \equiv -1 \pmod 7$;</span> <span class="nw">$5! = 120 = 20 \cdot 6$,</span> so <span class="nw">$5! \equiv 0 \pmod 6$.</span> As a way to find primes the test is useless, because $(n - 1)!$ is enormous, but as a statement it is exact.</p>
+                <p style="margin-bottom:0;"><strong>Together with <a class="ref" href="#" data-ref="thm9">Theorem 9</a></strong> this is a test: for <span class="nw">$n &gt; 4$,</span> $n$ is prime exactly when <span class="nw">$(n - 1)! \equiv -1 \pmod n$.</span> Examples: <span class="nw">$6! = 720 = 102 \cdot 7 + 6$,</span> so <span class="nw">$6! \equiv -1 \pmod 7$;</span> <span class="nw">$5! = 120 = 20 \cdot 6$,</span> so <span class="nw">$5! \equiv 0 \pmod 6$.</span> As a way to find primes the test is useless, because $(n - 1)!$ is enormous, but as a statement it is exact.</p>
             </div>
             <p class="note-sm" style="margin-bottom:0;"><strong>Where the name comes from.</strong> The theorem is named after John Wilson, an English mathematician of the 18th century. Edward Waring published the statement in 1770 without a proof, and Joseph-Louis Lagrange gave the first proof in 1771.</p>
         </div>
 
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Three previews <span class="beyond-badge">coming up in the series</span></h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> primes. <span class="nw">$a$:</span> an integer with <span class="nw">$p \nmid a$.</span> <span class="nw">$e$,</span> <span class="nw">$d$:</span> the RSA exponents.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>primes</dd><dt>$a$</dt><dd>an integer with $p \nmid a$</dd><dt><span class="nw">$e$,</span> $d$</dt><dd>the RSA exponents</dd></dl></div>
             <p><strong>Sheet 7: Fermat's little theorem</strong> says $a^{p - 1} \equiv 1 \pmod p$ whenever <span class="nw">$p \nmid a$.</span> Multiply out one factor of <span class="nw">$a$:</span> <span class="nw">$a \cdot a^{p - 2} \equiv 1$,</span> so <span class="nw">$a^{-1} \equiv a^{p - 2} \pmod p$.</span> That is a third way to find an inverse modulo a prime. Check with $p = 7$ and <span class="nw">$a = 3$:</span> <span class="nw">$3^5 = 243 = 34 \cdot 7 + 5$,</span> so <span class="nw">$3^{5} \equiv 5 \pmod 7$,</span> and indeed <span class="nw">$3^{-1} = 5$.</span></p>
             <p><strong>Sheet 6: Euler's totient function.</strong> Tab 3 counted the units modulo <span class="nw">$n$.</span> Sheet 6 finds a formula for the count, <span class="nw">$\varphi(n)$,</span> and Sheet 7 extends Fermat's theorem to $a^{\varphi(n)} \equiv 1 \pmod n$ for every unit <span class="nw">$a$.</span></p>
             <p style="margin-bottom:0;"><strong>Sheet 9: RSA.</strong> A key is built from two primes $p$ and $q$ and a number $e$ coprime to <span class="nw">$(p - 1)(q - 1)$.</span> The private exponent is $d = e^{-1}$ modulo <span class="nw">$(p - 1)(q - 1)$,</span> found by the extended Euclidean algorithm of <a href="#" onclick="goTab('t2'); return false;">tab 2</a>. Toy sizes: <span class="nw">$p = 5$,</span> <span class="nw">$q = 11$,</span> <span class="nw">$(p - 1)(q - 1) = 40$,</span> <span class="nw">$e = 7$,</span> and <span class="nw">$d = 7^{-1} \equiv 23 \pmod{40}$,</span> since <span class="nw">$7 \cdot 23 = 161 = 4 \cdot 40 + 1$.</span></p>
@@ -1442,9 +1501,9 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             <ul style="margin-bottom:0;">
                 <li><strong>Reading $\frac{2}{3}$ modulo $7$ as $0.666\ldots$</strong> It is the class <span class="nw">$2 \cdot 3^{-1} = 2 \cdot 5 \equiv 3$.</span> Check by multiplying back: <span class="nw">$3 \cdot 3 = 9 \equiv 2$.</span></li>
                 <li><strong>Dividing by <span class="nw">$0$.</span></strong> Modulo a prime, every class except $0$ has an inverse. The class $0$ never does, since <span class="nw">$0 \cdot x = 0 \not\equiv 1$.</span></li>
-                <li><strong>Using Theorem 8 for a composite modulus.</strong> $x^2 \equiv 1 \pmod{15}$ has four solutions, <span class="nw">$1, 4, 11, 14$.</span> Taking only $\pm 1$ misses two.</li>
+                <li><strong>Using <a class="ref" href="#" data-ref="thm8">Theorem 8</a> for a composite modulus.</strong> $x^2 \equiv 1 \pmod{15}$ has four solutions, <span class="nw">$1, 4, 11, 14$.</span> Taking only $\pm 1$ misses two.</li>
                 <li><strong>Using Wilson's theorem for a composite modulus.</strong> $(n - 1)! \equiv -1$ is a statement about primes. For composite <span class="nw">$n &gt; 4$,</span> the product is <span class="nw">$0$,</span> and for $n = 4$ it is <span class="nw">$2$.</span></li>
-                <li><strong>Pairing $1$ or $p - 1$ with something else.</strong> In the proof of Theorem 9 these two classes are their own inverses, which is why they stay outside the pairs. Their product $1 \cdot (p - 1)$ is the $-1$ in the theorem.</li>
+                <li><strong>Pairing $1$ or $p - 1$ with something else.</strong> In the proof of <a class="ref" href="#" data-ref="thm9">Theorem 9</a> these two classes are their own inverses, which is why they stay outside the pairs. Their product $1 \cdot (p - 1)$ is the $-1$ in the theorem.</li>
             </ul>
         </div>
 
@@ -1452,7 +1511,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> Find $12! \bmod 13$ without multiplying out <span class="nw">$12!$.</span></p>
             <ol style="margin-bottom:6px;">
-                <li>$13$ is prime, so Wilson's theorem (Theorem 9) applies: <span class="nw">$12! \equiv -1 \pmod{13}$.</span></li>
+                <li>$13$ is prime, so Wilson's theorem (<a class="ref" href="#" data-ref="thm9">Theorem 9</a>) applies: <span class="nw">$12! \equiv -1 \pmod{13}$.</span></li>
                 <li>As a class from $0$ to <span class="nw">$12$:</span> <span class="nw">$-1 \equiv 12$.</span> So <span class="nw">$12! \bmod 13 = 12$.</span></li>
                 <li>If asked to show the mechanism, list the pairs: <span class="nw">$2 \cdot 7 = 14 \equiv 1 \pmod{13}$,</span> <span class="nw">$3 \cdot 9 = 27 \equiv 1 \pmod{13}$,</span> <span class="nw">$4 \cdot 10 = 40 \equiv 1 \pmod{13}$,</span> <span class="nw">$5 \cdot 8 = 40 \equiv 1 \pmod{13}$,</span> <span class="nw">$6 \cdot 11 = 66 \equiv 1 \pmod{13}$.</span> Then <span class="nw">$12! \equiv 1 \cdot 1^5 \cdot 12 \equiv 12$.</span></li>
             </ol>
@@ -1473,8 +1532,8 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> $n = 14$ and the classes <span class="nw">$3$,</span> <span class="nw">$6$,</span> <span class="nw">$9$.</span> Wanted: for each, an inverse or a reason that none exists.</div>
                 <ol>
-                    <li><span class="nw">$\gcd(3, 14) = 1$.</span> By Theorem 1 an inverse exists. Scan: <span class="nw">$3 \cdot 5 = 15 = 14 + 1$.</span> So <span class="nw">$3^{-1} = 5$.</span></li>
-                    <li><span class="nw">$\gcd(6, 14) = 2$.</span> By Theorem 1 there is no inverse. Every product $6x$ is even, so modulo $14$ it is even, and never <span class="nw">$1$.</span></li>
+                    <li><span class="nw">$\gcd(3, 14) = 1$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a> an inverse exists. Scan: <span class="nw">$3 \cdot 5 = 15 = 14 + 1$.</span> So <span class="nw">$3^{-1} = 5$.</span></li>
+                    <li><span class="nw">$\gcd(6, 14) = 2$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a> there is no inverse. Every product $6x$ is even, so modulo $14$ it is even, and never <span class="nw">$1$.</span></li>
                     <li><span class="nw">$\gcd(9, 14) = 1$.</span> Scan: <span class="nw">$9 \cdot 11 = 99 = 7 \cdot 14 + 1$.</span> So <span class="nw">$9^{-1} = 11$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">$3^{-1} = 5$ and $9^{-1} = 11$ modulo <span class="nw">$14$;</span> the class $6$ has no inverse. A prime modulus was not needed: $14$ is composite and two of the three classes are units.</p></div>
@@ -1540,7 +1599,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                 <p><strong>First congruence.</strong></p>
                 <ol>
                     <li>Subtract $4$ from both sides: <span class="nw">$3x \equiv -2 \equiv 5 \pmod 7$.</span></li>
-                    <li><span class="nw">$\gcd(3, 7) = 1$,</span> so Theorem 4 applies: exactly one solution, <span class="nw">$x \equiv 3^{-1} \cdot 5$.</span></li>
+                    <li><span class="nw">$\gcd(3, 7) = 1$,</span> so <a class="ref" href="#" data-ref="thm4">Theorem 4</a> applies: exactly one solution, <span class="nw">$x \equiv 3^{-1} \cdot 5$.</span></li>
                     <li>$3^{-1} = 5$ modulo <span class="nw">$7$,</span> so <span class="nw">$x \equiv 5 \cdot 5 = 25 \equiv 4 \pmod 7$.</span></li>
                     <li>Check: <span class="nw">$3 \cdot 4 + 4 = 16 = 2 \cdot 7 + 2$.</span></li>
                 </ol>
@@ -1564,7 +1623,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                 <div class="givens"><span class="gk">Given</span> The two congruences. Wanted: all solutions of each, modulo the given modulus.</div>
                 <p><strong>First congruence.</strong></p>
                 <ol>
-                    <li><span class="nw">$g = \gcd(12, 30) = 6$,</span> and <span class="nw">$6 \mid 18$.</span> By Theorem 5 there are exactly $6$ solutions modulo <span class="nw">$30$.</span></li>
+                    <li><span class="nw">$g = \gcd(12, 30) = 6$,</span> and <span class="nw">$6 \mid 18$.</span> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a> there are exactly $6$ solutions modulo <span class="nw">$30$.</span></li>
                     <li>Divide by <span class="nw">$6$:</span> <span class="nw">$2x \equiv 3 \pmod 5$.</span></li>
                     <li>$2^{-1} = 3$ modulo <span class="nw">$5$,</span> so <span class="nw">$x_0 \equiv 3 \cdot 3 = 9 \equiv 4 \pmod 5$.</span></li>
                     <li>Lift: $x \equiv 4 + 5k$ for <span class="nw">$k = 0, 1, \ldots, 5$,</span> that is, $x$ <span class="nw">$\equiv 4, 9, 14, 19, 24, 29 \pmod{30}$.</span></li>
@@ -1572,7 +1631,7 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                 </ol>
                 <p><strong>Second congruence.</strong></p>
                 <ol>
-                    <li><span class="nw">$g = \gcd(8, 20) = 4$,</span> and <span class="nw">$4 \nmid 6$.</span> By Theorem 5 there is no solution.</li>
+                    <li><span class="nw">$g = \gcd(8, 20) = 4$,</span> and <span class="nw">$4 \nmid 6$.</span> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a> there is no solution.</li>
                     <li>Directly: $8x - 6 = 20y$ would make $6 = 8x - 20y$ a multiple of <span class="nw">$4$,</span> and $6$ is not.</li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">$12x \equiv 18 \pmod{30}$ has the six solutions <span class="nw">$4, 9, 14, 19, 24, 29$.</span> $8x \equiv 6 \pmod{20}$ has none.</p></div>
@@ -1622,8 +1681,8 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$n = 15 = 3 \cdot 5$.</span> Wanted: all $x$ from $0$ to $14$ with <span class="nw">$x^2 \equiv 1$.</span></div>
                 <ol>
                     <li>$x^2 \equiv 1$ means <span class="nw">$15 \mid (x - 1)(x + 1)$.</span></li>
-                    <li>Modulo a prime, this would force $x \equiv \pm 1$ (Theorem 8). Modulo $15$ it does not: $15$ can divide the product by splitting, with $3$ dividing one factor and $5$ the other.</li>
-                    <li><span class="nw">$x = 4$:</span> <span class="nw">$(x - 1)(x + 1) = 3 \cdot 5 = 15$.</span> <span class="nw">$x = 11$:</span> $(x - 1)(x + 1)$ $= 10 \cdot 12$ $= 120$ <span class="nw">$= 8 \cdot 15$.</span> Here $5 \mid 10$ and <span class="nw">$3 \mid 12$.</span></li>
+                    <li>Modulo a prime, this would force $x \equiv \pm 1$ (<a class="ref" href="#" data-ref="thm8">Theorem 8</a>). Modulo $15$ it does not: $15$ can divide the product by splitting, with $3$ dividing one factor and $5$ the other.</li>
+                    <li><span class="nw">$x = 4$:</span> <span class="nw">$(x - 1)(x + 1) = 3 \cdot 5 = 15$.</span> <span class="nw">$x = 11$:</span> <span class="vc">$$\begin{aligned} (x - 1)(x + 1) &amp;= 10 \cdot 12 \\ &amp;= 120 \\ &amp;= 8 \cdot 15. \end{aligned}$$</span> Here $5 \mid 10$ and <span class="nw">$3 \mid 12$.</span></li>
                     <li>Together with $x = 1$ and <span class="nw">$x = 14 \equiv -1$,</span> a check of all fifteen classes finds no others: the squares of $0$ to $14$ modulo $15$ are $0, 1, 4, 9, 1, 10, 6, 4, 4,$ <span class="nw">$6, 10, 1, 9, 4, 1$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$x \equiv 1, 4, 11, 14 \pmod{15}$:</span> four square roots of <span class="nw">$1$.</span> Each extra root comes from a zero divisor, $3 \cdot 5 \equiv 0$ and <span class="nw">$10 \cdot 12 \equiv 0$,</span> which a prime modulus does not have.</p></div>
@@ -1668,13 +1727,13 @@ table.rep.xt tr.zero td { background:#F4F1EA; color:#7A7A7A; }
                     <tr><td><span class="th-m">Cipher letter</span>X</td><td><span class="th-m">$y$</span>$23$</td><td><span class="th-m">$15(y - 3)$</span>$300$</td><td><span class="th-m">$\bmod 26$</span>$14$</td><td><span class="th-m">Letter</span>O</td></tr>
                     <tr><td><span class="th-m">Cipher letter</span>Y</td><td><span class="th-m">$y$</span>$24$</td><td><span class="th-m">$15(y - 3)$</span>$315$</td><td><span class="th-m">$\bmod 26$</span>$3$</td><td><span class="th-m">Letter</span>D</td></tr>
                 </table></div>
-                <p><strong>3. Why $13$ fails.</strong> <span class="nw">$\gcd(13, 26) = 13$,</span> so $13$ has no inverse modulo $26$ and there is no decryption rule. Concretely, $13x + 3$ is $3$ for every even $x$ and $16$ for every odd <span class="nw">$x$:</span> the whole alphabet is sent to two letters. By Theorem 5, each congruence $13x \equiv y - 3$ has $13$ solutions or none, so the cipher cannot be undone.</p>
-                <div class="highlight-box"><p style="margin-bottom:0;">MOD encrypts to JXY, and $x \equiv 15(y - 3) \pmod{26}$ decrypts. An affine cipher $ax + b$ works exactly when $a$ is a unit modulo <span class="nw">$26$,</span> by Theorem 4. This is a toy: RSA (Sheet 9) uses the same idea, an inverse that undoes the encryption, with numbers hundreds of digits long.</p></div>
+                <p><strong>3. Why $13$ fails.</strong> <span class="nw">$\gcd(13, 26) = 13$,</span> so $13$ has no inverse modulo $26$ and there is no decryption rule. Concretely, $13x + 3$ is $3$ for every even $x$ and $16$ for every odd <span class="nw">$x$:</span> the whole alphabet is sent to two letters. By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, each congruence $13x \equiv y - 3$ has $13$ solutions or none, so the cipher cannot be undone.</p>
+                <div class="highlight-box"><p style="margin-bottom:0;">MOD encrypts to JXY, and $x \equiv 15(y - 3) \pmod{26}$ decrypts. An affine cipher $ax + b$ works exactly when $a$ is a unit modulo <span class="nw">$26$,</span> by <a class="ref" href="#" data-ref="thm4">Theorem 4</a>. This is a toy: RSA (Sheet 9) uses the same idea, an inverse that undoes the encryption, with numbers hundreds of digits long.</p></div>
             </div>
         </div>
 
         <div class="idea-box">
-            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Start with the GCD. If <span class="nw">$\gcd(a, n) = 1$,</span> then $a$ has an inverse, it can be cancelled, and $ax \equiv b$ has exactly one solution; the extended Euclidean algorithm finds the inverse, and a product check confirms it. If the GCD is larger, $a$ is a zero divisor: no inverse, no cancelling, and $g$ solutions or none. A prime modulus is the case where the GCD is $1$ for every nonzero class, which is why division, Theorem 8 and Wilson's theorem all work there and fail elsewhere.</p>
+            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Start with the GCD. If <span class="nw">$\gcd(a, n) = 1$,</span> then $a$ has an inverse, it can be cancelled, and $ax \equiv b$ has exactly one solution; the extended Euclidean algorithm finds the inverse, and a product check confirms it. If the GCD is larger, $a$ is a zero divisor: no inverse, no cancelling, and $g$ solutions or none. A prime modulus is the case where the GCD is $1$ for every nonzero class, which is why division, <a class="ref" href="#" data-ref="thm8">Theorem 8</a> and Wilson's theorem all work there and fail elsewhere.</p>
         </div>
     </div>
 
@@ -1951,6 +2010,17 @@ use ||| RSA preview: the private exponent ||| <strong>$d = e^{-1}$ modulo $(p - 
     <p><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: white; text-decoration: none; font-family: 'Switzer', 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.5px;">Learning Curve Collective</a>: Number Theory 5, Modular Inverses and Prime Moduli. Part of the Open Learning library.</p>
     <p style="font-size: 12px; margin-top: 10px;"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: var(--gold-light); text-decoration: none;">learningcurvecollective.com</a></p>
 </div>
+
+    <div class="ref-store" hidden>
+        <div id="ref-s1t2" data-ref-title="Sheet 1, Theorem 2: the division algorithm" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer, the number being divided</dd><dt>$n$</dt><dd>a positive integer, the modulus</dd><dt>$q$</dt><dd>the quotient</dd><dt>$r$</dt><dd>the remainder</dd></dl></div> <p style="margin:8px 0 0;">For any integer $a$ and any positive integer <span class="nw">$n$,</span> there exist unique integers $q$ and $r$ such that</p> $$\boxed{a = qn + r, \qquad 0 \le r &lt; n}$$</div>
+        <div id="ref-s1t6" data-ref-title="Sheet 1, Theorem 6: arithmetic with congruences" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> <span class="nw">$b$,</span> <span class="nw">$c$,</span> $d$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>a positive integer used as an exponent</dd><dt><span class="nw">$s$,</span> $t$</dt><dd>integers that appear in the proof</dd></dl></div> <p style="margin:8px 0 0;">Suppose $a \equiv b \pmod n$ and <span class="nw">$c \equiv d \pmod n$.</span> Then, modulo <span class="nw">$n$:</span></p> $$\begin{aligned} (1)\quad &amp; a + c \equiv b + d \\ (2)\quad &amp; a - c \equiv b - d \\ (3)\quad &amp; ac \equiv bd \\ (4)\quad &amp; a^k \equiv b^k \end{aligned}$$</div>
+        <div id="ref-s3t1" data-ref-title="Sheet 3, Theorem 1: every combination is a multiple of the GCD" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>any integers, the coefficients</dd><dt>$c$</dt><dd>an integer, the target</dd></dl></div> <p style="margin:8px 0 0;">Whichever integers $x$ and $y$ you choose, the combination $ax + by$ is a multiple of <span class="nw">$g$.</span> In symbols, $g$ divides <span class="nw">$ax + by$:</span></p> $$\boxed{g \mid (ax + by)}$$</div>
+        <div id="ref-s3t2" data-ref-title="Sheet 3, Theorem 2: B&eacute;zout's identity" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers, the coefficients that the theorem says exist</dd></dl></div> <p style="margin:8px 0 0;">There are integers $x$ and $y$ with</p> $$\boxed{ax + by = \gcd(a, b)}$$</div>
+        <div id="ref-s3t4" data-ref-title="Sheet 3, Theorem 4: the solvability test" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt>$c$</dt><dd>any integer, the target</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers, the unknowns of the equation</dd></dl></div> <p style="margin:8px 0 0;">The equation $ax + by = c$ has a solution in integers $x$ and $y$ exactly when</p> $$\boxed{g \mid c}$$</div>
+        <div id="ref-s3t5" data-ref-title="Sheet 3, Theorem 5: Euclid's lemma" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>a positive integer</dd><dt><span class="nw">$b$,</span> $c$</dt><dd>integers</dd><dt>$p$</dt><dd>a prime</dd></dl></div> <p style="margin:8px 0 0;">If $a \mid bc$ and <span class="nw">$\gcd(a, b) = 1$,</span> then</p> $$\boxed{a \mid c}$$</div>
+        <div id="ref-s3t6" data-ref-title="Sheet 3, Theorem 6: one solution gives all of them" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt>$c$</dt><dd>an integer with $g \mid c$</dd><dt>$(X, Y)$</dt><dd>one known solution of $ax + by = c$</dd><dt>$t$</dt><dd>any integer</dd></dl></div> <p style="margin:8px 0 0;">The integer solutions of $ax + by = c$ are exactly the pairs</p> $$\boxed{\begin{aligned} x &amp;= X + \frac{b}{g}\,t \\ y &amp;= Y - \frac{a}{g}\,t \end{aligned}}$$</div>
+        <div id="ref-s4t4" data-ref-title="Sheet 4, Theorem 4: Euclid's lemma" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$p \mid ab$,</span> then</p> $$\boxed{p \mid a \ \text{ or } \ p \mid b}$$</div>
+    </div>
 
 <script>
 
@@ -3188,6 +3258,203 @@ window.__verifyHooks = function(){ var r = {};
     mtSet(6); r.mt6 = byId('mt-out').textContent; mtSet(7); r.mt7 = byId('mt-out').textContent; mtPick(3, 5); r.mtSel = byId('mt-out').textContent; mtSet(7);
     wpSet(11); r.wp11 = byId('wp-out').textContent + ' | ' + byId('wp-list').textContent; wpSet(8); r.wp8 = byId('wp-out').textContent; wpSet(4); r.wp4 = byId('wp-out').textContent; wpSet(11);
     return r; };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

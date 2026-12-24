@@ -592,6 +592,65 @@ table.rep td.l { text-align:left; }
 .thm-say { border: 1.5px solid var(--text-dark); padding: 8px 14px; margin: 12px auto; width: fit-content; max-width: 100%; text-align: center; font-size: 16px; color: var(--text-dark); background: transparent; }
 /* an "extra depth" label inside a green drop-down button needs a light pill to stay readable */
 .example-toggle .beyond-badge, .solution-toggle .beyond-badge { background: var(--gold-pale); color: var(--brown-dark); border-color: transparent; margin-left: 6px; }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -871,7 +930,7 @@ table.rep td.l { text-align:left; }
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Prime, composite, and the number $1$</h3>
             <div class="formula-card"><div class="fc-title">Definition: prime and composite</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer greater than <span class="nw">$1$.</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> positive integers.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd></dl></div>
                 <p style="margin:6px 0 0;">$n$ is <strong>prime</strong> if its only positive divisors are $1$ and <span class="nw">$n$.</span></p>
                 <p style="margin:6px 0 0;">$n$ is <strong>composite</strong> if it is not prime. Then $n = ab$ for some integers $a$ and $b$ with $1 &lt; a &lt; n$ and <span class="nw">$1 &lt; b &lt; n$.</span></p>
                 <p class="fc-vars">Why the second sentence follows: a composite $n$ has a positive divisor $a$ other than $1$ and <span class="nw">$n$.</span> Write <span class="nw">$n = ab$.</span> Since <span class="nw">$1 &lt; a &lt; n$,</span> the other factor $b = n / a$ also lies strictly between $1$ and <span class="nw">$n$.</span></p>
@@ -885,14 +944,14 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Every integer greater than $1$ has a prime divisor</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1: a prime divisor exists <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer greater than <span class="nw">$1$.</span> <span class="nw">$d$:</span> the smallest divisor of $n$ that is greater than <span class="nw">$1$.</span></div>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1: a prime divisor exists <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd><dt>$d$</dt><dd>the smallest divisor of $n$ that is greater than $1$</dd></dl></div>
                 <p style="margin:8px 0 0;">Every integer $n &gt; 1$ has at least one prime divisor. In fact,</p>
                 <p class="thm-say">The smallest divisor of $n$ that is greater than $1$ is prime.</p>
                 <p class="fc-vars">Example: the divisors of $91$ are <span class="nw">$1, 7, 13, 91$.</span> The smallest one above $1$ is <span class="nw">$7$,</span> and $7$ is prime.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$c$:</span> any positive divisor of <span class="nw">$d$.</span> <span class="nw">$j$,</span> <span class="nw">$k$:</span> the integers with $d = cj$ and <span class="nw">$n = dk$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$c$</dt><dd>any positive divisor of $d$</dd><dt><span class="nw">$j$,</span> $k$</dt><dd>the integers with $d = cj$ and $n = dk$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Among the divisors of $n$ that are greater than <span class="nw">$1$,</span> take the smallest and call it <span class="nw">$d$.</span> Anything that divides $d$ also divides <span class="nw">$n$.</span> So $d$ cannot have a divisor strictly between $1$ and <span class="nw">$d$,</span> and that is what "prime" means.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A smallest divisor exists.</strong> The number $n$ divides itself, and <span class="nw">$n &gt; 1$.</span> So the set of divisors of $n$ that are greater than $1$ is not empty. By the well-ordering principle (Sheet 1), it has a smallest element. Call it <span class="nw">$d$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>A divisor of $d$ is a divisor of <span class="nw">$n$.</span></strong> Let $c$ be a positive divisor of <span class="nw">$d$.</span> Write $d = cj$ and $n = dk$ with integers $j$ and <span class="nw">$k$.</span> Then <span class="nw">$n = c\,(jk)$,</span> so <span class="nw">$c \mid n$.</span></p></div></div>
@@ -909,15 +968,15 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>A test for primes: stop at the square root</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: the square-root bound <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a composite integer. <span class="nw">$p$:</span> the smallest divisor of $n$ that is greater than <span class="nw">$1$,</span> which is prime by Theorem 1. <span class="nw">$m$:</span> the other factor, <span class="nw">$m = n / p$.</span></div>
+            <div class="formula-card thm" id="ref-thm2"><div class="fc-title">Theorem 2: the square-root bound <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a composite integer</dd><dt>$p$</dt><dd>the smallest divisor of $n$ that is greater than <span class="nw">$1$,</span> which is prime by <a class="ref" href="#" data-ref="thm1">Theorem 1</a></dd><dt>$m$</dt><dd>the other factor, $m = n / p$</dd></dl></div>
                 <p style="margin:8px 0 0;">If $n$ is composite, then $n$ has a prime divisor $p$ with</p>
                 $$\boxed{p^2 \le n}$$
                 <p class="fc-vars"><strong>Turned around, this is a test.</strong> If $n &gt; 1$ and no prime $p$ with $p^2 \le n$ divides <span class="nw">$n$,</span> then $n$ is prime.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write <span class="nw">$n = pm$,</span> where $p$ is the smallest divisor above <span class="nw">$1$.</span> The other factor $m$ is also a divisor above <span class="nw">$1$,</span> so it is at least <span class="nw">$p$.</span> Then $n = pm$ is at least <span class="nw">$p \cdot p$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Name the factors.</strong> Let $p$ be the smallest divisor of $n$ that is greater than <span class="nw">$1$.</span> By Theorem 1 it is prime. Write <span class="nw">$n = pm$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Name the factors.</strong> Let $p$ be the smallest divisor of $n$ that is greater than <span class="nw">$1$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a> it is prime. Write <span class="nw">$n = pm$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The other factor is greater than <span class="nw">$1$.</span></strong> Since $n$ is composite and $p$ is prime, <span class="nw">$p \ne n$.</span> A divisor of $n$ is at most <span class="nw">$n$,</span> so <span class="nw">$p &lt; n$.</span> Therefore <span class="nw">$m = n / p &gt; 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Compare $m$ with <span class="nw">$p$.</span></strong> The number $m$ is a divisor of $n$ that is greater than <span class="nw">$1$,</span> and $p$ is the smallest such divisor. So <span class="nw">$m \ge p$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Multiply.</strong> <span class="nw">$n = pm \ge p \cdot p = p^2$.</span></p></div></div>
@@ -928,15 +987,15 @@ table.rep td.l { text-align:left; }
                 <li>Find the largest whole number $s$ with <span class="nw">$s^2 \le n$.</span> Comparing squares avoids computing a square root.</li>
                 <li>List the primes up to <span class="nw">$s$.</span></li>
                 <li>Divide $n$ by each of them. If one divides <span class="nw">$n$,</span> then $n$ is composite, and you have a factor.</li>
-                <li>If none divides <span class="nw">$n$,</span> then $n$ is prime, by Theorem 2.</li>
+                <li>If none divides <span class="nw">$n$,</span> then $n$ is prime, by <a class="ref" href="#" data-ref="thm2">Theorem 2</a>.</li>
             </ol>
             <div class="step-example"><span class="step-label">Worked example</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 97$ and <span class="nw">$n = 91$.</span> Wanted: for each, prime or composite, with a reason.</div>
                 <p><strong>The bound.</strong> $9^2 = 81$ and <span class="nw">$10^2 = 100$,</span> so for both numbers <span class="nw">$s = 9$.</span> The primes up to $9$ are <span class="nw">$2, 3, 5, 7$.</span></p>
-                <p><strong>Test <span class="nw">$97$.</span></strong> <span class="nw">$97 = 48(2) + 1$,</span> <span class="nw">$97 = 32(3) + 1$,</span> <span class="nw">$97 = 19(5) + 2$,</span> <span class="nw">$97 = 13(7) + 6$.</span> No remainder is <span class="nw">$0$,</span> so none of the four primes divides <span class="nw">$97$.</span> By Theorem 2, $97$ is prime.</p>
+                <p><strong>Test <span class="nw">$97$.</span></strong> <span class="nw">$97 = 48(2) + 1$,</span> <span class="nw">$97 = 32(3) + 1$,</span> <span class="nw">$97 = 19(5) + 2$,</span> <span class="nw">$97 = 13(7) + 6$.</span> No remainder is <span class="nw">$0$,</span> so none of the four primes divides <span class="nw">$97$.</span> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, $97$ is prime.</p>
                 <p style="margin-bottom:0;"><strong>Test <span class="nw">$91$.</span></strong> <span class="nw">$91 = 45(2) + 1$,</span> <span class="nw">$91 = 30(3) + 1$,</span> <span class="nw">$91 = 18(5) + 1$,</span> <span class="nw">$91 = 13(7) + 0$.</span> The remainder $0$ shows that <span class="nw">$7 \mid 91$.</span> So $91 = 7 \cdot 13$ is composite.</p>
             </div>
-            <p class="note-sm"><strong>Why primes are enough.</strong> If a composite candidate such as $6$ divided <span class="nw">$n$,</span> then $2$ and $3$ would divide $n$ too (step 2 of Theorem 1), and you would have found them first.</p>
+            <p class="note-sm"><strong>Why primes are enough.</strong> If a composite candidate such as $6$ divided <span class="nw">$n$,</span> then $2$ and $3$ would divide $n$ too (step 2 of <a class="ref" href="#" data-ref="thm1">Theorem 1</a>), and you would have found them first.</p>
             <p class="note-sm" style="margin-bottom:0;"><strong>Where the test stops being practical.</strong> For a number with hundreds of digits there are far too many primes below the square root. Sheet 2 (tab 4) counted that cost. Faster tests exist. They start from Fermat's little theorem, which is the subject of Sheet 7.</p>
         </div>
 
@@ -960,9 +1019,9 @@ table.rep td.l { text-align:left; }
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show why the sieve works</button>
             <div class="example-body">
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Every composite number up to $M$ is crossed out.</strong> Let $c$ be a composite number with <span class="nw">$c \le M$.</span> By Theorem 2 it has a prime divisor $p$ with <span class="nw">$p^2 \le c$,</span> so $p^2 \le M$ and the sieve uses <span class="nw">$p$.</span> Since $c$ is a multiple of $p$ and <span class="nw">$c \ge p^2$,</span> step 3 crosses it out.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Every composite number up to $M$ is crossed out.</strong> Let $c$ be a composite number with <span class="nw">$c \le M$.</span> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> it has a prime divisor $p$ with <span class="nw">$p^2 \le c$,</span> so $p^2 \le M$ and the sieve uses <span class="nw">$p$.</span> Since $c$ is a multiple of $p$ and <span class="nw">$c \ge p^2$,</span> step 3 crosses it out.</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>No prime is crossed out.</strong> Step 3 only removes numbers $pk$ with <span class="nw">$k \ge p \ge 2$.</span> Such a number has the divisor $p$ with <span class="nw">$1 &lt; p &lt; pk$,</span> so it is composite.</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Why it is safe to start at <span class="nw">$p^2$.</span></strong> A multiple of $p$ that lies between $p$ and $p^2$ is $pk$ with <span class="nw">$1 &lt; k &lt; p$.</span> By Theorem 1, $k$ has a prime divisor, and that prime is smaller than <span class="nw">$p$.</span> So $pk$ was crossed out in an earlier round.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Why it is safe to start at <span class="nw">$p^2$.</span></strong> A multiple of $p$ that lies between $p$ and $p^2$ is $pk$ with <span class="nw">$1 &lt; k &lt; p$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $k$ has a prime divisor, and that prime is smaller than <span class="nw">$p$.</span> So $pk$ was crossed out in an earlier round.</p></div></div>
             </div>
             <p class="note-sm" style="margin-bottom:0;">The method is named after Eratosthenes of Cyrene, a Greek scholar of the third century BC.</p>
         </div>
@@ -985,7 +1044,7 @@ table.rep td.l { text-align:left; }
                 <li>The bound: $14^2 = 196$ and <span class="nw">$15^2 = 225$,</span> so only primes up to $14$ need testing.</li>
                 <li>Those primes are <span class="nw">$2, 3, 5, 7, 11, 13$.</span></li>
                 <li>The divisions: <span class="nw">$223 = 111(2) + 1$,</span> <span class="nw">$223 = 74(3) + 1$,</span> <span class="nw">$223 = 44(5) + 3$,</span> <span class="nw">$223 = 31(7) + 6$,</span> <span class="nw">$223 = 20(11) + 3$,</span> <span class="nw">$223 = 17(13) + 2$.</span></li>
-                <li>No remainder is <span class="nw">$0$.</span> By Theorem 2, $223$ is prime.</li>
+                <li>No remainder is <span class="nw">$0$.</span> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, $223$ is prime.</li>
             </ol>
             <p style="margin-bottom:0;">Show the bound and name the theorem. "I tried some numbers and none worked" does not say why you were allowed to stop.</p>
         </div>
@@ -1016,16 +1075,16 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Euclid's theorem</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: there are infinitely many primes <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p_1, \ldots, p_k$:</span> any finite list of primes, with <span class="nw">$k \ge 1$.</span> <span class="nw">$N = p_1 p_2 \cdots p_k + 1$.</span> <span class="nw">$q$:</span> a prime divisor of <span class="nw">$N$.</span></div>
+            <div class="formula-card thm" id="ref-thm3"><div class="fc-title">Theorem 3: there are infinitely many primes <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p_1, \ldots, p_k$</dt><dd>any finite list of primes, with $k \ge 1$</dd><dt>$N$</dt><dd>$= p_1 p_2 \cdots p_k + 1$</dd><dt>$q$</dt><dd>a prime divisor of $N$</dd></dl></div>
                 <p style="margin:8px 0 0;">For every finite list of primes there is a prime that is not on the list. So</p>
                 <p class="thm-say">There are infinitely many primes.</p>
                 <p class="fc-vars">Example: for the list $2, 3, 5$ the number $N = 2 \cdot 3 \cdot 5 + 1 = 31$ is a prime that is not on the list.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Take any finite list of primes. Build a number $N$ that leaves remainder $1$ when it is divided by each prime on the list. By Theorem 1, $N$ has a prime divisor. That prime cannot be on the list.</p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Take any finite list of primes. Build a number $N$ that leaves remainder $1$ when it is divided by each prime on the list. By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $N$ has a prime divisor. That prime cannot be on the list.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Build <span class="nw">$N$.</span></strong> Multiply the primes on the list and add <span class="nw">$1$:</span></p><p>$$N = p_1 p_2 \cdots p_k + 1.$$</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>$N$ has a prime divisor.</strong> The product is at least <span class="nw">$2$,</span> so <span class="nw">$N &gt; 1$.</span> By Theorem 1, some prime $q$ divides <span class="nw">$N$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>$N$ has a prime divisor.</strong> The product is at least <span class="nw">$2$,</span> so <span class="nw">$N &gt; 1$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, some prime $q$ divides <span class="nw">$N$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>$q$ is not on the list.</strong> Suppose $q$ were one of <span class="nw">$p_1, \ldots, p_k$.</span> Then $q$ divides the product <span class="nw">$p_1 p_2 \cdots p_k$.</span> It also divides <span class="nw">$N$.</span> A difference of two multiples of $q$ is a multiple of <span class="nw">$q$,</span> so $q$ divides the difference:</p><p>$$N - p_1 p_2 \cdots p_k = 1.$$</p><p>But <span class="nw">$q &gt; 1$,</span> and the only positive divisor of $1$ is <span class="nw">$1$.</span> So $q$ is not on the list.</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> Every finite list of primes misses at least one prime. So no finite list contains all of the primes, which means there are infinitely many.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1084,27 +1143,27 @@ table.rep td.l { text-align:left; }
             </table></div>
             <p>The third column grows: primes become rarer. But it grows slowly, and it stays close to the last column, the natural logarithm of <span class="nw">$x$.</span></p>
             <div class="formula-card"><div class="fc-title">The prime number theorem <span class="status-pill later">stated, not proved here</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$x$:</span> a large positive number. <span class="nw">$\pi(x)$:</span> the number of primes that are at most <span class="nw">$x$.</span> <span class="nw">$\ln x$:</span> the natural logarithm of <span class="nw">$x$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$x$</dt><dd>a large positive number</dd><dt>$\pi(x)$</dt><dd>the number of primes that are at most $x$</dd><dt>$\ln x$</dt><dd>the natural logarithm of $x$</dd></dl></div>
                 $$\pi(x) \ \text{ is approximately } \ \frac{x}{\ln x}$$
                 <p class="fc-vars">Precisely: the ratio of $\pi(x)$ to $\frac{x}{\ln x}$ gets as close to $1$ as you like when $x$ is large enough. Jacques Hadamard and Charles Jean de la Vall&eacute;e Poussin proved it in 1896, independently. The proof uses tools far beyond this series.</p>
             </div>
             <p><strong>In plain terms:</strong> near a large number <span class="nw">$x$,</span> roughly one number in $\ln x$ is prime.</p>
             <div class="step-example"><span class="step-label">Why cryptography cares</span>
                 <p style="margin-top:8px;">RSA (Sheet 9) needs two large primes. A common key size uses primes of $1024$ bits, which are numbers near $2^{1024}$ with $309$ digits. Now <span class="nw">$\ln\left(2^{1024}\right) = 1024 \ln 2$,</span> which is about <span class="nw">$710$.</span></p>
-                <p style="margin-bottom:0;">So about one number in $710$ of that size is prime, and about one odd number in <span class="nw">$355$.</span> A computer can pick odd numbers of that size at random and test each one. On average it takes a few hundred tries. Primes of any size exist by Theorem 3, and they are common enough to find by the prime number theorem.</p>
+                <p style="margin-bottom:0;">So about one number in $710$ of that size is prime, and about one odd number in <span class="nw">$355$.</span> A computer can pick odd numbers of that size at random and test each one. On average it takes a few hundred tries. Primes of any size exist by <a class="ref" href="#" data-ref="thm3">Theorem 3</a>, and they are common enough to find by the prime number theorem.</p>
             </div>
         </div>
 
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Long gaps, close pairs and record primes <span class="beyond-badge">extra depth</span></h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$n!$:</span> the product <span class="nw">$1 \cdot 2 \cdot 3 \cdots n$.</span> <span class="nw">$k$:</span> an integer from $2$ to <span class="nw">$n$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$n!$</dt><dd>the product $1 \cdot 2 \cdot 3 \cdots n$</dd><dt>$k$</dt><dd>an integer from $2$ to $n$</dd></dl></div>
             <p><strong>Gaps as long as you like.</strong> The $n - 1$ consecutive numbers $n! + 2,\ n! + 3,\ \ldots,\ n! + n$ are all composite. Reason: for each $k$ from $2$ to <span class="nw">$n$,</span> the number $k$ divides $n!$ and divides <span class="nw">$k$,</span> so it divides <span class="nw">$n! + k$,</span> and <span class="nw">$1 &lt; k &lt; n! + k$.</span></p>
             <div class="rule-ex">
                 <div><div class="rl">With $n = 5$</div><span class="nw">$5! = 120$.</span> The numbers <span class="nw">$122 = 2 \cdot 61$,</span> <span class="nw">$123 = 3 \cdot 41$,</span> $124 = 4 \cdot 31$ and $125 = 5 \cdot 25$ are four composites in a row.</div>
                 <div><div class="rl ex">Not the first such run</div>The formula proves that long runs exist. Shorter numbers often do the job sooner: $24, 25, 26, 27, 28$ are already five composites in a row.</div>
             </div>
             <p><strong>Close pairs.</strong> Twin primes are pairs of primes that differ by <span class="nw">$2$,</span> such as $3$ and <span class="nw">$5$,</span> $11$ and <span class="nw">$13$,</span> $17$ and <span class="nw">$19$,</span> $29$ and <span class="nw">$31$.</span> Whether there are infinitely many twin primes is not known (as of late 2026).</p>
-            <p style="margin-bottom:0;"><strong>Record primes.</strong> As of late 2026, the largest known prime is <span class="nw">$2^{136{,}279{,}841} - 1$,</span> a number with more than $41$ million digits, found in October 2024. Theorem 3 says it is not the largest prime, because there is no largest prime.</p>
+            <p style="margin-bottom:0;"><strong>Record primes.</strong> As of late 2026, the largest known prime is <span class="nw">$2^{136{,}279{,}841} - 1$,</span> a number with more than $41$ million digits, found in October 2024. <a class="ref" href="#" data-ref="thm3">Theorem 3</a> says it is not the largest prime, because there is no largest prime.</p>
         </div>
 
         <div class="idea-box">
@@ -1112,7 +1171,7 @@ table.rep td.l { text-align:left; }
             <p style="margin-bottom:6px;"><em>Question.</em> Use Euclid's construction to show that $2, 3, 5, 7$ are not all of the primes.</p>
             <ol style="margin-bottom:6px;">
                 <li>Build the number: <span class="nw">$N = 2 \cdot 3 \cdot 5 \cdot 7 + 1 = 211$.</span></li>
-                <li><span class="nw">$N &gt; 1$,</span> so by Theorem 1 some prime $q$ divides <span class="nw">$211$.</span></li>
+                <li><span class="nw">$N &gt; 1$,</span> so by <a class="ref" href="#" data-ref="thm1">Theorem 1</a> some prime $q$ divides <span class="nw">$211$.</span></li>
                 <li>If $q$ were <span class="nw">$2$,</span> <span class="nw">$3$,</span> $5$ or <span class="nw">$7$,</span> then $q$ would divide $210$ and <span class="nw">$211$,</span> so it would divide <span class="nw">$211 - 210 = 1$.</span> That is impossible.</li>
                 <li>So $q$ is a prime other than <span class="nw">$2, 3, 5, 7$.</span></li>
             </ol>
@@ -1137,17 +1196,17 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Euclid's lemma, from B&eacute;zout's identity</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4: Euclid's lemma <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers.</div>
+            <div class="formula-card thm" id="ref-thm4"><div class="fc-title">Theorem 4: Euclid's lemma <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd></dl></div>
                 <p style="margin:8px 0 0;">If <span class="nw">$p \mid ab$,</span> then</p>
                 $$\boxed{p \mid a \ \text{ or } \ p \mid b}$$
-                <p class="fc-vars">"Or" includes the case where $p$ divides both. Sheet 3 (Theorem 5) proved a more general form: if $d \mid ab$ and <span class="nw">$\gcd(d, a) = 1$,</span> then <span class="nw">$d \mid b$.</span> The proof below is the same argument, written for a prime.</p>
+                <p class="fc-vars">"Or" includes the case where $p$ divides both. Sheet 3 (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t5">Theorem 5</a>) proved a more general form: if $d \mid ab$ and <span class="nw">$\gcd(d, a) = 1$,</span> then <span class="nw">$d \mid b$.</span> The proof below is the same argument, written for a prime.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$x$,</span> <span class="nw">$y$:</span> B&eacute;zout coefficients for $p$ and <span class="nw">$a$,</span> so <span class="nw">$px + ay = 1$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$x$,</span> $y$</dt><dd>B&eacute;zout coefficients for $p$ and <span class="nw">$a$,</span> so $px + ay = 1$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> If $p$ divides <span class="nw">$a$,</span> there is nothing to prove. If it does not, then $p$ and $a$ are coprime, and B&eacute;zout's identity writes $1$ as a combination of $p$ and <span class="nw">$a$.</span> Multiply that equation by <span class="nw">$b$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Suppose <span class="nw">$p \nmid a$.</span></strong> The only positive divisors of $p$ are $1$ and <span class="nw">$p$,</span> so $\gcd(p, a)$ is $1$ or <span class="nw">$p$.</span> It is not <span class="nw">$p$,</span> because $p$ does not divide <span class="nw">$a$.</span> So <span class="nw">$\gcd(p, a) = 1$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Use B&eacute;zout's identity</strong> (Sheet 3, Theorem 2). There are integers $x$ and $y$ with <span class="nw">$px + ay = 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Use B&eacute;zout's identity</strong> (<a class="ref" href="Number-Theory-3-Bezouts-Identity-and-the-Extended-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s3t2">Sheet 3, Theorem 2</a>). There are integers $x$ and $y$ with <span class="nw">$px + ay = 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Multiply both sides by <span class="nw">$b$.</span></strong></p><p>$$pbx + aby = b$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Look at each term.</strong> $p$ divides <span class="nw">$pbx$,</span> because $p$ is a factor of it. And $p$ divides <span class="nw">$aby$,</span> because $p \mid ab$ is given. So $p$ divides their sum, which is <span class="nw">$b$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1162,13 +1221,13 @@ table.rep td.l { text-align:left; }
         <div class="card">
             <h3>The lemma is what sets primes apart</h3>
             <div class="formula-card"><div class="fc-title">Two descriptions of the same numbers</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer greater than <span class="nw">$1$.</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers. <span class="nw">$c$,</span> <span class="nw">$d$:</span> the two factors of a composite <span class="nw">$n$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt><span class="nw">$c$,</span> $d$</dt><dd>the two factors of a composite $n$</dd></dl></div>
                 <p style="margin:6px 0 0;">For an integer <span class="nw">$n &gt; 1$,</span> these two statements are either both true or both false:</p>
                 <ol style="margin:6px 0 0 22px;">
                     <li>$n$ is prime.</li>
                     <li>Whenever $n$ divides a product <span class="nw">$ab$,</span> it divides $a$ or it divides <span class="nw">$b$.</span></li>
                 </ol>
-                <p class="fc-vars"><strong>Why.</strong> If $n$ is prime, statement 2 is Theorem 4. If $n$ is composite, write $n = cd$ with $1 &lt; c &lt; n$ and <span class="nw">$1 &lt; d &lt; n$.</span> Then $n$ divides the product <span class="nw">$cd$.</span> But $n$ divides neither $c$ nor <span class="nw">$d$,</span> because a positive integer smaller than $n$ is not a multiple of <span class="nw">$n$.</span> So statement 2 fails.</p>
+                <p class="fc-vars"><strong>Why.</strong> If $n$ is prime, statement 2 is <a class="ref" href="#" data-ref="thm4">Theorem 4</a>. If $n$ is composite, write $n = cd$ with $1 &lt; c &lt; n$ and <span class="nw">$1 &lt; d &lt; n$.</span> Then $n$ divides the product <span class="nw">$cd$.</span> But $n$ divides neither $c$ nor <span class="nw">$d$,</span> because a positive integer smaller than $n$ is not a multiple of <span class="nw">$n$.</span> So statement 2 fails.</p>
             </div>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Composite $n$</th><th>A product it divides</th><th>The two factors</th></tr>
@@ -1182,25 +1241,28 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>More than two factors</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5: a prime that divides a product divides a factor <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$n$:</span> the number of factors, an integer with <span class="nw">$n \ge 1$.</span> <span class="nw">$a_1, a_2, \ldots, a_n$:</span> integers.</div>
+            <div class="formula-card thm" id="ref-thm5"><div class="fc-title">Theorem 5: a prime that divides a product divides a factor <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$n$</dt><dd>the number of factors, an integer with $n \ge 1$</dd><dt>$a_1, a_2, \ldots, a_n$</dt><dd>integers</dd></dl></div>
                 <p style="margin:8px 0 0;">If $p$ divides the product <span class="nw">$a_1 a_2 \cdots a_n$,</span> then</p>
                 $$\boxed{p \mid a_i \ \text{ for at least one } i}$$
                 <p class="fc-vars"><strong>When the factors are primes.</strong> If $p$ divides a product of primes <span class="nw">$q_1 q_2 \cdots q_n$,</span> then $p$ is equal to one of them. Reason: $p$ divides some <span class="nw">$q_i$,</span> the only positive divisors of $q_i$ are $1$ and <span class="nw">$q_i$,</span> and <span class="nw">$p &gt; 1$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5: induction on the number of factors</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$P(n)$:</span> the statement defined in step 1. <span class="nw">$A$:</span> the product of the first $n$ factors, <span class="nw">$A = a_1 a_2 \cdots a_n$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Theorem 4 handles two factors. For more, group all the factors except the last into one number. That leaves a product of two numbers, and Theorem 4 applies. Induction makes "and repeat" precise.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$P(n)$</dt><dd>the statement defined in step 1</dd><dt>$A$</dt><dd>the product of the first $n$ factors, $A = a_1 a_2 \cdots a_n$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> <a class="ref" href="#" data-ref="thm4">Theorem 4</a> handles two factors. For more, group all the factors except the last into one number. That leaves a product of two numbers, and <a class="ref" href="#" data-ref="thm4">Theorem 4</a> applies. Induction makes "and repeat" precise.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>State what the induction proves.</strong> Let $P(n)$ be the statement:</p><p style="margin-left:14px;"><em>"If $p$ divides a product of $n$ integers, then $p$ divides at least one of them."</em></p></div></div>
                 <div class="ind-part"><span class="step-label">Base case</span>
                     <p>Show <span class="nw">$P(1)$.</span> A product of one integer is that integer, <span class="nw">$a_1$.</span> If $p$ divides it, then $p$ divides <span class="nw">$a_1$.</span> So $P(1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(n)$ is true for some integer <span class="nw">$n \ge 1$.</span> This is the inductive hypothesis. The goal is to show <span class="nw">$P(n + 1)$.</span></p>
+                    <p>Assume $P(n)$ is true for some integer <span class="nw">$n \ge 1$.</span> That is, assume:</p>
+                    <p style="margin-left:14px;"><em>"If $p$ divides a product of $n$ integers, then $p$ divides at least one of them."</em></p>
+                    <p>This is the inductive hypothesis. The goal is to show <span class="nw">$P(n + 1)$,</span> that is:</p>
+                    <p style="margin-left:14px;"><em>"If $p$ divides a product of $n + 1$ integers, then $p$ divides at least one of them."</em></p>
                     <p>Take $n + 1$ integers, and suppose $p$ divides <span class="nw">$a_1 a_2 \cdots a_n\, a_{n+1}$.</span></p>
                     <p><strong>Group the factors.</strong> Let <span class="nw">$A = a_1 a_2 \cdots a_n$.</span> The product is <span class="nw">$A \cdot a_{n+1}$,</span> a product of two integers.</p>
-                    <p><strong>Use Theorem 4.</strong> Since <span class="nw">$p \mid A \cdot a_{n+1}$,</span> either $p \mid A$ or <span class="nw">$p \mid a_{n+1}$.</span></p>
+                    <p><strong>Use <a class="ref" href="#" data-ref="thm4">Theorem 4</a>.</strong> Since <span class="nw">$p \mid A \cdot a_{n+1}$,</span> either $p \mid A$ or <span class="nw">$p \mid a_{n+1}$.</span></p>
                     <p><strong>Use the hypothesis.</strong> If <span class="nw">$p \mid a_{n+1}$,</span> then $p$ divides one of the factors. If <span class="nw">$p \mid A$,</span> then $p$ divides a product of $n$ integers, and by the inductive hypothesis it divides one of <span class="nw">$a_1, \ldots, a_n$.</span></p>
-                    <p>In both cases $p$ divides one of the $n + 1$ factors. So $P(n + 1)$ is true.</p></div>
+                    <p>In both cases $p$ divides one of the $n + 1$ factors. That is the statement of <span class="nw">$P(n + 1)$,</span> so $P(n + 1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and whenever $P(n)$ is true, $P(n + 1)$ is true as well. By induction, $P(n)$ is true for every integer <span class="nw">$n \ge 1$.</span></p></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1210,7 +1272,7 @@ table.rep td.l { text-align:left; }
                 <div class="givens"><span class="gk">Given</span> The product <span class="nw">$4 \cdot 15 \cdot 21 = 1260$,</span> and the primes $7$ and <span class="nw">$3$,</span> which both divide <span class="nw">$1260$.</span></div>
                 <ul style="margin-bottom:0;">
                     <li><strong>Group:</strong> <span class="nw">$4 \cdot 15 \cdot 21 = 60 \cdot 21$,</span> with <span class="nw">$A = 4 \cdot 15 = 60$.</span></li>
-                    <li><strong>The prime <span class="nw">$7$.</span></strong> By Theorem 4, $7 \mid 60$ or <span class="nw">$7 \mid 21$.</span> Since <span class="nw">$60 = 8(7) + 4$,</span> it is the second: <span class="nw">$7 \mid 21$,</span> the last factor.</li>
+                    <li><strong>The prime <span class="nw">$7$.</span></strong> By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, $7 \mid 60$ or <span class="nw">$7 \mid 21$.</span> Since <span class="nw">$60 = 8(7) + 4$,</span> it is the second: <span class="nw">$7 \mid 21$,</span> the last factor.</li>
                     <li><strong>The prime <span class="nw">$3$.</span></strong> Here <span class="nw">$3 \mid 60$.</span> The hypothesis, used on the shorter product <span class="nw">$4 \cdot 15$,</span> says $3 \mid 4$ or <span class="nw">$3 \mid 15$.</span> It is <span class="nw">$3 \mid 15$.</span> In this case $3$ divides $21$ as well, which the theorem allows.</li>
                 </ul>
             </div>
@@ -1218,17 +1280,17 @@ table.rep td.l { text-align:left; }
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Three uses, before tab 4</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers. <span class="nw">$k$:</span> an integer.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$k$</dt><dd>an integer</dd></dl></div>
             <div class="formula-card"><div class="fc-title">1. A prime that divides a square</div>
                 <p style="margin:6px 0 0;">If <span class="nw">$p \mid a^2$,</span> then <span class="nw">$p \mid a$,</span> and so <span class="nw">$p^2 \mid a^2$.</span></p>
-                <p class="fc-vars"><strong>Why.</strong> <span class="nw">$a^2 = a \cdot a$,</span> so Theorem 4 gives $p \mid a$ or <span class="nw">$p \mid a$.</span> Write <span class="nw">$a = pk$.</span> Then <span class="nw">$a^2 = p^2 k^2$.</span> For a composite the first step can fail: <span class="nw">$4 \mid 2^2$,</span> but <span class="nw">$4 \nmid 2$.</span></p>
+                <p class="fc-vars"><strong>Why.</strong> <span class="nw">$a^2 = a \cdot a$,</span> so <a class="ref" href="#" data-ref="thm4">Theorem 4</a> gives $p \mid a$ or <span class="nw">$p \mid a$.</span> Write <span class="nw">$a = pk$.</span> Then <span class="nw">$a^2 = p^2 k^2$.</span> For a composite the first step can fail: <span class="nw">$4 \mid 2^2$,</span> but <span class="nw">$4 \nmid 2$.</span></p>
             </div>
             <div class="formula-card"><div class="fc-title">2. Read backwards</div>
                 <p style="margin:6px 0 0;">If $p \nmid a$ and <span class="nw">$p \nmid b$,</span> then <span class="nw">$p \nmid ab$.</span></p>
-                <p class="fc-vars"><strong>Why.</strong> If $p$ divided <span class="nw">$ab$,</span> Theorem 4 would make it divide $a$ or <span class="nw">$b$.</span> Example: $7 \nmid 10$ and <span class="nw">$7 \nmid 12$,</span> so <span class="nw">$7 \nmid 120$.</span></p>
+                <p class="fc-vars"><strong>Why.</strong> If $p$ divided <span class="nw">$ab$,</span> <a class="ref" href="#" data-ref="thm4">Theorem 4</a> would make it divide $a$ or <span class="nw">$b$.</span> Example: $7 \nmid 10$ and <span class="nw">$7 \nmid 12$,</span> so <span class="nw">$7 \nmid 120$.</span></p>
             </div>
             <div class="formula-card"><div class="fc-title">3. Preview of Sheet 5: products that are $0$ modulo a prime</div>
-                <p style="margin:6px 0 0;">In the language of Sheet 1, $p \mid ab$ reads <span class="nw">$ab \equiv 0 \pmod p$.</span> So Theorem 4 says: if <span class="nw">$ab \equiv 0 \pmod p$,</span> then $a \equiv 0 \pmod p$ or <span class="nw">$b \equiv 0 \pmod p$.</span></p>
+                <p style="margin:6px 0 0;">In the language of Sheet 1, $p \mid ab$ reads <span class="nw">$ab \equiv 0 \pmod p$.</span> So <a class="ref" href="#" data-ref="thm4">Theorem 4</a> says: if <span class="nw">$ab \equiv 0 \pmod p$,</span> then $a \equiv 0 \pmod p$ or <span class="nw">$b \equiv 0 \pmod p$.</span></p>
                 <p class="fc-vars">Modulo the prime <span class="nw">$7$,</span> a product of two nonzero remainders is never <span class="nw">$0$.</span> Modulo the composite $6$ it can be: <span class="nw">$2 \cdot 3 \equiv 0 \pmod 6$,</span> although $2 \not\equiv 0 \pmod 6$ and <span class="nw">$3 \not\equiv 0 \pmod 6$.</span> Sheet 5 starts from this difference between prime and composite moduli.</p>
             </div>
         </div>
@@ -1248,7 +1310,7 @@ table.rep td.l { text-align:left; }
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> The prime $7$ divides <span class="nw">$a^2$.</span> Show that $49$ divides <span class="nw">$a^2$.</span></p>
             <ol style="margin-bottom:6px;">
-                <li><span class="nw">$a^2 = a \cdot a$,</span> and $7$ is prime. By Euclid's lemma (Theorem 4), <span class="nw">$7 \mid a$.</span></li>
+                <li><span class="nw">$a^2 = a \cdot a$,</span> and $7$ is prime. By Euclid's lemma (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>), <span class="nw">$7 \mid a$.</span></li>
                 <li>Write $a = 7k$ for an integer <span class="nw">$k$.</span></li>
                 <li>Then <span class="nw">$a^2 = 49k^2$,</span> so <span class="nw">$49 \mid a^2$.</span></li>
             </ol>
@@ -1293,8 +1355,8 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>The fundamental theorem of arithmetic</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: the fundamental theorem of arithmetic <span class="status-pill proved">proved below, in two parts</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer greater than <span class="nw">$1$.</span> A prime on its own counts as a product of primes, with one factor.</div>
+            <div class="formula-card thm" id="ref-thm6"><div class="fc-title">Theorem 6: the fundamental theorem of arithmetic <span class="status-pill proved">proved below, in two parts</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd></dl><p class="kv-note">A prime on its own counts as a product of primes, with one factor.</p></div>
                 <p style="margin:8px 0 0;">Every integer $n &gt; 1$</p>
                 <ol style="margin:6px 0 0 22px;">
                     <li><strong>can be written as a product of primes</strong> (a factorization exists), and</li>
@@ -1304,16 +1366,19 @@ table.rep td.l { text-align:left; }
             </div>
 
             <div class="proof"><div class="proof-head">Proof of Theorem 6, part 1: a factorization exists (strong induction)</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$P(n)$:</span> the statement defined in step 1. <span class="nw">$c$,</span> <span class="nw">$d$:</span> two factors of a composite <span class="nw">$n$,</span> with <span class="nw">$n = cd$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$P(n)$</dt><dd>the statement defined in step 1</dd><dt><span class="nw">$c$,</span> $d$</dt><dd>two factors of a composite <span class="nw">$n$,</span> with $n = cd$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> If $n$ is prime there is nothing to do. If not, split $n$ into two smaller factors, and split those in the same way. The factors keep getting smaller, so the splitting has to stop. Strong induction makes "and so on" precise.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>State what the induction proves.</strong> For an integer <span class="nw">$n \ge 2$,</span> let $P(n)$ be the statement:</p><p style="margin-left:14px;"><em>"$n$ can be written as a product of primes."</em></p><p><strong>Strong induction</strong> means: to prove <span class="nw">$P(n)$,</span> you may assume $P(m)$ for every $m$ from $2$ up to <span class="nw">$n - 1$,</span> not only for <span class="nw">$m = n - 1$.</span></p></div></div>
                 <div class="ind-part"><span class="step-label">Base case</span>
                     <p>Show <span class="nw">$P(2)$.</span> The number $2$ is prime, so it is a product of primes with one factor. $P(2)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Take an integer <span class="nw">$n &gt; 2$,</span> and assume $P(m)$ is true for every integer $m$ with <span class="nw">$2 \le m &lt; n$.</span> This is the strong inductive hypothesis. The goal is to show <span class="nw">$P(n)$.</span></p>
+                    <p>Take an integer <span class="nw">$n &gt; 2$,</span> and assume $P(m)$ is true for every integer $m$ with <span class="nw">$2 \le m &lt; n$.</span> That is, assume:</p>
+                    <p style="margin-left:14px;"><em>"Every integer $m$ with $2 \le m &lt; n$ can be written as a product of primes."</em></p>
+                    <p>This is the strong inductive hypothesis. The goal is to show <span class="nw">$P(n)$,</span> that is:</p>
+                    <p style="margin-left:14px;"><em>"$n$ can be written as a product of primes."</em></p>
                     <p><strong>Case 1: $n$ is prime.</strong> Then $n$ is a product of primes with one factor.</p>
                     <p><strong>Case 2: $n$ is composite.</strong> Then $n = cd$ with $1 &lt; c &lt; n$ and <span class="nw">$1 &lt; d &lt; n$.</span> Both $c$ and $d$ lie between $2$ and <span class="nw">$n - 1$,</span> so the hypothesis applies to each: $c$ is a product of primes, and so is <span class="nw">$d$.</span> Writing the two products next to each other gives $n = cd$ as a product of primes.</p>
-                    <p>In both cases $P(n)$ is true.</p></div>
+                    <p>In both cases $n$ can be written as a product of primes. That is the statement of <span class="nw">$P(n)$,</span> so $P(n)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(2)$ is true, and for every <span class="nw">$n &gt; 2$,</span> if $P(m)$ is true for all $m$ from $2$ to <span class="nw">$n - 1$,</span> then $P(n)$ is true. By strong induction, $P(n)$ is true for every integer <span class="nw">$n \ge 2$.</span></p></div>
                 <p class="qed">End of part 1 &#9632;</p>
@@ -1331,10 +1396,10 @@ table.rep td.l { text-align:left; }
             </div>
 
             <div class="proof"><div class="proof-head">Proof of Theorem 6, part 2: the factorization is unique (match and cancel)</div>
-                <div class="givens"><span class="gk">Key</span> $p_1, \ldots, p_j$ and <span class="nw">$q_1, \ldots, q_k$:</span> two lists of primes with the same product <span class="nw">$n$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p_1, \ldots, p_j$ and $q_1, \ldots, q_k$</dt><dd>two lists of primes with the same product $n$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Take two prime factorizations of the same number. Use Euclid's lemma to find a prime from the first list in the second list. Cancel it from both. Repeat until a list runs out, and show that both lists run out together.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Set up.</strong> Suppose</p><p>$$n = p_1 p_2 \cdots p_j = q_1 q_2 \cdots q_k,$$</p><p>where every $p$ and every $q$ is prime.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Find $p_1$ on the other side.</strong> The prime $p_1$ divides the left side, so it divides the product <span class="nw">$q_1 q_2 \cdots q_k$.</span> By Theorem 5, in its form for prime factors, $p_1$ is equal to one of the $q$'s. The order of a product does not matter, so renumber the $q$'s to make it <span class="nw">$q_1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Find $p_1$ on the other side.</strong> The prime $p_1$ divides the left side, so it divides the product <span class="nw">$q_1 q_2 \cdots q_k$.</span> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, in its form for prime factors, $p_1$ is equal to one of the $q$'s. The order of a product does not matter, so renumber the $q$'s to make it <span class="nw">$q_1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Cancel.</strong> Divide both sides by <span class="nw">$p_1 = q_1$:</span></p><p>$$p_2 \cdots p_j = q_2 \cdots q_k.$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Repeat.</strong> The same two steps match $p_2$ with one of the remaining $q$'s and cancel it, then <span class="nw">$p_3$,</span> and so on. Each round removes one prime from each side.</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Both sides run out together.</strong> Suppose the $p$'s ran out first. The equation would then say that $1$ equals a product of one or more primes. But every prime is at least <span class="nw">$2$,</span> so such a product is at least <span class="nw">$2$.</span> The same happens if the $q$'s run out first. So the lists have the same length, <span class="nw">$j = k$,</span> and every $p$ was matched with an equal <span class="nw">$q$.</span></p></div></div>
@@ -1345,14 +1410,18 @@ table.rep td.l { text-align:left; }
                 <p>"Repeat" in step 4 is an induction in plain clothes. Written out, the induction is on <span class="nw">$j$,</span> the length of the first list.</p>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>State what the induction proves.</strong> Let $P(j)$ be the statement:</p><p style="margin-left:14px;"><em>"If a product of $j$ primes equals a product of $k$ primes, then <span class="nw">$k = j$,</span> and the second list is the first list in some order."</em></p></div></div>
                 <div class="ind-part"><span class="step-label">Base case</span>
-                    <p>Show <span class="nw">$P(1)$.</span> Suppose <span class="nw">$p_1 = q_1 q_2 \cdots q_k$.</span> The prime $p_1$ divides the right side, so by Theorem 5 it equals one of the $q$'s. Renumber so that <span class="nw">$p_1 = q_1$,</span> and cancel it. If <span class="nw">$k \ge 2$,</span> what remains is <span class="nw">$1 = q_2 \cdots q_k$,</span> which is impossible because a product of one or more primes is at least <span class="nw">$2$.</span> So <span class="nw">$k = 1$,</span> and the two lists are the same. $P(1)$ is true.</p></div>
+                    <p>Show <span class="nw">$P(1)$.</span> Suppose <span class="nw">$p_1 = q_1 q_2 \cdots q_k$.</span> The prime $p_1$ divides the right side, so by <a class="ref" href="#" data-ref="thm5">Theorem 5</a> it equals one of the $q$'s. Renumber so that <span class="nw">$p_1 = q_1$,</span> and cancel it. If <span class="nw">$k \ge 2$,</span> what remains is <span class="nw">$1 = q_2 \cdots q_k$,</span> which is impossible because a product of one or more primes is at least <span class="nw">$2$.</span> So <span class="nw">$k = 1$,</span> and the two lists are the same. $P(1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(j)$ is true for some integer <span class="nw">$j \ge 1$.</span> Suppose a product of $j + 1$ primes equals a product of $k$ primes:</p>
+                    <p>Assume $P(j)$ is true for some integer <span class="nw">$j \ge 1$.</span> That is, assume:</p>
+                    <p style="margin-left:14px;"><em>"If a product of $j$ primes equals a product of $k$ primes, then <span class="nw">$k = j$,</span> and the second list is the first list in some order."</em></p>
+                    <p>This is the inductive hypothesis. The goal is to show <span class="nw">$P(j + 1)$,</span> that is:</p>
+                    <p style="margin-left:14px;"><em>"If a product of $j + 1$ primes equals a product of $k$ primes, then <span class="nw">$k = j + 1$,</span> and the second list is the first list in some order."</em></p>
+                    <p>Suppose a product of $j + 1$ primes equals a product of $k$ primes:</p>
                     <p>$$p_1 p_2 \cdots p_j\, p_{j+1} = q_1 q_2 \cdots q_k.$$</p>
-                    <p>The prime $p_{j+1}$ divides the right side, so by Theorem 5 it equals one of the $q$'s. Renumber so that <span class="nw">$p_{j+1} = q_k$.</span></p>
+                    <p>The prime $p_{j+1}$ divides the right side, so by <a class="ref" href="#" data-ref="thm5">Theorem 5</a> it equals one of the $q$'s. Renumber so that <span class="nw">$p_{j+1} = q_k$.</span></p>
                     <p>If <span class="nw">$k = 1$,</span> cancelling would leave <span class="nw">$p_1 \cdots p_j = 1$,</span> which is impossible for a product of one or more primes. So <span class="nw">$k \ge 2$.</span> Cancel <span class="nw">$p_{j+1} = q_k$:</span></p>
                     <p>$$p_1 p_2 \cdots p_j = q_1 q_2 \cdots q_{k-1}.$$</p>
-                    <p>This is a product of $j$ primes equal to a product of $k - 1$ primes. By the inductive hypothesis, <span class="nw">$k - 1 = j$,</span> and $q_1, \ldots, q_{k-1}$ are $p_1, \ldots, p_j$ in some order. Put $p_{j+1} = q_k$ back: <span class="nw">$k = j + 1$,</span> and the full lists agree. So $P(j + 1)$ is true.</p></div>
+                    <p>This is a product of $j$ primes equal to a product of $k - 1$ primes. Apply the inductive hypothesis with $k - 1$ in the place of <span class="nw">$k$:</span> it gives <span class="nw">$k - 1 = j$,</span> and $q_1, \ldots, q_{k-1}$ are $p_1, \ldots, p_j$ in some order. Put $p_{j+1} = q_k$ back: <span class="nw">$k = j + 1$,</span> and the full lists agree. That is the statement of <span class="nw">$P(j + 1)$,</span> so $P(j + 1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and whenever $P(j)$ is true, $P(j + 1)$ is true as well. By induction, $P(j)$ is true for every integer <span class="nw">$j \ge 1$.</span> So two prime factorizations of the same number are the same list.</p></div>
             </div>
@@ -1362,7 +1431,7 @@ table.rep td.l { text-align:left; }
         <div class="card">
             <h3>Prime-power form and the exponent $v_p(n)$</h3>
             <div class="formula-card"><div class="fc-title">Definition: prime-power form</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer greater than <span class="nw">$1$.</span> <span class="nw">$p_1 &lt; p_2 &lt; \cdots &lt; p_k$:</span> the primes that divide <span class="nw">$n$.</span> <span class="nw">$e_i$:</span> how many times $p_i$ appears in the prime factorization of <span class="nw">$n$,</span> so <span class="nw">$e_i \ge 1$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd><dt>$p_1 &lt; p_2 &lt; \cdots &lt; p_k$</dt><dd>the primes that divide $n$</dd><dt>$e_i$</dt><dd>how many times $p_i$ appears in the prime factorization of <span class="nw">$n$,</span> so $e_i \ge 1$</dd></dl></div>
                 $$n = p_1^{e_1}\, p_2^{e_2} \cdots p_k^{e_k}$$
                 <p class="fc-vars">For any prime <span class="nw">$p$,</span> write $v_p(n)$ for the exponent of $p$ in <span class="nw">$n$,</span> with $v_p(n) = 0$ when <span class="nw">$p \nmid n$.</span> For $n = 1$ every exponent is <span class="nw">$0$.</span> Because the factorization is unique, $v_p(n)$ is one definite number.</p>
             </div>
@@ -1373,7 +1442,7 @@ table.rep td.l { text-align:left; }
                 <div><div class="rl ex">Read off the exponents</div>$v_2(360) = 3$<br>$v_3(360) = 2$<br>$v_5(360) = 1$<br><span class="nw">$v_7(360) = 0$,</span> because <span class="nw">$7 \nmid 360$.</span></div>
             </div>
             <div class="formula-card"><div class="fc-title">Multiplying adds exponents</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> positive integers. <span class="nw">$p$:</span> any prime.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd><dt>$p$</dt><dd>any prime</dd></dl></div>
                 $$\boxed{v_p(ab) = v_p(a) + v_p(b)}$$
                 <p class="fc-vars"><strong>Why.</strong> Write the prime factorization of $a$ next to the prime factorization of <span class="nw">$b$.</span> The result is a prime factorization of <span class="nw">$ab$,</span> and by uniqueness it is the only one. Example: $12 = 2^2 \cdot 3$ and <span class="nw">$30 = 2 \cdot 3 \cdot 5$,</span> and <span class="nw">$12 \cdot 30 = 360$.</span> For the prime <span class="nw">$2$:</span> <span class="nw">$2 + 1 = 3$.</span> For <span class="nw">$3$:</span> <span class="nw">$1 + 1 = 2$.</span> For <span class="nw">$5$:</span> <span class="nw">$0 + 1 = 1$.</span></p>
             </div>
@@ -1381,14 +1450,14 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Use 1: divisors, read from the exponents</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 7: the divisor test <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$d$,</span> <span class="nw">$n$:</span> positive integers. <span class="nw">$p$:</span> any prime. <span class="nw">$v_p$:</span> the exponent of <span class="nw">$p$.</span></div>
+            <div class="formula-card thm" id="ref-thm7"><div class="fc-title">Theorem 7: the divisor test <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$d$,</span> $n$</dt><dd>positive integers</dd><dt>$p$</dt><dd>any prime</dd><dt>$v_p$</dt><dd>the exponent of $p$</dd></dl></div>
                 <p style="margin:8px 0 0;">$d \mid n$ exactly when</p>
                 $$\boxed{v_p(d) \le v_p(n) \ \text{ for every prime } p}$$
                 <p class="fc-vars">In words: a divisor cannot use more copies of any prime than $n$ has.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$k$:</span> the positive integer with <span class="nw">$n = dk$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the positive integer with $n = dk$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> "Exactly when" is two claims. If $d$ divides <span class="nw">$n$,</span> the adding rule compares the exponents. If the exponents fit, build the missing factor $k$ from the leftover exponents.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Suppose <span class="nw">$d \mid n$.</span></strong> Write $n = dk$ with $k$ a positive integer. By the adding rule, $v_p(n) = v_p(d) + v_p(k)$ for every prime <span class="nw">$p$.</span> Since <span class="nw">$v_p(k) \ge 0$,</span> this gives <span class="nw">$v_p(d) \le v_p(n)$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Suppose $v_p(d) \le v_p(n)$ for every prime <span class="nw">$p$.</span></strong> Let $k$ be the product of the powers <span class="nw">$p^{\,v_p(n) - v_p(d)}$,</span> one for each prime $p$ that divides <span class="nw">$n$.</span> No exponent is negative, so $k$ is a positive integer.</p></div></div>
@@ -1426,15 +1495,15 @@ table.rep td.l { text-align:left; }
                 <p class="note-sm" style="margin:10px 0 0;">Each row is one prime of <span class="nw">$n$.</span> Choose how many copies of it the divisor uses. Every choice builds a divisor, and every divisor comes from exactly one choice. Whole numbers from $2$ to $9999$ work here.</p>
             </div>
 
-            <div class="formula-card thm"><div class="fc-title">Theorem 8: the number of divisors <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $n = p_1^{e_1} \cdots p_k^{e_k}$ in prime-power form. <span class="nw">$\tau(n)$:</span> the number of positive divisors of <span class="nw">$n$.</span> <span class="nw">$f_i$:</span> the exponent of $p_i$ in a divisor.</div>
+            <div class="formula-card thm" id="ref-thm8"><div class="fc-title">Theorem 8: the number of divisors <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first">$n = p_1^{e_1} \cdots p_k^{e_k}$ in prime-power form.</p><dl class="kv"><dt>$\tau(n)$</dt><dd>the number of positive divisors of $n$</dd><dt>$f_i$</dt><dd>the exponent of $p_i$ in a divisor</dd></dl></div>
                 $$\boxed{\tau(n) = (e_1 + 1)(e_2 + 1) \cdots (e_k + 1)}$$
                 <p class="fc-vars">Example: $360 = 2^3 \cdot 3^2 \cdot 5$ has $(3 + 1)(2 + 1)(1 + 1) = 24$ positive divisors.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By Theorem 7, a divisor is the same thing as a choice of one exponent for each prime of <span class="nw">$n$.</span> Count the choices.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Describe the divisors.</strong> By Theorem 7, the positive divisors of $n$ are exactly the numbers $p_1^{f_1} p_2^{f_2} \cdots p_k^{f_k}$ with $0 \le f_i \le e_i$ for each <span class="nw">$i$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Different choices give different divisors.</strong> Two different lists of exponents are two different prime-power forms. By the uniqueness part of Theorem 6 they are different numbers.</p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a>, a divisor is the same thing as a choice of one exponent for each prime of <span class="nw">$n$.</span> Count the choices.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Describe the divisors.</strong> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a>, the positive divisors of $n$ are exactly the numbers $p_1^{f_1} p_2^{f_2} \cdots p_k^{f_k}$ with $0 \le f_i \le e_i$ for each <span class="nw">$i$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Different choices give different divisors.</strong> Two different lists of exponents are two different prime-power forms. By the uniqueness part of <a class="ref" href="#" data-ref="thm6">Theorem 6</a> they are different numbers.</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Count.</strong> For $p_i$ there are $e_i + 1$ possible exponents: <span class="nw">$0, 1, \ldots, e_i$.</span> The choices for different primes are independent, so the numbers of choices multiply.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1443,10 +1512,10 @@ table.rep td.l { text-align:left; }
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Use 2: the GCD and the LCM, now fully proved</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> positive integers. <span class="nw">$p$:</span> any prime. <span class="nw">$\min$,</span> <span class="nw">$\max$:</span> the smaller and the larger of two numbers.</div>
-            <p>Sheet 2 (Theorem 2) read the GCD from prime factorizations: take the smaller exponent of each prime. Its proof there went through the divisor test, which is Theorem 7 above. Both rest on unique factorization, which Sheet 2 proved by a different route, without Euclid's lemma.</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd><dt>$p$</dt><dd>any prime</dd><dt><span class="nw">$\min$,</span> $\max$</dt><dd>the smaller and the larger of two numbers</dd></dl></div>
+            <p>Sheet 2 (<a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t2">Theorem 2</a>) read the GCD from prime factorizations: take the smaller exponent of each prime. Its proof there went through the divisor test, which is <a class="ref" href="#" data-ref="thm7">Theorem 7</a> above. Both rest on unique factorization, which Sheet 2 proved by a different route, without Euclid's lemma.</p>
             <p>$$\begin{aligned} v_p(\gcd(a, b)) &amp;= \min(v_p(a),\ v_p(b)) \\ v_p(\operatorname{lcm}(a, b)) &amp;= \max(v_p(a),\ v_p(b)) \end{aligned}$$</p>
-            <p><strong>Why, for the GCD.</strong> By Theorem 7, $d$ divides both $a$ and $b$ exactly when $v_p(d)$ is at most $v_p(a)$ and at most $v_p(b)$ for every prime <span class="nw">$p$.</span> The largest such $d$ uses the largest exponent allowed for each prime, which is the smaller of the two.</p>
+            <p><strong>Why, for the GCD.</strong> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a>, $d$ divides both $a$ and $b$ exactly when $v_p(d)$ is at most $v_p(a)$ and at most $v_p(b)$ for every prime <span class="nw">$p$.</span> The largest such $d$ uses the largest exponent allowed for each prime, which is the smaller of the two.</p>
             <div class="rule-ex">
                 <div><div class="rl">The numbers</div>$360 = 2^3 \cdot 3^2 \cdot 5$<br>$252 = 2^2 \cdot 3^2 \cdot 7$</div>
                 <div><div class="rl ex">Smaller and larger exponents</div>$\gcd(360, 252) = 2^2 \cdot 3^2 = 36$<br>$\operatorname{lcm}(360, 252)$ $= 2^3 \cdot 3^2 \cdot 5 \cdot 7$ $= 2520$</div>
@@ -1456,8 +1525,8 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Use 3: a number that is not a fraction</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 9: $\sqrt{2}$ is irrational <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> positive integers. <span class="nw">$v_2$:</span> the exponent of the prime <span class="nw">$2$.</span></div>
+            <div class="formula-card thm" id="ref-thm9" data-ref-title="Theorem 9: &#36;\sqrt{2}&#36; is irrational"><div class="fc-title">Theorem 9: $\sqrt{2}$ is irrational <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd><dt>$v_2$</dt><dd>the exponent of the prime $2$</dd></dl></div>
                 <p style="margin:8px 0 0;">There are no positive integers $a$ and $b$ with</p>
                 $$\boxed{\left(\frac{a}{b}\right)^2 = 2}$$
                 <p class="fc-vars">So $\sqrt{2}$ cannot be written as a fraction of whole numbers. Such a number is called irrational.</p>
@@ -1472,7 +1541,7 @@ table.rep td.l { text-align:left; }
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show which other square roots are irrational <span class="beyond-badge">extra depth</span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a positive integer. <span class="nw">$a$,</span> <span class="nw">$b$:</span> positive integers. <span class="nw">$p$:</span> any prime.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive integer</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd><dt>$p$</dt><dd>any prime</dd></dl></div>
                 <p>The same count works for any <span class="nw">$n$.</span> Suppose <span class="nw">$a^2 = n\,b^2$.</span> For every prime <span class="nw">$p$,</span> the adding rule gives <span class="nw">$2\,v_p(a) = v_p(n) + 2\,v_p(b)$.</span> So $v_p(n) = 2\,v_p(a) - 2\,v_p(b)$ is even, for every prime <span class="nw">$p$.</span> That makes $n$ a perfect square.</p>
                 <p style="margin-bottom:0;">So $\sqrt{n}$ is a fraction only when $n$ is a perfect square, and then it is a whole number. The numbers <span class="nw">$\sqrt{3}$,</span> <span class="nw">$\sqrt{5}$,</span> $\sqrt{6}$ and $\sqrt{12}$ are all irrational. For <span class="nw">$12 = 2^2 \cdot 3$,</span> the exponent of $3$ is odd.</p>
             </div>
@@ -1480,11 +1549,11 @@ table.rep td.l { text-align:left; }
 
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Use 4: what RSA takes from this sheet</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> two different large primes, kept secret. <span class="nw">$n = pq$:</span> their product, made public.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>two different large primes, kept secret</dd><dt>$n = pq$</dt><dd>their product, made public</dd></dl></div>
             <p>RSA (Sheet 9) starts with two large primes $p$ and $q$ and publishes their product <span class="nw">$n = pq$.</span> Three facts from this sheet sit underneath it.</p>
             <ul>
-                <li><strong>There are enough primes.</strong> Primes of any size exist (Theorem 3), and they are common enough to find by testing random candidates (<a href="#" onclick="goTab('t2'); return false;">tab 2</a>).</li>
-                <li><strong>The product has one factorization.</strong> By Theorem 8, $n = pq$ has $(1 + 1)(1 + 1) = 4$ positive divisors: <span class="nw">$1$,</span> <span class="nw">$p$,</span> $q$ and <span class="nw">$n$.</span> So the only way to split $n$ into two factors greater than $1$ is <span class="nw">$p \cdot q$.</span> The public number fixes the secret pair, although it does not reveal it.</li>
+                <li><strong>There are enough primes.</strong> Primes of any size exist (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>), and they are common enough to find by testing random candidates (<a href="#" onclick="goTab('t2'); return false;">tab 2</a>).</li>
+                <li><strong>The product has one factorization.</strong> By <a class="ref" href="#" data-ref="thm8">Theorem 8</a>, $n = pq$ has $(1 + 1)(1 + 1) = 4$ positive divisors: <span class="nw">$1$,</span> <span class="nw">$p$,</span> $q$ and <span class="nw">$n$.</span> So the only way to split $n$ into two factors greater than $1$ is <span class="nw">$p \cdot q$.</span> The public number fixes the secret pair, although it does not reveal it.</li>
                 <li><strong>One direction is quick, the other is slow.</strong> Multiplying $p$ by $q$ takes a moment. Recovering $p$ and $q$ from $n$ means factoring, and Sheet 2 (tab 4) showed how fast that cost grows with the methods known today.</li>
             </ul>
             <p class="note-sm" style="margin-bottom:0;">A toy version from Sheet 2: <span class="nw">$8633 = 89 \cdot 97$.</span> Its divisors are <span class="nw">$1, 89, 97, 8633$,</span> and no other pair of factors exists.</p>
@@ -1506,7 +1575,7 @@ table.rep td.l { text-align:left; }
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> How many positive divisors does $1400$ have, and is $56$ one of them?</p>
             <ol style="margin-bottom:6px;">
-                <li>Factor: $1400$ $= 2 \cdot 700$ $= 2^2 \cdot 350$ <span class="nw">$= 2^3 \cdot 175$,</span> and <span class="nw">$175 = 5^2 \cdot 7$.</span> So <span class="nw">$1400 = 2^3 \cdot 5^2 \cdot 7$.</span></li>
+                <li>Factor: <span class="vc">$$\begin{aligned} 1400 &amp;= 2 \cdot 700 \\ &amp;= 2^2 \cdot 350 \\ &amp;= 2^3 \cdot 175, \end{aligned}$$</span> and <span class="nw">$175 = 5^2 \cdot 7$.</span> So <span class="nw">$1400 = 2^3 \cdot 5^2 \cdot 7$.</span></li>
                 <li>Count: $\tau(1400)$ $= (3 + 1)(2 + 1)(1 + 1)$ <span class="nw">$= 24$.</span></li>
                 <li>Test: <span class="nw">$56 = 2^3 \cdot 7$.</span> The exponents fit: $3 \le 3$ for the prime <span class="nw">$2$,</span> and $1 \le 1$ for the prime <span class="nw">$7$.</span> So <span class="nw">$56 \mid 1400$.</span></li>
                 <li>Check: <span class="nw">$1400 = 25 \cdot 56$.</span></li>
@@ -1532,7 +1601,7 @@ table.rep td.l { text-align:left; }
                     <li>Test <span class="nw">$221$:</span> <span class="nw">$221 = 110(2) + 1$,</span> <span class="nw">$221 = 73(3) + 2$,</span> <span class="nw">$221 = 44(5) + 1$,</span> <span class="nw">$221 = 31(7) + 4$,</span> <span class="nw">$221 = 20(11) + 1$,</span> <span class="nw">$221 = 17(13) + 0$.</span> The last remainder is <span class="nw">$0$.</span></li>
                     <li>So $221 = 13 \cdot 17$ is composite.</li>
                     <li>Test <span class="nw">$223$:</span> <span class="nw">$223 = 111(2) + 1$,</span> <span class="nw">$223 = 74(3) + 1$,</span> <span class="nw">$223 = 44(5) + 3$,</span> <span class="nw">$223 = 31(7) + 6$,</span> <span class="nw">$223 = 20(11) + 3$,</span> <span class="nw">$223 = 17(13) + 2$.</span> No remainder is <span class="nw">$0$.</span></li>
-                    <li>By Theorem 2, $223$ is prime.</li>
+                    <li>By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, $223$ is prime.</li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">$221 = 13 \cdot 17$ is composite, and $223$ is prime. The factor $13$ was the last prime on the list, so stopping one prime early would have missed it.</p></div>
             </div>
@@ -1546,7 +1615,7 @@ table.rep td.l { text-align:left; }
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> The integers from $100$ to <span class="nw">$120$.</span> Wanted: the primes among them.</div>
                 <ol>
-                    <li>The bound: $11^2 = 121$ is more than <span class="nw">$120$.</span> By Theorem 2, a composite number in this range has a prime divisor among <span class="nw">$2, 3, 5, 7$.</span></li>
+                    <li>The bound: $11^2 = 121$ is more than <span class="nw">$120$.</span> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, a composite number in this range has a prime divisor among <span class="nw">$2, 3, 5, 7$.</span></li>
                     <li>Cross out the multiples of <span class="nw">$2$.</span> The odd numbers are left: $101, 103, 105, 107, 109,$ <span class="nw">$111, 113, 115, 117, 119$.</span></li>
                     <li>Cross out the multiples of <span class="nw">$3$:</span> <span class="nw">$105 = 3 \cdot 35$,</span> $111 = 3 \cdot 37$ and <span class="nw">$117 = 3 \cdot 39$.</span></li>
                     <li>Cross out the multiples of <span class="nw">$5$:</span> <span class="nw">$115 = 5 \cdot 23$.</span> The other one, <span class="nw">$105$,</span> is already gone.</li>
@@ -1635,7 +1704,7 @@ table.rep td.l { text-align:left; }
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$\tau(n) = 12$.</span> Wanted: the smallest such <span class="nw">$n$.</span></div>
                 <ol>
-                    <li>By Theorem 8, $12 = (e_1 + 1)(e_2 + 1) \cdots$ So list the ways to write $12$ as a product of whole numbers that are at least <span class="nw">$2$:</span> <span class="nw">$12$,</span> <span class="nw">$6 \cdot 2$,</span> $4 \cdot 3$ and <span class="nw">$3 \cdot 2 \cdot 2$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm8">Theorem 8</a>, $12 = (e_1 + 1)(e_2 + 1) \cdots$ So list the ways to write $12$ as a product of whole numbers that are at least <span class="nw">$2$:</span> <span class="nw">$12$,</span> <span class="nw">$6 \cdot 2$,</span> $4 \cdot 3$ and <span class="nw">$3 \cdot 2 \cdot 2$.</span></li>
                     <li>Subtract $1$ from each factor to get the exponents: <span class="nw">$(11)$,</span> <span class="nw">$(5, 1)$,</span> $(3, 2)$ and <span class="nw">$(2, 1, 1)$.</span></li>
                     <li>To keep $n$ small, use the smallest primes, and give the largest exponent to the smallest prime.</li>
                     <li>The candidates: <span class="nw">$2^{11} = 2048$,</span> <span class="nw">$2^5 \cdot 3 = 96$,</span> $2^3 \cdot 3^2 = 72$ and <span class="nw">$2^2 \cdot 3 \cdot 5 = 60$.</span></li>
@@ -1692,8 +1761,8 @@ table.rep td.l { text-align:left; }
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$p_1, \ldots, p_k$:</span> any finite list of primes with <span class="nw">$p_i \equiv 3 \pmod 4$.</span> <span class="nw">$N = 4\,p_1 p_2 \cdots p_k - 1$.</span> <span class="nw">$q$:</span> a prime divisor of <span class="nw">$N$.</span> Wanted: a prime $q \equiv 3 \pmod 4$ that is not on the list.</div>
                 <ol>
                     <li>$N$ is one less than a multiple of <span class="nw">$4$,</span> so <span class="nw">$N \equiv 3 \pmod 4$.</span> Also <span class="nw">$N &gt; 1$,</span> and $N$ is odd.</li>
-                    <li>Write $N$ as a product of primes (Theorem 6). Every one of them is odd, so each is congruent to $1$ or to $3$ modulo <span class="nw">$4$.</span></li>
-                    <li>If all of them were congruent to <span class="nw">$1$,</span> their product $N$ would be congruent to $1$ as well, because congruences can be multiplied (Sheet 1, Theorem 6). But <span class="nw">$N \equiv 3 \pmod 4$.</span></li>
+                    <li>Write $N$ as a product of primes (<a class="ref" href="#" data-ref="thm6">Theorem 6</a>). Every one of them is odd, so each is congruent to $1$ or to $3$ modulo <span class="nw">$4$.</span></li>
+                    <li>If all of them were congruent to <span class="nw">$1$,</span> their product $N$ would be congruent to $1$ as well, because congruences can be multiplied (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>). But <span class="nw">$N \equiv 3 \pmod 4$.</span></li>
                     <li>So some prime divisor $q$ of $N$ has <span class="nw">$q \equiv 3 \pmod 4$.</span></li>
                     <li>This $q$ is not on the list. If it were, $q$ would divide $4\,p_1 p_2 \cdots p_k$ and <span class="nw">$N$,</span> so it would divide their difference, which is <span class="nw">$1$.</span></li>
                 </ol>
@@ -1936,7 +2005,7 @@ use ||| What does RSA take from unique factorization? ||| <strong>A modulus $n =
         </div>
 
         <div class="dr-top"><span class="score-pill" id="dr-score">Correct: 0 / 20</span><span><button class="quiz-btn" onclick="drillBuild('all')">All 20</button> <button class="quiz-btn" style="background:#E57373; color:white;" onclick="drillBuild('missed')">Missed only</button> <button class="quiz-btn" style="background:#E2E2E2;" onclick="drillReset()">Clear saved misses</button></span></div>
-        <div class="givens"><span class="gk">Key</span> Throughout the drill, $p$ is a prime and <span class="nw">$a$,</span> <span class="nw">$b$,</span> $n$ are positive integers. <span class="nw">$v_p(n)$:</span> the exponent of $p$ in <span class="nw">$n$.</span> <span class="nw">$\pi(x)$:</span> the number of primes up to <span class="nw">$x$.</span> "Divisors" means positive divisors.</div>
+        <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first">Throughout the drill, $p$ is a prime and <span class="nw">$a$,</span> <span class="nw">$b$,</span> $n$ are positive integers.</p><dl class="kv"><dt>$v_p(n)$</dt><dd>the exponent of $p$ in $n$</dd><dt>$\pi(x)$</dt><dd>the number of primes up to $x$</dd></dl><p class="kv-note">"Divisors" means positive divisors.</p></div>
         <div id="drill-wrap"></div>
     </div>
 
@@ -1985,6 +2054,13 @@ use ||| What does RSA take from unique factorization? ||| <strong>A modulus $n =
     <p><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: white; text-decoration: none; font-family: 'Switzer', 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.5px;">Learning Curve Collective</a>: Number Theory 4, Primes and Unique Factorization. Part of the Open Learning library.</p>
     <p style="font-size: 12px; margin-top: 10px;"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: var(--gold-light); text-decoration: none;">learningcurvecollective.com</a></p>
 </div>
+
+    <div class="ref-store" hidden>
+        <div id="ref-s1t6" data-ref-title="Sheet 1, Theorem 6: arithmetic with congruences" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> <span class="nw">$b$,</span> <span class="nw">$c$,</span> $d$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>a positive integer used as an exponent</dd><dt><span class="nw">$s$,</span> $t$</dt><dd>integers that appear in the proof</dd></dl></div> <p style="margin:8px 0 0;">Suppose $a \equiv b \pmod n$ and <span class="nw">$c \equiv d \pmod n$.</span> Then, modulo <span class="nw">$n$:</span></p> $$\begin{aligned} (1)\quad &amp; a + c \equiv b + d \\ (2)\quad &amp; a - c \equiv b - d \\ (3)\quad &amp; ac \equiv bd \\ (4)\quad &amp; a^k \equiv b^k \end{aligned}$$</div>
+        <div id="ref-s2t2" data-ref-title="Sheet 2, Theorem 2: the GCD from prime factorizations" data-ref-sheet="2"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd><dt>$p_1, \ldots, p_k$</dt><dd>the primes that divide $a$ or $b$</dd><dt>$e_i$</dt><dd>the exponent of $p_i$ in $a$</dd><dt>$f_i$</dt><dd>the exponent of $p_i$ in $b$</dd><dd class="kv-n">An exponent is $0$ when the prime is missing.</dd><dt>$m_i$</dt><dd>$= \min(e_i, f_i)$</dd></dl></div> $$\begin{aligned} a &amp;= p_1^{e_1}\, p_2^{e_2} \cdots p_k^{e_k} \\ b &amp;= p_1^{f_1}\, p_2^{f_2} \cdots p_k^{f_k} \\ \gcd(a, b) &amp;= p_1^{m_1}\, p_2^{m_2} \cdots p_k^{m_k} \end{aligned}$$</div>
+        <div id="ref-s3t2" data-ref-title="Sheet 3, Theorem 2: B&eacute;zout's identity" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers, the coefficients that the theorem says exist</dd></dl></div> <p style="margin:8px 0 0;">There are integers $x$ and $y$ with</p> $$\boxed{ax + by = \gcd(a, b)}$$</div>
+        <div id="ref-s3t5" data-ref-title="Sheet 3, Theorem 5: Euclid's lemma" data-ref-sheet="3"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>a positive integer</dd><dt><span class="nw">$b$,</span> $c$</dt><dd>integers</dd><dt>$p$</dt><dd>a prime</dd></dl></div> <p style="margin:8px 0 0;">If $a \mid bc$ and <span class="nw">$\gcd(a, b) = 1$,</span> then</p> $$\boxed{a \mid c}$$</div>
+    </div>
 
 <script>
 
@@ -3214,6 +3290,203 @@ window.__verifyHooks = function(){ var r = {};
     ewSet(36); r.ew36 = byId('ew-out').textContent; ewSet(64); r.ew64 = byId('ew-out').textContent; ewSet(30); r.ew30 = byId('ew-out').textContent; ewSet(36);
     dbSet(360); dbPick(0, 1); dbPick(2, 1); r.db = byId('db-out').textContent + ' | ' + byId('db-lab').textContent; dbSet(360);
     return r; };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

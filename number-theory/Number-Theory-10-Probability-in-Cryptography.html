@@ -694,6 +694,65 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
     .bits { font-size:12.5px; padding:8px 8px; letter-spacing:0; }
     .ctl-row input#pg-0, .ctl-row input#pg-1, .ctl-row input#pg-2 { width:74px; }
 }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -772,7 +831,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <span class="rm-chip"><b>9</b>RSA</span>
                 <span class="rm-chip side here"><b>10</b>Side branch: Probability in Cryptography</span>
             </div>
-            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> there are $n$ residue classes modulo $n$ (Theorem 5), and arithmetic with congruences (Theorem 6). <strong>Used from Sheet 5:</strong> an inverse modulo $n$ exists exactly when the GCD is $1$ (Theorem 1), and modulo a prime every nonzero class has one (Theorem 7). <strong>Used from Sheet 6:</strong> $\varphi(n)$ counts the units modulo <span class="nw">$n$.</span> <strong>Used from Sheet 7:</strong> Fermat's little theorem (Theorem 2). <strong>Used from Sheet 8:</strong> coprime moduli combine (Theorem 1), the Chinese remainder theorem (Theorem 2), and coprime to each factor means coprime to the product (Theorem 5). <strong>Used from Sheet 9:</strong> a power with exponent $1 + k(p - 1)$ returns the base modulo $p$ (Theorem 3), two moduli that share a prime (Theorem 7), and the second key, <span class="nw">$n = 2021$.</span></p>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> there are $n$ residue classes modulo $n$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t5">Theorem 5</a>), and arithmetic with congruences (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Theorem 6</a>). <strong>Used from Sheet 5:</strong> an inverse modulo $n$ exists exactly when the GCD is $1$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Theorem 1</a>), and modulo a prime every nonzero class has one (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t7">Theorem 7</a>). <strong>Used from Sheet 6:</strong> $\varphi(n)$ counts the units modulo <span class="nw">$n$.</span> <strong>Used from Sheet 7:</strong> Fermat's little theorem (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t2">Theorem 2</a>). <strong>Used from Sheet 8:</strong> coprime moduli combine (<a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Theorem 1</a>), the Chinese remainder theorem (<a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t2">Theorem 2</a>), and coprime to each factor means coprime to the product (<a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t5">Theorem 5</a>). <strong>Used from Sheet 9:</strong> a power with exponent $1 + k(p - 1)$ returns the base modulo $p$ (<a class="ref" href="Number-Theory-9-RSA.html" target="_blank" rel="noopener" data-ref="s9t3">Theorem 3</a>), two moduli that share a prime (<a class="ref" href="Number-Theory-9-RSA.html" target="_blank" rel="noopener" data-ref="s9t7">Theorem 7</a>), and the second key, <span class="nw">$n = 2021$.</span></p>
             <div class="rm-cols">
                 <div>
                     <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
@@ -789,7 +848,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                         <li>No practical method is known for finding a collision of SHA-256. This is a statement about what is known today. It is not a theorem.</li>
                         <li>The birthday computation treats fingerprints as independent uniform draws. For a real hash function that is a model.</li>
                         <li>With success probability $p$ on each try, the average number of tries up to the first success is <span class="nw">$\frac{1}{p}$.</span> The average number of draws up to the first repeat is about <span class="nw">$1.25\sqrt{N}$.</span></li>
-                        <li>Theorem 7 uses two facts from calculus: the derivative of $e^{-x}$ is <span class="nw">$-e^{-x}$,</span> and a function with a derivative that is never negative does not decrease.</li>
+                        <li><a class="ref" href="#" data-ref="thm7">Theorem 7</a> uses two facts from calculus: the derivative of $e^{-x}$ is <span class="nw">$-e^{-x}$,</span> and a function with a derivative that is never negative does not decrease.</li>
                         <li>There are more than $2^{1013}$ primes with $1024$ binary digits (from the prime number theorem). Draws that are not uniform make a repeat more likely.</li>
                         <li>A linear congruential generator with a secret modulus can usually be predicted from a few more outputs.</li>
                         <li>A fast way to predict the bits of the generator in tab 4's extra depth would give a fast way to factor its modulus.</li>
@@ -957,7 +1016,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 1: PROBABILITY BY COUNTING ═══════════════ -->
     <div id="tab-t1" class="tab-content">
         <div class="section-header"><div class="section-number">1</div><h2>Probability by Counting</h2></div>
-        <p>Every question on this sheet has the same form: an experiment has a known number of outcomes, and you count how many of them belong to the event you care about. This tab sets up that way of working. It proves the rules for combining probabilities (Theorem 1) and the product rule for repeated draws (Theorem 2), and it answers a question that Sheet 9 left open: how likely is a random message to share a factor with the modulus? Start with an experiment.</p>
+        <p>Every question on this sheet has the same form: an experiment has a known number of outcomes, and you count how many of them belong to the event you care about. This tab sets up that way of working. It proves the rules for combining probabilities (<a class="ref" href="#" data-ref="thm1">Theorem 1</a>) and the product rule for repeated draws (<a class="ref" href="#" data-ref="thm2">Theorem 2</a>), and it answers a question that Sheet 9 left open: how likely is a random message to share a factor with the modulus? Start with an experiment.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -981,7 +1040,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Outcomes, events and probability</h3>
-            <div class="givens"><span class="gk">Key</span> experiment: something with a result that is not known in advance. outcome: one possible result. <span class="nw">$N$:</span> the number of outcomes. event: a set of outcomes. <span class="nw">$|A|$:</span> the number of outcomes in the event <span class="nw">$A$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>experiment</dt><dd>something with a result that is not known in advance</dd><dt>outcome</dt><dd>one possible result</dd><dt>$N$</dt><dd>the number of outcomes</dd><dt>event</dt><dd>a set of outcomes</dd><dt>$|A|$</dt><dd>the number of outcomes in the event $A$</dd></dl></div>
             <p>Suppose an experiment has $N$ possible outcomes and each one is equally likely. The <strong>probability</strong> of an event $A$ is the share of the outcomes that lie in <span class="nw">$A$:</span> $$P(A) = \frac{|A|}{N}.$$ So a probability question becomes a counting question, and Sheets 1 to 9 have already done much of the counting.</p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Experiment</th><th>Outcomes $N$</th><th>Event $A$</th><th>Count $|A|$</th><th>$P(A)$</th></tr>
@@ -997,8 +1056,8 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>The rules for combining events</h3>
             <p>Three rules cover most of what follows. Each is a statement about counting.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1: the rules for probabilities <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> An experiment with $N$ equally likely outcomes. <span class="nw">$A$,</span> <span class="nw">$B$,</span> <span class="nw">$A_1, \ldots, A_t$:</span> events. "not <span class="nw">$A$":</span> the outcomes outside <span class="nw">$A$.</span> "$A$ or <span class="nw">$B$":</span> the outcomes in at least one of $A$ and <span class="nw">$B$.</span></div>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1: the rules for probabilities <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first">An experiment with $N$ equally likely outcomes.</p><dl class="kv"><dt><span class="nw">$A$,</span> <span class="nw">$B$,</span> $A_1, \ldots, A_t$</dt><dd>events</dd><dt>"not <span class="nw">$A$"</span></dt><dd>the outcomes outside $A$</dd><dt>"$A$ or <span class="nw">$B$"</span></dt><dd>the outcomes in at least one of $A$ and $B$</dd></dl></div>
                 <p style="margin:8px 0 0;"><strong>(A)</strong> <span class="nw">$0 \le P(A) \le 1$.</span></p>
                 <p style="margin:6px 0 0;"><strong>(B) The complement rule.</strong> <span class="nw">$P(\text{not } A) = 1 - P(A)$.</span></p>
                 <p style="margin:6px 0 0;"><strong>(C) The addition rule.</strong> If no outcome lies in both $A$ and <span class="nw">$B$,</span> then <span class="nw">$P(A \text{ or } B) = P(A) + P(B)$.</span></p>
@@ -1007,7 +1066,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <p class="fc-vars">Example: one random number from $0$ to $54$ shares a factor with $55$ with probability <span class="nw">$1 - \frac{40}{55} = \frac{15}{55} = \frac{3}{11}$,</span> by (B).</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$U$:</span> the event "$A_1$ or $\cdots$ or <span class="nw">$A_t$",</span> the outcomes that lie in at least one of the $t$ events.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$U$</dt><dd>the event "$A_1$ or $\cdots$ or <span class="nw">$A_t$",</span> the outcomes that lie in at least one of the $t$ events</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Every probability here is a count divided by <span class="nw">$N$.</span> So each rule is proved for the counts, and then both sides are divided by <span class="nw">$N$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>(A).</strong> $A$ is a set of outcomes, so <span class="nw">$0 \le |A| \le N$.</span> Dividing by $N$ gives <span class="nw">$0 \le P(A) \le 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(B).</strong> Every outcome lies in $A$ or outside it, and never both. So the number of outcomes outside $A$ is <span class="nw">$N - |A|$,</span> and $P(\text{not } A)$ $= \frac{N - |A|}{N}$ <span class="nw">$= 1 - P(A)$.</span></p></div></div>
@@ -1023,17 +1082,17 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Repeated draws</h3>
-            <div class="givens"><span class="gk">Key</span> draw: one choice out of $N$ values. sequence: the values of $k$ draws, in order. independent and uniform: every sequence of $k$ draws is equally likely.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>draw</dt><dd>one choice out of $N$ values</dd><dt>sequence</dt><dd>the values of $k$ draws, in order</dd><dt>independent and uniform</dt><dd>every sequence of $k$ draws is equally likely</dd></dl></div>
             <p>Cryptography rarely draws once. A key is many bits, and a search tries many candidates. Draw $k$ times from the same $N$ values, and allow a value to come up again. The outcome of the experiment is now the whole sequence of draws.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: the product rule for repeated draws <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$N$:</span> the number of values. <span class="nw">$k$:</span> the number of draws, independent and uniform. <span class="nw">$S_i$:</span> a set of values allowed for draw <span class="nw">$i$.</span> <span class="nw">$a_i = |S_i|$.</span></div>
+            <div class="formula-card thm" id="ref-thm2"><div class="fc-title">Theorem 2: the product rule for repeated draws <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$N$</dt><dd>the number of values</dd><dt>$k$</dt><dd>the number of draws, independent and uniform</dd><dt>$S_i$</dt><dd>a set of values allowed for draw $i$</dd><dt>$a_i$</dt><dd>$= |S_i|$</dd></dl></div>
                 <p style="margin:8px 0 0;"><strong>(A)</strong> There are $N^k$ sequences of $k$ draws, so each sequence has probability <span class="nw">$\frac{1}{N^k}$.</span></p>
                 <p style="margin:6px 0 0;"><strong>(B)</strong> The probability that draw $1$ lies in <span class="nw">$S_1$,</span> draw $2$ lies in <span class="nw">$S_2$,</span> and so on up to draw $k$ in <span class="nw">$S_k$,</span> is</p>
                 $$\boxed{\frac{a_1}{N} \cdot \frac{a_2}{N} \cdots \frac{a_k}{N}}$$
                 <p class="fc-vars">Example: two random numbers from $0$ to $54$ are both coprime to $55$ with probability $\frac{40}{55} \cdot \frac{40}{55}$ $= \frac{64}{121}$ <span class="nw">$\approx 0.5289$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
-                <div class="givens"><span class="gk">Key</span> a sequence of length <span class="nw">$j$:</span> the values of the first $j$ draws, in order.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>a sequence of length $j$</dt><dd>the values of the first $j$ draws, in order</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Count the sequences one draw at a time. The same count, with fewer choices at each draw, gives the number of sequences in the event.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Count all sequences.</strong> There are $N$ sequences of length <span class="nw">$1$.</span> Each sequence of length $j$ can be continued by any of the $N$ values, and two continuations are the same only if they continue the same sequence with the same value. So there are $N$ times as many sequences of length $j + 1$ as of length <span class="nw">$j$.</span> After $k$ draws the count is <span class="nw">$N \cdot N \cdots N = N^k$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A).</strong> The $N^k$ sequences are equally likely. That is what independent and uniform means. So each has probability <span class="nw">$\frac{1}{N^k}$.</span></p></div></div>
@@ -1043,14 +1102,14 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             </div>
             <p><strong>Independent events.</strong> In part (B), let every set except $S_i$ be the full set of $N$ values. Then the product has one factor that is not <span class="nw">$1$:</span> the event "draw $i$ lies in <span class="nw">$S_i$"</span> has probability <span class="nw">$\frac{a_i}{N}$.</span> So part (B) says that for events about different draws, the probability that all of them happen is the product of their probabilities. Two events $A$ and $B$ with $P(A \text{ and } B) = P(A) \cdot P(B)$ are called <strong>independent</strong>.</p>
             <div class="formula-card"><div class="fc-title">At least one success in $t$ tries</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> the probability that one try succeeds. <span class="nw">$t$:</span> the number of tries, each an independent draw.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>the probability that one try succeeds</dd><dt>$t$</dt><dd>the number of tries, each an independent draw</dd></dl></div>
                 $$\boxed{\begin{aligned} &amp;P(\text{at least one success}) \\ &amp;\quad = 1 - (1 - p)^t \le tp \end{aligned}}$$
-                <p class="fc-vars">By Theorem 2, all $t$ tries fail with probability <span class="nw">$(1 - p)^t$.</span> The complement rule gives the formula. The bound $tp$ is the union bound for the $t$ events "try $i$ succeeds".</p>
+                <p class="fc-vars">By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, all $t$ tries fail with probability <span class="nw">$(1 - p)^t$.</span> The complement rule gives the formula. The bound $tp$ is the union bound for the $t$ events "try $i$ succeeds".</p>
             </div>
             <div class="step-example"><span class="step-label">Worked example: how many candidates until a prime?</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> Sheet 9 said that about one odd number in $355$ is prime near <span class="nw">$2^{1024}$.</span> Model each candidate as a try that succeeds with probability <span class="nw">$p = \frac{1}{355}$.</span> Wanted: the chance that $t$ candidates contain no prime, for <span class="nw">$t = 355$,</span> $1000$ and <span class="nw">$2000$.</span></div>
                 <ol>
-                    <li>By Theorem 2, $t$ candidates are all composite with probability <span class="nw">$\left(\frac{354}{355}\right)^t$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, $t$ candidates are all composite with probability <span class="nw">$\left(\frac{354}{355}\right)^t$.</span></li>
                     <li>For $t = 355$ this is about <span class="nw">$0.3674$.</span> For $t = 1000$ it is about <span class="nw">$0.0596$,</span> and for $t = 2000$ about <span class="nw">$0.0035$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">On average a prime turns up after $355$ candidates. Still, more than a third of all searches need more than <span class="nw">$355$.</span> A program that builds a key keeps drawing candidates until a test succeeds. It does not stop after a fixed number.</p></div>
@@ -1068,7 +1127,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>A question from Sheet 9: messages that share a factor with $n$</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n = pq$:</span> an RSA modulus with two different primes. <span class="nw">$m$:</span> a random message from $0$ to <span class="nw">$n - 1$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n = pq$</dt><dd>an RSA modulus with two different primes</dd><dt>$m$</dt><dd>a random message from $0$ to $n - 1$</dd></dl></div>
             <p>Sheet 9 needed two proofs that decryption works: a short one for messages coprime to $n$ and a longer one for all messages. How often does the second kind of message occur by chance? The messages that share a factor with $n$ are the ones that are not units, and there are $$\begin{aligned} n - \varphi(n) &amp;= pq - (p - 1)(q - 1) \\ &amp;= p + q - 1 \end{aligned}$$ of them. So a random message shares a factor with $n$ with probability <span class="nw">$\frac{p + q - 1}{pq}$.</span></p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Modulus</th><th>Messages that share a factor</th><th>Probability</th></tr>
@@ -1084,7 +1143,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             <ul style="margin-bottom:0;">
                 <li><strong>Counting outcomes that are not equally likely.</strong> Two fair bits can hold <span class="nw">$0$,</span> $1$ or $2$ ones, but these three results have probabilities <span class="nw">$\frac{1}{4}$,</span> $\frac{1}{2}$ and <span class="nw">$\frac{1}{4}$.</span> Count the four strings <span class="nw">$00$,</span> <span class="nw">$01$,</span> <span class="nw">$10$,</span> <span class="nw">$11$.</span></li>
                 <li><strong>Adding probabilities of events that overlap.</strong> The multiples of $5$ and the multiples of $11$ from $0$ to $54$ share the number <span class="nw">$0$.</span> Add only when no outcome is in both events. Otherwise the sum is an upper bound.</li>
-                <li><strong>Multiplying when the draws are not independent.</strong> Theorem 2 is about draws that can repeat a value. If the second number must differ from the first, the second draw depends on the first, and tab 3 counts such sequences separately.</li>
+                <li><strong>Multiplying when the draws are not independent.</strong> <a class="ref" href="#" data-ref="thm2">Theorem 2</a> is about draws that can repeat a value. If the second number must differ from the first, the second draw depends on the first, and tab 3 counts such sequences separately.</li>
                 <li><strong>Reading "one in <span class="nw">$N$"</span> as "certain after $N$ tries".</strong> With <span class="nw">$p = \frac{1}{355}$,</span> the chance of at least one success in $355$ tries is <span class="nw">$1 - 0.3674 = 0.6326$.</span></li>
                 <li><strong>Computing "at least one" directly.</strong> Use the complement. "At least one success" is the opposite of "every try fails", and the second one is a single product.</li>
                 <li><strong>Treating a tiny probability as zero.</strong> An event with probability $2^{-1021}$ is possible. The claim is only that it is far too unlikely to plan for.</li>
@@ -1096,7 +1155,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             <p style="margin-bottom:6px;"><em>Question.</em> Two numbers are drawn independently and uniformly from $0$ to <span class="nw">$54$.</span> What is the probability that at least one of them shares a factor with <span class="nw">$55$?</span></p>
             <ol style="margin-bottom:6px;">
                 <li>One draw is coprime to $55$ with probability <span class="nw">$\frac{\varphi(55)}{55} = \frac{40}{55} = \frac{8}{11}$.</span></li>
-                <li>By Theorem 2, both draws are coprime to $55$ with probability <span class="nw">$\frac{8}{11} \cdot \frac{8}{11} = \frac{64}{121}$.</span></li>
+                <li>By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, both draws are coprime to $55$ with probability <span class="nw">$\frac{8}{11} \cdot \frac{8}{11} = \frac{64}{121}$.</span></li>
                 <li>By the complement rule, at least one shares a factor with probability $1 - \frac{64}{121}$ $= \frac{57}{121}$ <span class="nw">$\approx 0.4711$.</span></li>
                 <li>Check with the union bound: the answer must be at most <span class="nw">$\frac{3}{11} + \frac{3}{11} = \frac{6}{11} \approx 0.5455$,</span> and it is.</li>
             </ol>
@@ -1107,7 +1166,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 2: HASH FUNCTIONS AND PIGEONHOLES ═══════════════ -->
     <div id="tab-t2" class="tab-content">
         <div class="section-header"><div class="section-number">2</div><h2>Hash Functions and Pigeonholes</h2></div>
-        <p>A hash function turns an input of any length into a short fingerprint. Sheet 9 said that a signature is computed from such a fingerprint. This tab defines a toy hash function that can be computed by hand, says what a real one has to offer, and proves that every hash function has two inputs with the same fingerprint (Theorems 3 and 4). Whether such a pair can be found is a different question, and tab 3 measures it.</p>
+        <p>A hash function turns an input of any length into a short fingerprint. Sheet 9 said that a signature is computed from such a fingerprint. This tab defines a toy hash function that can be computed by hand, says what a real one has to offer, and proves that every hash function has two inputs with the same fingerprint (Theorems <a class="ref ref-n" href="#" data-ref="thm3">3</a> and <a class="ref ref-n" href="#" data-ref="thm4">4</a>). Whether such a pair can be found is a different question, and tab 3 measures it.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1132,7 +1191,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>What a hash function is</h3>
-            <div class="givens"><span class="gk">Key</span> input: a text, a file, or any string of bits, of any length. fingerprint: the output, which always has the same length. <span class="nw">$N$:</span> the number of possible fingerprints.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>input</dt><dd>a text, a file, or any string of bits, of any length</dd><dt>fingerprint</dt><dd>the output, which always has the same length</dd><dt>$N$</dt><dd>the number of possible fingerprints</dd></dl></div>
             <p>A <strong>hash function</strong> $H$ is a fixed, public rule that turns every input into a fingerprint. The rule has no key and no randomness: the same input gives the same fingerprint every time. Some books call the fingerprint a hash value or a digest.</p>
             <p>A hash function in wide use is <strong>SHA-256</strong>, first published in 2001 as part of a United States standard. Its fingerprints have $256$ binary digits, so there are $N = 2^{256} \approx 1.2 \times 10^{77}$ of them. A fingerprint is usually written with $64$ hexadecimal digits, because <span class="nw">$64 \cdot 4 = 256$.</span></p>
             <p style="margin-bottom:6px;">Fingerprints are used wherever a short stand-in for a long input is needed:</p>
@@ -1145,7 +1204,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>The toy hash $T$</h3>
-            <div class="givens"><span class="gk">Key</span> Letters are numbered as in Sheets 5 and 9: A is <span class="nw">$0$,</span> B is <span class="nw">$1$,</span> and so on up to Z, which is <span class="nw">$25$.</span> <span class="nw">$h$:</span> the running value, a number from $0$ to <span class="nw">$100$.</span> <span class="nw">$a$:</span> the number of the current letter.</div>
+            <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first">Letters are numbered as in Sheets 5 and 9: A is <span class="nw">$0$,</span> B is <span class="nw">$1$,</span> and so on up to Z, which is <span class="nw">$25$.</span></p><dl class="kv"><dt>$h$</dt><dd>the running value, a number from $0$ to $100$</dd><dt>$a$</dt><dd>the number of the current letter</dd></dl></div>
             <p>Real hash functions are too long to run by hand. This sheet uses a small one, called <span class="nw">$T$,</span> that works on words.</p>
             <ol>
                 <li>Start with <span class="nw">$h = 7$.</span></li>
@@ -1177,7 +1236,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>What a cryptographic hash function should offer</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$H$:</span> a hash function with $N$ possible fingerprints. collision: two different inputs with the same fingerprint.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$H$</dt><dd>a hash function with $N$ possible fingerprints</dd><dt>collision</dt><dd>two different inputs with the same fingerprint</dd></dl></div>
             <p>A hash function for cryptography is fast to compute, and a small change in the input changes the fingerprint in a way that looks unrelated. Beyond that it should resist three searches.</p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Property</th><th>What nobody should be able to find in practice</th><th>Work by guessing alone</th></tr>
@@ -1191,15 +1250,15 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>The pigeonhole principle</h3>
             <p>A hash function accepts more inputs than it has fingerprints. One counting fact says what must follow. It is named after pigeons that share the holes of a pigeon loft.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: the pigeonhole principle <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $k$ objects are placed in $N$ boxes, with <span class="nw">$N \ge 1$.</span> Every object is in one box. <span class="nw">$\lceil x \rceil$:</span> the smallest integer that is at least <span class="nw">$x$.</span></div>
+            <div class="formula-card thm" id="ref-thm3"><div class="fc-title">Theorem 3: the pigeonhole principle <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first">$k$ objects are placed in $N$ boxes, with <span class="nw">$N \ge 1$.</span> Every object is in one box.</p><dl class="kv"><dt>$\lceil x \rceil$</dt><dd>the smallest integer that is at least $x$</dd></dl></div>
                 <p style="margin:8px 0 0;"><strong>(A)</strong> If <span class="nw">$k &gt; N$,</span> some box holds at least two objects.</p>
                 <p style="margin:6px 0 0;"><strong>(B)</strong> In every case, some box holds at least</p>
                 $$\boxed{\left\lceil \frac{k}{N} \right\rceil \text{ objects}}$$
                 <p class="fc-vars">Example: place $5$ objects in $4$ boxes. Some box holds at least <span class="nw">$2$.</span> Place $676$ objects in $101$ boxes. Since <span class="nw">$676 = 6 \cdot 101 + 70$,</span> some box holds at least <span class="nw">$\left\lceil \frac{676}{101} \right\rceil = 7$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$c_1, \ldots, c_N$:</span> the number of objects in each box. Their sum is <span class="nw">$k$,</span> because every object is in one box.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$c_1, \ldots, c_N$</dt><dd>the number of objects in each box</dd></dl><p class="kv-note">Their sum is <span class="nw">$k$,</span> because every object is in one box.</p></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Both parts are proved by contradiction. If every box held too few objects, the boxes together would hold fewer than <span class="nw">$k$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>(A).</strong> Suppose $k &gt; N$ and every box holds at most one object. Then <span class="nw">$c_1 + \cdots + c_N \le N &lt; k$.</span> But the sum is <span class="nw">$k$.</span> So some box holds at least two.</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(B): some box holds at least <span class="nw">$\frac{k}{N}$.</span></strong> Suppose every box holds fewer than $\frac{k}{N}$ objects. Then <span class="nw">$c_1 + \cdots + c_N &lt; N \cdot \frac{k}{N} = k$.</span> But the sum is <span class="nw">$k$.</span> So some box holds at least $\frac{k}{N}$ objects.</p></div></div>
@@ -1207,32 +1266,32 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="rule-ex">
-                <div><div class="rl">Pigeonholes in number theory</div>Take any $n + 1$ integers. There are $n$ residue classes modulo $n$ (Sheet 1, Theorem 5), so two of the integers lie in the same class: they are congruent modulo <span class="nw">$n$.</span> For example, any $8$ integers include two whose difference is a multiple of <span class="nw">$7$.</span></div>
+                <div><div class="rl">Pigeonholes in number theory</div>Take any $n + 1$ integers. There are $n$ residue classes modulo $n$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t5">Sheet 1, Theorem 5</a>), so two of the integers lie in the same class: they are congruent modulo <span class="nw">$n$.</span> For example, any $8$ integers include two whose difference is a multiple of <span class="nw">$7$.</span></div>
                 <div><div class="rl">Why powers repeat</div>Fix an integer $a$ and a modulus <span class="nw">$n$.</span> The $n + 1$ powers $a^0, a^1, \ldots, a^n$ fall into $n$ classes, so two of them are congruent. From that point on the remainders of the powers repeat.</div>
             </div>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4: every hash function has collisions <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$H$:</span> a rule that gives each of $M$ inputs one of $N$ fingerprints. collision: two different inputs with the same fingerprint.</div>
+            <div class="formula-card thm" id="ref-thm4"><div class="fc-title">Theorem 4: every hash function has collisions <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$H$</dt><dd>a rule that gives each of $M$ inputs one of $N$ fingerprints</dd><dt>collision</dt><dd>two different inputs with the same fingerprint</dd></dl></div>
                 <p style="margin:8px 0 0;"><strong>(A)</strong> If <span class="nw">$M &gt; N$,</span> then $H$ has a collision.</p>
                 <p style="margin:6px 0 0;"><strong>(B)</strong> Some fingerprint belongs to at least $\left\lceil \frac{M}{N} \right\rceil$ of the inputs.</p>
                 <p class="fc-vars">Example: there are $26^2 = 676$ two-letter words and $101$ toy fingerprints. So at least $7$ two-letter words share one fingerprint. The words CN, ER, FY, HS, NO, VA and XC all have the fingerprint <span class="nw">$51$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Make the inputs the objects and the fingerprints the boxes. Then Theorem 3 applies as it stands.</p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Make the inputs the objects and the fingerprints the boxes. Then <a class="ref" href="#" data-ref="thm3">Theorem 3</a> applies as it stands.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Boxes.</strong> Take one box for each of the $N$ fingerprints, and place each input in the box of its fingerprint. The rule $H$ gives every input one fingerprint, so every input is in one box.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A).</strong> There are $M$ objects and $N$ boxes with <span class="nw">$M &gt; N$.</span> By Theorem 3 (A), some box holds two inputs. They are different inputs with the same fingerprint.</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B).</strong> By Theorem 3 (B), some box holds at least $\left\lceil \frac{M}{N} \right\rceil$ inputs, and all of them have the fingerprint of that box.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A).</strong> There are $M$ objects and $N$ boxes with <span class="nw">$M &gt; N$.</span> By <a class="ref" href="#" data-ref="thm3">Theorem 3</a> (A), some box holds two inputs. They are different inputs with the same fingerprint.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B).</strong> By <a class="ref" href="#" data-ref="thm3">Theorem 3</a> (B), some box holds at least $\left\lceil \frac{M}{N} \right\rceil$ inputs, and all of them have the fingerprint of that box.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <p>A hash function accepts inputs of every length, so it has more inputs than fingerprints, and part (A) applies. For SHA-256, look only at the inputs of $257$ bits. There are $2^{257}$ of them and $2^{256}$ fingerprints, so collisions exist among these inputs alone.</p>
-            <p style="margin-bottom:0;"><strong>Exists is not the same as found.</strong> Theorem 4 proves that collisions exist. It gives no method for finding one. For the toy hash a search finds one within seconds. For SHA-256 none has been published. The security of a hash function is about the work needed to find what the pigeonhole principle says must exist.</p>
+            <p style="margin-bottom:0;"><strong>Exists is not the same as found.</strong> <a class="ref" href="#" data-ref="thm4">Theorem 4</a> proves that collisions exist. It gives no method for finding one. For the toy hash a search finds one within seconds. For SHA-256 none has been published. The security of a hash function is about the work needed to find what the pigeonhole principle says must exist.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Why the toy hash is weak</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$t$:</span> a fingerprint to be reached. <span class="nw">$y$:</span> any integer. The cube root of $t$ modulo <span class="nw">$101$:</span> the class $y$ with <span class="nw">$y^3 \equiv t \pmod{101}$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$t$</dt><dd>a fingerprint to be reached</dd><dt>$y$</dt><dd>any integer</dd><dt>The cube root of $t$ modulo $101$</dt><dd>the class $y$ with $y^3 \equiv t \pmod{101}$</dd></dl></div>
             <p>$T$ fails all three tests of the table above. Two reasons come first, and a third follows the worked example.</p>
             <p><strong>Reason 1: too few fingerprints.</strong> With $101$ fingerprints, trying words one after another reaches a given fingerprint after about $101$ tries on average, and <a href="#" onclick="goTab('t3'); return false;">tab 3</a> shows that $13$ random words already contain a collision more often than not.</p>
-            <p><strong>Reason 2: every step can be undone.</strong> Since $3 \cdot 67$ $= 201$ <span class="nw">$= 1 + 2 \cdot 100$,</span> Sheet 9, Theorem 3 with the prime $101$ gives, for every integer <span class="nw">$y$,</span> $$\left(y^3\right)^{67} = y^{201} \equiv y \pmod{101}.$$ So raising to the power $67$ is the cube root modulo <span class="nw">$101$.</span> Someone who knows the fingerprint and the last letter can compute the value of $h$ before the last letter.</p>
+            <p><strong>Reason 2: every step can be undone.</strong> Since $3 \cdot 67$ $= 201$ <span class="nw">$= 1 + 2 \cdot 100$,</span> <a class="ref" href="Number-Theory-9-RSA.html" target="_blank" rel="noopener" data-ref="s9t3">Sheet 9, Theorem 3</a> with the prime $101$ gives, for every integer <span class="nw">$y$,</span> $$\left(y^3\right)^{67} = y^{201} \equiv y \pmod{101}.$$ So raising to the power $67$ is the cube root modulo <span class="nw">$101$.</span> Someone who knows the fingerprint and the last letter can compute the value of $h$ before the last letter.</p>
             <div class="step-example"><span class="step-label">Worked example: a second word with the fingerprint $51$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> The fingerprint $t = 51$ of the word NO. Wanted: a different two-letter word with the same fingerprint, found without a search.</div>
                 <ol>
@@ -1262,7 +1321,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Fingerprints and signatures</h3>
-            <div class="givens"><span class="gk">Key</span> The second key of Sheet 9: <span class="nw">$n = 2021$,</span> public exponent <span class="nw">$17$,</span> private exponent <span class="nw">$341$.</span> <span class="nw">$s$:</span> a signature, a number from $0$ to <span class="nw">$n - 1$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>The second key of Sheet 9</dt><dd><span class="nw">$n = 2021$,</span> public exponent <span class="nw">$17$,</span> private exponent $341$</dd><dt>$s$</dt><dd>a signature, a number from $0$ to $n - 1$</dd></dl></div>
             <p>Sheet 9 signed a message $m$ below $n$ by raising it to the private exponent. A real message is far longer than <span class="nw">$n$.</span> So the owner of a key signs the fingerprint of the message, which is short:</p>
             <ul>
                 <li><strong>To sign</strong> a message, compute its fingerprint and raise it to the private exponent modulo <span class="nw">$n$.</span> The result is the signature <span class="nw">$s$.</span></li>
@@ -1294,7 +1353,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
         <div class="warning-box">
             <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
             <ul style="margin-bottom:0;">
-                <li><strong>Expecting a good hash function to have no collisions.</strong> Theorem 4 rules that out for every hash function. What a good one offers is that no collision can be found in practice.</li>
+                <li><strong>Expecting a good hash function to have no collisions.</strong> <a class="ref" href="#" data-ref="thm4">Theorem 4</a> rules that out for every hash function. What a good one offers is that no collision can be found in practice.</li>
                 <li><strong>Using the pigeonhole principle with too few objects.</strong> More objects than boxes forces a shared box. With $k \le N$ the principle says nothing: the objects may share a box or may not.</li>
                 <li><strong>Forgetting to round up.</strong> $\frac{676}{101}$ is about <span class="nw">$6.7$.</span> A box cannot hold $6.7$ words, so some box holds at least <span class="nw">$7$.</span></li>
                 <li><strong>Ignoring the order of the letters.</strong> $T(\text{NO}) = 51$ and <span class="nw">$T(\text{ON}) = 26$.</span> Work through the letters from left to right.</li>
@@ -1307,7 +1366,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> Show that among any $102$ words, two have the same toy fingerprint. Then compute <span class="nw">$T(\text{HI})$.</span></p>
             <ol style="margin-bottom:6px;">
-                <li>The objects are the $102$ words and the boxes are the $101$ fingerprints. Since <span class="nw">$102 &gt; 101$,</span> Theorem 4 (A) gives two words with the same fingerprint.</li>
+                <li>The objects are the $102$ words and the boxes are the $101$ fingerprints. Since <span class="nw">$102 &gt; 101$,</span> <a class="ref" href="#" data-ref="thm4">Theorem 4</a> (A) gives two words with the same fingerprint.</li>
                 <li>H is <span class="nw">$7$:</span> $7 + 7 = 14$ and $14^3$ $= 2744$ <span class="nw">$= 27 \cdot 101 + 17$,</span> so <span class="nw">$h = 17$.</span></li>
                 <li>I is <span class="nw">$8$:</span> $17 + 8 = 25$ and $25^3$ $= 15{,}625$ <span class="nw">$= 154 \cdot 101 + 71$,</span> so <span class="nw">$h = 71$.</span></li>
             </ol>
@@ -1317,7 +1376,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 3: THE BIRTHDAY PROBLEM ═══════════════ -->
     <div id="tab-t3" class="tab-content">
         <div class="section-header"><div class="section-number">3</div><h2>The Birthday Problem</h2></div>
-        <p>Theorem 4 says that collisions exist. This tab asks how many inputs you have to try before one turns up by chance. The answer is far fewer than the number of fingerprints: about its square root. The tab proves the exact formula (Theorem 5) and two bounds that are easier to use (Theorems 6 and 7). The same computation says how long a fingerprint has to be, and it sheds light on a study of RSA keys that Sheet 9 mentioned.</p>
+        <p><a class="ref" href="#" data-ref="thm4">Theorem 4</a> says that collisions exist. This tab asks how many inputs you have to try before one turns up by chance. The answer is far fewer than the number of fingerprints: about its square root. The tab proves the exact formula (<a class="ref" href="#" data-ref="thm5">Theorem 5</a>) and two bounds that are easier to use (Theorems <a class="ref ref-n" href="#" data-ref="thm6">6</a> and <a class="ref ref-n" href="#" data-ref="thm7">7</a>). The same computation says how long a fingerprint has to be, and it sheds light on a study of RSA keys that Sheet 9 mentioned.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1345,16 +1404,16 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The question</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$N$:</span> the number of values. <span class="nw">$k$:</span> the number of draws, independent and uniform. repeat: two draws with the same value.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$N$</dt><dd>the number of values</dd><dt>$k$</dt><dd>the number of draws, independent and uniform</dd><dt>repeat</dt><dd>two draws with the same value</dd></dl></div>
             <p>Draw $k$ times from $N$ values. What is the probability that at least two of the draws give the same value? The classic version is about birthdays: $N = 365$ days and $k$ people in a room, with every day equally likely and leap days left out. For a hash function, the values are the $N$ fingerprints and each draw is the fingerprint of a new input.</p>
-            <p style="margin-bottom:0;">Two cases are settled already. For $k = 1$ there is nothing to repeat. For $k &gt; N$ a repeat is certain, by the pigeonhole principle (Theorem 3). The question is what happens in between.</p>
+            <p style="margin-bottom:0;">Two cases are settled already. For $k = 1$ there is nothing to repeat. For $k &gt; N$ a repeat is certain, by the pigeonhole principle (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>). The question is what happens in between.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>The exact formula</h3>
             <p>"At least one repeat" is the opposite of "all different", and the second event can be counted one draw at a time.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5: the birthday formula <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$N \ge 1$:</span> the number of values. <span class="nw">$k \ge 1$:</span> the number of draws, independent and uniform.</div>
+            <div class="formula-card thm" id="ref-thm5"><div class="fc-title">Theorem 5: the birthday formula <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$N \ge 1$</dt><dd>the number of values</dd><dt>$k \ge 1$</dt><dd>the number of draws, independent and uniform</dd></dl></div>
                 <p style="margin:8px 0 0;"><strong>(A)</strong> The number of sequences of $k$ draws in which all values are different is the product of the $k$ factors <span class="nw">$N(N - 1)(N - 2) \cdots (N - k + 1)$.</span> For $k &gt; N$ it is <span class="nw">$0$.</span></p>
                 <p style="margin:6px 0 0;"><strong>(B)</strong> The probability that all $k$ draws are different is</p>
                 $$\boxed{\begin{aligned} &amp;P(\text{all different}) \\ &amp;= \frac{N}{N} \cdot \frac{N - 1}{N} \cdots \frac{N - k + 1}{N} \\ &amp;= \left(1 - \tfrac{1}{N}\right)\left(1 - \tfrac{2}{N}\right) \cdots \left(1 - \tfrac{k - 1}{N}\right) \end{aligned}}$$
@@ -1362,11 +1421,11 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <p class="fc-vars">Example: for $N = 365$ and <span class="nw">$k = 23$,</span> the product is about <span class="nw">$0.4927$.</span> So among $23$ people, two share a birthday with probability about <span class="nw">$0.5073$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Count the sequences without a repeat as in the proof of Theorem 2. The difference is that each draw has one choice fewer than the draw before it.</p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Count the sequences without a repeat as in the proof of <a class="ref" href="#" data-ref="thm2">Theorem 2</a>. The difference is that each draw has one choice fewer than the draw before it.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Count draw by draw.</strong> The first draw can be any of the $N$ values. Suppose the first $j$ draws are all different. They use up $j$ values, so the next draw keeps all values different for $N - j$ choices, or for none if <span class="nw">$j \ge N$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(A).</strong> For <span class="nw">$k \le N$,</span> multiplying the numbers of choices gives <span class="nw">$N(N - 1) \cdots (N - k + 1)$,</span> with one factor for each of the $k$ draws. For <span class="nw">$k &gt; N$,</span> draw $N + 1$ has no choice left, so the count is <span class="nw">$0$.</span> The product says the same, because it then contains the factor <span class="nw">$N - N = 0$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B).</strong> By Theorem 2 (A) there are $N^k$ equally likely sequences. Divide the count of step 2 by $N^k$ and give each factor one <span class="nw">$N$:</span> the factor for draw $j + 1$ is <span class="nw">$\frac{N - j}{N} = 1 - \frac{j}{N}$.</span> The first factor is $\frac{N}{N} = 1$ and can be left out.</p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>(C).</strong> A sequence has a repeat when its values are not all different. So the complement rule, Theorem 1 (B), gives (C).</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B).</strong> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> (A) there are $N^k$ equally likely sequences. Divide the count of step 2 by $N^k$ and give each factor one <span class="nw">$N$:</span> the factor for draw $j + 1$ is <span class="nw">$\frac{N - j}{N} = 1 - \frac{j}{N}$.</span> The first factor is $\frac{N}{N} = 1$ and can be left out.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>(C).</strong> A sequence has a repeat when its values are not all different. So the complement rule, <a class="ref" href="#" data-ref="thm1">Theorem 1</a> (B), gives (C).</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="step-example"><span class="step-label">Worked example: a PIN with a repeated digit</span>
@@ -1397,40 +1456,40 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Why so early: count the pairs</h3>
-            <div class="givens"><span class="gk">Key</span> pair: two of the $k$ draws. A pair matches when its two draws give the same value.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>pair</dt><dd>two of the $k$ draws</dd></dl><p class="kv-note">A pair matches when its two draws give the same value.</p></div>
             <p>A repeat is a pair of draws that match. Among $k$ draws there are $\frac{k(k - 1)}{2}$ pairs, and that number grows much faster than <span class="nw">$k$:</span> $23$ people form $\frac{23 \cdot 22}{2} = 253$ pairs. Each pair is a chance for a match.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: the pair bound <span class="status-pill proved">proved below</span></div>
+            <div class="formula-card thm" id="ref-thm6"><div class="fc-title">Theorem 6: the pair bound <span class="status-pill proved">proved below</span></div>
                 <div class="givens"><span class="gk">Key</span> $N \ge 1$ values. $k \ge 2$ draws, independent and uniform.</div>
                 $$\boxed{P(\text{at least one repeat}) \le \frac{k(k - 1)}{2N}}$$
                 <p class="fc-vars">Example: for $N = 365$ and $k = 10$ there are $45$ pairs, so a repeat has probability at most <span class="nw">$\frac{45}{365} \approx 0.1233$.</span> The exact value is about <span class="nw">$0.1169$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 6</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$M_{ij}$:</span> the event "draw $i$ and draw $j$ give the same value", for two positions <span class="nw">$i &lt; j$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$M_{ij}$</dt><dd>the event "draw $i$ and draw $j$ give the same value", for two positions $i &lt; j$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Make one event for each pair of draws, find its probability, and add the probabilities with the union bound.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Count the pairs.</strong> Choose the first draw of a pair in $k$ ways and the second in $k - 1$ ways. That lists every pair twice, once in each order. So there are $\frac{k(k - 1)}{2}$ pairs.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>One pair.</strong> Fix a value <span class="nw">$v$.</span> By Theorem 2 (B), draws $i$ and $j$ both give $v$ with probability <span class="nw">$\frac{1}{N} \cdot \frac{1}{N}$.</span> These events for the $N$ different values $v$ cannot happen together, so the addition rule gives <span class="nw">$P(M_{ij}) = N \cdot \frac{1}{N^2} = \frac{1}{N}$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Union bound.</strong> A sequence has a repeat when at least one of the events $M_{ij}$ happens. By Theorem 1 (D), the probability is at most the sum of the $\frac{k(k - 1)}{2}$ probabilities, each equal to <span class="nw">$\frac{1}{N}$.</span> The sum is <span class="nw">$\frac{k(k - 1)}{2N}$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>One pair.</strong> Fix a value <span class="nw">$v$.</span> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> (B), draws $i$ and $j$ both give $v$ with probability <span class="nw">$\frac{1}{N} \cdot \frac{1}{N}$.</span> These events for the $N$ different values $v$ cannot happen together, so the addition rule gives <span class="nw">$P(M_{ij}) = N \cdot \frac{1}{N^2} = \frac{1}{N}$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Union bound.</strong> A sequence has a repeat when at least one of the events $M_{ij}$ happens. By <a class="ref" href="#" data-ref="thm1">Theorem 1</a> (D), the probability is at most the sum of the $\frac{k(k - 1)}{2}$ probabilities, each equal to <span class="nw">$\frac{1}{N}$.</span> The sum is <span class="nw">$\frac{k(k - 1)}{2N}$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <p>The pair bound is an upper bound. It shows that a repeat is unlikely while the number of pairs is small next to <span class="nw">$N$.</span> The next theorem bounds the same probability from below.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 7: the exponential bound <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $N \ge 1$ values. $k \ge 1$ draws, independent and uniform. <span class="nw">$e \approx 2.718$:</span> the base of the natural logarithm <span class="nw">$\ln$.</span> <span class="nw">$\ln 2 \approx 0.6931$.</span></div>
+            <div class="formula-card thm" id="ref-thm7"><div class="fc-title">Theorem 7: the exponential bound <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><p class="kv-note kv-first">$N \ge 1$ values. $k \ge 1$ draws, independent and uniform.</p><dl class="kv"><dt>$e \approx 2.718$</dt><dd>the base of the natural logarithm $\ln$</dd><dt>$\ln 2$</dt><dd>$\approx 0.6931$</dd></dl></div>
                 <p style="margin:8px 0 0;"><strong>(A)</strong> The probability that all draws are different is at most <span class="nw">$e^{-k(k - 1)/(2N)}$.</span> So</p>
                 $$\boxed{\begin{aligned} &amp;P(\text{at least one repeat}) \\ &amp;\quad \ge 1 - e^{-\frac{k(k - 1)}{2N}} \end{aligned}}$$
                 <p style="margin:6px 0 0;"><strong>(B)</strong> If <span class="nw">$k(k - 1) \ge 2N \ln 2$,</span> a repeat has probability at least <span class="nw">$\frac{1}{2}$.</span></p>
                 <p class="fc-vars">Example: for $N = 365$ and <span class="nw">$k = 23$:</span> $23 \cdot 22 = 506$ and <span class="nw">$2 \cdot 365 \cdot \ln 2 \approx 505.997$.</span> So part (B) applies, and a repeat has probability at least <span class="nw">$\frac{1}{2}$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$x$:</span> a real number with <span class="nw">$x \ge 0$.</span> <span class="nw">$f(x) = e^{-x} - (1 - x)$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$x$</dt><dd>a real number with $x \ge 0$</dd><dt>$f(x)$</dt><dd>$= e^{-x} - (1 - x)$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Each factor $1 - \frac{j}{N}$ of the birthday formula is at most <span class="nw">$e^{-j/N}$.</span> Powers of $e$ multiply by adding their exponents, and the exponents add up to <span class="nw">$\frac{k(k - 1)}{2N}$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>An inequality from calculus: $1 - x \le e^{-x}$ for <span class="nw">$x \ge 0$.</span></strong> The function $f$ has $f(0) = 1 - 1 = 0$ and the derivative <span class="nw">$f'(x) = 1 - e^{-x}$,</span> which is at least $0$ for <span class="nw">$x \ge 0$.</span> A function with a derivative that is never negative does not decrease. So <span class="nw">$f(x) \ge f(0) = 0$,</span> which is the inequality.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case <span class="nw">$k \le N$.</span></strong> By Theorem 5 (B), $P(\text{all different})$ is the product of the factors $1 - \frac{j}{N}$ for <span class="nw">$j = 1, \ldots, k - 1$.</span> Each factor is at least <span class="nw">$0$,</span> and by step 1 it is at most <span class="nw">$e^{-j/N}$.</span> So the product is at most $$\begin{aligned} &amp;e^{-1/N} \cdot e^{-2/N} \cdots e^{-(k - 1)/N} \\ &amp;\quad = e^{-(1 + 2 + \cdots + (k - 1))/N}. \end{aligned}$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case <span class="nw">$k \le N$.</span></strong> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a> (B), $P(\text{all different})$ is the product of the factors $1 - \frac{j}{N}$ for <span class="nw">$j = 1, \ldots, k - 1$.</span> Each factor is at least <span class="nw">$0$,</span> and by step 1 it is at most <span class="nw">$e^{-j/N}$.</span> So the product is at most $$\begin{aligned} &amp;e^{-1/N} \cdot e^{-2/N} \cdots e^{-(k - 1)/N} \\ &amp;\quad = e^{-(1 + 2 + \cdots + (k - 1))/N}. \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Add the exponents.</strong> $1 + 2 + \cdots + (k - 1)$ <span class="nw">$= \frac{k(k - 1)}{2}$.</span> So $P(\text{all different})$ <span class="nw">$\le e^{-k(k - 1)/(2N)}$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The case <span class="nw">$k &gt; N$.</span></strong> By Theorem 5 (A), <span class="nw">$P(\text{all different}) = 0$,</span> and $0$ is below every power of <span class="nw">$e$.</span> So the bound of step 3 holds in every case, and the complement rule turns it into (A).</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The case <span class="nw">$k &gt; N$.</span></strong> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a> (A), <span class="nw">$P(\text{all different}) = 0$,</span> and $0$ is below every power of <span class="nw">$e$.</span> So the bound of step 3 holds in every case, and the complement rule turns it into (A).</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>(B).</strong> If <span class="nw">$k(k - 1) \ge 2N \ln 2$,</span> then <span class="nw">$\frac{k(k - 1)}{2N} \ge \ln 2$,</span> so <span class="nw">$e^{-k(k - 1)/(2N)} \le e^{-\ln 2} = \frac{1}{2}$.</span> By (A), a repeat has probability at least <span class="nw">$1 - \frac{1}{2} = \frac{1}{2}$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
-            <p><strong>The two bounds together.</strong> Write <span class="nw">$x = \frac{k(k - 1)}{2N}$,</span> the number of pairs divided by <span class="nw">$N$.</span> Theorems 6 and 7 say $$1 - e^{-x} \le P(\text{at least one repeat}) \le x.$$ For <span class="nw">$N = 365$:</span></p>
+            <p><strong>The two bounds together.</strong> Write <span class="nw">$x = \frac{k(k - 1)}{2N}$,</span> the number of pairs divided by <span class="nw">$N$.</span> Theorems <a class="ref ref-n" href="#" data-ref="thm6">6</a> and <a class="ref ref-n" href="#" data-ref="thm7">7</a> say $$1 - e^{-x} \le P(\text{at least one repeat}) \le x.$$ For <span class="nw">$N = 365$:</span></p>
             <div class="tbl-wrap"><table class="cmp bd">
                 <tr class="hrow"><th>Draws $k$</th><th>$x = \frac{k(k - 1)}{2N}$</th><th>Lower bound $1 - e^{-x}$</th><th>Exact $P(\text{a repeat})$</th><th>Upper bound $x$</th></tr>
                 <tr><td><span class="th-m">Draws $k$</span>$5$</td><td><span class="th-m">$x = \frac{k(k - 1)}{2N}$</span>$\frac{10}{365} \approx 0.0274$</td><td><span class="th-m">Lower bound $1 - e^{-x}$</span>$0.0270$</td><td><span class="th-m">Exact $P(\text{a repeat})$</span>$0.0271$</td><td><span class="th-m">Upper bound $x$</span>$0.0274$</td></tr>
@@ -1444,11 +1503,11 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>The square-root rule</h3>
-            <div class="givens"><span class="gk">Key</span> "an even chance": probability at least <span class="nw">$\frac{1}{2}$.</span> <span class="nw">$\sqrt{2 \ln 2} \approx 1.18$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>"an even chance"</dt><dd>probability at least $\frac{1}{2}$</dd><dt>$\sqrt{2 \ln 2}$</dt><dd>$\approx 1.18$</dd></dl></div>
             <p>How many draws give an even chance of a repeat? The two bounds answer from both sides.</p>
             <ul>
-                <li><strong>About $1.18\sqrt{N}$ draws are enough.</strong> By Theorem 7 (B) it is enough that <span class="nw">$k(k - 1) \ge 2N \ln 2$.</span> Since $k(k - 1)$ is close to <span class="nw">$k^2$,</span> that happens near <span class="nw">$k = \sqrt{2 \ln 2} \cdot \sqrt{N} \approx 1.18\sqrt{N}$.</span></li>
-                <li><strong>$\sqrt{N}$ draws or fewer are not enough.</strong> If <span class="nw">$k \le \sqrt{N}$,</span> then <span class="nw">$k(k - 1) &lt; k^2 \le N$,</span> and Theorem 6 gives $P(\text{a repeat})$ <span class="nw">$\le \frac{k(k - 1)}{2N} &lt; \frac{1}{2}$.</span></li>
+                <li><strong>About $1.18\sqrt{N}$ draws are enough.</strong> By <a class="ref" href="#" data-ref="thm7">Theorem 7</a> (B) it is enough that <span class="nw">$k(k - 1) \ge 2N \ln 2$.</span> Since $k(k - 1)$ is close to <span class="nw">$k^2$,</span> that happens near <span class="nw">$k = \sqrt{2 \ln 2} \cdot \sqrt{N} \approx 1.18\sqrt{N}$.</span></li>
+                <li><strong>$\sqrt{N}$ draws or fewer are not enough.</strong> If <span class="nw">$k \le \sqrt{N}$,</span> then <span class="nw">$k(k - 1) &lt; k^2 \le N$,</span> and <a class="ref" href="#" data-ref="thm6">Theorem 6</a> gives $P(\text{a repeat})$ <span class="nw">$\le \frac{k(k - 1)}{2N} &lt; \frac{1}{2}$.</span></li>
             </ul>
             <div class="tbl-wrap"><table class="cmp bd">
                 <tr class="hrow"><th>Values $N$</th><th>Smallest $k$ with $P(\text{a repeat}) \ge \frac{1}{2}$</th><th>Smallest $k$ with $k(k - 1) \ge 2N \ln 2$</th><th>Estimate $1.18\sqrt{N}$</th></tr>
@@ -1458,14 +1517,14 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <tr><td><span class="th-m">Values $N$</span>$65{,}536$</td><td><span class="th-m">Smallest $k$ with $P(\text{a repeat}) \ge \frac{1}{2}$</span>$302$</td><td><span class="th-m">Smallest $k$ with $k(k - 1) \ge 2N \ln 2$</span>$302$</td><td><span class="th-m">Estimate $1.18\sqrt{N}$</span>$302.1$</td></tr>
                 <tr><td><span class="th-m">Values $N$</span>$1{,}000{,}000$</td><td><span class="th-m">Smallest $k$ with $P(\text{a repeat}) \ge \frac{1}{2}$</span>$1178$</td><td><span class="th-m">Smallest $k$ with $k(k - 1) \ge 2N \ln 2$</span>$1178$</td><td><span class="th-m">Estimate $1.18\sqrt{N}$</span>$1180.0$</td></tr>
             </table></div>
-            <p>In all five rows the smallest $k$ that Theorem 7 (B) accepts is also the true smallest <span class="nw">$k$.</span> The rough estimate $1.18\sqrt{N}$ is within about two draws of it.</p>
+            <p>In all five rows the smallest $k$ that <a class="ref" href="#" data-ref="thm7">Theorem 7</a> (B) accepts is also the true smallest <span class="nw">$k$.</span> The rough estimate $1.18\sqrt{N}$ is within about two draws of it.</p>
             <p class="note-sm" style="margin-bottom:0;"><strong>The average wait.</strong> A different question is how long it takes on average until the first repeat. The answer is close to $1.25\sqrt{N}$ draws. This sheet states that without proof. For $N = 365$ the exact average is about $24.6$ draws.</p>
             <div class="step-example" style="margin-top:14px;"><span class="step-label">Worked example: a collision of the toy hash among ten words</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> The toy hash $T$ with $N = 101$ fingerprints, and the words ONE, TWO, THREE, and so on. Wanted: the first collision.</div>
                 <ol>
                     <li>Compute the fingerprints in order: ONE <span class="nw">$33$,</span> TWO <span class="nw">$1$,</span> THREE <span class="nw">$93$,</span> FOUR <span class="nw">$89$,</span> FIVE <span class="nw">$42$,</span> SIX <span class="nw">$80$,</span> SEVEN <span class="nw">$83$,</span> EIGHT <span class="nw">$95$,</span> NINE <span class="nw">$29$,</span> TEN <span class="nw">$89$.</span></li>
                     <li>The tenth word repeats an earlier fingerprint: <span class="nw">$T(\text{TEN}) = 89 = T(\text{FOUR})$.</span></li>
-                    <li>How unusual is that? Model the ten fingerprints as independent uniform draws. By Theorem 5, ten draws from $101$ values contain a repeat with probability about <span class="nw">$0.3688$.</span></li>
+                    <li>How unusual is that? Model the ten fingerprints as independent uniform draws. By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, ten draws from $101$ values contain a repeat with probability about <span class="nw">$0.3688$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">A collision among only ten words is not a surprise: it happens in more than a third of such experiments. With $13$ words it is more likely than not, as the table above shows.</p></div>
             </div>
@@ -1473,7 +1532,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>What this means for hash functions</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$b$:</span> the number of binary digits of a fingerprint, so <span class="nw">$N = 2^b$.</span> The model: the fingerprints of different inputs behave like independent uniform draws.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$b$</dt><dd>the number of binary digits of a fingerprint, so $N = 2^b$</dd><dt>The model</dt><dd>the fingerprints of different inputs behave like independent uniform draws</dd></dl></div>
             <p>Under the model, hashing about $1.18 \cdot 2^{b/2}$ different inputs gives an even chance of a collision. Finding an input with one given fingerprint takes about $2^b$ tries. So the fingerprint length sets two very different amounts of work.</p>
             <div class="tbl-wrap"><table class="cmp bd">
                 <tr class="hrow"><th>Binary digits $b$</th><th>Fingerprints $N = 2^b$</th><th>A repeat is likely after about $2^{b/2}$ draws</th><th>Example</th></tr>
@@ -1495,12 +1554,12 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Shared primes, looked at again</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$N$:</span> the number of primes with $1024$ binary digits. <span class="nw">$k$:</span> the number of primes drawn by all key owners together.</div>
-            <p>Sheet 9, Theorem 7 showed that two RSA moduli with a shared prime are both broken by one GCD. How likely is a shared prime if every owner draws primes uniformly?</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$N$</dt><dd>the number of primes with $1024$ binary digits</dd><dt>$k$</dt><dd>the number of primes drawn by all key owners together</dd></dl></div>
+            <p><a class="ref" href="Number-Theory-9-RSA.html" target="_blank" rel="noopener" data-ref="s9t7">Sheet 9, Theorem 7</a> showed that two RSA moduli with a shared prime are both broken by one GCD. How likely is a shared prime if every owner draws primes uniformly?</p>
             <ol>
                 <li>There are more than $2^{1013}$ primes with $1024$ binary digits. This follows from the prime number theorem, which this series states without proof. So <span class="nw">$N &gt; 2^{1013}$.</span></li>
                 <li>Suppose $10^{10}$ keys are built, more than one for every person alive. That is $k = 2 \cdot 10^{10}$ primes.</li>
-                <li>By Theorem 6, the probability that any two of these primes are equal is at most $\frac{k(k - 1)}{2N} &lt; \frac{k^2}{2N}$ <span class="nw">$= \frac{2 \cdot 10^{20}}{N}$.</span></li>
+                <li>By <a class="ref" href="#" data-ref="thm6">Theorem 6</a>, the probability that any two of these primes are equal is at most $\frac{k(k - 1)}{2N} &lt; \frac{k^2}{2N}$ <span class="nw">$= \frac{2 \cdot 10^{20}}{N}$.</span></li>
                 <li>Since <span class="nw">$2 \cdot 10^{20} &lt; 2^{68}$,</span> this is below <span class="nw">$\frac{2^{68}}{2^{1013}} = 2^{-945}$.</span></li>
             </ol>
             <p style="margin-bottom:0;">So with uniform draws a shared prime would not happen in practice. Yet the 2012 study that Sheet 9 cited found shared primes in keys that were in use on the internet. The computation above is correct, so its assumption must have failed for those keys: their primes were not uniform draws. Tab 4 takes up where such draws come from.</p>
@@ -1523,9 +1582,9 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             <p style="margin-bottom:6px;"><em>Question.</em> $13$ different words are hashed with a hash function that has $101$ fingerprints. Model the fingerprints as independent uniform draws. Bound the probability of a collision from both sides.</p>
             <ol style="margin-bottom:6px;">
                 <li>There are $\frac{13 \cdot 12}{2} = 78$ pairs, so <span class="nw">$x = \frac{78}{101} \approx 0.7723$.</span></li>
-                <li>Upper bound, by Theorem 6: <span class="nw">$P(\text{a collision}) \le 0.7723$.</span></li>
-                <li>Lower bound, by Theorem 7: $P(\text{a collision})$ $\ge 1 - e^{-x}$ <span class="nw">$\approx 0.5380$.</span></li>
-                <li>Check against the exact value from Theorem 5: about <span class="nw">$0.5535$,</span> which lies between the two bounds.</li>
+                <li>Upper bound, by <a class="ref" href="#" data-ref="thm6">Theorem 6</a>: <span class="nw">$P(\text{a collision}) \le 0.7723$.</span></li>
+                <li>Lower bound, by <a class="ref" href="#" data-ref="thm7">Theorem 7</a>: $P(\text{a collision})$ $\ge 1 - e^{-x}$ <span class="nw">$\approx 0.5380$.</span></li>
+                <li>Check against the exact value from <a class="ref" href="#" data-ref="thm5">Theorem 5</a>: about <span class="nw">$0.5535$,</span> which lies between the two bounds.</li>
             </ol>
             <p style="margin-bottom:0;">Answer: the probability of a collision is between $0.53$ and <span class="nw">$0.78$.</span> State the model, count the pairs, and name the theorem behind each bound.</p>
         </div>
@@ -1534,7 +1593,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 4: RANDOM BITS AND GENERATORS ═══════════════ -->
     <div id="tab-t4" class="tab-content">
         <div class="section-header"><div class="section-number">4</div><h2>Random Bits and Generators</h2></div>
-        <p>Every probability on this sheet assumed draws that are independent and uniform. A computer follows fixed rules, so where do such draws come from? This tab describes what fair bits are, shows what a statistical test can and cannot tell you about a source of bits, and proves that a simple generator gives itself away after three outputs (Theorem 8). It ends with what a generator for cryptography has to offer.</p>
+        <p>Every probability on this sheet assumed draws that are independent and uniform. A computer follows fixed rules, so where do such draws come from? This tab describes what fair bits are, shows what a statistical test can and cannot tell you about a source of bits, and proves that a simple generator gives itself away after three outputs (<a class="ref" href="#" data-ref="thm8">Theorem 8</a>). It ends with what a generator for cryptography has to offer.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1566,11 +1625,11 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Fair bits</h3>
-            <div class="givens"><span class="gk">Key</span> bit: a $0$ or a <span class="nw">$1$.</span> $k$ fair bits: $k$ independent uniform draws from the two values $0$ and <span class="nw">$1$.</span> <span class="nw">$P(A \text{ given } B)$:</span> the probability of $A$ when $B$ is known to have happened.</div>
-            <p>By Theorem 2 with <span class="nw">$N = 2$,</span> there are $2^k$ strings of $k$ fair bits and each has probability <span class="nw">$\frac{1}{2^k}$.</span> The string $0000000000$ is as likely as <span class="nw">$0110100111$:</span> each has probability <span class="nw">$\frac{1}{1024}$.</span> No single string is more random than another.</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>bit</dt><dd>a $0$ or a $1$</dd><dt>$k$ fair bits</dt><dd>$k$ independent uniform draws from the two values $0$ and $1$</dd><dt>$P(A \text{ given } B)$</dt><dd>the probability of $A$ when $B$ is known to have happened</dd></dl></div>
+            <p>By <a class="ref" href="#" data-ref="thm2">Theorem 2</a> with <span class="nw">$N = 2$,</span> there are $2^k$ strings of $k$ fair bits and each has probability <span class="nw">$\frac{1}{2^k}$.</span> The string $0000000000$ is as likely as <span class="nw">$0110100111$:</span> each has probability <span class="nw">$\frac{1}{1024}$.</span> No single string is more random than another.</p>
             <p><strong>Fair bits have no memory.</strong> When an event $B$ is known to have happened, only its outcomes remain, and they are still equally likely. So $$P(A \text{ given } B) = \frac{|A \text{ and } B|}{|B|}.$$ Take three fair bits and let $B$ be "the first two bits are <span class="nw">$0$".</span> Then $B$ has two outcomes, $000$ and <span class="nw">$001$,</span> and the third bit is $1$ in one of them. So the third bit is $1$ with probability <span class="nw">$\frac{1}{2}$,</span> the same as without the knowledge. The same count works for every string of earlier bits: what came before does not help to guess the next bit. That is the property a key needs.</p>
             <div class="formula-card"><div class="fc-title">Counting strings by their number of ones</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$k$:</span> the number of bits. <span class="nw">$j$:</span> the number of ones, from $0$ to <span class="nw">$k$.</span> <span class="nw">$j! = 1 \cdot 2 \cdots j$,</span> and <span class="nw">$0! = 1$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the number of bits</dd><dt>$j$</dt><dd>the number of ones, from $0$ to $k$</dd><dt>$j!$</dt><dd><span class="nw">$= 1 \cdot 2 \cdots j$,</span> and $0! = 1$</dd></dl></div>
                 <p style="margin:8px 0 0;">The number of strings of $k$ bits with exactly $j$ ones is</p>
                 $$\boxed{\binom{k}{j} = \frac{k!}{j!\,(k - j)!}}$$
                 <p class="fc-vars">Why: choose the positions of the ones one after another, in $k(k - 1) \cdots (k - j + 1)$ ways. Each set of $j$ positions is then listed $j!$ times, once for every order. So $k$ fair bits hold exactly $j$ ones with probability <span class="nw">$\binom{k}{j} / 2^k$.</span></p>
@@ -1595,7 +1654,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(221,162,94,0.10); border-left: 4px solid #DDA25E;">
             <h3>What a statistical test can tell you</h3>
-            <div class="givens"><span class="gk">Key</span> statistical test: a rule that looks at a string of bits and accepts or rejects it. The rule is chosen so that fair bits are accepted most of the time.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>statistical test</dt><dd>a rule that looks at a string of bits and accepts or rejects it</dd></dl><p class="kv-note">The rule is chosen so that fair bits are accepted most of the time.</p></div>
             <p><strong>Test 1: count the ones.</strong> Take $100$ bits and accept when the number of ones is from $40$ to <span class="nw">$60$.</span> Adding $\binom{100}{j}$ for $j$ from $40$ to $60$ and dividing by $2^{100}$ shows that fair bits are accepted with probability about <span class="nw">$0.9648$.</span> So this test rejects a fair source in about $3.5\%$ of all runs, and it rejects a source that produces mostly zeros nearly every time.</p>
             <p><strong>Test 2: count the changes.</strong> A change is a place where a bit differs from the bit before it. A string of $100$ bits has $99$ such places. For fair bits each one is a change with probability <span class="nw">$\frac{1}{2}$,</span> independently, so the number of changes behaves like the number of ones in $99$ fair bits. Accept when it is from $40$ to <span class="nw">$59$:</span> fair bits pass with probability about <span class="nw">$0.9561$.</span></p>
             <div class="tbl-wrap"><table class="cmp">
@@ -1603,7 +1662,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <tr><td><span class="th-m">Source</span>Fair bits</td><td><span class="th-m">Test 1: ones</span>passes about $96\%$ of the time</td><td><span class="th-m">Test 2: changes</span>passes about $96\%$ of the time</td><td><span class="th-m">Can the next bit be predicted?</span>No: each guess is right with probability <span class="nw">$\frac{1}{2}$.</span></td></tr>
                 <tr><td><span class="th-m">Source</span>The pattern $0101\ldots$</td><td><span class="th-m">Test 1: ones</span>passes: $50$ ones</td><td><span class="th-m">Test 2: changes</span>fails: $99$ changes</td><td><span class="th-m">Can the next bit be predicted?</span>Yes, from the second bit on.</td></tr>
                 <tr><td><span class="th-m">Source</span>A biased source, $1$ six times in ten</td><td><span class="th-m">Test 1: ones</span>passes a little more than half the time</td><td><span class="th-m">Test 2: changes</span>usually passes</td><td><span class="th-m">Can the next bit be predicted?</span>Partly: the guess <span class="nw">"$1$"</span> is right six times in ten.</td></tr>
-                <tr><td><span class="th-m">Source</span>The toy generator below, seed $10$</td><td><span class="th-m">Test 1: ones</span>passes: $49$ ones</td><td><span class="th-m">Test 2: changes</span>passes: $50$ changes</td><td><span class="th-m">Can the next bit be predicted?</span>Yes, by Theorem 8.</td></tr>
+                <tr><td><span class="th-m">Source</span>The toy generator below, seed $10$</td><td><span class="th-m">Test 1: ones</span>passes: $49$ ones</td><td><span class="th-m">Test 2: changes</span>passes: $50$ changes</td><td><span class="th-m">Can the next bit be predicted?</span>Yes, by <a class="ref" href="#" data-ref="thm8">Theorem 8</a>.</td></tr>
             </table></div>
             <p style="margin-bottom:0;"><strong>What the table shows.</strong> A test looks for one kind of flaw. Failing it is evidence against a source. Passing it shows only that this flaw was not seen in this sample. The last row passes both tests, and three of its outputs reveal all the others. The United States standards body NIST publishes a set of statistical tests for random bit sources, and its own text warns that statistical testing cannot serve as a substitute for cryptanalysis.</p>
         </div>
@@ -1625,12 +1684,12 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             </div>
             <div class="readout" id="pg-out"></div>
             <div class="readout" id="pg-out2"></div>
-            <p class="note-sm" style="margin:10px 0 0;">Enter three outputs in a row of a generator of the form <span class="nw">$x_{i+1} = (a x_i + c) \bmod m$.</span> The page finds $a$ and $c$ by Theorem 8 and lists the next five outputs. The last preset shows what happens when the theorem does not apply. The page takes $m$ from $2$ to $9999$ and outputs from $0$ to <span class="nw">$m - 1$.</span></p>
+            <p class="note-sm" style="margin:10px 0 0;">Enter three outputs in a row of a generator of the form <span class="nw">$x_{i+1} = (a x_i + c) \bmod m$.</span> The page finds $a$ and $c$ by <a class="ref" href="#" data-ref="thm8">Theorem 8</a> and lists the next five outputs. The last preset shows what happens when the theorem does not apply. The page takes $m$ from $2$ to $9999$ and outputs from $0$ to <span class="nw">$m - 1$.</span></p>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Generators and seeds</h3>
-            <div class="givens"><span class="gk">Key</span> seed: the starting value <span class="nw">$x_0$,</span> chosen at random. generator: a fixed rule that turns the seed into a long sequence <span class="nw">$x_1, x_2, \ldots$.</span> <span class="nw">$m$:</span> the modulus. <span class="nw">$a$,</span> <span class="nw">$c$:</span> the two constants of the rule, from $0$ to <span class="nw">$m - 1$.</span></div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>seed</dt><dd>the starting value <span class="nw">$x_0$,</span> chosen at random</dd><dt>generator</dt><dd>a fixed rule that turns the seed into a long sequence $x_1, x_2, \ldots$</dd><dt>$m$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $c$</dt><dd>the two constants of the rule, from $0$ to $m - 1$</dd></dl></div>
             <p>A computer cannot make fair bits by computation alone, because a computation gives the same result every time. What it can do is collect a short random <strong>seed</strong> from events outside the program, such as the timing of key presses or electrical noise, and then stretch the seed with a <strong>generator</strong>. The generator is deterministic: the same seed gives the same sequence.</p>
             <p>The simplest generators are <strong>linear congruential</strong>: $$x_{i+1} = (a\,x_i + c) \bmod m.$$ This sheet's toy generator has <span class="nw">$m = 101$,</span> $a = 12$ and <span class="nw">$c = 5$.</span> From the seed <span class="nw">$x_0 = 10$:</span></p>
             <div class="tbl-wrap"><table class="cmp bd">
@@ -1646,18 +1705,18 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             <p>The sequence looks irregular, and the widget above showed that its last binary digits pass two tests. It has two weaknesses that no test of that kind sees.</p>
             <p><strong>Weakness 1: few seeds.</strong> There are only $101$ seeds, so there are only $101$ possible sequences. An observer who knows the rule can try every seed. A generator can stretch a seed, but it cannot add to the number of possibilities: with a seed of $s$ fair bits, at most $2^s$ different output sequences can ever appear, however long the output is.</p>
             <p><strong>Weakness 2: the rule gives itself away.</strong> An observer who knows only the modulus can find $a$ and $c$ from three outputs in a row.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 8: three outputs reveal a linear congruential generator <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m \ge 2$:</span> the modulus. <span class="nw">$a$,</span> <span class="nw">$c$:</span> integers from $0$ to <span class="nw">$m - 1$.</span> <span class="nw">$x_0, x_1, x_2$:</span> three outputs in a row of the rule <span class="nw">$x_{i+1} = (a\,x_i + c) \bmod m$.</span></div>
+            <div class="formula-card thm" id="ref-thm8"><div class="fc-title">Theorem 8: three outputs reveal a linear congruential generator <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$m \ge 2$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $c$</dt><dd>integers from $0$ to $m - 1$</dd><dt>$x_0, x_1, x_2$</dt><dd>three outputs in a row of the rule $x_{i+1} = (a\,x_i + c) \bmod m$</dd></dl></div>
                 <p style="margin:8px 0 0;">If <span class="nw">$\gcd(x_1 - x_0, m) = 1$,</span> then, modulo <span class="nw">$m$,</span></p>
                 $$\boxed{\begin{aligned} a &amp;\equiv (x_2 - x_1)(x_1 - x_0)^{-1} \\ c &amp;\equiv x_1 - a\,x_0 \end{aligned}}$$
                 <p style="margin:6px 0 0;">So $a$ and $c$ are determined by the three outputs, and every later output can be computed.</p>
-                <p class="fc-vars">Example: $m = 101$ and the outputs <span class="nw">$10$,</span> <span class="nw">$24$,</span> <span class="nw">$91$.</span> Then $x_1 - x_0 = 14$ and <span class="nw">$x_2 - x_1 = 67$.</span> The inverse of $14$ modulo $101$ is <span class="nw">$65$,</span> so $a \equiv 67 \cdot 65 = 4355 \equiv 12$ and $c$ $\equiv 24 - 12 \cdot 10$ $= -96$ <span class="nw">$\equiv 5 \pmod{101}$.</span></p>
+                <p class="fc-vars">Example: $m = 101$ and the outputs <span class="nw">$10$,</span> <span class="nw">$24$,</span> <span class="nw">$91$.</span> Then $x_1 - x_0 = 14$ and <span class="nw">$x_2 - x_1 = 67$.</span> The inverse of $14$ modulo $101$ is <span class="nw">$65$,</span> so $a \equiv 67 \cdot 65 = 4355 \equiv 12$ and <span class="vc">$$\begin{aligned} c &amp;\equiv 24 - 12 \cdot 10 \\ &amp;= -96 \\ &amp;\equiv 5 \pmod{101}. \end{aligned}$$</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write the rule for two steps in a row and subtract. The unknown $c$ drops out, and $a$ is left with a factor that has an inverse.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Two steps.</strong> By the rule, $x_1 \equiv a\,x_0 + c$ and <span class="nw">$x_2 \equiv a\,x_1 + c \pmod m$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Subtract.</strong> Congruences can be subtracted (Sheet 1, Theorem 6): $x_2 - x_1$ <span class="nw">$\equiv a\,(x_1 - x_0) \pmod m$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Solve for <span class="nw">$a$.</span></strong> Since <span class="nw">$\gcd(x_1 - x_0, m) = 1$,</span> the number $x_1 - x_0$ has an inverse modulo $m$ (Sheet 5, Theorem 1). Multiply both sides of step 2 by it. Modulo <span class="nw">$m$:</span> <span class="nw">$a \equiv (x_2 - x_1)(x_1 - x_0)^{-1}$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Subtract.</strong> Congruences can be subtracted (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>): $x_2 - x_1$ <span class="nw">$\equiv a\,(x_1 - x_0) \pmod m$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Solve for <span class="nw">$a$.</span></strong> Since <span class="nw">$\gcd(x_1 - x_0, m) = 1$,</span> the number $x_1 - x_0$ has an inverse modulo $m$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Sheet 5, Theorem 1</a>). Multiply both sides of step 2 by it. Modulo <span class="nw">$m$:</span> <span class="nw">$a \equiv (x_2 - x_1)(x_1 - x_0)^{-1}$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Solve for <span class="nw">$c$.</span></strong> The first congruence of step 1 gives <span class="nw">$c \equiv x_1 - a\,x_0 \pmod m$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Determined.</strong> Each of $a$ and $c$ lies from $0$ to <span class="nw">$m - 1$,</span> and that range holds one number of each class modulo <span class="nw">$m$.</span> So steps 3 and 4 give $a$ and $c$ themselves, and the rule then gives $x_3, x_4, \ldots$</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1667,8 +1726,8 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <ol>
                     <li>$x_1 - x_0 = 24 - 10 = 14$ and <span class="nw">$x_2 - x_1 = 91 - 24 = 67$.</span> Since $101$ is prime and does not divide <span class="nw">$14$,</span> <span class="nw">$\gcd(14, 101) = 1$.</span></li>
                     <li>The inverse of $14$ modulo $101$ is <span class="nw">$65$,</span> because $14 \cdot 65$ $= 910$ <span class="nw">$= 9 \cdot 101 + 1$.</span></li>
-                    <li>$a$ $\equiv 67 \cdot 65$ $= 4355$ <span class="nw">$= 43 \cdot 101 + 12$,</span> so <span class="nw">$a = 12$.</span></li>
-                    <li>$c$ $\equiv 24 - 12 \cdot 10$ $= -96$ <span class="nw">$\equiv 5 \pmod{101}$,</span> so <span class="nw">$c = 5$.</span></li>
+                    <li><span class="vc">$$\begin{aligned} a &amp;\equiv 67 \cdot 65 \\ &amp;= 4355 \\ &amp;= 43 \cdot 101 + 12, \end{aligned}$$</span> so <span class="nw">$a = 12$.</span></li>
+                    <li><span class="vc">$$\begin{aligned} c &amp;\equiv 24 - 12 \cdot 10 \\ &amp;= -96 \\ &amp;\equiv 5 \pmod{101}, \end{aligned}$$</span> so <span class="nw">$c = 5$.</span></li>
                     <li>The next output is $12 \cdot 91 + 5$ $= 1097$ <span class="nw">$= 10 \cdot 101 + 87$,</span> so <span class="nw">$x_3 = 87$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">The observer never saw the rule, and now knows it: <span class="nw">$a = 12$,</span> <span class="nw">$c = 5$,</span> and the next output is <span class="nw">$87$,</span> as in the table above.</p></div>
@@ -1676,26 +1735,26 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             <p class="note-sm"><strong>When the condition fails.</strong> If $x_1 - x_0$ shares a factor with <span class="nw">$m$,</span> step 3 has no inverse to use, and several pairs $(a, c)$ can fit the three outputs. The widget above lists them. They all predict the same later outputs: if $a$ and $a'$ both fit, then <span class="nw">$(a - a')(x_1 - x_0) \equiv 0 \pmod{m}$,</span> and every later difference $x_{i+1} - x_i$ is a multiple of $x_1 - x_0$ modulo <span class="nw">$m$.</span> A modulus that is kept secret does not help much either: it can usually be found from a few more outputs. This sheet does not show how.</p>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Why the toy generator returns to its seed after 100 steps <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$y_i = x_i - 73$.</span> The order of $12$ modulo <span class="nw">$101$:</span> the smallest positive exponent $t$ with $12^t \equiv 1 \pmod{101}$ (Sheet 7).</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$y_i$</dt><dd>$= x_i - 73$</dd><dt>The order of $12$ modulo $101$</dt><dd>the smallest positive exponent $t$ with $12^t \equiv 1 \pmod{101}$ (Sheet 7)</dd></dl></div>
                 <p>The value $73$ is a fixed point of the rule: $12 \cdot 73 + 5$ $= 881$ <span class="nw">$= 8 \cdot 101 + 73$.</span> Measure every state from there. Subtracting $73 \equiv 12 \cdot 73 + 5$ from $x_{i+1} \equiv 12\,x_i + 5$ gives <span class="nw">$y_{i+1} \equiv 12\,y_i$,</span> so $$x_i - 73 \equiv 12^i\,(x_0 - 73) \pmod{101}.$$</p>
                 <p>For a seed other than <span class="nw">$73$,</span> the factor $x_0 - 73$ is a unit modulo <span class="nw">$101$,</span> so the state returns to the seed exactly when <span class="nw">$12^i \equiv 1$.</span> The first time is the order of $12$ modulo <span class="nw">$101$.</span> That order divides $100$ (Sheet 7), so it is $100$ unless it divides $50$ or <span class="nw">$20$.</span> Square and multiply gives $12^{50} \equiv 100$ and <span class="nw">$12^{20} \equiv 95 \pmod{101}$.</span> Neither is <span class="nw">$1$,</span> so the order is <span class="nw">$100$.</span></p>
-                <p style="margin-bottom:0;">So from every seed except $73$ the generator runs through all $100$ other states before it repeats. A long period is necessary for a generator. Theorem 8 shows that it is far from enough.</p>
+                <p style="margin-bottom:0;">So from every seed except $73$ the generator runs through all $100$ other states before it repeats. A long period is necessary for a generator. <a class="ref" href="#" data-ref="thm8">Theorem 8</a> shows that it is far from enough.</p>
             </div>
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>What a generator for cryptography has to offer</h3>
-            <div class="givens"><span class="gk">Key</span> efficient method: one that a real attacker could run, with the computers and the time available. next-bit prediction: guessing output bit $i + 1$ from the output bits $1$ to <span class="nw">$i$,</span> without the seed.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>efficient method</dt><dd>one that a real attacker could run, with the computers and the time available</dd><dt>next-bit prediction</dt><dd>guessing output bit $i + 1$ from the output bits $1$ to <span class="nw">$i$,</span> without the seed</dd></dl></div>
             <p>A generator is called <strong>cryptographically secure</strong> when no efficient method predicts its next bit with a probability noticeably better than <span class="nw">$\frac{1}{2}$.</span> Three things follow from the way this is worded.</p>
             <ul>
                 <li><strong>It is a statement about every efficient method.</strong> No finite list of tests can establish it. A design earns trust through a proof that ties it to a hard problem, or through years of failed attacks by specialists, and usually both are wanted.</li>
                 <li><strong>It allows for the pigeonhole principle.</strong> A generator with a seed of $s$ bits has at most $2^s$ output sequences, so someone who could try all seeds would predict it. The definition asks only that no <em>efficient</em> method exists. That is why a seed should hold at least $128$ fair bits.</li>
                 <li><strong>It depends on the seed.</strong> The best generator is predictable when its seed can be guessed.</li>
             </ul>
-            <p><strong>The shared primes of 2012.</strong> Nadia Heninger and three co-authors collected the RSA keys of servers across the internet and computed GCDs of the moduli. They could compute the private keys of $0.50\%$ of the servers that used the TLS protocol, because those moduli shared a prime with another modulus (Sheet 9, Theorem 7). Tab 3 showed that uniform draws would not produce a single shared prime. The study traced most of the weak keys to network devices that built their keys right after being switched on for the first time, before they had collected enough unpredictable input for a seed. Two devices of the same model could then start from the same seed and draw the same first prime.</p>
+            <p><strong>The shared primes of 2012.</strong> Nadia Heninger and three co-authors collected the RSA keys of servers across the internet and computed GCDs of the moduli. They could compute the private keys of $0.50\%$ of the servers that used the TLS protocol, because those moduli shared a prime with another modulus (<a class="ref" href="Number-Theory-9-RSA.html" target="_blank" rel="noopener" data-ref="s9t7">Sheet 9, Theorem 7</a>). Tab 3 showed that uniform draws would not produce a single shared prime. The study traced most of the weak keys to network devices that built their keys right after being switched on for the first time, before they had collected enough unpredictable input for a seed. Two devices of the same model could then start from the same seed and draw the same first prime.</p>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A generator tied to factoring: Blum Blum Shub <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> two different primes that are both $3$ more than a multiple of <span class="nw">$4$.</span> <span class="nw">$n = pq$.</span> <span class="nw">$s$:</span> a seed coprime to <span class="nw">$n$.</span> unit square: a class $y^2$ modulo $n$ with <span class="nw">$\gcd(y, n) = 1$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>two different primes that are both $3$ more than a multiple of $4$</dd><dt>$n$</dt><dd>$= pq$</dd><dt>$s$</dt><dd>a seed coprime to $n$</dd><dt>unit square</dt><dd>a class $y^2$ modulo $n$ with $\gcd(y, n) = 1$</dd></dl></div>
                 <p>In 1986 Lenore Blum, Manuel Blum and Michael Shub proposed a generator built from the arithmetic of Sheet 9. Start with <span class="nw">$x_0 = s^2 \bmod n$.</span> At each step, square: $$x_{i+1} = x_i^2 \bmod n.$$ The output is one bit per step, the last binary digit of <span class="nw">$x_i$.</span> For <span class="nw">$p = 11$,</span> <span class="nw">$q = 23$,</span> so <span class="nw">$n = 253$,</span> and the seed <span class="nw">$s = 3$:</span></p>
                 <div class="tbl-wrap"><table class="cmp bd">
                     <tr class="hrow"><th>Step $i$</th><th>Work modulo $253$</th><th>$x_i$</th><th>Bit: $x_i \bmod 2$</th></tr>
@@ -1709,19 +1768,19 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 </table></div>
                 <p>The generator comes with a proof, not given here, that an efficient method for predicting its bits would lead to an efficient method for factoring <span class="nw">$n$.</span> So predicting it is at least as hard as factoring <span class="nw">$n$.</span> It needs one squaring modulo $n$ for every bit, which is slow, so it is studied more than it is used.</p>
                 <p>One fact about it can be proved with the tools of this series: the squaring step never merges two states, so the sequence always returns to <span class="nw">$x_0$.</span></p>
-                <div class="formula-card thm"><div class="fc-title">Theorem 9: squaring rearranges the unit squares <span class="status-pill proved">proved below</span></div>
-                    <div class="givens"><span class="gk">Key</span> <span class="nw">$p$,</span> <span class="nw">$q$:</span> different primes with $p \equiv 3$ and <span class="nw">$q \equiv 3 \pmod 4$.</span> <span class="nw">$n = pq$.</span> unit square: a class $y^2$ modulo $n$ with <span class="nw">$\gcd(y, n) = 1$.</span></div>
+                <div class="formula-card thm" id="ref-thm9"><div class="fc-title">Theorem 9: squaring rearranges the unit squares <span class="status-pill proved">proved below</span></div>
+                    <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>different primes with $p \equiv 3$ and $q \equiv 3 \pmod 4$</dd><dt>$n$</dt><dd>$= pq$</dd><dt>unit square</dt><dd>a class $y^2$ modulo $n$ with $\gcd(y, n) = 1$</dd></dl></div>
                     <p style="margin:8px 0 0;">For every unit square $x$ modulo $n$ there is exactly one unit square $z$ with</p>
                     $$\boxed{z^2 \equiv x \pmod n}$$
                     <p class="fc-vars">Example: modulo <span class="nw">$253$,</span> the unit square $81$ has four square roots: <span class="nw">$9$,</span> <span class="nw">$101$,</span> $152$ and <span class="nw">$244$.</span> Only $9 = 3^2$ is itself a unit square.</p>
                 </div>
                 <div class="proof"><div class="proof-head">Proof of Theorem 9</div>
-                    <div class="givens"><span class="gk">Key</span> <span class="nw">$u$,</span> <span class="nw">$v$:</span> two unit squares. <span class="nw">$w$,</span> <span class="nw">$y$:</span> integers. A nonzero square modulo <span class="nw">$p$:</span> a class $y^2$ with <span class="nw">$p \nmid y$.</span></div>
+                    <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$u$,</span> $v$</dt><dd>two unit squares</dd><dt><span class="nw">$w$,</span> $y$</dt><dd>integers</dd><dt>A nonzero square modulo $p$</dt><dd>a class $y^2$ with $p \nmid y$</dd></dl></div>
                     <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show first that $-1$ is not a square modulo <span class="nw">$p$.</span> Then two different nonzero squares modulo $p$ cannot have the same square. Sheet 8 carries this from the two primes to <span class="nw">$n$,</span> and a count finishes the proof.</p></div></div>
-                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>$-1$ is not a square modulo <span class="nw">$p$.</span></strong> Suppose <span class="nw">$w^2 \equiv -1 \pmod p$.</span> Write <span class="nw">$p = 4t + 3$,</span> so $\frac{p - 1}{2} = 2t + 1$ is odd. Then $w^{p - 1}$ $= (w^2)^{2t + 1}$ $\equiv (-1)^{2t + 1}$ <span class="nw">$= -1$.</span> But <span class="nw">$p \nmid w$,</span> so Fermat's little theorem (Sheet 7, Theorem 2) gives <span class="nw">$w^{p - 1} \equiv 1$.</span> Then <span class="nw">$1 \equiv -1 \pmod p$,</span> so $p$ divides <span class="nw">$2$.</span> That is impossible for an odd prime.</p></div></div>
-                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Modulo <span class="nw">$p$.</span></strong> Let $u$ and $v$ be nonzero squares modulo $p$ with <span class="nw">$u^2 \equiv v^2$.</span> Then <span class="nw">$(u\,v^{-1})^2 \equiv 1$,</span> so $u\,v^{-1} \equiv 1$ or $u\,v^{-1} \equiv -1$ (Sheet 5, Theorem 8). The quotient of two nonzero squares is a square, so by step 1 it is not <span class="nw">$-1$.</span> So <span class="nw">$u \equiv v \pmod p$.</span> The same holds modulo <span class="nw">$q$.</span></p></div></div>
-                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Modulo <span class="nw">$n$.</span></strong> Let $u$ and $v$ be unit squares modulo $n$ with <span class="nw">$u^2 \equiv v^2 \pmod n$.</span> Modulo $p$ and modulo $q$ they are nonzero squares with the same square, so step 2 gives $u \equiv v \pmod p$ and <span class="nw">$u \equiv v \pmod q$.</span> Since <span class="nw">$\gcd(p, q) = 1$,</span> this gives $u \equiv v \pmod n$ (Sheet 8, Theorem 1). So squaring sends different unit squares to different results.</p></div></div>
-                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count.</strong> The square of a unit square is a unit square. So squaring sends the finite set of unit squares into itself, and by step 3 no two of them land on the same result. If some unit square $x$ were not reached, the unit squares would be placed into fewer boxes than there are objects, and two would share a box (Theorem 3). So every $x$ is reached, and by step 3 it is reached exactly once.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>$-1$ is not a square modulo <span class="nw">$p$.</span></strong> Suppose <span class="nw">$w^2 \equiv -1 \pmod p$.</span> Write <span class="nw">$p = 4t + 3$,</span> so $\frac{p - 1}{2} = 2t + 1$ is odd. Then <span class="vc">$$\begin{aligned} w^{p - 1} &amp;= (w^2)^{2t + 1} \\ &amp;\equiv (-1)^{2t + 1} \\ &amp;= -1. \end{aligned}$$</span> But <span class="nw">$p \nmid w$,</span> so Fermat's little theorem (<a class="ref" href="Number-Theory-7-Fermats-Little-Theorem-and-Eulers-Theorem.html" target="_blank" rel="noopener" data-ref="s7t2">Sheet 7, Theorem 2</a>) gives <span class="nw">$w^{p - 1} \equiv 1$.</span> Then <span class="nw">$1 \equiv -1 \pmod p$,</span> so $p$ divides <span class="nw">$2$.</span> That is impossible for an odd prime.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Modulo <span class="nw">$p$.</span></strong> Let $u$ and $v$ be nonzero squares modulo $p$ with <span class="nw">$u^2 \equiv v^2$.</span> Then <span class="nw">$(u\,v^{-1})^2 \equiv 1$,</span> so $u\,v^{-1} \equiv 1$ or $u\,v^{-1} \equiv -1$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t8">Sheet 5, Theorem 8</a>). The quotient of two nonzero squares is a square, so by step 1 it is not <span class="nw">$-1$.</span> So <span class="nw">$u \equiv v \pmod p$.</span> The same holds modulo <span class="nw">$q$.</span></p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Modulo <span class="nw">$n$.</span></strong> Let $u$ and $v$ be unit squares modulo $n$ with <span class="nw">$u^2 \equiv v^2 \pmod n$.</span> Modulo $p$ and modulo $q$ they are nonzero squares with the same square, so step 2 gives $u \equiv v \pmod p$ and <span class="nw">$u \equiv v \pmod q$.</span> Since <span class="nw">$\gcd(p, q) = 1$,</span> this gives $u \equiv v \pmod n$ (<a class="ref" href="Number-Theory-8-The-Chinese-Remainder-Theorem.html" target="_blank" rel="noopener" data-ref="s8t1">Sheet 8, Theorem 1</a>). So squaring sends different unit squares to different results.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count.</strong> The square of a unit square is a unit square. So squaring sends the finite set of unit squares into itself, and by step 3 no two of them land on the same result. If some unit square $x$ were not reached, the unit squares would be placed into fewer boxes than there are objects, and two would share a box (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>). So every $x$ is reached, and by step 3 it is reached exactly once.</p></div></div>
                     <p class="qed">End of proof &#9632;</p>
                 </div>
                 <p style="margin-bottom:0;">Modulo $253$ there are $55$ unit squares, and squaring moves them around in cycles. The seed $3$ starts a cycle of length <span class="nw">$20$:</span> after $20$ steps the state is $9$ again. The condition on the primes matters. For <span class="nw">$n = 5 \cdot 13 = 65$,</span> both $4$ and $9$ are unit squares, and $4^2 = 16$ while <span class="nw">$9^2 = 81 \equiv 16 \pmod{65}$:</span> two states merge into one.</p>
@@ -1750,7 +1809,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <li><strong>Calling one string more random than another.</strong> Every string of $k$ fair bits has probability <span class="nw">$\frac{1}{2^k}$.</span> Randomness is a property of the source.</li>
                 <li><strong>Treating a passed test as proof.</strong> The pattern $0101\ldots$ passes test 1, and the toy generator passes both tests.</li>
                 <li><strong>Expecting more randomness out than went in.</strong> A generator with $101$ seeds has $101$ possible sequences, however long they are.</li>
-                <li><strong>Forgetting the condition of Theorem 8.</strong> Check $\gcd(x_1 - x_0, m) = 1$ before you invert. Modulo a prime it holds whenever <span class="nw">$x_1 \ne x_0$.</span></li>
+                <li><strong>Forgetting the condition of <a class="ref" href="#" data-ref="thm8">Theorem 8</a>.</strong> Check $\gcd(x_1 - x_0, m) = 1$ before you invert. Modulo a prime it holds whenever <span class="nw">$x_1 \ne x_0$.</span></li>
             </ul>
         </div>
 
@@ -1758,10 +1817,10 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> A generator $x_{i+1} = (a\,x_i + c) \bmod 101$ outputs <span class="nw">$29$,</span> <span class="nw">$50$,</span> $100$ in a row. Find $a$ and $c$ and the next output.</p>
             <ol style="margin-bottom:6px;">
-                <li>$x_1 - x_0 = 21$ and <span class="nw">$x_2 - x_1 = 50$.</span> $101$ is prime and does not divide <span class="nw">$21$,</span> so $\gcd(21, 101) = 1$ and Theorem 8 applies.</li>
+                <li>$x_1 - x_0 = 21$ and <span class="nw">$x_2 - x_1 = 50$.</span> $101$ is prime and does not divide <span class="nw">$21$,</span> so $\gcd(21, 101) = 1$ and <a class="ref" href="#" data-ref="thm8">Theorem 8</a> applies.</li>
                 <li>The inverse of $21$ modulo $101$ is <span class="nw">$77$,</span> because $21 \cdot 77$ $= 1617$ <span class="nw">$= 16 \cdot 101 + 1$.</span></li>
-                <li>$a$ $\equiv 50 \cdot 77$ $= 3850$ <span class="nw">$= 38 \cdot 101 + 12$,</span> so <span class="nw">$a = 12$.</span></li>
-                <li>$c$ $\equiv 50 - 12 \cdot 29$ $= -298$ <span class="nw">$\equiv 5 \pmod{101}$,</span> so <span class="nw">$c = 5$.</span></li>
+                <li><span class="vc">$$\begin{aligned} a &amp;\equiv 50 \cdot 77 \\ &amp;= 3850 \\ &amp;= 38 \cdot 101 + 12, \end{aligned}$$</span> so <span class="nw">$a = 12$.</span></li>
+                <li><span class="vc">$$\begin{aligned} c &amp;\equiv 50 - 12 \cdot 29 \\ &amp;= -298 \\ &amp;\equiv 5 \pmod{101}, \end{aligned}$$</span> so <span class="nw">$c = 5$.</span></li>
                 <li>Next output: $12 \cdot 100 + 5$ $= 1205$ <span class="nw">$= 11 \cdot 101 + 94$,</span> so it is <span class="nw">$94$.</span></li>
             </ol>
             <p style="margin-bottom:0;">Answer: <span class="nw">$a = 12$,</span> <span class="nw">$c = 5$,</span> and the next output is <span class="nw">$94$.</span> Check the GCD condition first, show the inverse with its check, and reduce each product with a division line.</p>
@@ -1781,7 +1840,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> $N = 77$ equally likely outcomes, and <span class="nw">$77 = 7 \cdot 11$.</span> Wanted: $P(\text{coprime to } 77)$ and <span class="nw">$P(\text{shares a factor with } 77)$.</span></div>
                 <ol>
-                    <li>The numbers from $0$ to $76$ that are coprime to $77$ are counted by $\varphi(77) = 6 \cdot 10 = 60$ (Sheet 6, Theorem 4).</li>
+                    <li>The numbers from $0$ to $76$ that are coprime to $77$ are counted by $\varphi(77) = 6 \cdot 10 = 60$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t4">Sheet 6, Theorem 4</a>).</li>
                     <li>$P(\text{coprime})$ $= \frac{60}{77}$ <span class="nw">$\approx 0.7792$.</span></li>
                     <li>By the complement rule, $P(\text{shares a factor})$ $= 1 - \frac{60}{77}$ $= \frac{17}{77}$ <span class="nw">$\approx 0.2208$.</span></li>
                     <li>Check by counting: from $0$ to $76$ there are $11$ multiples of $7$ and $7$ multiples of <span class="nw">$11$,</span> and they share only the number <span class="nw">$0$.</span> That makes <span class="nw">$11 + 7 - 1 = 17$.</span></li>
@@ -1799,7 +1858,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <div class="givens"><span class="gk">Given</span> $N = 55$ values, $k = 3$ draws, and <span class="nw">$\varphi(55) = 40$.</span> Wanted: the probability that at least one draw shares a factor with <span class="nw">$55$.</span></div>
                 <ol>
                     <li>One draw is coprime to $55$ with probability <span class="nw">$\frac{40}{55} = \frac{8}{11}$.</span></li>
-                    <li>By Theorem 2, all three draws are coprime to $55$ with probability <span class="nw">$\left(\frac{8}{11}\right)^3 = \frac{512}{1331}$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, all three draws are coprime to $55$ with probability <span class="nw">$\left(\frac{8}{11}\right)^3 = \frac{512}{1331}$.</span></li>
                     <li>By the complement rule, at least one shares a factor with probability $1 - \frac{512}{1331}$ $= \frac{819}{1331}$ <span class="nw">$\approx 0.6153$.</span></li>
                     <li>Check with the union bound: the answer is at most <span class="nw">$3 \cdot \frac{3}{11} = \frac{9}{11} \approx 0.8182$,</span> and it is.</li>
                 </ol>
@@ -1832,9 +1891,9 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> (a) $12$ integers and the modulus <span class="nw">$11$.</span> (b) $30$ integers and the modulus <span class="nw">$7$.</span> Wanted: a shared residue class in (a), and a class with at least $5$ of the integers in (b).</div>
                 <ol>
-                    <li>(a) The boxes are the $11$ residue classes modulo $11$ (Sheet 1, Theorem 5). Each integer goes in the box of its class.</li>
-                    <li>There are $12$ objects and $11$ boxes, and <span class="nw">$12 &gt; 11$.</span> By Theorem 3 (A), two of the integers are in the same class. Their difference is then a multiple of <span class="nw">$11$.</span></li>
-                    <li>(b) The boxes are the $7$ residue classes modulo <span class="nw">$7$.</span> By Theorem 3 (B), some class holds at least $\left\lceil \frac{30}{7} \right\rceil$ of the integers.</li>
+                    <li>(a) The boxes are the $11$ residue classes modulo $11$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t5">Sheet 1, Theorem 5</a>). Each integer goes in the box of its class.</li>
+                    <li>There are $12$ objects and $11$ boxes, and <span class="nw">$12 &gt; 11$.</span> By <a class="ref" href="#" data-ref="thm3">Theorem 3</a> (A), two of the integers are in the same class. Their difference is then a multiple of <span class="nw">$11$.</span></li>
+                    <li>(b) The boxes are the $7$ residue classes modulo <span class="nw">$7$.</span> By <a class="ref" href="#" data-ref="thm3">Theorem 3</a> (B), some class holds at least $\left\lceil \frac{30}{7} \right\rceil$ of the integers.</li>
                     <li><span class="nw">$30 = 4 \cdot 7 + 2$,</span> so $\frac{30}{7}$ lies between $4$ and <span class="nw">$5$,</span> and <span class="nw">$\left\lceil \frac{30}{7} \right\rceil = 5$.</span></li>
                     <li>Check with the integers from $1$ to <span class="nw">$30$:</span> the class of $1$ holds <span class="nw">$1$,</span> <span class="nw">$8$,</span> <span class="nw">$15$,</span> $22$ and <span class="nw">$29$,</span> which are five numbers.</li>
                 </ol>
@@ -1859,7 +1918,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                     <li>The last row gives <span class="nw">$T(\text{KEY}) = 80$.</span></li>
                     <li>There are $26^3 = 17{,}576$ three-letter words and $101$ fingerprints.</li>
                     <li><span class="nw">$17{,}576 = 174 \cdot 101 + 2$,</span> so <span class="nw">$\left\lceil \frac{17{,}576}{101} \right\rceil = 175$.</span></li>
-                    <li>By Theorem 4 (B), some fingerprint belongs to at least $175$ three-letter words.</li>
+                    <li>By <a class="ref" href="#" data-ref="thm4">Theorem 4</a> (B), some fingerprint belongs to at least $175$ three-letter words.</li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$T(\text{KEY}) = 80$,</span> and some fingerprint is shared by at least $175$ three-letter words. A count by computer finds $186$ words for the most used fingerprint and $165$ for the least used.</p></div>
             </div>
@@ -1892,9 +1951,9 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <div class="givens"><span class="gk">Given</span> $N = 2^{64} \approx 1.8 \times 10^{19}$ values and $k = 10^9$ draws. Wanted: bounds for <span class="nw">$P(\text{at least one repeat})$.</span></div>
                 <ol>
                     <li>The number of pairs is <span class="nw">$\frac{k(k - 1)}{2} \approx 5.0 \times 10^{17}$.</span></li>
-                    <li>Since $k(k - 1) \approx 10^{18}$ and <span class="nw">$2N = 2^{65}$,</span> $x$ $= \frac{k(k - 1)}{2N}$ $\approx \frac{10^{18}}{2^{65}}$ <span class="nw">$\approx 0.0271$.</span></li>
-                    <li>By Theorem 6, <span class="nw">$P(\text{a repeat}) \le 0.0271$.</span></li>
-                    <li>By Theorem 7, $P(\text{a repeat})$ $\ge 1 - e^{-0.0271}$ <span class="nw">$\approx 0.0267$.</span></li>
+                    <li>Since $k(k - 1) \approx 10^{18}$ and <span class="nw">$2N = 2^{65}$,</span> <span class="vc">$$\begin{aligned} x &amp;= \frac{k(k - 1)}{2N} \\ &amp;\approx \frac{10^{18}}{2^{65}} \\ &amp;\approx 0.0271. \end{aligned}$$</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm6">Theorem 6</a>, <span class="nw">$P(\text{a repeat}) \le 0.0271$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm7">Theorem 7</a>, $P(\text{a repeat})$ $\ge 1 - e^{-0.0271}$ <span class="nw">$\approx 0.0267$.</span></li>
                     <li>An even chance comes near $1.18 \cdot 2^{32} \approx 5.1 \times 10^{9}$ files.</li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">The probability is about <span class="nw">$0.027$,</span> close to one chance in <span class="nw">$37$.</span> That is far too high for a system that relies on fingerprints being different. With $128$ binary digits the same computation gives <span class="nw">$x \approx 1.5 \times 10^{-21}$.</span></p></div>
@@ -1927,7 +1986,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$m = 1000$,</span> <span class="nw">$x_0 = 5$,</span> <span class="nw">$x_1 = 112$,</span> <span class="nw">$x_2 = 359$.</span> Wanted: <span class="nw">$a$,</span> $c$ and <span class="nw">$x_3$.</span></div>
                 <ol>
                     <li>$x_1 - x_0 = 107$ and <span class="nw">$x_2 - x_1 = 247$.</span></li>
-                    <li>The modulus is not prime, so check the condition with Euclid's algorithm: <span class="nw">$1000 = 9 \cdot 107 + 37$,</span> then <span class="nw">$107 = 2 \cdot 37 + 33$,</span> then <span class="nw">$37 = 1 \cdot 33 + 4$,</span> then <span class="nw">$33 = 8 \cdot 4 + 1$,</span> then <span class="nw">$4 = 4 \cdot 1 + 0$.</span> The last nonzero remainder is <span class="nw">$1$,</span> so $\gcd(107, 1000) = 1$ and Theorem 8 applies.</li>
+                    <li>The modulus is not prime, so check the condition with Euclid's algorithm: <span class="nw">$1000 = 9 \cdot 107 + 37$,</span> then <span class="nw">$107 = 2 \cdot 37 + 33$,</span> then <span class="nw">$37 = 1 \cdot 33 + 4$,</span> then <span class="nw">$33 = 8 \cdot 4 + 1$,</span> then <span class="nw">$4 = 4 \cdot 1 + 0$.</span> The last nonzero remainder is <span class="nw">$1$,</span> so $\gcd(107, 1000) = 1$ and <a class="ref" href="#" data-ref="thm8">Theorem 8</a> applies.</li>
                     <li>Find the inverse of $107$ modulo $1000$ with the extended table of Sheet 3.</li>
                 </ol>
                 <div class="tbl-wrap"><table class="rep xt">
@@ -1942,7 +2001,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                 </table></div>
                 <ol start="4">
                     <li>The row with remainder $1$ reads $1000 \cdot (-26) + 107 \cdot 243$ <span class="nw">$= 1$.</span> So the inverse of $107$ is <span class="nw">$243$.</span> Check: $107 \cdot 243$ $= 26{,}001$ <span class="nw">$= 26 \cdot 1000 + 1$.</span></li>
-                    <li>$a$ $\equiv 247 \cdot 243$ $= 60{,}021$ <span class="nw">$\equiv 21 \pmod{1000}$,</span> so <span class="nw">$a = 21$.</span></li>
+                    <li><span class="vc">$$\begin{aligned} a &amp;\equiv 247 \cdot 243 \\ &amp;= 60{,}021 \\ &amp;\equiv 21 \pmod{1000}, \end{aligned}$$</span> so <span class="nw">$a = 21$.</span></li>
                     <li>$c$ $\equiv 112 - 21 \cdot 5$ <span class="nw">$= 7 \pmod{1000}$,</span> so <span class="nw">$c = 7$.</span></li>
                     <li>Check with the third output: $21 \cdot 112 + 7$ $= 2359$ <span class="nw">$= 2 \cdot 1000 + 359$,</span> which gives <span class="nw">$359$.</span></li>
                     <li>Next output: $21 \cdot 359 + 7$ $= 7546$ <span class="nw">$= 7 \cdot 1000 + 546$,</span> so <span class="nw">$x_3 = 546$.</span></li>
@@ -1972,7 +2031,7 @@ table.cmp.th td:nth-child(3), table.cmp.th td:nth-child(4) { white-space:nowrap;
                     <li>The states are <span class="nw">$4$,</span> <span class="nw">$16$,</span> <span class="nw">$123$,</span> <span class="nw">$100$,</span> <span class="nw">$25$,</span> <span class="nw">$93$,</span> and then $4$ again. The cycle has length <span class="nw">$6$.</span></li>
                     <li>The bits of $x_0$ to $x_5$ are <span class="nw">$0$,</span> <span class="nw">$0$,</span> <span class="nw">$1$,</span> <span class="nw">$0$,</span> <span class="nw">$1$,</span> <span class="nw">$1$.</span></li>
                     <li>The state before $4$ is <span class="nw">$93$.</span> Check: <span class="nw">$93^2 = 8649 = 65 \cdot 133 + 4$.</span></li>
-                    <li>Modulo $133$ the number $4$ has four square roots: <span class="nw">$2$,</span> <span class="nw">$40$,</span> $93$ and <span class="nw">$131$.</span> By Theorem 9, exactly one of them is a unit square. It is <span class="nw">$93$,</span> because <span class="nw">$93 \equiv 25^2 \pmod{133}$.</span></li>
+                    <li>Modulo $133$ the number $4$ has four square roots: <span class="nw">$2$,</span> <span class="nw">$40$,</span> $93$ and <span class="nw">$131$.</span> By <a class="ref" href="#" data-ref="thm9">Theorem 9</a>, exactly one of them is a unit square. It is <span class="nw">$93$,</span> because <span class="nw">$93 \equiv 25^2 \pmod{133}$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">The cycle is $4$ $\to 16$ $\to 123$ $\to 100$ $\to 25$ $\to 93$ <span class="nw">$\to 4$.</span> The seed $2$ is a square root of $4$ as well, but it is not a unit square, so the generator never returns to it.</p></div>
             </div>
@@ -2252,6 +2311,21 @@ pre ||| The sum $1 + 2 + \cdots + (k - 1)$ ||| <strong>$\frac{k(k - 1)}{2}$.</st
     <p><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: white; text-decoration: none; font-family: 'Switzer', 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.5px;">Learning Curve Collective</a>: Number Theory 10, Probability in Cryptography. Part of the Open Learning library.</p>
     <p style="font-size: 12px; margin-top: 10px;"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: var(--gold-light); text-decoration: none;">learningcurvecollective.com</a></p>
 </div>
+
+    <div class="ref-store" hidden>
+        <div id="ref-s1t5" data-ref-title="Sheet 1, Theorem 5" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>any positive integer</dd><dt>$a$</dt><dd>any integer</dd><dt><span class="nw">$r$,</span> $s$</dt><dd>labels from the list $0, 1, \ldots, n - 1$</dd></dl></div> <p style="margin:8px 0 0;">For every positive integer $n$ there are exactly $n$ distinct residue classes modulo <span class="nw">$n$:</span></p> $$\boxed{\mathbb{Z}/n\mathbb{Z} = \{[0], [1], \ldots, [n-1]\}}$$</div>
+        <div id="ref-s1t6" data-ref-title="Sheet 1, Theorem 6: arithmetic with congruences" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> <span class="nw">$b$,</span> <span class="nw">$c$,</span> $d$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>a positive integer used as an exponent</dd><dt><span class="nw">$s$,</span> $t$</dt><dd>integers that appear in the proof</dd></dl></div> <p style="margin:8px 0 0;">Suppose $a \equiv b \pmod n$ and <span class="nw">$c \equiv d \pmod n$.</span> Then, modulo <span class="nw">$n$:</span></p> $$\begin{aligned} (1)\quad &amp; a + c \equiv b + d \\ (2)\quad &amp; a - c \equiv b - d \\ (3)\quad &amp; ac \equiv bd \\ (4)\quad &amp; a^k \equiv b^k \end{aligned}$$</div>
+        <div id="ref-s5t1" data-ref-title="Sheet 5, Theorem 1: an inverse exists exactly when &#36;\gcd(a, n) = 1&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers to be found</dd></dl></div> <p style="margin:8px 0 0;">The integer $a$ has an inverse modulo $n$ if and only if</p> $$\boxed{\gcd(a, n) = 1}$$</div>
+        <div id="ref-s5t7" data-ref-title="Sheet 5, Theorem 7: &#36;n&#36; is prime exactly when every nonzero class is a unit" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$p$</dt><dd>a prime</dd></dl></div> <p style="margin:8px 0 0;">The following three statements about $n$ say the same thing:</p> <ol style="margin:4px 0 0;"> <li>$n$ is prime.</li> <li>Every class $a$ with $a \not\equiv 0 \pmod n$ has an inverse modulo <span class="nw">$n$.</span></li> <li>There are no zero divisors modulo <span class="nw">$n$:</span> if <span class="nw">$ab \equiv 0 \pmod n$,</span> then $a \equiv 0$ or <span class="nw">$b \equiv 0 \pmod n$.</span></li> </ol></div>
+        <div id="ref-s5t8" data-ref-title="Sheet 5, Theorem 8: modulo a prime, &#36;x^2 \equiv 1&#36; only for &#36;x \equiv \pm 1&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$x$</dt><dd>an integer</dd><dt>$-1$</dt><dd>$\equiv p - 1 \pmod p$</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$x^2 \equiv 1 \pmod p$,</span> then</p> $$\boxed{x \equiv 1 \ \text{ or } \ x \equiv -1 \pmod p}$$</div>
+        <div id="ref-s6t4" data-ref-title="Sheet 6, Theorem 4: &#36;\varphi(pq) = (p - 1)(q - 1)&#36;" data-ref-sheet="6"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>primes with $p \ne q$</dd></dl></div> <p style="margin:8px 0 0;">For two different primes $p$ and <span class="nw">$q$,</span></p> $$\boxed{\varphi(pq) = (p - 1)(q - 1)}$$</div>
+        <div id="ref-s7t2" data-ref-title="Sheet 7, Theorem 2: Fermat's little theorem" data-ref-sheet="7"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$a$</dt><dd>an integer that is not a multiple of <span class="nw">$p$,</span> written $p \nmid a$</dd></dl></div> <p style="margin:8px 0 0;">If $p$ is prime and <span class="nw">$p \nmid a$,</span> then</p> $$\boxed{a^{p - 1} \equiv 1 \pmod p}$$</div>
+        <div id="ref-s8t1" data-ref-title="Sheet 8, Theorem 1: coprime moduli combine" data-ref-sheet="8"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>any integers</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$\gcd(m, n) = 1$,</span> then the two congruences $x \equiv y \pmod m$ and $x \equiv y \pmod n$ hold together exactly when</p> $$\boxed{x \equiv y \pmod{mn}}$$</div>
+        <div id="ref-s8t2" data-ref-title="Sheet 8, Theorem 2: the Chinese remainder theorem for two moduli" data-ref-sheet="8"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>integers with <span class="nw">$m \ge 2$,</span> $n \ge 2$ and $\gcd(m, n) = 1$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers, the wanted remainders</dd><dt>$x$</dt><dd>the unknown</dd></dl></div> <p style="margin:8px 0 0;">If <span class="nw">$\gcd(m, n) = 1$,</span> then the pair of congruences</p> $$\boxed{\begin{aligned} x & \equiv a \pmod m \\ x & \equiv b \pmod n \end{aligned}}$$ <p style="margin:0;">has exactly one solution $x$ from $0$ to <span class="nw">$mn - 1$.</span> The integers that solve the pair are exactly the members of the class of that solution modulo <span class="nw">$mn$.</span></p></div>
+        <div id="ref-s8t5" data-ref-title="Sheet 8, Theorem 5: coprime to each factor means coprime to the product" data-ref-sheet="8"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$m$,</span> $n$</dt><dd>positive integers</dd><dt>$x$</dt><dd>any integer</dd></dl></div> <p style="margin:8px 0 0;">$\gcd(x, mn) = 1$ exactly when</p> $$\boxed{\gcd(x, m) = 1 \ \text{ and } \ \gcd(x, n) = 1}$$</div>
+        <div id="ref-s9t3" data-ref-title="Sheet 9, Theorem 3: one prime at a time" data-ref-sheet="9"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$k$</dt><dd>an integer with $k \ge 0$</dd><dt>$m$</dt><dd>any integer</dd></dl></div> <p style="margin:8px 0 0;">For every integer <span class="nw">$m$,</span></p> $$\boxed{m^{1 + k(p - 1)} \equiv m \pmod p}$$</div>
+        <div id="ref-s9t7" data-ref-title="Sheet 9, Theorem 7: two moduli that share a prime" data-ref-sheet="9"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> <span class="nw">$q_1$,</span> $q_2$</dt><dd>three different primes</dd><dt>$n_1 = p\,q_1$ and $n_2 = p\,q_2$</dt><dd>two RSA moduli with the prime $p$ in common</dd></dl></div> $$\boxed{\gcd(n_1, n_2) = p}$$</div>
+    </div>
 
 <script>
 
@@ -3719,6 +3793,203 @@ window.__verifyHooks = function(){ var r = {};
     ['NO', 'AB', 'ZZ', 'BA'].forEach(function(w){ r['qp' + w] = qpWhy(w).replace(/<[^>]+>/g, ''); });
     return r;
 };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

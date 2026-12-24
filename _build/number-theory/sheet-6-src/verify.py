@@ -2131,6 +2131,31 @@ for blk in re.split(r'(?=<h3>Example \d+:)', tabs_b)[1:]:
     body_ = blk[blk.index('solution-body'):]
     A(lab == EX_LABEL.get(n_) and all(('Theorem %s' % t_) in body_ for t_ in re.findall(r'\d', lab if lab.startswith('Theorem') else '')), 'Example %d is labelled "%s" and its solution names that theorem' % (n_, lab))
 
+# ───────── the proof kit: layout done while the page is assembled ─────────
+# assemble.py hands every static part to the shell's proof kit, which stacks each Key, turns each citation of a theorem
+# into a link that shows the statement, and stacks long chains of equalities (see the notes at the top of proofkit.py).
+# The sources checked above keep their plain form. This block runs the same layout on them and checks the result:
+# every citation finds its theorem, every link has a target, no Key with a "name: meaning" part is left on one line,
+# and the numbers below are the ones that were read through when they were pinned. When a number changes, read the
+# new layout (python3 <shell>/proofkit.py --report <this folder>), look at the page, and then update KIT_COUNTS.
+# NT_SHELL names the shell folder when the sources are checked away from it (the planted-error tests do that).
+SHELL = os.environ.get('NT_SHELL') or next(p for p in (os.path.join(HERE, '..', d) for d in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
+sys.path.insert(1, SHELL)
+import proofkit
+KIT_COUNTS = {'keys': 28,
+              'key rows': 54,
+              'key notes': 7,
+              'keys left as sentences': 1,
+              'links': 71,
+              'links to other sheets': 26,
+              'citations left as text': 26,
+              'statements stored': 11,
+              'chains stacked': 2}
+kit_problems, kit_counts = proofkit.verify_page(HERE, SHELL, sheet=6)
+check(not kit_problems, 'proof kit: ' + '; '.join(kit_problems[:4]))
+for _k in sorted(set(KIT_COUNTS) | set(kit_counts)):
+    check(KIT_COUNTS.get(_k) == kit_counts.get(_k), 'proof kit: %s is now %s, and %s was pinned' % (_k, kit_counts.get(_k), KIT_COUNTS.get(_k)))
+
 # ───────── 12. reviewed numbers: nothing with a number in it changes without a new reading ─────────
 # Sections 1 to 11 test what can be computed. What is left (a general statement such as n >= 2, a number in running
 # text, a quiz distractor) was read by a person. This section records, unit by unit, a fingerprint of every statement

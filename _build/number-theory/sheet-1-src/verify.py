@@ -257,6 +257,43 @@ A((6 - 0) % 6 == 0 and (3 - 0) % 6 != 0, 'qa8 explanation')
 A((10 + 100) % 12 == 2 and (9 + 50) % 12 == 11 and (1 + 45) % 7 == 4 and days[4] == 'Thursday', 'clock and day cards')
 A(pow(10, 33, 11) == 10 and pow(2, 7, 9) == 2 and 128 == 14 * 9 + 2 and (47 % 5, 29 % 5, 13 % 5) == (2, 4, 3), 'drill powers and reductions')
 
+# The induction proof of rule (4) writes out the inductive hypothesis and the goal in full ("That is, assume: ..."),
+# so that a reader can match them against the last line of the step. The same wording is used in every sheet.
+_ind = open(os.path.join(HERE, 'tabs_b.html'), encoding='utf-8').read()
+_ind = _ind[_ind.index('Proof of (4), by induction'):]
+_ind = _ind[:_ind.index('End of proof')]
+_seq = ['Assume $P(k)$ is true for some integer $k \\ge 1$. That is, assume:', '$$a^k \\equiv b^k \\pmod n.$$',
+        'This assumption is called the inductive hypothesis. The goal is to show $P(k+1)$, that is:', '$$a^{k+1} \\equiv b^{k+1} \\pmod n.$$',
+        '$$a^k \\cdot a \\equiv b^k \\cdot b \\pmod n.$$', 'so $a^{k+1} \\equiv b^{k+1} \\pmod n$. That is the statement of $P(k+1)$, so $P(k+1)$ is true.']
+_pos = [_ind.find(t) for t in _seq]
+check(all(q >= 0 for q in _pos) and _pos == sorted(_pos), 'induction proof of rule (4): the hypothesis and the goal are written out in full, in order: %s' % _pos)
+check(_ind.count('Base case') == 1 and _ind.count('Inductive step') == 1 and _ind.count('Conclusion') == 1, 'induction proof of rule (4): base case, inductive step, conclusion')
+
+# ───────── the proof kit: layout done while the page is assembled ─────────
+# assemble.py hands every static part to the shell's proof kit, which stacks each Key, turns each citation of a theorem
+# into a link that shows the statement, and stacks long chains of equalities (see the notes at the top of proofkit.py).
+# The sources checked above keep their plain form. This block runs the same layout on them and checks the result:
+# every citation finds its theorem, every link has a target, no Key with a "name: meaning" part is left on one line,
+# and the numbers below are the ones that were read through when they were pinned. When a number changes, read the
+# new layout (python3 <shell>/proofkit.py --report <this folder>), look at the page, and then update KIT_COUNTS.
+# NT_SHELL names the shell folder when the sources are checked away from it (the planted-error tests do that).
+SHELL = os.environ.get('NT_SHELL') or next(p for p in (os.path.join(HERE, '..', d) for d in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
+sys.path.insert(1, SHELL)
+import proofkit
+KIT_COUNTS = {'keys': 15,
+              'key rows': 45,
+              'key notes': 4,
+              'keys left as sentences': 1,
+              'links': 10,
+              'links to other sheets': 0,
+              'citations left as text': 12,
+              'statements stored': 0,
+              'chains stacked': 0}
+kit_problems, kit_counts = proofkit.verify_page(HERE, SHELL, sheet=1)
+check(not kit_problems, 'proof kit: ' + '; '.join(kit_problems[:4]))
+for _k in sorted(set(KIT_COUNTS) | set(kit_counts)):
+    check(KIT_COUNTS.get(_k) == kit_counts.get(_k), 'proof kit: %s is now %s, and %s was pinned' % (_k, kit_counts.get(_k), KIT_COUNTS.get(_k)))
+
 print('%d checks run' % checks)
 if fails:
     print('%d FAILED:' % len(fails))

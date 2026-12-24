@@ -10,14 +10,17 @@ It imports build_act_coordinate_geometry_conics.py (same folder) and checks:
   2. every distance, midpoint, center, radius, vertex, intercept and image point that the sheet states, against a value
      that this script finds on its own from the points and equations printed in the question (a reflection is found as
      the mirror image across its line, and a rotation with the rotation matrix, not with the rules on the sheet);
+     every area enclosed by lines, against the area inside the corners where the lines meet: each corner is found by
+     solving two equations, and the area comes from the corners alone, not from the base and height on the sheet;
   3. every equation of a circle, a parabola, an ellipse or a line: it must be the same curve as the one this script
      builds from the center, radius, vertex or points that the text gives;
   4. every answer key, and every answer choice (four different choices, only one equal to the recomputed answer,
      and each distractor against the mistake the sheet names for it);
   5. every typed answer, through a Python copy of the sheet's grader;
-  6. the 14 figures, read back from the coordinates that are drawn: the grid lines and the numbers along the axes,
-     each point at the coordinates its label and its question give, each circle, parabola and ellipse on its equation,
-     and each labeled length at the length its label says;
+  6. the 16 figures, read back from the coordinates that are drawn: the grid lines and the numbers along the axes,
+     each point at the coordinates its label and its question give, each circle, parabola, ellipse and line on its
+     equation, each shaded region with its corners where the lines meet, and each labeled length at the length its
+     label says;
   7. counts, repeated question data, and wording that must not appear.
 Exit status is 1 if any check fails.
 """
@@ -1058,14 +1061,102 @@ def given(q):
 
 
 def item(sec, k):
-    return FL['ABCDE'.index(sec)]['items'][k - 1]
+    return FL['ABCDEF'.index(sec)]['items'][k - 1]
+
+
+# ───────────────────────── printing, as the sheet prints it ─────────────────────────
+def show(p):
+    """A point as the sheet prints it."""
+    return '(%s, %s)' % (p[0], p[1])
+
+
+def chain(*parts):
+    """A printed chain of equal values, such as 12 - (-3) = 15."""
+    return '$' + ' = '.join(str(v) for v in parts) + '$'
+
+
+def minus(a, b):
+    """a - b as the sheet prints it: a negative number that is subtracted goes in parentheses."""
+    return '%s - %s' % (a, b if b >= 0 else '(%s)' % b)
+
+
+def root_chain(a, b, total, value):
+    return r'$\sqrt{%s^2 + %s^2} = \sqrt{%s} = %s$' % (a, b, total, value)
+
+
+# ───────────────────────── lines, and the figure that they enclose ─────────────────────────
+def straight(poly):
+    """A line as a curve, from the polynomial that is zero on it."""
+    a_, b_, c_ = sp.diff(poly, X_), sp.diff(poly, Y_), poly.subs({X_: 0, Y_: 0})
+    assert sp.expand(poly - a_ * X_ - b_ * Y_ - c_) == 0 and not (a_.free_symbols | b_.free_symbols) and (a_ != 0 or b_ != 0), ('not a line', poly)
+    return Curve(poly, dict(x=sp.cos(1), y=-(a_ * sp.cos(1) + c_) / b_) if b_ != 0 else dict(x=-c_ / a_, y=sp.cos(1)))
+
+
+AXIS = dict(x=straight(Y_), y=straight(X_))                  # the x-axis is the line y = 0, and the y-axis is the line x = 0
+
+
+def vline(c):
+    return straight(X_ - c)
+
+
+def hline(c):
+    return straight(Y_ - c)
+
+
+def meet(l1, l2):
+    """The point where two lines cross: the one pair of numbers that makes both equations true. None when there is no such pair."""
+    s_ = sp.solve([l1.poly.subs(UN), l2.poly.subs(UN)], [UN[X_], UN[Y_]], dict=True)
+    return sp.Tuple(sp.nsimplify(s_[0][UN[X_]]), sp.nsimplify(s_[0][UN[Y_]])) if len(s_) == 1 and len(s_[0]) == 2 else None
+
+
+def corners(*lines):
+    """The corners of the figure that the lines enclose, with the lines listed in order around it: each line meets the next one."""
+    return [meet(lines[k], lines[(k + 1) % len(lines)]) for k in range(len(lines))]
+
+
+def triangle(base, l1, l2):
+    """The corners of the triangle between three lines: the two ends of the side on `base`, then the corner across from it."""
+    return [meet(base, l1), meet(base, l2), meet(l1, l2)]
+
+
+def enclosed(pts):
+    """The area inside a polygon, from its corners alone (the surveyor's formula). The base and the height that the sheet uses are not needed here."""
+    n_ = len(pts)
+    return sp.Abs(sum(pts[k][0] * pts[(k + 1) % n_][1] - pts[(k + 1) % n_][0] * pts[k][1] for k in range(n_))) / 2
+
+
+def away(p, l):
+    """The distance from a point to a line, measured at a right angle to the line."""
+    return sp.Abs(l.poly.subs({X_: p[0], Y_: p[1]})) / sp.sqrt(sp.diff(l.poly, X_) ** 2 + sp.diff(l.poly, Y_) ** 2)
+
+
+def square_corners(pts):
+    """Every corner of a four-sided figure is a right angle."""
+    return all((pts[k][0] - pts[k - 1][0]) * (pts[(k + 1) % 4][0] - pts[k][0]) + (pts[k][1] - pts[k - 1][1]) * (pts[(k + 1) % 4][1] - pts[k][1]) == 0 for k in range(4))
+
+
+def lines_in(text):
+    """The lines that a piece of text names, in the order it names them: each equation that follows the word "line" or
+    "lines", the x-axis and the y-axis ("the two axes" and "the axes" are both of them). A line that comes back later in
+    the text is listed once."""
+    out, seen_ = [], set()
+    for m_ in re.finditer(r'\blines? ((?:\$(?:\\.|[^$\\])+\$(?:, | and )?)+)|\$([xy])\$-axis|\bthe (?:two )?axes\b', plain(text)):
+        if m_.group(1):
+            new_ = [(f_, None) for f_ in formulas(m_.group(1))]
+        else:
+            new_ = [(c_ + '-axis', AXIS[c_]) for c_ in (m_.group(2) or 'xy')]
+        for nm_, l_ in new_:
+            if nm_ not in seen_:
+                seen_.add(nm_); out.append(l_ or straight(eq_poly(nm_)))
+    return out
 
 
 # ───────────────────────── 3. the rules page ─────────────────────────
 intro_ = RU[:RU.index('Rule 1</span>')]
 pin('rules intro', intro_, [17, 20])
 says('rules intro', intro_, 'are part of the Geometry reporting category, which ACT lists at $17$ to $20$ percent of the scored math questions', 'including with equations of conic sections',
-     'This sheet covers five skills', 'Three less common skills complete the list', 'each square of the grid is one unit')
+     'This sheet covers five skills', 'Four less common skills complete the list: completing the square for a circle, ellipses, rotations of points, and the area that lines enclose',
+     'each square of the grid is one unit')
 
 # Rule 1: distance between two points
 p_, q_, s_, tt_ = (LETTERS[c] for c in 'pqst')
@@ -1276,6 +1367,60 @@ x_ = ex_only(8, 'F'); _, P_ = pin('rule 8 ex F', x_, [], [(4, 1), (-1, 4)])
 says('rule 8 ex F', x_, r'are $\sqrt{%d^2 + %d^2} = \sqrt{%d}$ from the origin' % (abs(P_[0][0]), abs(P_[0][1]), P_[0][0] ** 2 + P_[0][1] ** 2))
 ok('rule 8 ex F: the image is the same distance from the origin', same(turn(P_[0], 90), P_[1]) and dist((0, 0), P_[0]) == dist((0, 0), P_[1])); done('rule 8 ex F', x_, dist((0, 0), P_[0]))
 
+# Rule 9: the area that lines enclose. Each corner is found here by solving two equations, and each area from the corners alone.
+t_ = top_of(9); pin('rule 9', t_, [0, 0])
+ok('rule 9: the rows, in order', list(frows(9)) == ['corners', 'a line and the axes', 'base and height', 'rectangle', 'trapezoid'], list(frows(9)))
+says('rule 9', t_, 'a corner is a point where two of the lines cross', 'Set the two expressions for $y$ equal to find it', 'A line crosses the $x$-axis where $y$ is $0$, and the $y$-axis where $x$ is $0$')
+ok('rule 9: on the x-axis y is 0, and on the y-axis x is 0', AXIS['x'].poly == Y_ and AXIS['y'].poly == X_ and same(meet(AXIS['x'], AXIS['y']), pt_(0, 0)))
+K_ = corners(line_through((7, 0), (0, 3)), AXIS['x'], AXIS['y'])            # each row of the box is tried on a figure that the sheet does not use
+ok('rule 9: a slanted line that misses the origin and the two axes form a right triangle with its legs from the origin to the intercepts, and half of the product of the legs is the area inside its corners (tried on the line through (7, 0) and (0, 3)); a line through the origin meets both axes at one point, so it forms no triangle',
+   is_list(K_, [pt_(7, 0), pt_(0, 0), pt_(0, 3)]) and enclosed(K_) == sp.Rational(7 * 3, 2) and enclosed(corners(line(2, 0), AXIS['x'], AXIS['y'])) == 0
+   and frows(9)['a line and the axes'] == 'a slanted line that does not pass through the origin forms a right triangle with the two axes. Its legs run from the origin to the two intercepts, so its area is half of the product of the legs', (K_, frows(9)['a line and the axes']))
+K_ = [pt_(1, 2), pt_(6, 2), pt_(4, 9)]
+ok('rule 9: on a horizontal base, half of the base times the vertical distance to the opposite corner is the area inside the corners (tried on (1, 2), (6, 2), (4, 9)); on a vertical base it is the horizontal distance (the same corners with x and y traded)',
+   enclosed(K_) == (K_[1][0] - K_[0][0]) * (K_[2][1] - K_[0][1]) / 2 and enclosed([sp.Tuple(q_[1], q_[0]) for q_ in K_]) == enclosed(K_) and K_[0][1] == K_[1][1]
+   and 'On a horizontal base, the height is the vertical distance from the base to the opposite corner. On a vertical base, it is the horizontal distance' in frows(9)['base and height'], frows(9)['base and height'])
+K_ = corners(vline(-2), hline(1), vline(5), hline(4))
+ok('rule 9: two vertical lines and two horizontal lines form a rectangle, and its width times its height is the area inside its corners (tried on x = -2, x = 5, y = 1 and y = 4)',
+   square_corners(K_) and enclosed(K_) == (5 - (-2)) * (4 - 1) and 'two vertical lines and two horizontal lines form a rectangle. Subtract to find its width and its height' in frows(9)['rectangle'], (K_, frows(9)['rectangle']))
+K_ = [pt_(1, 0), pt_(6, 0), pt_(6, 7), pt_(1, 3)]
+ok('rule 9: the area of a trapezoid is the average of its two parallel sides, times the distance between them (tried on (1, 0), (6, 0), (6, 7), (1, 3))',
+   enclosed(K_) == sp.Rational(7 + 3, 2) * (6 - 1) and frows(9)['trapezoid'] == 'the area is the average of the two parallel sides, times the distance between them', frows(9)['trapezoid'])
+x_ = ex_only(9, 'A'); n_, P_ = pin('rule 9 ex A', x_, [8, 4], [(8, 0), (0, 4)])
+curves('rule 9 ex A', x_, line_through((B.LINES['xi'], 0), (0, B.LINES['yi']))); Ls_ = lines_in(x_); K_ = corners(*Ls_); legs_ = [dist(K_[1], K_[0]), dist(K_[1], K_[2])]
+ok('rule 9 ex A: the line of the figure and the two axes; the line crosses the axes at (8, 0) and (0, 4), the points that the text gives', len(Ls_) == 3 and is_list([K_[0], K_[2]], P_) and same(K_[1], pt_(0, 0)) and (B.LINES['xi'], B.LINES['yi']) == (8, 4), K_)
+ok('rule 9 ex A: legs of 8 and 4, and an area of 16 inside the three corners', legs_ == n_ and enclosed(K_) == 16 == legs_[0] * legs_[1] / 2, (legs_, enclosed(K_)))
+done('rule 9 ex A', x_, enclosed(K_)); says('rule 9 ex A', x_, 'It crosses the $x$-axis at $(8, 0)$ and the $y$-axis at $(0, 4)$', r'so its area is $\dfrac{1}{2} \cdot %s \cdot %s = %s$' % (legs_[0], legs_[1], enclosed(K_)))
+x_ = ex_only(9, 'B'); n_, P_ = pin('rule 9 ex B', x_, [6, 3], [(3, 3), (0, 0), (6, 0), (3, 3)])
+curves('rule 9 ex B', x_, line(1, 0), line(-1, 6)); Ls_ = lines_in(x_); K_ = triangle(Ls_[2], Ls_[0], Ls_[1]); base_, h_ = dist(K_[0], K_[1]), away(K_[2], Ls_[2])
+ok('rule 9 ex B: two lines and the x-axis; the corners where they meet are (0, 0), (6, 0) and (3, 3), the points that the text gives', len(Ls_) == 3 and Ls_[2] is AXIS['x'] and is_list(P_, [K_[2]] + K_), K_)
+ok('rule 9 ex B: a base of 6 on the x-axis, a height of 3 and an area of 9 inside the three corners', [base_, h_] == n_ and enclosed(K_) == 9 == base_ * h_ / 2, (base_, h_, enclosed(K_)))
+found('rule 9 ex B', x=K_[2][0]); done('rule 9 ex B', x_, enclosed(K_))
+says('rule 9 ex B', x_, 'cross where $x = -x + 6$, so $x = %s$ and the point is $%s$' % (K_[2][0], show(K_[2])), 'With the $x$-axis, the lines form a triangle with corners at $%s$, $%s$ and $%s$' % tuple(show(q_) for q_ in K_),
+     'The base on the $x$-axis is $%s$ and the height is $%s$' % (base_, h_), r'so the area is $\dfrac{1}{2} \cdot %s \cdot %s = %s$' % (base_, h_, enclosed(K_)))
+x_ = ex_only(9, 'C'); pin('rule 9 ex C', x_); Ls_ = lines_in(x_); K_ = corners(Ls_[0], Ls_[2], Ls_[1], Ls_[3]); w_, h_ = dist(K_[0], K_[1]), dist(K_[1], K_[2])
+ok('rule 9 ex C: two vertical and two horizontal lines; the corners are (2, -1), (5, -1), (5, 4) and (2, 4), a rectangle 3 wide and 5 high with an area of 15 inside its corners',
+   len(Ls_) == 4 and is_list(K_, [pt_(2, -1), pt_(5, -1), pt_(5, 4), pt_(2, 4)]) and square_corners(K_) and (w_, h_) == (3, 5) and enclosed(K_) == 15 == w_ * h_, (K_, w_, h_))
+found('rule 9 ex C', x=K_[0][0]); found('rule 9 ex C', x=K_[1][0]); found('rule 9 ex C', y=K_[0][1]); found('rule 9 ex C', y=K_[2][1]); done('rule 9 ex C', x_, w_, h_, enclosed(K_))
+says('rule 9 ex C', x_, 'The lines $x = %s$, $x = %s$, $y = %s$ and $y = %s$ form a rectangle' % (K_[0][0], K_[1][0], K_[0][1], K_[2][1]),
+     'Its width is %s and its height is %s, so its area is $%s \\cdot %s = %s$' % (chain(minus(K_[1][0], K_[0][0]), w_), chain(minus(K_[2][1], K_[1][1]), h_), w_, h_, enclosed(K_)))
+x_ = ex_only(9, 'D'); n_, P_ = pin('rule 9 ex D', x_, [2], [(0, 2), (0, 8), (2, 4), (2, 4)])
+e_ = curves('rule 9 ex D', x_, line(1, 2), line(-2, 8)); Ls_ = lines_in(x_); K_ = triangle(Ls_[2], Ls_[0], Ls_[1]); base_, h_ = dist(K_[0], K_[1]), away(K_[2], Ls_[2])
+ok('rule 9 ex D: two lines and the y-axis; the corners where they meet are (0, 2), (0, 8) and (2, 4), the points that the text gives, and (2, 4) is on both lines', len(Ls_) == 3 and Ls_[2] is AXIS['y'] and is_list(P_, K_ + [K_[2]])
+   and on(e_[0], K_[2]) == 0 and on(e_[1], K_[2]) == 0, K_)
+ok('rule 9 ex D: a base of 6 on the y-axis, a height of 2 and an area of 6 inside the three corners', (base_, [h_]) == (6, n_) and enclosed(K_) == 6 == base_ * h_ / 2, (base_, h_, enclosed(K_)))
+done('rule 9 ex D', x_, base_, enclosed(K_))
+says('rule 9 ex D', x_, 'because $%s + 2 = %s$ and $-2 \\cdot %s + 8 = %s$' % (K_[2][0], K_[2][1], K_[2][0], K_[2][1]), 'The base on the $y$-axis is ' + chain(minus(K_[1][1], K_[0][1]), base_),
+     'The height is the distance from $%s$ to the $y$-axis, which is $%s$' % (show(K_[2]), h_), r'The area is $\dfrac{1}{2} \cdot %s \cdot %s = %s$' % (base_, h_, enclosed(K_)))
+x_ = ex_only(9, 'E'); n_, _ = pin('rule 9 ex E', x_, [2, 6]); curves('rule 9 ex E', x_, line(sp.Rational(1, 2), 2)); Ls_ = lines_in(x_); K_ = corners(Ls_[1], Ls_[3], Ls_[0], Ls_[2])
+s1_, s2_, gap_ = dist(K_[2], K_[3]), dist(K_[0], K_[1]), away(K_[0], Ls_[2])
+ok('rule 9 ex E: a line, the two axes and a vertical line; the corners are (6, 0), (6, 5), (0, 2) and (0, 0), and the two vertical sides are parallel',
+   len(Ls_) == 4 and is_list(K_, [pt_(6, 0), pt_(6, 5), pt_(0, 2), pt_(0, 0)]) and K_[0][0] == K_[1][0] and K_[2][0] == K_[3][0], K_)
+ok('rule 9 ex E: parallel sides of 2 and 5 that are 6 apart, and an area of 21 inside the four corners', [s1_, gap_] == n_ and s2_ == 5 and enclosed(K_) == 21 == (s1_ + s2_) / 2 * gap_, (s1_, s2_, gap_, enclosed(K_)))
+found('rule 9 ex E', x=K_[0][0]); done('rule 9 ex E', x_, s2_, enclosed(K_))
+says('rule 9 ex E', x_, 'enclose a trapezoid', 'Its parallel sides are vertical', r'One is $%s$ long, and the other is $\dfrac{1}{2} \cdot %s + 2 = %s$ long' % (s1_, gap_, s2_),
+     r'They are $%s$ apart, so the area is $\dfrac{%s + %s}{2} \cdot %s = %s$' % (gap_, s1_, s2_, gap_, enclosed(K_)))
+
 # common mistakes
 x_ = mistake_text(1); n_, P_ = pin('mistake 1', x_, [3, 4, 7], [(1, 2), (4, 6)])
 ok('mistake 1: differences of 3 and 4', (P_[1][0] - P_[0][0], P_[1][1] - P_[0][1]) == tuple(n_[:2]))
@@ -1302,12 +1447,19 @@ done('mistake 7', x_, a_, extra=[7, 16])                                        
 x_ = mistake_text(8); _, P_ = pin('mistake 8', x_, [], [(4, 1), (-1, 4), (1, -4)], [90])
 ok('mistake 8: the counterclockwise turn, and the clockwise turn as the mistake', same(moved(P_[0], x_, 1), P_[1]) and same(turn(P_[0], 90), P_[1]) and same(turn(P_[0], -90), P_[2])); done('mistake 8', x_)
 says('mistake 8', x_, 'is the result of a clockwise turn')
+x_ = mistake_text(9); n_, P_ = pin('mistake 9', x_, [72], [(6, 0), (0, 12)])
+curves('mistake 9', x_, line_through(P_[0], P_[1])); Ls_ = lines_in(x_); K_ = corners(*Ls_); legs_ = [dist(K_[1], K_[0]), dist(K_[1], K_[2])]
+ok('mistake 9: the line crosses the axes at (6, 0) and (0, 12); the area inside the three corners is 36, and the product of the legs is 72, twice the area',
+   len(Ls_) == 3 and is_list([K_[0], K_[2]], P_) and enclosed(K_) == 36 and [legs_[0] * legs_[1]] == n_ and n_[0] == 2 * enclosed(K_), (K_, legs_))
+done('mistake 9', x_, enclosed(K_), legs_[0] * legs_[1])
+says('mistake 9', x_, r'has an area of $\dfrac{1}{2} \cdot %s \cdot %s = %s$, not $%s \cdot %s = %s$' % (legs_[0], legs_[1], enclosed(K_), legs_[0], legs_[1], legs_[0] * legs_[1]),
+     'The product $%s$ is the area of a rectangle, and the triangle is half of it' % (legs_[0] * legs_[1]))
 
 ok('the names of the rules', re.findall(r'Rule \d</span><span class="rname">(.*?)</span>', RU) == ['Distance between two points', 'Midpoint of a segment', 'Equation of a circle',
-   'Translations and reflections of points', 'Parabolas in the plane', 'Completing the square for a circle', 'Ellipses', 'Rotations of points'])
+   'Translations and reflections of points', 'Parabolas in the plane', 'Completing the square for a circle', 'Ellipses', 'Rotations of points', 'Area enclosed by lines'])
 ok('the names of the common mistakes', re.findall(r'Common mistake \d</span><span class="rname">(.*?)</span>', RU) == ['adding the two differences', 'subtracting in the midpoint formula',
    'copying the signs of the center from the equation', 'using the right side as the radius', 'changing the wrong coordinate in a reflection', 'copying the sign of the vertex from the equation',
-   'adding to one side only', 'turning the wrong way'])
+   'adding to one side only', 'turning the wrong way', 'multiplying the legs without halving'])
 ok('the rows of the formula boxes, in order', [list(frows(n)) for n in range(1, 8)] == [
     ['formula', 'the legs', 'on one line', 'from the origin', 'order'], ['formula', 'missing endpoint', 'diameter', 'number line'],
     ['standard form', 'center at the origin', 'signs', 'the right side', 'points'],
@@ -1315,25 +1467,6 @@ ok('the rows of the formula boxes, in order', [list(frows(n)) for n in range(1, 
     ['vertex form', 'direction', 'axis of symmetry', 'standard form', 'symmetry', 'y-intercept'],
     ['recognize it', 'group', 'complete', 'both sides', 'a common factor'], ['standard form', 'reach', 'axes', 'the right side', 'which curve']], [list(frows(n)) for n in range(1, 8)])
 # ───────────────────────── 4. worked examples and their quick checks ─────────────────────────
-def show(p):
-    """A point as the sheet prints it."""
-    return '(%s, %s)' % (p[0], p[1])
-
-
-def chain(*parts):
-    """A printed chain of equal values, such as 12 - (-3) = 15."""
-    return '$' + ' = '.join(str(v) for v in parts) + '$'
-
-
-def minus(a, b):
-    """a - b as the sheet prints it: a negative number that is subtracted goes in parentheses."""
-    return '%s - %s' % (a, b if b >= 0 else '(%s)' % b)
-
-
-def root_chain(a, b, total, value):
-    return r'$\sqrt{%s^2 + %s^2} = \sqrt{%s} = %s$' % (a, b, total, value)
-
-
 # step 1: the distance between two places on a map
 s = S[0]; n_, P_ = pin('step 1 prob', s['prob'], [1], [(-3, -2), (12, 6)])
 dx_, dy_ = P_[1][0] - P_[0][0], P_[1][1] - P_[0][1]; d_ = dist(*P_)
@@ -1482,8 +1615,33 @@ ok('step 8 quick check: a half turn sends (6, -2) to (-6, 2)', same(im_, pt_(-6,
 typed('step 8 quick check', m_['accept'], im_[0], ['-6', '−6', '-6.0'], ['6', '2', '-2'])
 pin('step 8 quick check exp', m_['exp'], [], [im_], [180]); done('step 8 quick check', m_['exp'], im_)
 says('step 8 quick check', m_['exp'], r'A rotation of $180^\circ$ changes both signs'); says('step 8 quick check', m_['q'], 'The $x$-coordinate of its image is')
+# step 9: the area of a triangle between two lines and the x-axis
+s = S[8]; pin('step 9 prob', s['prob']); e_ = curves('step 9 prob', s['prob'], line(B.S9['m1'], B.S9['b1']), line(B.S9['m2'], B.S9['b2'])); Ls_ = lines_in(s['prob']); K_ = triangle(Ls_[2], Ls_[0], Ls_[1])
+ok('step 9: the two lines of the figure and the x-axis; the corners where they meet are (-1, 0), (5, 0) and (3, 4)', len(Ls_) == 3 and Ls_[2] is AXIS['x'] and is_list(K_, [pt_(-1, 0), pt_(5, 0), pt_(3, 4)]) and s.get('fig') == 's9', K_)
+base_, h_, area_ = dist(K_[0], K_[1]), away(K_[2], Ls_[2]), enclosed(K_)
+ok('step 9: a base of 6, a height of 4 and an area of 12; half of the base times the height is the area inside the three corners', (base_, h_, area_) == (6, 4, 12) and area_ == base_ * h_ / 2, (base_, h_, area_))
+ok('step 9: the lines in the givens are the lines of the question', equations(given(s)) == e_ and len(lines_in(given(s))) == 3 and lines_in(given(s))[2] is AXIS['x'], given(s))
+pin('step 9 sol', s['sol'], [0, h_], K_); curves('step 9 sol', s['sol'], line(B.S9['m1'], B.S9['b1']), line(B.S9['m2'], B.S9['b2']))
+found('step 9 sol', x=K_[0][0]); found('step 9 sol', x=K_[1][0]); found('step 9 sol', x=K_[2][0], y=K_[2][1]); done('step 9 sol', s['sol'], base_, area_)
+ok('step 9 sol: each line is zero on the x-axis at its own corner, and the third corner is on both lines', on(e_[0], K_[0]) == 0 and on(e_[1], K_[1]) == 0 and K_[0][1] == K_[1][1] == 0 and on(e_[0], K_[2]) == 0 and on(e_[1], K_[2]) == 0)
+says('step 9 sol', s['sol'], 'Set $y$ to $0$. The first line gives $x = %s$, and the second gives $2x = 10$, so $x = %s$' % (K_[0][0], K_[1][0]), 'Two corners are $%s$ and $%s$' % (show(K_[0]), show(K_[1])),
+     '$x + 1 = -2x + 10$ gives $3x = 9$, so $x = %s$ and $y = %s + 1 = %s$' % (K_[2][0], K_[2][0], K_[2][1]), 'The third corner is $%s$' % show(K_[2]), 'The base is ' + chain(minus(K_[1][0], K_[0][0]), base_),
+     'The height is the $y$-coordinate of the third corner, which is $%s$' % h_, r'$\dfrac{1}{2} \cdot %s \cdot %s = %s$' % (base_, h_, area_))
+yi_ = at(e_[1], x=0)[0]; w_ = base_ * yi_ / 2
+pin('step 9 trap', s['trap'], [yi_, h_], [K_[2]]); done('step 9 trap', s['trap'], w_)
+ok('step 9 trap: the second line crosses the y-axis at 10, which is not the height; with 10 as the height the area would be 30', (yi_, w_) == (10, 30) and yi_ != h_, (yi_, w_))
+says('step 9 trap', s['trap'], 'Using $%s$, the $y$-intercept of the second line, as the height' % yi_, r'That gives $\dfrac{1}{2} \cdot %s \cdot %s = %s$' % (base_, yi_, w_),
+     'The height is measured from the base to the opposite corner, $%s$, so it is $%s$' % (show(K_[2]), h_))
+pin('step 9 rule', s['rule']); pin('step 9 say', s['say']); says('step 9 rule', s['rule'], 'find the corners, then use half of the base times the height')
+says('step 9', s['prob'], 'and the $x$-axis enclose the shaded triangle above', 'What is the area of the triangle?')
+m_ = s['micro']; pin('step 9 quick check', m_['q']); _, P_ = pin('step 9 quick check exp', m_['exp'], [], [(12, 0), (0, 3)]); Ls_ = lines_in(m_['q']); K_ = corners(*Ls_)
+curves('step 9 quick check', m_['q'] + ' ' + m_['exp'], line_through(P_[0], P_[1]))
+ok('step 9 quick check: the line crosses the axes at (12, 0) and (0, 3), the points of the explanation, and the area inside the three corners is 18', len(Ls_) == 3 and is_list([K_[0], K_[2]], P_) and same(K_[1], pt_(0, 0)) and enclosed(K_) == 18, K_)
+typed('step 9 quick check', m_['accept'], enclosed(K_), ['18', '18.0'], ['36', '15', '9', '12'])
+done('step 9 quick check', m_['exp'], enclosed(K_)); says('step 9 quick check', m_['q'], 'and the two axes form a triangle. Its area is')
+says('step 9 quick check', m_['exp'], r'so the area is $\dfrac{1}{2} \cdot %s \cdot %s = %s$' % (K_[0][0], K_[2][1], enclosed(K_)))
 ok('the cards of the worked examples: what each one asks first', [s['say'][:28] for s in S] == ['Find the change in $x$ and t', 'Decide whether the question ', 'Find the center and the radi', 'Take one move at a time, and', 'Read the vertex and the dire',
-   'Group the $x$ terms and the ', 'Find the center, then take t', 'Rotate each endpoint with th'], [s['say'][:28] for s in S])
+   'Group the $x$ terms and the ', 'Find the center, then take t', 'Rotate each endpoint with th', 'Find the three corners first'], [s['say'][:28] for s in S])
 # ───────────────────────── 5. Skill Practice ─────────────────────────
 def choices(label, options, correct, value, mistakes, kind='number'):
     """The answer choices of one question. `mistakes` gives, for each named mistake, the value that it leads to, worked out
@@ -1520,7 +1678,7 @@ def squares(tex):
     return bx_, by_, (bx_ / 2) ** 2, (by_ / 2) ** 2, -p_.coeff_monomial(1)
 
 
-ok('Skill Practice sections', [sec['sec'] for sec in FL] == ['A. Distance and midpoint', 'B. Circles', 'C. Translations, reflections and rotations', 'D. Parabolas', 'E. Completing the square and ellipses'])
+ok('Skill Practice sections', [sec['sec'] for sec in FL] == ['A. Distance and midpoint', 'B. Circles', 'C. Translations, reflections and rotations', 'D. Parabolas', 'E. Completing the square and ellipses', 'F. Area enclosed by lines'])
 # A. distance and midpoint
 it = item('A', 1); _, P_ = pin('skill A1', it['q'], [], [(3, 1), (7, 4)]); dx_, dy_, d_ = P_[1][0] - P_[0][0], P_[1][1] - P_[0][1], dist(*P_)
 typed('skill A1', it['accept'], d_, ['5', '5.0'], ['7', '25', '1', '3.5']); pin('skill A1 exp', it['exp'], [dx_, dy_]); done('skill A1', it['exp'], d_)
@@ -1616,6 +1774,35 @@ ok('skill E4: an ellipse around (3, 5) that reaches 2 across and 9 up, read from
 pin('skill E4', it['q']); pin('skill E4 exp', it['exp'], [], [c_]); typed('skill E4', it['accept'], low_[1], ['-4', '−4', '-4.0'], ['14', '4', '-76', '3', '5']); done('skill E4', it['exp'], b_, low_)
 says('skill E4', it['exp'], r'The center is $%s$, and the ellipse reaches $\sqrt{%s} = %s$ units down, to $(%s, %s - %s) = %s$' % (show(c_), b_ ** 2, b_, c_[0], c_[1], b_, show(low_)))
 says('skill E4', it['q'], 'The lowest point of the ellipse', 'has a $y$-coordinate of')
+
+# F. area enclosed by lines
+it = item('F', 1); pin('skill F1', it['q']); _, P_ = pin('skill F1 exp', it['exp'], [], [(6, 0), (0, 9)]); Ls_ = lines_in(it['q']); K_ = corners(*Ls_)
+curves('skill F1', it['q'] + ' ' + it['exp'], line_through(P_[0], P_[1]))
+ok('skill F1: the line crosses the axes at (6, 0) and (0, 9), the points of the explanation, and the area inside the three corners is 27', len(Ls_) == 3 and is_list([K_[0], K_[2]], P_) and same(K_[1], pt_(0, 0)) and enclosed(K_) == 27, K_)
+typed('skill F1', it['accept'], enclosed(K_), ['27', '27.0'], ['54', '15', '13.5', '18']); done('skill F1', it['exp'], enclosed(K_))
+says('skill F1', it['exp'], r'so the area is $\dfrac{1}{2} \cdot %s \cdot %s = %s$' % (K_[0][0], K_[2][1], enclosed(K_))); says('skill F1', it['q'], 'and the two axes form a triangle. Its area is')
+it = item('F', 2); pin('skill F2', it['q']); pin('skill F2 exp', it['exp']); Ls_ = lines_in(it['q']); K_ = corners(Ls_[0], Ls_[2], Ls_[1], Ls_[3]); w_, h_ = dist(K_[0], K_[1]), dist(K_[1], K_[2])
+ok('skill F2: two vertical and two horizontal lines; the corners are (-3, 2), (4, 2), (4, 7) and (-3, 7), a rectangle 7 wide and 5 high with an area of 35 inside its corners',
+   len(Ls_) == 4 and is_list(K_, [pt_(-3, 2), pt_(4, 2), pt_(4, 7), pt_(-3, 7)]) and square_corners(K_) and (w_, h_) == (7, 5) and enclosed(K_) == 35 == w_ * h_, (K_, w_, h_))
+found('skill F2', x=K_[0][0]); found('skill F2', x=K_[1][0]); found('skill F2', y=K_[0][1]); found('skill F2', y=K_[2][1])
+typed('skill F2', it['accept'], enclosed(K_), ['35', '35.0'], ['24', '5', '12', '7']); done('skill F2', it['exp'], w_, h_, enclosed(K_))
+says('skill F2', it['exp'], 'The width is %s and the height is %s, so the area is $%s \\cdot %s = %s$' % (chain(minus(K_[1][0], K_[0][0]), w_), chain(minus(K_[2][1], K_[1][1]), h_), w_, h_, enclosed(K_)))
+says('skill F2', it['q'], 'The lines $x = %s$, $x = %s$, $y = %s$ and $y = %s$ form a rectangle. Its area is' % (K_[0][0], K_[1][0], K_[0][1], K_[2][1]))
+it = item('F', 3); pin('skill F3', it['q']); n_, P_ = pin('skill F3 exp', it['exp'], [10, 5], [(5, 5), (0, 0), (10, 0)]); curves('skill F3', it['q'] + ' ' + it['exp'], line(1, 0), line(-1, 10))
+Ls_ = lines_in(it['q']); K_ = triangle(Ls_[2], Ls_[0], Ls_[1]); base_, h_ = dist(K_[0], K_[1]), away(K_[2], Ls_[2])
+ok('skill F3: two lines and the x-axis; the corners where they meet are (0, 0), (10, 0) and (5, 5), the points of the explanation', len(Ls_) == 3 and Ls_[2] is AXIS['x'] and is_list(P_, [K_[2], K_[0], K_[1]]), K_)
+ok('skill F3: a base of 10, a height of 5 and an area of 25 inside the three corners', [base_, h_] == n_ and enclosed(K_) == 25 == base_ * h_ / 2, (base_, h_, enclosed(K_)))
+typed('skill F3', it['accept'], enclosed(K_), ['25', '25.0'], ['50', '12.5', '100', '10']); done('skill F3', it['exp'], enclosed(K_))
+says('skill F3', it['exp'], 'The lines cross at $%s$' % show(K_[2]), 'The corners on the $x$-axis are $%s$ and $%s$, so the base is $%s$ and the height is $%s$' % (show(K_[0]), show(K_[1]), base_, h_),
+     r'The area is $\dfrac{1}{2} \cdot %s \cdot %s = %s$' % (base_, h_, enclosed(K_))); says('skill F3', it['q'], 'and the $x$-axis form a triangle. Its area is')
+it = item('F', 4); pin('skill F4', it['q']); n_, _ = pin('skill F4 exp', it['exp'], [4, 2]); curves('skill F4', it['q'] + ' ' + it['exp'], line(1, 4)); Ls_ = lines_in(it['q']); K_ = corners(Ls_[1], Ls_[3], Ls_[0], Ls_[2])
+s1_, s2_, gap_ = dist(K_[2], K_[3]), dist(K_[0], K_[1]), away(K_[0], Ls_[2])
+ok('skill F4: a line, the two axes and a vertical line; the corners are (2, 0), (2, 6), (0, 4) and (0, 0), and the two vertical sides are parallel',
+   len(Ls_) == 4 and is_list(K_, [pt_(2, 0), pt_(2, 6), pt_(0, 4), pt_(0, 0)]) and K_[0][0] == K_[1][0] and K_[2][0] == K_[3][0], K_)
+ok('skill F4: parallel sides of 4 and 6 that are 2 apart, and an area of 10 inside the four corners', [s1_, gap_] == n_ and s2_ == 6 and enclosed(K_) == 10 == (s1_ + s2_) / 2 * gap_, (s1_, s2_, gap_, enclosed(K_)))
+found('skill F4', x=K_[0][0]); typed('skill F4', it['accept'], enclosed(K_), ['10', '10.0'], ['20', '12', '8', '5']); done('skill F4', it['exp'], s2_, enclosed(K_))
+says('skill F4', it['exp'], 'The parallel sides are vertical', 'They are $%s$ and $%s + 4 = %s$ long, and they are $%s$ apart' % (s1_, gap_, s2_, gap_), r'The area is $\dfrac{%s + %s}{2} \cdot %s = %s$' % (s1_, s2_, gap_, enclosed(K_)))
+says('skill F4', it['q'], 'enclose a trapezoid. Its area is')
 
 # ───────────────────────── 6. ACT-style practice ─────────────────────────
 def pair(a, b):
@@ -1745,6 +1932,22 @@ says('practice 10 trap', q['trap'], 'Choice %s is half of it, the distance from 
      'Choice %s is the denominator, which is the square of the reach' % L_['denominator'])
 says('practice 10', q['stem'], 'An ellipse in the coordinate plane has the equation', 'What is the length of its major axis?')
 
+# practice 11: the area of a triangle between two lines and the x-axis
+q = G[10]; pin('practice 11 stem', q['stem']); e_ = equations(q['stem']); Ls_ = lines_in(q['stem']); K_ = triangle(Ls_[2], Ls_[0], Ls_[1]); base_, h_, area_ = dist(K_[0], K_[1]), away(K_[2], Ls_[2]), enclosed(K_)
+ok('practice 11: two lines and the x-axis; the corners where they meet are (0, 0), (8, 0) and (2, 6)', len(Ls_) == 3 and Ls_[2] is AXIS['x'] and is_list(K_, [pt_(0, 0), pt_(8, 0), pt_(2, 6)]), K_)
+ok('practice 11: a base of 8, a height of 6 and an area of 24; half of the base times the height is the area inside the three corners', (base_, h_, area_) == (8, 6, 24) and area_ == base_ * h_ / 2, (base_, h_, area_))
+yi_ = at(e_[1], x=0)[0]; w_ = dict(no_half=base_ * h_, intercept=base_ * yi_ / 2, across=base_ * K_[2][0] / 2); L_ = choices('practice 11', q['options'], q['correct'], area_, w_)
+curves('practice 11', q['stem'] + ' ' + q['sol'], line(3, 0), line(-1, 8), line(3, 0), line(-1, 8))
+ok('practice 11: the lines in the givens are the lines of the question', equations(given(q)) == e_ and len(lines_in(given(q))) == 3 and lines_in(given(q))[2] is AXIS['x'], given(q))
+pin('practice 11 sol', q['sol'], [base_, h_], [K_[0], K_[1]]); found('practice 11', x=K_[2][0], y=K_[2][1]); done('practice 11 sol', q['sol'], area_)
+says('practice 11 sol', q['sol'], 'the first line passes through $%s$, and the second line crosses the $x$-axis at $%s$' % (show(K_[0]), show(K_[1])),
+     '$3x = -x + 8$ gives $4x = 8$, so $x = %s$ and $y = 3 \\cdot %s = %s$' % (K_[2][0], K_[2][0], K_[2][1]), r'the base is $%s$ and the height is $%s$, so the area is $\dfrac{1}{2} \cdot %s \cdot %s = %s$' % (base_, h_, base_, h_, area_))
+pin('practice 11 trap', q['trap'], [yi_, K_[2][0]]); done('practice 11 trap', q['trap'], extra=[sp.Rational(1, 2)])            # the half of the area formula, named as what choice D leaves out
+ok('practice 11 trap: the second line crosses the y-axis at 8, and the lines cross where x is 2; neither is the height', (yi_, K_[2][0]) == (8, 2) and h_ not in (yi_, K_[2][0]))
+says('practice 11 trap', q['trap'], 'the height is the $y$-coordinate of the corner where the lines cross', r'Choice %s leaves out the $\dfrac{1}{2}$' % L_['no_half'],
+     'Choice %s uses $%s$, the $y$-intercept of the second line, as the height' % (L_['intercept'], yi_), 'Choice %s uses $%s$, the $x$-coordinate of the crossing point, as the height' % (L_['across'], K_[2][0]))
+says('practice 11', q['stem'], 'and the $x$-axis enclose a triangle', 'What is the area of the triangle?')
+
 # ───────────────────────── 7. Challenge ─────────────────────────
 def slope_of(tex):
     """The slope of a line, from its equation alone."""
@@ -1867,12 +2070,12 @@ for lb_, stem_, sol_ in [('step %d' % k, s['prob'], s['sol']) for k, s in enumer
     ok('%s: every number in the givens is a number of the question' % lb_, all(v in nums(stem_) for v in nums(g_)) and all(v in degs(stem_) for v in degs(g_)), (nums(g_), degs(g_)))
     ok('%s: every equation in the givens is an equation of the question' % lb_, all(f_ in formulas(plain(stem_)) for f_ in formulas(plain(g_)) if '=' in f_), [f_ for f_ in formulas(plain(g_)) if '=' in f_])
     ok('%s: the givens name at least one point, number or equation' % lb_, len(points_in(g_)) + len(nums(g_)) + len([f_ for f_ in formulas(plain(g_)) if '=' in f_]) >= 1, g_)
-pinned_ = ['step %d %s' % (k, key) for k in range(1, 9) for key in ('prob', 'sol', 'trap', 'rule', 'say', 'quick check')] + ['skill %s%d' % (sec_, k) for sec_ in 'ABCDE' for k in range(1, 5)] \
-    + ['skill %s%d exp' % (sec_, k) for sec_ in 'ABCDE' for k in range(1, 5)] + ['%s %d %s' % (nm_, k, key) for nm_, n_ in (('practice', 10), ('challenge', 6)) for k in range(1, n_ + 1) for key in ('stem', 'sol', 'trap')] \
+pinned_ = ['step %d %s' % (k, key) for k in range(1, 10) for key in ('prob', 'sol', 'trap', 'rule', 'say', 'quick check')] + ['skill %s%d' % (sec_, k) for sec_ in 'ABCDEF' for k in range(1, 5)] \
+    + ['skill %s%d exp' % (sec_, k) for sec_ in 'ABCDEF' for k in range(1, 5)] + ['%s %d %s' % (nm_, k, key) for nm_, n_ in (('practice', 11), ('challenge', 6)) for k in range(1, n_ + 1) for key in ('stem', 'sol', 'trap')] \
     + ['exit %d' % k for k in (1, 2, 3)] + ['exit %d exp' % k for k in (1, 2, 3)]
 ok('every piece of every question has its plain numbers, points and angle measures pinned', [k_ for k_ in pinned_ if k_ not in PINS] == [], [k_ for k_ in pinned_ if k_ not in PINS])
 whole_ = ('step 3 quick check', 'step 5 quick check', 'step 7 quick check')                # pinned as one piece: question and explanation together
-ok('every quick check has its explanation pinned', all(('step %d quick check exp' % k in PINS) != ('step %d quick check' % k in whole_) for k in range(1, 9)))
+ok('every quick check has its explanation pinned', all(('step %d quick check exp' % k in PINS) != ('step %d quick check' % k in whole_) for k in range(1, 10)))
 # ───────────────────────── key words: the wording that carries the mathematics ─────────────────────────
 # The checks above recompute numbers, points and curves. A sentence such as "the major axis is the longer one" has nothing
 # to recompute, so it is read instead: for every piece of the sheet, the words that carry the mathematics (directions,
@@ -1918,6 +2121,7 @@ KEYWORD = (r'counterclockwise|clockwise|[xy]-ax[ie]s|[xy]-coordinates?|[xy]-inte
            r'circles?|parabolas?|ellipses?|hyperbolas?|lines?|segments?|rectangles?|triangles?|points?|'
            r'keeps?|changes?|changed|trade|stays?|moves?|matters?|'
            r'tangent|perpendicular|parallel|bisector|reciprocal|slope|symmetric|symmetry|axis|axes|coordinates?|'
+           r'trapezoids?|bases?|enclose[sd]?|shaded|intercepts?|slanted|halving|'
            r'reflect(?:ed|ion|ions|s|ing)?|translat(?:ed|ion|ions|es|ing)|rotat(?:ed|ion|ions|es|ing)|turns?|image|'
            r'before|after|then|signs?|coefficients?|distances?|lengths?|width|height|area|perimeter|units?|miles?|'
            r'through|on|touches|crosses|reaches|opens|lies|apart|between|across|about|from|to')
@@ -1943,7 +2147,7 @@ if '--keywords' in sys.argv:
     print('}')
 
 READ = {
-    'rules intro': 'circles parabolas ellipses coordinate to triangles circles other coordinate distance between two points midpoint segment circle translations reflections points parabolas three square circle ellipses rotations points on each square one unit then to up to after',
+    'rules intro': 'circles parabolas ellipses coordinate to triangles circles other coordinate distance between two points midpoint segment circle translations reflections points parabolas four square circle ellipses rotations points area lines enclose on each square one unit then to up to after',
     'rule 1': 'between two points segment between two points hypotenuse right triangle one leg change [x] other leg change [y] distance from legs horizontal leg difference x-coordinates vertical leg difference y-coordinates on one line two points x-coordinate y-coordinate distance difference other coordinates from origin distance from to [(x,y)] [\\sqrt{x^2+y^2}] subtract each difference squared sign not matter',
     'rule 1 ex A': 'above [A(1,1)] [B(4,5)] legs right triangle',
     'rule 1 ex B': 'points apart horizontally apart vertically distance between',
@@ -2006,6 +2210,13 @@ READ = {
     'rule 8 ex E': 'point on positive y-axis rotation counterclockwise about origin moves to negative x-axis',
     'rule 8 ex F': 'image from origin rotation not change distance',
     'rule 8 note': 'turn two coordinates trade one changes sign image sign changes',
+    'rule 9': 'enclosed lines two lines axes enclose triangle rectangle trapezoid coordinate to area corners first then base height lines corners corner point two lines two [y] equal to line crosses x-axis [y] y-axis [x] line axes slanted line not through origin right triangle two axes legs from origin to two intercepts area half product legs base height horizontal vertical triangle base on horizontal base height vertical distance from base to opposite corner on vertical base horizontal distance rectangle two vertical lines two horizontal lines rectangle subtract to width height trapezoid area average two parallel distance between',
+    'rule 9 ex A': 'above line crosses x-axis y-axis shaded triangle legs area',
+    'rule 9 ex B': 'lines point x-axis lines triangle corners base on x-axis height area',
+    'rule 9 ex C': 'lines rectangle width height area',
+    'rule 9 ex D': 'lines y-axis each other base on y-axis height distance from to y-axis area',
+    'rule 9 ex E': 'line x-axis y-axis line enclose trapezoid parallel vertical one other apart area',
+    'rule 9 note': 'lines before lies axis line base',
     'mistake 1': 'two differences differences distance not length lines',
     'mistake 2': 'midpoint midpoint subtracting not between two points midpoint average adds',
     'mistake 3': 'signs center from circle center not subtracts each coordinate center',
@@ -2014,6 +2225,7 @@ READ = {
     'mistake 6': 'sign vertex from parabola vertex not inside changes sign added keeps sign',
     'mistake 7': 'to one only adding to both radius on right',
     'mistake 8': 'rotating counterclockwise about origin point clockwise turn',
+    'mistake 9': 'legs halving line crosses axes triangle between line axes area not product area rectangle triangle half',
     'step 1 name': 'distance between two points',
     'step 1 rule': '',
     'step 1 say': 'change [x] change [y] first legs right triangle distance hypotenuse',
@@ -2078,6 +2290,14 @@ READ = {
     'step 8 trap': 'coordinates sign reflection across line not rotation',
     'step 8 quick check q': 'point rotated about origin x-coordinate image',
     'step 8 quick check exp': 'rotation changes both signs image',
+    'step 9 name': 'area enclosed lines',
+    'step 9 rule': 'corners then half base height',
+    'step 9 say': 'three corners first then on x-axis base height from third corner',
+    'step 9 prob': 'lines x-axis enclose shaded triangle above area triangle',
+    'step 9 sol': 'lines x-axis each line crosses x-axis [y] to first line second two corners lines each other third corner base height base height y-coordinate third corner area',
+    'step 9 trap': 'y-intercept second line height height from base to opposite corner',
+    'step 9 quick check q': 'line two axes triangle area',
+    'step 9 quick check exp': 'line crosses axes area',
     'skill A': 'distance midpoint',
     'skill A1 q': 'distance between',
     'skill A1 exp': 'differences',
@@ -2123,6 +2343,15 @@ READ = {
     'skill E3 exp': 'longer up down major axis length',
     'skill E4 q': 'lowest point ellipse y-coordinate',
     'skill E4 exp': 'center ellipse reaches units down to',
+    'skill F': 'area enclosed lines',
+    'skill F1 q': 'line two axes triangle area',
+    'skill F1 exp': 'line crosses axes area',
+    'skill F2 q': 'lines rectangle area',
+    'skill F2 exp': 'width height area',
+    'skill F3 q': 'lines x-axis triangle area',
+    'skill F3 exp': 'lines corners on x-axis base height area',
+    'skill F4 q': 'line x-axis y-axis line enclose trapezoid area',
+    'skill F4 exp': 'parallel vertical apart area',
     'practice 1 stem': 'distance between points coordinate',
     'practice 1 sol': 'points two differences',
     'practice 1 trap': 'distance hypotenuse right triangle legs adds legs subtracts squares adds coordinates subtracting',
@@ -2153,6 +2382,9 @@ READ = {
     'practice 10 stem': 'ellipse coordinate length major axis',
     'practice 10 sol': 'units left right units up down major axis longer major axis length',
     'practice 10 trap': 'major axis across whole ellipse longer half distance from center to length minor axis square',
+    'practice 11 stem': 'coordinate lines x-axis enclose triangle area triangle',
+    'practice 11 sol': 'lines x-axis corners on x-axis first line through second line crosses x-axis lines area base height area',
+    'practice 11 trap': 'base on x-axis height y-coordinate corner lines y-intercept second line height x-coordinate point height',
     'challenge 1 stem': 'points [A(0,-3)] [B(4,5)] coordinate perpendicular bisector [\\overline{AB}]',
     'challenge 1 sol': '[A(0,-3)] [B(4,5)] midpoint slope [\\overline{AB}] perpendicular slope negative reciprocal line through midpoint to',
     'challenge 1 trap': 'perpendicular bisector through midpoint segment slope negative reciprocal slope segment line through [A] [B] through midpoint negative reciprocal',
@@ -2161,7 +2393,7 @@ READ = {
     'challenge 2 trap': 'circle tangent to x-axis radius equal to distance from center to axis distance from center to y-axis radius signs center',
     'challenge 3 stem': 'three vertices rectangle circle through all four vertices rectangle circle',
     'challenge 3 sol': 'rectangle vertices circle through all four vertices diameter two rectangle equal each other half point same distance from all four vertices point center circle each diameter center from to midpoint radius radius',
-    'challenge 3 trap': 'center circle center rectangle radius half whole radius on right squaring half differences center',
+    'challenge 3 trap': 'center circle center rectangle radius half whole radius on right halving squaring half differences center',
     'challenge 4 stem': 'parabola coordinate vertex through point y-coordinate y-intercept parabola',
     'challenge 4 sol': 'vertex point vertex point [x] to',
     'challenge 4 trap': 'vertex second point [a] [a] y-coordinate vertex',
@@ -2184,9 +2416,11 @@ READ = {
     'figure r_parab': 'coordinate parabola opens upward lowest point vertex vertical line through vertex',
     'figure r_ellipse': 'coordinate ellipse centered origin crosses x-axis y-axis',
     'figure r_rot': 'coordinate point segments from origin to to to segments to to right',
+    'figure r_lines': 'coordinate line crosses y-axis x-axis triangle between line two axes shaded',
     'figure s1': 'coordinate',
     'figure s4': 'coordinate triangle',
     'figure s8': 'coordinate segment from to',
+    'figure s9': 'coordinate two lines above x-axis triangle between two lines x-axis shaded',
     'figure f_b4': 'coordinate circle center circle through',
     'figure p5': 'coordinate parabola opens upward vertex crosses x-axis',
     'figure c2': 'coordinate circle below x-axis center circle touches x-axis one point',
@@ -2194,7 +2428,7 @@ READ = {
     'page main_idea': 'point about coordinates distance from midpoint average circle parabola ellipse center vertex no each to signs coordinates to',
     'page note3': 'no points not one point',
     'page ask': 'before points to then sign each coordinate',
-    'page calc': 'one to center vertex',
+    'page calc': 'one to center vertex intercept',
     'page second_ideas': 'line through midpoint radius reaches axis diameter vertex one point radius two moves',
     'page shape': 'before center vertex from',
     'page next_time': 'squared',
@@ -2218,7 +2452,7 @@ def P2(p):
     return sp.Tuple(sp.nsimplify(p[0], rational=True), sp.nsimplify(p[1], rational=True))
 
 
-TICKS_LEFT_OUT = {'r_mid': ([], [2]), 'r_refl': ([], [2]), 'r_parab': ([2], [4]), 'r_rot': ([-4, -2], [2, 4]), 'f_b4': ([-4, 2], [-2, 2, 6]), 'p5': ([], [-4]), 'c2': ([4, 6], [])}     # numbers along an axis that a drawn line or label would cross
+TICKS_LEFT_OUT = {'r_mid': ([], [2]), 'r_refl': ([], [2]), 'r_parab': ([2], [4]), 'r_rot': ([-4, -2], [2, 4]), 'f_b4': ([-4, 2], [-2, 2, 6]), 'p5': ([], [-4]), 'c2': ([4, 6], []), 'r_lines': ([8, 10], [4]), 's9': ([-2], [])}     # numbers along an axis that a drawn line or label would cross
 
 
 def read_plane(name):
@@ -2295,6 +2529,28 @@ def on_curve(segs, poly, tol=2e-3):
         and all(abs(float(poly.subs({X_: p[0], Y_: p[1]}))) < tol for s_ in segs for p in (s_['a'], s_['b']))
 
 
+def across_grid(l, f):
+    """The two points where a line enters and leaves the grid of a figure, from left to right."""
+    (x0, x1), (y0, y1) = f['grid']['x'], f['grid']['y']; pts = []
+    for edge_ in (vline(x0), vline(x1), hline(y0), hline(y1)):
+        p_ = meet(l, edge_)
+        if p_ is not None and x0 <= p_[0] <= x1 and y0 <= p_[1] <= y1 and not any(same(p_, q_) for q_ in pts):
+            pts.append(p_)
+    return sorted(pts, key=lambda p_: (float(p_[0]), float(p_[1])))
+
+
+def drawn_line(s_, l, f):
+    """A solid segment that lies on the line and runs from one edge of the grid to another."""
+    return s_.get('cls') is None and is_list([P2(s_['a']), P2(s_['b'])], across_grid(l, f)) and len(across_grid(l, f)) == 2
+
+
+def shaded(f, pts):
+    """One shaded region, with its corners at the given points."""
+    sh_ = [pl['pts'] for pl in f['polys'] if pl.get('cls') == 'shade']
+    return len(sh_) == 1 and sorted((float(p[0]), float(p[1])) for p in sh_[0]) == sorted((float(p[0]), float(p[1])) for p in pts) and enclosed([P2(p) for p in sh_[0]]) == enclosed(pts) \
+        and not any(pl.get('cls') not in ('grid', 'tip', 'shade') for pl in f['polys'])
+
+
 def alt_points(name):
     return [pt_(a_, b_) for a_, b_ in re.findall(r'\((-?\d+), (-?\d+)\)', unminus(FG[name]['alt']))]
 
@@ -2358,6 +2614,15 @@ ok('figure r_rot: dashed segments of equal length join the origin to the three p
    and dist(o_, p_) == dist(o_, q_) == dist(o_, h_) and p_[0] * q_[0] + p_[1] * q_[1] == 0 and len(f['rights']) == 1 and f['rights'][0]['at'] == [0, 0] and same(P2(f['rights'][0]['a']), p_) and same(P2(f['rights'][0]['b']), q_))
 ok('figure r_rot: the alt text gives the three points and the right angle', is_list(alt_points('r_rot'), [p_, q_, h_, q_]) and alt_numbers('r_rot') == [] and 'the segments to P and to (−1, 4) meet at a right angle' in f['alt'], alt_points('r_rot'))
 
+# Rule 9: a line and the triangle between it and the two axes
+f, lab_, sg_ = read_plane('r_lines'); e_ = equations(ex_only(9, 'A'))[0]; ln_ = straight(eq_poly(e_)); K_ = corners(ln_, AXIS['x'], AXIS['y'])
+ok('figure r_lines: the line of Example A, drawn from the left edge of the grid to the corner at the lower right', len(sg_) == 1 and drawn_line(sg_[0], ln_, f) and is_list(across_grid(ln_, f), [sp.Tuple(-1, sp.Rational(9, 2)), pt_(10, -1)]), sg_)
+ok('figure r_lines: the triangle between the line and the two axes is shaded, with its corners at the origin and at the two intercepts', shaded(f, K_) and same(K_[1], pt_(0, 0)) and enclosed(K_) == 16, [pl for pl in f['polys'] if pl.get('cls') == 'shade'])
+ok('figure r_lines: the two intercepts are marked and labeled with their coordinates, the points of Example A', is_list(dots(f), [K_[0], K_[2]]) and [(l_[0], tuple(l_[1])) for l_ in lab_] == [(None, (8, 0)), (None, (0, 4))]
+   and is_list(points_in(ex_only(9, 'A')), [K_[0], K_[2]]) and f['sides'] == [] and f['circles'] == [], (dots(f), lab_))
+ok('figure r_lines: the alt text gives the equation of the line and its two intercepts, and says what is shaded', is_list(alt_points('r_lines'), [K_[2], K_[0]]) and alt_numbers('r_lines') == [to_obj(split_top(e_)[1])]
+   and 'the line %s;' % e_ in f['alt'] and 'it crosses the y-axis at (0, 4) and the x-axis at (8, 0)' in f['alt'] and 'the triangle between the line and the two axes is shaded' in f['alt'], f['alt'])
+
 # step 1: a map
 f, lab_, sg_ = read_plane('s1'); A_, B_ = points_in(S[0]['prob']); names_ = [t_ for t_ in f['texts'] if t_['t'] in ('Library', 'School')]
 ok('figure s1: the library and the school are marked at the points of the question, each with its name beside it', is_list(dots(f), [A_, B_]) and (tuple(A_), tuple(B_)) == (B.S1['a'], B.S1['b']) and sg_ == [] and lab_ == []
@@ -2377,6 +2642,15 @@ ok('figure s8: the segment AB is drawn between the points of the question, with 
    and is_list([l_[2] for l_ in lab_], [A_, B_]), (sg_, lab_))
 ok('figure s8: the alt text gives the two ends', is_list(alt_points('s8'), [A_, B_]) and alt_numbers('s8') == [] and 'A at (2, 1) to B at (5, 3)' in f['alt'], f['alt'])
 ok('figure s8: the grid has room for the image, which is in the second quadrant', f['grid']['x'][0] <= -3 and f['grid']['y'][1] >= 5)
+
+# step 9: two lines and the triangle between them and the x-axis
+f, lab_, sg_ = read_plane('s9'); e_ = equations(S[8]['prob']); l1_, l2_ = straight(eq_poly(e_[0])), straight(eq_poly(e_[1])); K_ = triangle(AXIS['x'], l1_, l2_)
+ok('figure s9: the two lines of the question, each drawn from one edge of the grid to another', len(sg_) == 2 and drawn_line(sg_[0], l1_, f) and drawn_line(sg_[1], l2_, f) and (B.S9['m1'], B.S9['b1'], B.S9['m2'], B.S9['b2']) == (1, 1, -2, 10), sg_)
+ok('figure s9: the triangle between the two lines and the x-axis is shaded, with its three corners inside the grid', shaded(f, K_) and all(f['grid']['x'][0] <= p_[0] <= f['grid']['x'][1] and f['grid']['y'][0] <= p_[1] <= f['grid']['y'][1] for p_ in K_)
+   and is_list(K_, [pt_(-1, 0), pt_(5, 0), pt_(3, 4)]), K_)
+ok('figure s9: no corner is marked or labeled and no length is given, so the figure does not give the answer away', f['dots'] == [] and lab_ == [] and f['sides'] == [] and f['circles'] == [])
+ok('figure s9: the alt text names the two lines and the shaded triangle, and gives no corner', alt_points('s9') == [] and alt_numbers('s9') == [B.S9['b1'], B.S9['b2']] and all(q_ in unminus(f['alt']) for q_ in e_)
+   and 'that cross above the x-axis' in f['alt'] and K_[2][1] > 0 and 'the triangle between the two lines and the x-axis is shaded' in f['alt'], f['alt'])
 
 # skill B4: a circle to read from the grid
 f, lab_, sg_ = read_plane('f_b4'); it = item('B', 4); c_ = points_in(it['q'])[0]; r_ = sp.Integer(f['circles'][0]['r']); four_ = [sp.Tuple(c_[0] + r_, c_[1]), sp.Tuple(c_[0] - r_, c_[1]), sp.Tuple(c_[0], c_[1] + r_), sp.Tuple(c_[0], c_[1] - r_)]
@@ -2413,10 +2687,11 @@ for name, f in FG.items():
     check_lines_clear_of_text(name, f, skip=LINES_OK.get(name, ()))
     ok('figure %s: the alt text says that the figure is a coordinate grid' % name, f['alt'].startswith('a coordinate grid'), f['alt'][:40])
     ok('figure %s: the alt text names each kind of curve that is drawn, and no other' % name, ('circle' in f['alt']) == bool(f['circles']) and ('parabola' in f['alt']) == (name in ('r_parab', 'p5')) and ('ellipse' in f['alt']) == (name == 'r_ellipse'), f['alt'])
-ok('14 figures', len(FG) == 14 and list(FG) == ['r_dist', 'r_mid', 'r_circle', 'r_refl', 'r_parab', 'r_ellipse', 'r_rot', 's1', 's4', 's8', 'f_b4', 'p5', 'c2', 'c3'], list(FG))
-ok('figures with a question: the figure named in the data is the figure used', [s.get('fig') for s in S] == ['s1', None, None, 's4', None, None, None, 's8'] and [q.get('fig') for q in G] == [None, None, None, None, 'p5', None, None, None, None, None]
+    ok('figure %s: the alt text says that a region is shaded when one is, and only then' % name, ('shaded' in f['alt']) == any(pl.get('cls') == 'shade' for pl in f['polys']) == (name in ('r_lines', 's9')), f['alt'])
+ok('16 figures', len(FG) == 16 and list(FG) == ['r_dist', 'r_mid', 'r_circle', 'r_refl', 'r_parab', 'r_ellipse', 'r_rot', 'r_lines', 's1', 's4', 's8', 's9', 'f_b4', 'p5', 'c2', 'c3'], list(FG))
+ok('figures with a question: the figure named in the data is the figure used', [s.get('fig') for s in S] == ['s1', None, None, 's4', None, None, None, 's8', 's9'] and [q.get('fig') for q in G] == [None, None, None, None, 'p5', None, None, None, None, None, None]
    and [q.get('fig') for q in C] == [None, 'c2', 'c3', None, None, None] and [(si, ii) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items']) if it.get('fig')] == [(1, 3)])
-ok('rules page figures, in order', re.findall(r'data-fig="(\w+)"', RU) == ['r_dist', 'r_mid', 'r_circle', 'r_refl', 'r_parab', 'r_ellipse', 'r_rot'])
+ok('rules page figures, in order', re.findall(r'data-fig="(\w+)"', RU) == ['r_dist', 'r_mid', 'r_circle', 'r_refl', 'r_parab', 'r_ellipse', 'r_rot', 'r_lines'])
 
 # ───────────────────────── 11. equations, formulas left to reading ─────────────────────────
 # Every equation with a letter must hold for the values that this script found on its own for that letter (FOUND, filled in above):
@@ -2424,10 +2699,10 @@ ok('rules page figures, in order', re.findall(r'data-fig="(\w+)"', RU) == ['r_di
 # curve that this script built, a point with no special position, so only the same curve passes.
 KNOWN = FOUND
 FOUND_AT = ['rule 1 ex F', 'rule 3', 'rule 3 ex A', 'rule 3 ex B', 'rule 3 ex C', 'rule 3 ex D', 'rule 3 ex E', 'rule 3 ex F', 'rule 4', 'rule 4 ex C', 'rule 4 ex D', 'rule 4 ex F', 'rule 5', 'rule 5 ex A', 'rule 5 ex B', 'rule 5 ex C',
-            'rule 5 ex D', 'rule 5 ex E', 'rule 5 ex F', 'rule 6', 'rule 6 ex B', 'rule 6 ex C', 'rule 6 ex D', 'rule 6 ex E', 'rule 7', 'rule 7 ex A', 'rule 7 ex C', 'rule 7 ex D', 'rule 7 ex E', 'mistake 3', 'mistake 4', 'mistake 6', 'mistake 7',
-            'step 3 rule', 'step 3 sol', 'step 3 quick check', 'step 5 prob', 'step 5 rule', 'step 5 sol', 'step 5 trap', 'step 5 quick check', 'step 6 prob', 'step 6 sol', 'step 7 prob', 'step 7 rule', 'step 7 sol', 'step 7 quick check', 'step 8 trap',
-            'skill A4', 'skill B1', 'skill B2', 'skill B4', 'skill C3', 'skill D1', 'skill D2', 'skill D3', 'skill D4', 'skill E1', 'skill E2', 'skill E3', 'skill E4', 'practice 3', 'practice 5', 'practice 6', 'practice 7', 'practice 8', 'practice 9',
-            'practice 10', 'challenge 1', 'challenge 2', 'challenge 3', 'challenge 4', 'challenge 5', 'exit 2']
+            'rule 5 ex D', 'rule 5 ex E', 'rule 5 ex F', 'rule 6', 'rule 6 ex B', 'rule 6 ex C', 'rule 6 ex D', 'rule 6 ex E', 'rule 7', 'rule 7 ex A', 'rule 7 ex C', 'rule 7 ex D', 'rule 7 ex E', 'rule 9 ex A', 'rule 9 ex B', 'rule 9 ex C', 'rule 9 ex D', 'rule 9 ex E', 'mistake 3', 'mistake 4', 'mistake 6', 'mistake 7', 'mistake 9',
+            'step 3 rule', 'step 3 sol', 'step 3 quick check', 'step 5 prob', 'step 5 rule', 'step 5 sol', 'step 5 trap', 'step 5 quick check', 'step 6 prob', 'step 6 sol', 'step 7 prob', 'step 7 rule', 'step 7 sol', 'step 7 quick check', 'step 8 trap', 'step 9 prob', 'step 9 sol', 'step 9 quick check',
+            'skill A4', 'skill B1', 'skill B2', 'skill B4', 'skill C3', 'skill D1', 'skill D2', 'skill D3', 'skill D4', 'skill E1', 'skill E2', 'skill E3', 'skill E4', 'skill F1', 'skill F2', 'skill F3', 'skill F4', 'practice 3', 'practice 5', 'practice 6', 'practice 7', 'practice 8', 'practice 9',
+            'practice 10', 'practice 11', 'challenge 1', 'challenge 2', 'challenge 3', 'challenge 4', 'challenge 5', 'exit 2']
 ok('each place that prints an equation with a letter has a curve or a value found by this script', sorted(FOUND) == sorted(FOUND_AT), sorted(set(FOUND) ^ set(FOUND_AT)))
 ok('the mistakes that the sheet shows as equations: one common mistake and two notes on the worked examples', sorted(lb_ for lb_, _ in EXPECTED_LEFT) == ['mistake 7', 'step 3 trap', 'step 6 trap'], EXPECTED_LEFT)
 EXPECTED_SKIPPED = []
@@ -2440,7 +2715,7 @@ if '--lists' in sys.argv:
     print('PROMPTS'); [print('   ', x_) for x_ in PROMPTS]
 ok('one question ends with an equals sign and waits for its answer', PROMPTS == [('step 7 quick check', 'x =')], PROMPTS)
 
-EXPECT = dict(rules=8, starred=5, mistakes=8, keys=('CADCBDBBAC', 'BDCCBA', 'BAC'), skill_typed=19, skill_mc=1)
+EXPECT = dict(rules=9, starred=5, mistakes=9, keys=('CADCBDBBACB', 'BDCCBA', 'BAC'), skill_typed=23, skill_mc=1)
 
 
 # ───────────────────────── structure, figures in use, repeated data, wording ─────────────────────────
@@ -2453,7 +2728,7 @@ ok('common mistakes are numbered in order', [int(k_) for k_ in re.findall(r'Comm
 ok('one worked step for each rule, named after it, starred the same way', len(S) == N_RULES and all(s['name'] == 'Rule %d: %s' % (k + 1, names_[k][1]) for k, s in enumerate(S))
    and [s['ess'] for s in S] == [True] * n_ess + [False] * (N_RULES - n_ess) and B.LAST_STARRED_STEP_INDEX == n_ess - 1,
    [(s['name'], names_[k][1]) for k, s in enumerate(S) if s['name'] != 'Rule %d: %s' % (k + 1, names_[k][1])])
-ok('10 practice questions, 6 challenge questions, 3 exit questions, 5 Skill Practice sections of 4', (len(G), len(C), len(E)) == (10, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 5)
+ok('11 practice questions, 6 challenge questions, 3 exit questions, 6 Skill Practice sections of 4', (len(G), len(C), len(E)) == (11, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 6)
 keys_ = (''.join('ABCD'[q['correct']] for q in G), ''.join('ABCD'[q['correct']] for q in C), ''.join('ABCD'[q['correct']] for q in E))
 ok('answer keys %s' % (EXPECT['keys'],), keys_ == tuple(EXPECT['keys']), keys_)
 for nm_, key_ in zip(('practice', 'challenge'), keys_[:2]):
@@ -2514,7 +2789,7 @@ setups = [('step %d' % (k + 1), x_['prob']) for k, x_ in enumerate(S)] + [('step
     + [('skill %s%d' % (SEC[si], ii + 1), it['q']) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items'])] \
     + [('practice %d' % (k + 1), q['stem']) for k, q in enumerate(G)] + [('challenge %d' % (k + 1), q['stem']) for k, q in enumerate(C)] \
     + [('exit %d' % (k + 1), q['q']) for k, q in enumerate(E)]
-ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 20 + 10 + 6 + 3, len(setups))
+ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 24 + 11 + 6 + 3, len(setups))
 seen_q = {}
 for label, s in setups:
     key = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()

@@ -17,6 +17,7 @@ EXTRA_CSS = ['extra_choose.css', 'extra_spot.css']
 C1 = SITE + 'test-prep/sat/SAT-Grammar-3-Commas-1-Extra-Information.html'
 C2 = SITE + 'test-prep/sat/SAT-Grammar-4-Commas-2-Essential-or-Extra.html'
 G6 = SITE + 'test-prep/sat/SAT-Grammar-6-Apostrophes.html'
+G8 = SITE + 'test-prep/sat/SAT-Grammar-8-Verbs-Agreement-and-Tense.html'
 
 TABS = [
     ('Learn', [('gameplan', 'Game Plan', 'core'), ('lists', 'Lists and Pairs', 'techniques'), ('describe', 'Describing Words', 'techniques'),
@@ -314,7 +315,8 @@ def tab_nojob():
                  ('It closes an opener', "<em>In its first ten years<b>,</b> the canal carried most of the region's grain.</em>"),
                  ('It joins two sentences', '<em>The mayor cut the ribbon herself<b>,</b> and the first train left at noon.</em>'),
              ], 3)
-             + p('So the useful question is not whether a preposition is nearby. It is what job the comma does.', 'margin:10px 0 0;'), 0),
+             + p('So the useful question is not whether a preposition is nearby. It is what job the comma does.', 'margin:10px 0 0;')
+             + p('SAT Grammar 8 crosses out phrases like these to find the subject of a verb. Crossing a phrase out is a reading move only. It does not make the phrase extra information, and it does not mean the phrase takes commas. ' + ext(G8, 'Open SAT Grammar 8: Verbs'), 'margin:10px 0 0;font-size:14px;'), 0),
         tech('Worked example', label('Worked Example') + we + walk(
             p('<strong>Find the commas.</strong> The choices put a comma before <em>of</em>, after <em>of</em>, after <em>station</em>, or nowhere.')
             + p('<strong>Name the job.</strong> Before <em>of</em>: the phrase <em>of the station</em> says which wall, so it stays attached. After <em>of</em>: that comma would split a preposition from its phrase. After <em>station</em>: <em>The mural on the north wall of the station</em> is the subject, and no comma separates it from <em>was painted</em>.')

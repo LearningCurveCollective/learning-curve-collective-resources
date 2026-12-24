@@ -6,7 +6,10 @@ cheat-sheet figures and with the totients, lists of coprime numbers, prime-power
 body_top.html, tabs_a.html and tabs_b.html. Edit the templates, never those three files.
 Parts (this folder): extra.css, the three templates, fc_data.txt, practice.html,
 content_data.py (quizzes, drill, proofs, checklist), app.js, nt6.py, build_parts.py.
-Shared shell parts (../shell, ../build or ../_build, whichever holds head.html): head.html, engine.js, fc_markup_example.html, logo-base64.txt.
+Shared shell parts (../shell, ../build or ../_build, whichever holds head.html): head.html, engine.js, fc_markup_example.html, logo-base64.txt,
+and the proof kit (proofkit.py, proofkit.css, proofkit.js, proofkit_theorems.json). While the page is assembled, the kit
+stacks each Key, turns each citation of a theorem into a link that shows the statement, and stacks long chains of
+equalities. The sources keep their plain form; kit_options.json, when present, names formulas the kit treats specially.
 On the way into the page, a long inline chain of equalities is cut into formulas that sit side by side, so it can wrap
 on a phone (see split_chain below). Set NT_SHOW_SPLITS=1 to list the formulas that were cut."""
 import math
@@ -15,7 +18,9 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHELL = next(p for p in (os.path.join(HERE, '..', n) for n in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
 sys.path.insert(0, HERE)
+sys.path.insert(1, SHELL)
 import content_data as C
+import proofkit
 import build_parts
 build_parts.main()
 
@@ -169,15 +174,19 @@ def stack_tables(text):
         return out
     return re.sub(r'<table class="cmp[^"]*">.*?</table>', one, text, flags=re.S)
 
+# The proof kit lays out the static parts on their way into the page: stacked Keys, citation links, stacked chains.
+KIT = proofkit.Page(HERE, SHELL, sheet=6)
 def static_part(name):
     text = stack_tables(rd(os.path.join(HERE, name)))
     bad = re.findall(r'<[^<>]*\$[^<>]*>', text)
     assert not bad, ('a $ inside an HTML tag in ' + name, bad[:3])
-    return keep_punct(text)
+    return KIT.part(name, text, keep_punct)
 
 head = rd(os.path.join(SHELL, 'head.html')).replace('{{TITLE}}', TITLE)
 assert head.count('</style>') == 1
 head = head.replace('</style>', rd(os.path.join(HERE, 'extra.css')) + '</style>')
+# The proof kit adds its styles after this sheet's own.
+head = proofkit.head(head, SHELL, marks=False)
 
 logo = rd(os.path.join(SHELL, 'logo-base64.txt')).strip()
 body_top = static_part('body_top.html').replace('{{LOGO}}', logo)
@@ -227,10 +236,10 @@ data_js = ('\n/* ───────── QUIZ DATA (opts[0] is correct; shuf
            + "var FC_DL = 'nt6_eulers_totient_function';\n\n")
 assert '</script' not in data_js.lower()
 
-script = '<script>\n' + data_js + rd(os.path.join(SHELL, 'engine.js')) + rd(os.path.join(HERE, 'app.js')) + '</script>\n'
+script = '<script>\n' + data_js + rd(os.path.join(SHELL, 'engine.js')) + rd(os.path.join(HERE, 'app.js')) + proofkit.js(SHELL) + '</script>\n'
 
 html = (head.rstrip() + '\n' + body_top + static_part('tabs_a.html') + static_part('tabs_b.html')
-        + flash + static_part('practice.html') + '\n' + script + '</body>\n</html>\n')
+        + flash + static_part('practice.html') + KIT.store(keep_punct) + '\n' + script + '</body>\n</html>\n')
 
 # ── lint ──
 problems = []
@@ -262,6 +271,7 @@ if os.environ.get('NT_SHOW_SPLITS'):
 print('%d long inline formulas cut into pieces that can wrap' % len(SPLIT_LOG))
 print('wrote %s (%.1f KB), %d flashcards, %d + %d quiz questions, %d drill items, %d proofs'
       % (OUT, len(html.encode('utf-8')) / 1024, len(cards), len(C.QUIZ['qa']), len(C.QUIZ['qb']), len(C.DRILL), len(C.PROOFS)))
+print(KIT.summary())
 if problems:
     print('LINT PROBLEMS:'); [print('  -', p) for p in problems]; sys.exit(1)
 print('lint ok')

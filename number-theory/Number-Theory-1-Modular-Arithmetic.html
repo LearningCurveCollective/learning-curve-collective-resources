@@ -490,6 +490,65 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
 .ctl.grow { flex:1 1 240px; min-width:0; }
 .ctl.grow input[type=range] { flex:1; min-width:120px; }
 @media (max-width:620px) { .readout .big { font-size:17px; } .readout { padding:10px 12px; } }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -846,7 +905,7 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>First, the word "divides"</h3>
             <div class="formula-card"><div class="fc-title">Definition: divides</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$:</span> any integer. <span class="nw">$n$:</span> a positive integer. <span class="nw">$k$:</span> an integer.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$m$</dt><dd>any integer</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>an integer</dd></dl></div>
                 $$n \mid m \iff m = kn$$
                 <p class="fc-vars">Here $k$ is some integer. Read $n \mid m$ as "$n$ divides <span class="nw">$m$."</span> It is a statement that is true or false, not a fraction. If no such integer $k$ exists, write <span class="nw">$n \nmid m$.</span></p>
             </div>
@@ -860,7 +919,7 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
         <div class="card">
             <h3>The definition of congruence</h3>
             <div class="formula-card"><div class="fc-title">Definition: congruence modulo $n$</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> any integers. <span class="nw">$n$:</span> a positive integer, called the modulus. <span class="nw">$k$:</span> an integer.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer, called the modulus</dd><dt>$k$</dt><dd>an integer</dd></dl></div>
                 $$\boxed{a \equiv b \pmod n \iff n \mid (a - b)}$$
                 <p class="fc-vars">Unpacking "divides" gives a second form of the same definition: $a \equiv b \pmod n \iff a - b = kn$ for some integer <span class="nw">$k$,</span> which is the same as <span class="nw">$a = b + kn$.</span></p>
             </div>
@@ -885,8 +944,8 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Congruence behaves like equality: an equivalence relation</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1 <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$,</span> <span class="nw">$c$:</span> any integers. <span class="nw">$n$:</span> a fixed positive integer. Every congruence in this theorem is modulo <span class="nw">$n$.</span></div>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1 <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> <span class="nw">$b$,</span> $c$</dt><dd>any integers</dd><dt>$n$</dt><dd>a fixed positive integer</dd></dl><p class="kv-note">Every congruence in this theorem is modulo <span class="nw">$n$.</span></p></div>
                 <p style="margin:8px 0 4px;"><strong>Reflexive:</strong> <span class="nw">$a \equiv a$.</span><br><strong>Symmetric:</strong> if <span class="nw">$a \equiv b$,</span> then <span class="nw">$b \equiv a$.</span><br><strong>Transitive:</strong> if $a \equiv b$ and <span class="nw">$b \equiv c$,</span> then <span class="nw">$a \equiv c$.</span></p>
                 <p class="fc-vars">A relation with these three properties is called an equivalence relation. Equality has all three, which is why congruence feels like "equal on the clock."</p>
             </div>
@@ -952,15 +1011,15 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The division algorithm</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: the division algorithm <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> any integer, the number being divided. <span class="nw">$n$:</span> a positive integer, the modulus. <span class="nw">$q$:</span> the quotient. <span class="nw">$r$:</span> the remainder.</div>
+            <div class="formula-card thm" id="ref-thm2"><div class="fc-title">Theorem 2: the division algorithm <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer, the number being divided</dd><dt>$n$</dt><dd>a positive integer, the modulus</dd><dt>$q$</dt><dd>the quotient</dd><dt>$r$</dt><dd>the remainder</dd></dl></div>
                 <p style="margin:8px 0 0;">For any integer $a$ and any positive integer <span class="nw">$n$,</span> there exist unique integers $q$ and $r$ such that</p>
                 $$\boxed{a = qn + r, \qquad 0 \le r &lt; n}$$
                 <p class="fc-vars">"Exist" means such a pair can always be found. "Unique" means there is only one such pair. Together they give every integer one nonnegative remainder, even when $a$ is negative.</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 2, step by step</button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> any integer. <span class="nw">$n$:</span> a positive integer. <span class="nw">$\lfloor x \rfloor$:</span> the floor of <span class="nw">$x$.</span> <span class="nw">$q_1, q_2, r_1, r_2$:</span> two candidate quotients and remainders.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$\lfloor x \rfloor$</dt><dd>the floor of $x$</dd><dt>$q_1, q_2, r_1, r_2$</dt><dd>two candidate quotients and remainders</dd></dl></div>
                 <div class="formula-card"><div class="fc-title">The one tool: the floor of a number</div>
                     <p style="margin:6px 0 0;">The floor $\lfloor x \rfloor$ is the greatest integer that is at most <span class="nw">$x$.</span> It satisfies</p>
                     $$\lfloor x \rfloor \le x &lt; \lfloor x \rfloor + 1.$$
@@ -985,14 +1044,14 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
                         <p style="margin:6px 0 0;">Every nonempty set of nonnegative integers has a smallest element.</p>
                         <p class="fc-vars">For example, the smallest element of $\{12, 5, 40, 9\}$ is <span class="nw">$5$.</span> The principle says a smallest element exists even when the set is infinite. The same idea returns in Sheet 3.</p>
                     </div>
-                    <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> any integer. <span class="nw">$n$:</span> a positive integer. <span class="nw">$k$:</span> an integer, a candidate for the floor of <span class="nw">$a/n$.</span> <span class="nw">$S$:</span> a set of nonnegative integers built from $a$ and <span class="nw">$n$.</span></div>
+                    <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>an integer, a candidate for the floor of $a/n$</dd><dt>$S$</dt><dd>a set of nonnegative integers built from $a$ and $n$</dd></dl></div>
                     <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Restate "the greatest integer at most <span class="nw">$a/n$"</span> as a statement about the smallest element of a set, so that the well-ordering principle applies.</p></div></div>
                     <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Restate the goal.</strong> Because $n$ is positive, $k \le a/n$ says the same thing as <span class="nw">$kn \le a$,</span> which says the same thing as <span class="nw">$a - kn \ge 0$.</span> So the floor of $a/n$ is the largest integer $k$ with <span class="nw">$a - kn \ge 0$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Define the set.</strong> Let $S$ be the set of all integers $x \ge 0$ that can be written as $x = a - kn$ for some integer <span class="nw">$k$.</span> These are the numbers you reach from $a$ in hops of $n$ that are not negative.</p></div></div>
                     <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>$S$ is not empty.</strong> Take <span class="nw">$k = -|a|$.</span> Then <span class="nw">$a - kn = a + |a|\,n$.</span> Because <span class="nw">$n \ge 1$,</span> this is at least <span class="nw">$a + |a|$,</span> and <span class="nw">$a + |a| \ge 0$.</span> So this number belongs to <span class="nw">$S$.</span></p></div></div>
                     <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Take the smallest element.</strong> By the well-ordering principle, $S$ has a smallest element. Call it <span class="nw">$a - qn$,</span> where $q$ is the value of $k$ that produces it.</p></div></div>
                     <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>The smallest element comes from the largest <span class="nw">$k$.</span></strong> Suppose an integer $k$ larger than $q$ also had <span class="nw">$a - kn \ge 0$.</span> Then $a - kn$ would be in <span class="nw">$S$,</span> and it would be smaller than $a - qn$ because $n$ is positive. That contradicts the choice of the smallest element. So $q$ is the largest integer with <span class="nw">$a - qn \ge 0$,</span> and by step 1 that makes <span class="nw">$q = \lfloor a/n \rfloor$.</span></p></div></div>
-                    <p class="note-sm" style="margin:10px 0 0;">This is why the proof of Theorem 2 is short: the well-ordering step is packed inside the floor. For a real number that is not a fraction, the floor exists for a similar reason, with one extra fact about real numbers: some integer lies below it and some integer lies above it.</p>
+                    <p class="note-sm" style="margin:10px 0 0;">This is why the proof of <a class="ref" href="#" data-ref="thm2">Theorem 2</a> is short: the well-ordering step is packed inside the floor. For a real number that is not a fraction, the floor exists for a similar reason, with one extra fact about real numbers: some integer lies below it and some integer lies above it.</p>
                 </div>
             </div>
             <p style="margin:16px 0 0;"><strong>Examples.</strong> Each row writes one division as $a = qn + r$ and checks the range of <span class="nw">$r$.</span></p>
@@ -1031,13 +1090,13 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
                 <tr><td>What it is</td><td><span class="th-m">The relation</span>A statement about two integers. It is true or false.</td><td><span class="th-m">The operation</span>A single integer: the remainder <span class="nw">$r$,</span> somewhere from $0$ to <span class="nw">$n - 1$.</span></td></tr>
                 <tr><td>Example</td><td><span class="th-m">The relation</span>$17 \equiv 2 \pmod 5$ is true. So is <span class="nw">$17 \equiv 7 \pmod 5$.</span></td><td><span class="th-m">The operation</span><span class="nw">$17 \bmod 5 = 2$,</span> and no other value.</td></tr>
             </table></div>
-            <p style="margin-bottom:0;">The two are linked by Theorem 3 below: $a \equiv b \pmod n$ exactly when <span class="nw">$a \bmod n = b \bmod n$.</span> One consequence is that every integer is congruent to its own remainder: <span class="nw">$a \equiv (a \bmod n) \pmod n$.</span></p>
+            <p style="margin-bottom:0;">The two are linked by <a class="ref" href="#" data-ref="thm3">Theorem 3</a> below: $a \equiv b \pmod n$ exactly when <span class="nw">$a \bmod n = b \bmod n$.</span> One consequence is that every integer is congruent to its own remainder: <span class="nw">$a \equiv (a \bmod n) \pmod n$.</span></p>
         </div>
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Congruent means "same remainder"</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 3 <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> any integers. <span class="nw">$n$:</span> a positive integer. <span class="nw">$q_1$,</span> <span class="nw">$q_2$:</span> quotients. <span class="nw">$r$:</span> a remainder with <span class="nw">$0 \le r &lt; n$.</span></div>
+            <div class="formula-card thm" id="ref-thm3"><div class="fc-title">Theorem 3 <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt><span class="nw">$q_1$,</span> $q_2$</dt><dd>quotients</dd><dt>$r$</dt><dd>a remainder with $0 \le r &lt; n$</dd></dl></div>
                 <p style="margin:8px 0 0;">$a \equiv b \pmod n$ if and only if $a$ and $b$ leave the same remainder when divided by <span class="nw">$n$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
@@ -1099,7 +1158,7 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The definition of a residue class</h3>
             <div class="formula-card"><div class="fc-title">Definition: residue class (equivalence class)</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> any integer, called a representative of the class. <span class="nw">$n$:</span> the modulus. <span class="nw">$k$:</span> runs over all the integers.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer, called a representative of the class</dd><dt>$n$</dt><dd>the modulus</dd><dt>$k$</dt><dd>runs over all the integers</dd></dl></div>
                 $$[a] = \{a + kn : k \in \mathbb{Z}\}$$
                 <p class="fc-vars">Read the braces as "the set of all numbers of the form <span class="nw">$a + kn$,</span> where $k$ is any integer." By the definition of congruence, this is the set of all integers $x$ with <span class="nw">$x \equiv a \pmod n$.</span> When the modulus needs to be visible, write <span class="nw">$[a]_n$.</span></p>
             </div>
@@ -1112,8 +1171,8 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>One class, many names</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4 <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> any integers. <span class="nw">$n$:</span> a positive integer. <span class="nw">$[a]$,</span> <span class="nw">$[b]$:</span> their classes modulo <span class="nw">$n$.</span> <span class="nw">$x$:</span> a member of a class.</div>
+            <div class="formula-card thm" id="ref-thm4"><div class="fc-title">Theorem 4 <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt><span class="nw">$[a]$,</span> $[b]$</dt><dd>their classes modulo $n$</dd><dt>$x$</dt><dd>a member of a class</dd></dl></div>
                 $$[a] = [b] \iff a \equiv b \pmod n$$
                 <p class="fc-vars">So modulo 7, <span class="nw">$[5] = [12] = [-2]$:</span> three names for the same set. Any member of a class can serve as its representative.</p>
             </div>
@@ -1130,16 +1189,16 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>There are exactly $n$ classes</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5 <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> any positive integer. <span class="nw">$a$:</span> any integer. <span class="nw">$r$,</span> <span class="nw">$s$:</span> labels from the list <span class="nw">$0, 1, \ldots, n - 1$.</span></div>
+            <div class="formula-card thm" id="ref-thm5"><div class="fc-title">Theorem 5 <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>any positive integer</dd><dt>$a$</dt><dd>any integer</dd><dt><span class="nw">$r$,</span> $s$</dt><dd>labels from the list $0, 1, \ldots, n - 1$</dd></dl></div>
                 <p style="margin:8px 0 0;">For every positive integer $n$ there are exactly $n$ distinct residue classes modulo <span class="nw">$n$:</span></p>
                 $$\boxed{\mathbb{Z}/n\mathbb{Z} = \{[0], [1], \ldots, [n-1]\}}$$
                 <p class="fc-vars"><span class="nw">$\mathbb{Z}/n\mathbb{Z}$,</span> read "Z mod $n$ Z," is the set whose members are the classes. Some books write $\mathbb{Z}_n$ for the same set.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show two things. (A) Every integer lies in one of the listed classes, so no class is missing from the list. (B) No two listed classes are the same, so the list has no repeats.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>(A) Nothing is missing.</strong> Take any integer <span class="nw">$a$.</span> By the division algorithm, $a = qn + r$ with <span class="nw">$0 \le r &lt; n$.</span> Then <span class="nw">$a - r = qn$,</span> so <span class="nw">$a \equiv r \pmod n$,</span> and by Theorem 4, <span class="nw">$[a] = [r]$.</span> Since $r$ is one of <span class="nw">$0, 1, \ldots, n-1$,</span> the class of $a$ is on the list.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(B) No repeats: set up.</strong> Take two labels $r$ and $s$ from the list, so $0 \le r &lt; n$ and <span class="nw">$0 \le s &lt; n$,</span> and suppose <span class="nw">$[r] = [s]$.</span> By Theorem 4, <span class="nw">$r \equiv s \pmod n$,</span> so <span class="nw">$n \mid (r - s)$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>(A) Nothing is missing.</strong> Take any integer <span class="nw">$a$.</span> By the division algorithm, $a = qn + r$ with <span class="nw">$0 \le r &lt; n$.</span> Then <span class="nw">$a - r = qn$,</span> so <span class="nw">$a \equiv r \pmod n$,</span> and by <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="nw">$[a] = [r]$.</span> Since $r$ is one of <span class="nw">$0, 1, \ldots, n-1$,</span> the class of $a$ is on the list.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>(B) No repeats: set up.</strong> Take two labels $r$ and $s$ from the list, so $0 \le r &lt; n$ and <span class="nw">$0 \le s &lt; n$,</span> and suppose <span class="nw">$[r] = [s]$.</span> By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="nw">$r \equiv s \pmod n$,</span> so <span class="nw">$n \mid (r - s)$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>(B) No repeats: bound the difference.</strong> Because both labels lie from $0$ to <span class="nw">$n - 1$,</span> we have <span class="nw">$-n &lt; r - s &lt; n$.</span> The only multiple of $n$ in that range is <span class="nw">$0$.</span> So <span class="nw">$r = s$:</span> two different labels cannot name the same class.</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> The list $[0], [1], \ldots, [n-1]$ contains every class and has no repeats, so there are exactly $n$ classes.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1204,8 +1263,8 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The rules</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: arithmetic with congruences <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$,</span> <span class="nw">$c$,</span> <span class="nw">$d$:</span> any integers. <span class="nw">$n$:</span> a positive integer. <span class="nw">$k$:</span> a positive integer used as an exponent. <span class="nw">$s$,</span> <span class="nw">$t$:</span> integers that appear in the proof.</div>
+            <div class="formula-card thm" id="ref-thm6"><div class="fc-title">Theorem 6: arithmetic with congruences <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> <span class="nw">$b$,</span> <span class="nw">$c$,</span> $d$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>a positive integer used as an exponent</dd><dt><span class="nw">$s$,</span> $t$</dt><dd>integers that appear in the proof</dd></dl></div>
                 <p style="margin:8px 0 0;">Suppose $a \equiv b \pmod n$ and <span class="nw">$c \equiv d \pmod n$.</span> Then, modulo <span class="nw">$n$:</span></p>
                 $$\begin{aligned} (1)\quad &amp; a + c \equiv b + d \\ (2)\quad &amp; a - c \equiv b - d \\ (3)\quad &amp; ac \equiv bd \\ (4)\quad &amp; a^k \equiv b^k \end{aligned}$$
                 <p class="fc-vars">Rule (4) holds for every integer <span class="nw">$k \ge 1$.</span> Taking $c = d$ in rules (1) and (3) gives the "same thing to both sides" versions: $a + c \equiv b + c$ and <span class="nw">$ac \equiv bc$.</span></p>
@@ -1224,11 +1283,13 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
                 <div class="ind-part"><span class="step-label">Base case</span>
                     <p>Show the first statement, <span class="nw">$P(1)$.</span> It says <span class="nw">$a^1 \equiv b^1 \pmod n$,</span> which is the given congruence <span class="nw">$a \equiv b \pmod n$.</span> So $P(1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(k)$ is true for some integer <span class="nw">$k \ge 1$.</span> That assumption, <span class="nw">$a^k \equiv b^k \pmod n$,</span> is called the inductive hypothesis. The goal is to show <span class="nw">$P(k+1)$.</span></p>
+                    <p>Assume $P(k)$ is true for some integer <span class="nw">$k \ge 1$.</span> That is, assume:</p>
+                    <p>$$a^k \equiv b^k \pmod n.$$</p>
+                    <p>This assumption is called the inductive hypothesis. The goal is to show <span class="nw">$P(k+1)$,</span> that is:</p>
+                    <p>$$a^{k+1} \equiv b^{k+1} \pmod n.$$</p>
                     <p>Apply rule (3), the product rule, to the two congruences $a^k \equiv b^k$ and <span class="nw">$a \equiv b$:</span></p>
                     <p>$$a^k \cdot a \equiv b^k \cdot b \pmod n.$$</p>
-                    <p>The left side is $a^{k+1}$ and the right side is <span class="nw">$b^{k+1}$,</span> so <span class="nw">$a^{k+1} \equiv b^{k+1} \pmod n$.</span></p>
-                    <p>So $P(k+1)$ is true.</p></div>
+                    <p>The left side is $a^{k+1}$ and the right side is <span class="nw">$b^{k+1}$,</span> so <span class="nw">$a^{k+1} \equiv b^{k+1} \pmod n$.</span> That is the statement of <span class="nw">$P(k+1)$,</span> so $P(k+1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and whenever $P(k)$ is true, $P(k+1)$ is true as well. By induction, $P(k)$ is true for every integer <span class="nw">$k \ge 1$.</span></p></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1250,13 +1311,13 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
 
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Arithmetic with classes</h3>
-            <p>Theorem 6 is what allows whole classes to be added and multiplied:</p>
+            <p><a class="ref" href="#" data-ref="thm6">Theorem 6</a> is what allows whole classes to be added and multiplied:</p>
             <div class="formula-card"><div class="fc-title">Definition: adding and multiplying classes</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$[a]$,</span> <span class="nw">$[b]$:</span> classes modulo <span class="nw">$n$.</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> any representatives of them.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$[a]$,</span> $[b]$</dt><dd>classes modulo $n$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>any representatives of them</dd></dl></div>
                 $$[a] + [b] = [a + b] \qquad [a] \cdot [b] = [ab]$$
                 <p class="fc-vars">To combine two classes, pick a representative of each, combine those, and take the class of the result.</p>
             </div>
-            <p>A definition like this needs a check. The classes have many representatives, and the answer must not depend on which ones you pick. A rule that passes this check is called <strong>well defined</strong>. Theorem 6 is exactly that check: if $a \equiv a'$ and <span class="nw">$b \equiv b'$,</span> then $a + b \equiv a' + b'$ and <span class="nw">$ab \equiv a'b'$,</span> so the result lands in the same class.</p>
+            <p>A definition like this needs a check. The classes have many representatives, and the answer must not depend on which ones you pick. A rule that passes this check is called <strong>well defined</strong>. <a class="ref" href="#" data-ref="thm6">Theorem 6</a> is exactly that check: if $a \equiv a'$ and <span class="nw">$b \equiv b'$,</span> then $a + b \equiv a' + b'$ and <span class="nw">$ab \equiv a'b'$,</span> so the result lands in the same class.</p>
             <div class="rule-ex">
                 <div><div class="rl">Modulo 7, one choice</div>$[3] + [5] = [8] = [1]$<br>$[3] \cdot [5] = [15] = [1]$</div>
                 <div><div class="rl ex">Modulo 7, other names for the same classes</div>$[10] + [12] = [22] = [1]$<br>$[10] \cdot [12] = [120] = [1]$</div>
@@ -1302,7 +1363,7 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
             <p style="margin-bottom:6px;"><em>Question.</em> Find the remainder when $6^{100} + 15$ is divided by 7.</p>
             <ol style="margin-bottom:0;">
                 <li>Each reduction, with its reason: $6 \equiv -1 \pmod 7$ because <span class="nw">$6 - (-1) = 7$,</span> and $15 \equiv 1 \pmod 7$ because <span class="nw">$15 - 1 = 14 = 2 \cdot 7$.</span></li>
-                <li>The rule you are using: congruences can be raised to powers and added (Theorem 6).</li>
+                <li>The rule you are using: congruences can be raised to powers and added (<a class="ref" href="#" data-ref="thm6">Theorem 6</a>).</li>
                 <li>The computation: <span class="nw">$6^{100} + 15 \equiv (-1)^{100} + 1 \pmod 7$,</span> and <span class="nw">$(-1)^{100} + 1 = 2$.</span></li>
                 <li>The conclusion, with the check: the remainder is <span class="nw">$2$,</span> and <span class="nw">$0 \le 2 &lt; 7$.</span></li>
             </ol>
@@ -1413,12 +1474,12 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
             <p>Show that a positive integer and the sum of its digits leave the same remainder when divided by 9. Then decide whether 9 divides <span class="nw">$5274$.</span></p>
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
             <div class="solution-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$N$:</span> a positive integer with digits <span class="nw">$d_m, \ldots, d_1, d_0$,</span> so <span class="nw">$N = d_m 10^m + \cdots + d_1 10 + d_0$.</span> Modulus <span class="nw">$n = 9$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$N$</dt><dd>a positive integer with digits <span class="nw">$d_m, \ldots, d_1, d_0$,</span> so $N = d_m 10^m + \cdots + d_1 10 + d_0$</dd></dl><p class="kv-note">Modulus <span class="nw">$n = 9$.</span></p></div>
                 <ol>
                     <li><span class="nw">$10 \equiv 1 \pmod 9$,</span> because <span class="nw">$10 - 1 = 9$.</span></li>
                     <li>By the power rule, $10^j \equiv 1^j = 1 \pmod 9$ for every <span class="nw">$j \ge 1$.</span></li>
                     <li>Swap each power of 10 for <span class="nw">$1$,</span> using the product and sum rules. Modulo 9: $$\begin{aligned}N &amp;= d_m 10^m + \cdots + d_1 10 + d_0 \\ &amp;\equiv d_m + \cdots + d_1 + d_0.\end{aligned}$$</li>
-                    <li>So $N$ is congruent to its digit sum, and by Theorem 3 they leave the same remainder.</li>
+                    <li>So $N$ is congruent to its digit sum, and by <a class="ref" href="#" data-ref="thm3">Theorem 3</a> they leave the same remainder.</li>
                     <li>For <span class="nw">$5274$:</span> <span class="nw">$5 + 2 + 7 + 4 = 18 = 2 \cdot 9$,</span> so the digit sum leaves remainder <span class="nw">$0$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">9 divides <span class="nw">$5274$.</span> Check: <span class="nw">$5274 = 586 \cdot 9$.</span> The same argument works modulo 3, because $10 \equiv 1 \pmod 3$ as well.</p></div>
@@ -1431,7 +1492,7 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
             <p>(a) Prove directly from the definition: if <span class="nw">$a \equiv b \pmod n$,</span> then <span class="nw">$a^2 \equiv b^2 \pmod n$.</span> (b) Show that the reverse statement is false.</p>
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
             <div class="solution-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers. <span class="nw">$n$:</span> a positive integer. <span class="nw">$k$:</span> the integer with <span class="nw">$a - b = kn$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>the integer with $a - b = kn$</dd></dl></div>
                 <ol>
                     <li>(a) Assume <span class="nw">$a \equiv b \pmod n$,</span> so $a - b = kn$ for some integer <span class="nw">$k$.</span></li>
                     <li>Factor the difference of squares, then substitute <span class="nw">$a - b = kn$:</span> $$\begin{aligned} a^2 - b^2 &amp;= (a - b)(a + b) \\ &amp;= kn(a + b) \\ &amp;= \big(k(a + b)\big)\,n. \end{aligned}$$</li>
@@ -1448,7 +1509,7 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
             <p>Prove that for every integer <span class="nw">$x$,</span> $x^2 \equiv 0$ or <span class="nw">$1 \pmod 4$.</span> Then explain why $1{,}000{,}003$ is not a perfect square.</p>
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
             <div class="solution-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$x$:</span> any integer. Modulus <span class="nw">$n = 4$.</span> By Theorem 5, $x$ is congruent to exactly one of <span class="nw">$0, 1, 2, 3$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$x$</dt><dd>any integer</dd></dl><p class="kv-note">Modulus <span class="nw">$n = 4$.</span> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, $x$ is congruent to exactly one of <span class="nw">$0, 1, 2, 3$.</span></p></div>
                 <ol>
                     <li>By the power rule, if $x \equiv r \pmod 4$ then <span class="nw">$x^2 \equiv r^2 \pmod 4$.</span> So it is enough to square the four representatives.</li>
                     <li><span class="nw">$0^2 = 0 \equiv 0$,</span> <span class="nw">$\ 1^2 = 1 \equiv 1$,</span> <span class="nw">$\ 2^2 = 4 \equiv 0$,</span> <span class="nw">$\ 3^2 = 9 \equiv 1 \pmod 4$.</span></li>
@@ -1477,7 +1538,7 @@ mjx-container[display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidd
         </div>
 
         <div class="idea-box">
-            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Identify the modulus first. Then decide which tool fits: the definition (a difference that is a multiple of <span class="nw">$n$),</span> the division algorithm (one remainder from $0$ to <span class="nw">$n - 1$),</span> or Theorem 6 (swap in congruent numbers). Finish by checking that the answer addresses what the question asks: a remainder, a class, a day, or a proof.</p>
+            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Identify the modulus first. Then decide which tool fits: the definition (a difference that is a multiple of <span class="nw">$n$),</span> the division algorithm (one remainder from $0$ to <span class="nw">$n - 1$),</span> or <a class="ref" href="#" data-ref="thm6">Theorem 6</a> (swap in congruent numbers). Finish by checking that the answer addresses what the question asks: a remainder, a class, a day, or a proof.</p>
         </div>
     </div>
 
@@ -3020,6 +3081,203 @@ window.__verifyHooks = function(){ var r = {};
     document.getElementById('tb-n').value = 6; tbOp('mul'); r.tb6 = document.getElementById('tb-out').textContent;
     document.getElementById('tb-n').value = 7; tbDraw(); r.tb7 = document.getElementById('tb-out').textContent;
     return r; };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

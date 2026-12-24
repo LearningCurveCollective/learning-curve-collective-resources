@@ -524,6 +524,65 @@ table.rep td.l { text-align:left; }
     .ctl.grow { flex-wrap:wrap; white-space:normal; row-gap:4px; }
     .ctl.grow label { flex:1 1 100%; }
 }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -807,7 +866,7 @@ table.rep td.l { text-align:left; }
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Divisors: a reminder from Sheet 1</h3>
             <div class="formula-card"><div class="fc-title">Definition: divisor</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> any integer. <span class="nw">$d$:</span> a positive integer. <span class="nw">$k$:</span> an integer.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer</dd><dt>$d$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>an integer</dd></dl></div>
                 $$d \mid a \iff a = kd$$
                 <p class="fc-vars">Here $k$ is some integer. When <span class="nw">$d \mid a$,</span> call $d$ a <strong>divisor</strong> of <span class="nw">$a$.</span> This is the definition of "divides" from Sheet 1, with the divisor named <span class="nw">$d$.</span></p>
             </div>
@@ -826,7 +885,7 @@ table.rep td.l { text-align:left; }
         <div class="card">
             <h3>The definition of the GCD</h3>
             <div class="formula-card"><div class="fc-title">Definition: greatest common divisor</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers, not both zero. <span class="nw">$d$:</span> a positive integer.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$d$</dt><dd>a positive integer</dd></dl></div>
                 <p style="margin:8px 0 4px;">A <strong>common divisor</strong> of $a$ and $b$ is a positive integer $d$ with $d \mid a$ and <span class="nw">$d \mid b$.</span></p>
                 <p style="margin:4px 0 4px;">The <strong>greatest common divisor</strong>, written <span class="nw">$\gcd(a, b)$,</span> is the largest of the common divisors.</p>
                 <p class="fc-vars">A largest one exists. The list of common divisors is not empty, because $1$ divides every integer. And the list is finite, because at least one of <span class="nw">$a$,</span> $b$ is not zero, and no divisor of a nonzero integer is larger than that integer's absolute value.</p>
@@ -841,7 +900,7 @@ table.rep td.l { text-align:left; }
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Coprime integers</h3>
             <div class="formula-card"><div class="fc-title">Definition: coprime</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers, not both zero.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd></dl></div>
                 <p style="margin:8px 0 0;">The integers $a$ and $b$ are <strong>coprime</strong> when</p>
                 $$\boxed{\gcd(a, b) = 1}$$
                 <p class="fc-vars">Another name for the same idea is <strong>relatively prime</strong>. It describes a pair of numbers, not a single number.</p>
@@ -856,8 +915,8 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Four quick facts: order, signs and zero</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1 <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers, not both zero. <span class="nw">$|a|$:</span> the absolute value of <span class="nw">$a$.</span></div>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1 <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$|a|$</dt><dd>the absolute value of $a$</dd></dl></div>
                 $$\begin{aligned} (1)\quad &amp; \gcd(a, b) = \gcd(b, a) \\ (2)\quad &amp; \gcd(a, b) = \gcd(|a|, |b|) \\ (3)\quad &amp; \gcd(a, 0) = |a| \ \text{ if } a \ne 0 \\ (4)\quad &amp; \gcd(a, b) = b \ \text{ if } b &gt; 0,\ b \mid a \end{aligned}$$
                 <p class="fc-vars">Examples: <span class="nw">$\gcd(18, 12) = \gcd(12, 18) = 6$.</span> <span class="nw">$\gcd(-48, 18) = \gcd(48, 18) = 6$.</span> <span class="nw">$\gcd(9, 0) = 9$.</span> $\gcd(51, 17) = 17$ because <span class="nw">$51 = 3 \cdot 17$.</span></p>
             </div>
@@ -956,14 +1015,14 @@ table.rep td.l { text-align:left; }
                     <p class="fc-vars">So if a claim about integers ever fails, there is a smallest integer for which it fails. Each part below supposes that such an integer $n$ exists and reaches a contradiction. A <em>factorization</em> here means a list of primes whose product is the number. Two factorizations are the same when they hold the same primes the same number of times, in any order.</p>
                 </div>
                 <p><strong>Part 1: every integer greater than $1$ is a product of primes.</strong> A prime by itself counts as a product with one factor.</p>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the smallest integer greater than $1$ that is not a product of primes, if there is one. <span class="nw">$x$,</span> <span class="nw">$y$:</span> two factors of <span class="nw">$n$.</span> <span class="nw">$u_1, \ldots, u_j$:</span> the primes of <span class="nw">$x$.</span> <span class="nw">$v_1, \ldots, v_k$:</span> the primes of <span class="nw">$y$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the smallest integer greater than $1$ that is not a product of primes, if there is one</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>two factors of $n$</dd><dt>$u_1, \ldots, u_j$</dt><dd>the primes of $x$</dd><dt>$v_1, \ldots, v_k$</dt><dd>the primes of $y$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Suppose some integer greater than $1$ is not a product of primes, and let $n$ be the smallest one. Split $n$ into two smaller factors. Each of them is a product of primes, so $n$ is one as well.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>$n$ is composite.</strong> A prime is already a product of primes, with one factor. So $n$ is not prime, and $n = xy$ with $1 &lt; x &lt; n$ and <span class="nw">$1 &lt; y &lt; n$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Use "smallest."</strong> Both $x$ and $y$ are greater than $1$ and smaller than <span class="nw">$n$,</span> and $n$ is the smallest integer that fails. So $x$ is a product of primes, and so is <span class="nw">$y$.</span> Name the primes:</p><p>$$\begin{aligned} x &amp;= u_1 u_2 \cdots u_j \\ y &amp;= v_1 v_2 \cdots v_k \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Finish.</strong> Write the primes of $x$ followed by the primes of <span class="nw">$y$.</span> Their product is <span class="nw">$xy = n$:</span></p><p>$$n = \underbrace{u_1 u_2 \cdots u_j}_{x} \cdot \underbrace{v_1 v_2 \cdots v_k}_{y}$$</p><p>So $n$ is a product of primes after all. That is a contradiction, so no integer greater than $1$ fails.</p></div></div>
                 <div class="idea-box"><p><strong>The same steps with numbers.</strong> Take <span class="nw">$252 = 12 \cdot 21$,</span> with $12$ and $21$ in the roles of $x$ and <span class="nw">$y$.</span> The smaller numbers factor as $12 = 2 \cdot 2 \cdot 3$ and <span class="nw">$21 = 3 \cdot 7$.</span> Side by side they give</p><p style="margin-bottom:0;">$$252 = \underbrace{2 \cdot 2 \cdot 3}_{12} \cdot \underbrace{3 \cdot 7}_{21}$$</p></div>
                 <p><strong>Part 2: there is only one way.</strong></p>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the smallest integer with two different factorizations, if there is one. $p_1, \ldots, p_r$ and <span class="nw">$q_1, \ldots, q_s$:</span> the factor lists of $n$ (first and second). <span class="nw">$t$:</span> a prime that both lists might share (step 5). <span class="nw">$p$,</span> <span class="nw">$q$:</span> one prime from each list. <span class="nw">$P$,</span> <span class="nw">$Q$:</span> the products of the other primes in each list. <span class="nw">$m$:</span> a number smaller than <span class="nw">$n$,</span> built in step 7. <span class="nw">$w_1, \ldots, w_j$:</span> the primes of <span class="nw">$P - Q$.</span> <span class="nw">$z_1, \ldots, z_k$:</span> the primes of <span class="nw">$q - p$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the smallest integer with two different factorizations, if there is one</dd><dt>$p_1, \ldots, p_r$ and $q_1, \ldots, q_s$</dt><dd>the factor lists of $n$ (first and second)</dd><dt>$t$</dt><dd>a prime that both lists might share (step 5)</dd><dt><span class="nw">$p$,</span> $q$</dt><dd>one prime from each list</dd><dt><span class="nw">$P$,</span> $Q$</dt><dd>the products of the other primes in each list</dd><dt>$m$</dt><dd>a number smaller than <span class="nw">$n$,</span> built in step 7</dd><dt>$w_1, \ldots, w_j$</dt><dd>the primes of $P - Q$</dd><dt>$z_1, \ldots, z_k$</dt><dd>the primes of $q - p$</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The plan.</strong> Suppose some integer has two different factorizations, and let $n$ be the smallest one. Write its two factorizations as lists of primes, called the <em>factor lists</em> of <span class="nw">$n$:</span> the <em>first list</em> $p_1, \ldots, p_r$ and the <em>second list</em> <span class="nw">$q_1, \ldots, q_s$.</span> Both factor lists have product <span class="nw">$n$:</span></p><p>$$\begin{aligned} n &amp;= p_1 p_2 \cdots p_r \\ n &amp;= q_1 q_2 \cdots q_s \end{aligned}$$</p><p>There are no exponents here: a prime that is used more than once appears that many times in its list. From these two lists we build a number $m$ with $1 &lt; m &lt; n$ that also has two different factorizations. That contradicts the choice of $n$ as the smallest.</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>The two factor lists of $n$ share no prime.</strong> This step removes one prime, once, and gets a contradiction. Suppose some prime $t$ appeared in both factor lists. Order does not matter, so write $t$ first in each list:</p><p>$$\begin{aligned} n &amp;= t \cdot p_2 p_3 \cdots p_r \\ n &amp;= t \cdot q_2 q_3 \cdots q_s \end{aligned}$$</p><p>Cancel one copy of $t$ from each list. That divides both lines by <span class="nw">$t$:</span></p><p>$$\frac{n}{t} = p_2 p_3 \cdots p_r = q_2 q_3 \cdots q_s$$</p><p>Then:</p><ol><li>The lists were different to begin with, and the same prime came out of each, so they are still different. So at least one of them still has a prime in it.</li><li>That list&#39;s product is at least <span class="nw">$2$,</span> and both lists have the same product, <span class="nw">$\frac{n}{t}$.</span> So <span class="nw">$\frac{n}{t} \ge 2$,</span> which means <span class="nw">$1 &lt; \frac{n}{t} &lt; n$.</span></li></ol><p>So $\frac{n}{t}$ is a number between $1$ and $n$ with two different factorizations. This cannot happen, because $n$ is the smallest such integer. So no prime appears in both lists.</p></div></div>
                 <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>Take one prime out of each factor list.</strong> Pick any prime $p$ from the first list and any prime $q$ from the second. By step 5, <span class="nw">$p \ne q$.</span> If <span class="nw">$p &gt; q$,</span> swap the names of the two lists, so that <span class="nw">$p &lt; q$.</span> Write $p$ first in the first list and $q$ first in the second. Let $P$ be the product of the primes left in the first list and $Q$ the product of the primes left in the second ($1$ if nothing is left). Then</p><p>$$\begin{aligned} n &amp;= p \cdot \underbrace{p_2 p_3 \cdots p_r}_{P} = pP \\ n &amp;= q \cdot \underbrace{q_2 q_3 \cdots q_s}_{Q} = qQ \end{aligned}$$</p></div></div>
@@ -1002,14 +1061,14 @@ table.rep td.l { text-align:left; }
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Method 2: the smaller exponent of each prime</h3>
             <p>Method 1, at the end of tab 1, was to list the divisors of each number and take the largest one they share. It works, but it is slow for large numbers. Method 2 uses the prime factorizations instead.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: the GCD from prime factorizations <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> positive integers. <span class="nw">$p_1, \ldots, p_k$:</span> the primes that divide $a$ or <span class="nw">$b$.</span> <span class="nw">$e_i$:</span> the exponent of $p_i$ in <span class="nw">$a$.</span> <span class="nw">$f_i$:</span> the exponent of $p_i$ in <span class="nw">$b$.</span> An exponent is $0$ when the prime is missing. <span class="nw">$m_i = \min(e_i, f_i)$.</span></div>
+            <div class="formula-card thm" id="ref-thm2"><div class="fc-title">Theorem 2: the GCD from prime factorizations <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd><dt>$p_1, \ldots, p_k$</dt><dd>the primes that divide $a$ or $b$</dd><dt>$e_i$</dt><dd>the exponent of $p_i$ in $a$</dd><dt>$f_i$</dt><dd>the exponent of $p_i$ in $b$</dd><dd class="kv-n">An exponent is $0$ when the prime is missing.</dd><dt>$m_i$</dt><dd>$= \min(e_i, f_i)$</dd></dl></div>
                 $$\begin{aligned} a &amp;= p_1^{e_1}\, p_2^{e_2} \cdots p_k^{e_k} \\ b &amp;= p_1^{f_1}\, p_2^{f_2} \cdots p_k^{f_k} \\ \gcd(a, b) &amp;= p_1^{m_1}\, p_2^{m_2} \cdots p_k^{m_k} \end{aligned}$$
                 <p class="fc-vars">In words: for each prime, take the smaller of its two exponents.</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show why the rule works</button>
             <div class="example-body">
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write $a$ and $b$ over the same primes <span class="nw">$p_1, \ldots, p_k$,</span> as in Theorem 2:</p><p>$$\begin{aligned} a &amp;= p_1^{e_1}\, p_2^{e_2} \cdots p_k^{e_k} \\ b &amp;= p_1^{f_1}\, p_2^{f_2} \cdots p_k^{f_k} \end{aligned}$$</p><p>Every exponent is at least <span class="nw">$0$,</span> and it is $0$ when the prime does not appear. Build a number $G$ from the primes that $a$ and $b$ share, show that $G$ divides both, then show that every common divisor divides <span class="nw">$G$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write $a$ and $b$ over the same primes <span class="nw">$p_1, \ldots, p_k$,</span> as in <a class="ref" href="#" data-ref="thm2">Theorem 2</a>:</p><p>$$\begin{aligned} a &amp;= p_1^{e_1}\, p_2^{e_2} \cdots p_k^{e_k} \\ b &amp;= p_1^{f_1}\, p_2^{f_2} \cdots p_k^{f_k} \end{aligned}$$</p><p>Every exponent is at least <span class="nw">$0$,</span> and it is $0$ when the prime does not appear. Build a number $G$ from the primes that $a$ and $b$ share, show that $G$ divides both, then show that every common divisor divides <span class="nw">$G$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The shared list.</strong> The prime $p_i$ appears $e_i$ times in $a$ and $f_i$ times in <span class="nw">$b$,</span> so they share $m_i = \min(e_i, f_i)$ copies of it. Multiply the shared copies:</p><p>$$G = p_1^{m_1}\, p_2^{m_2} \cdots p_k^{m_k}.$$</p><p>Count copies, not only which primes are shared. For $a = 8$ and $b = 4$ the only shared prime is <span class="nw">$2$,</span> but they share two copies of it, and <span class="nw">$\gcd(8, 4) = 4 = 2 \cdot 2$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>$G$ divides both.</strong> Take the shared copies out of <span class="nw">$a$:</span></p><p>$$a = G \cdot p_1^{e_1 - m_1} \cdots p_k^{e_k - m_k}.$$</p><p>Every exponent $e_i - m_i$ is at least <span class="nw">$0$,</span> because <span class="nw">$m_i \le e_i$.</span> So the second factor is an integer, and <span class="nw">$G \mid a$.</span> The same steps with $f_i$ show <span class="nw">$G \mid b$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>$G$ is the biggest divisor.</strong> Let $d$ divide both $a$ and <span class="nw">$b$.</span> Since <span class="nw">$d \mid a$,</span> $a = dc$ for a positive integer <span class="nw">$c$.</span> The primes of $d$ and of $c$ together form a factorization of <span class="nw">$a$,</span> and by unique factorization it is <em>the</em> factorization of <span class="nw">$a$.</span> So $d$ uses only the primes <span class="nw">$p_1, \ldots, p_k$,</span> and no more copies of each than $a$ has:</p><p>$$d = p_1^{x_1}\, p_2^{x_2} \cdots p_k^{x_k}, \quad x_i \le e_i.$$</p><p>In the same way, $d \mid b$ gives <span class="nw">$x_i \le f_i$.</span> So $x_i \le \min(e_i, f_i) = m_i$ for every <span class="nw">$i$,</span> and</p><p>$$G = d \cdot p_1^{m_1 - x_1} \cdots p_k^{m_k - x_k}.$$</p><p>So <span class="nw">$d \mid G$,</span> and therefore <span class="nw">$d \le G$.</span> No common divisor is bigger than <span class="nw">$G$,</span> so <span class="nw">$\gcd(a, b) = G = p_1^{m_1} \cdots p_k^{m_k}$.</span></p></div></div>
@@ -1036,7 +1095,7 @@ table.rep td.l { text-align:left; }
                 <div><div class="rl ex">LCM: larger exponents</div>$\operatorname{lcm}(252, 105) = 2^2 \cdot 3^2 \cdot 5 \cdot 7 = 1260$</div>
             </div>
             <div class="formula-card"><div class="fc-title">GCD times LCM</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> positive integers.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd></dl></div>
                 $$\boxed{\gcd(a, b) \cdot \operatorname{lcm}(a, b) = a \cdot b}$$
                 <p class="fc-vars">Reason: for each prime, the smaller exponent plus the larger exponent equals the sum of the two exponents, <span class="nw">$\min(e, f) + \max(e, f) = e + f$.</span> Check: $21 \cdot 1260 = 26460$ and <span class="nw">$252 \cdot 105 = 26460$.</span></p>
             </div>
@@ -1110,8 +1169,8 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>The one identity behind the algorithm</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: Euclid's step <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> any integer. <span class="nw">$b$:</span> a positive integer. <span class="nw">$q$,</span> <span class="nw">$r$:</span> the quotient and remainder, so $a = qb + r$ and <span class="nw">$r = a \bmod b$.</span> <span class="nw">$d$:</span> a positive integer.</div>
+            <div class="formula-card thm" id="ref-thm3"><div class="fc-title">Theorem 3: Euclid's step <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer</dd><dt>$b$</dt><dd>a positive integer</dd><dt><span class="nw">$q$,</span> $r$</dt><dd>the quotient and remainder, so $a = qb + r$ and $r = a \bmod b$</dd><dt>$d$</dt><dd>a positive integer</dd></dl></div>
                 <p style="margin:8px 0 0;">The pairs $(a, b)$ and $(b, r)$ have exactly the same common divisors. So</p>
                 $$\boxed{\gcd(a, b) = \gcd(b,\ a \bmod b)}$$
                 <p class="fc-vars">This lets you compute a GCD without factoring either integer. When $r = 0$ the right side is <span class="nw">$\gcd(b, 0) = b$.</span></p>
@@ -1150,14 +1209,14 @@ table.rep td.l { text-align:left; }
             <p>Line $k$ of the algorithm reads <span class="nw">$r_{k-1} = q_k\, r_k + r_{k+1}$.</span></p>
             <div class="rule-ex">
                 <div><div class="rl">If the smaller number comes first</div>The first line just swaps the pair: <span class="nw">$105 = 0(252) + 105$.</span> After that the algorithm runs as usual.</div>
-                <div><div class="rl ex">Signs and zero</div>For negative inputs, use the absolute values (Theorem 1). If <span class="nw">$b = 0$,</span> no division is needed: <span class="nw">$\gcd(a, 0) = |a|$.</span></div>
+                <div><div class="rl ex">Signs and zero</div>For negative inputs, use the absolute values (<a class="ref" href="#" data-ref="thm1">Theorem 1</a>). If <span class="nw">$b = 0$,</span> no division is needed: <span class="nw">$\gcd(a, 0) = |a|$.</span></div>
             </div>
         </div>
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Why the algorithm stops, and why its answer is right</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4 <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> an integer. <span class="nw">$b$:</span> a positive integer. <span class="nw">$r_0 = a$,</span> <span class="nw">$r_1 = b$,</span> <span class="nw">$r_2, r_3, \ldots$:</span> the remainder sequence. <span class="nw">$r_m$:</span> the last nonzero remainder.</div>
+            <div class="formula-card thm" id="ref-thm4"><div class="fc-title">Theorem 4 <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer</dd><dt>$b$</dt><dd>a positive integer</dd><dt><span class="nw">$r_0 = a$,</span> <span class="nw">$r_1 = b$,</span> $r_2, r_3, \ldots$</dt><dd>the remainder sequence</dd><dt>$r_m$</dt><dd>the last nonzero remainder</dd></dl></div>
                 <p style="margin:8px 0 4px;"><strong>(A)</strong> The Euclidean algorithm stops after at most $b$ lines.<br><strong>(B)</strong> When it stops, the last nonzero remainder $r_m$ equals <span class="nw">$\gcd(a, b)$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of (A): the algorithm stops</div>
@@ -1168,10 +1227,10 @@ table.rep td.l { text-align:left; }
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of (B): the answer is the GCD</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Apply Theorem 3 to every line. Each line changes the pair and keeps the GCD, so the GCD of the first pair equals the GCD of the last pair.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>One line at a time.</strong> Line $k$ is the division line <span class="nw">$r_{k-1} = q_k\, r_k + r_{k+1}$.</span> By Theorem 3, <span class="nw">$\gcd(r_{k-1}, r_k) = \gcd(r_k, r_{k+1})$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Apply <a class="ref" href="#" data-ref="thm3">Theorem 3</a> to every line. Each line changes the pair and keeps the GCD, so the GCD of the first pair equals the GCD of the last pair.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>One line at a time.</strong> Line $k$ is the division line <span class="nw">$r_{k-1} = q_k\, r_k + r_{k+1}$.</span> By <a class="ref" href="#" data-ref="thm3">Theorem 3</a>, <span class="nw">$\gcd(r_{k-1}, r_k) = \gcd(r_k, r_{k+1})$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Chain the lines together.</strong> The final line has remainder <span class="nw">$r_{m+1} = 0$.</span> So</p><p>$$\begin{aligned} \gcd(a, b) &amp;= \gcd(r_0, r_1) \\ &amp;= \gcd(r_1, r_2) \\ &amp;= \cdots \\ &amp;= \gcd(r_m, 0). \end{aligned}$$</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read off the last pair.</strong> By Theorem 1, fact (3), <span class="nw">$\gcd(r_m, 0) = r_m$,</span> because $r_m$ is positive. So <span class="nw">$\gcd(a, b) = r_m$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read off the last pair.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, fact (3), <span class="nw">$\gcd(r_m, 0) = r_m$,</span> because $r_m$ is positive. So <span class="nw">$\gcd(a, b) = r_m$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show (B) as a formal induction: base case, inductive step, conclusion</button>
@@ -1179,9 +1238,12 @@ table.rep td.l { text-align:left; }
                 <p>The chain in step 2 hides a <span class="nw">"$\cdots$".</span> An induction proof replaces it with an argument that covers any number of lines. Call the divisor in the final line the <em>output</em> of the algorithm. Let $P(m)$ be the statement:</p>
                 <p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which the algorithm takes exactly $m$ lines, the output equals <span class="nw">$\gcd(a, b)$."</span></em></p>
                 <div class="ind-part"><span class="step-label">Base case</span>
-                    <p>Show <span class="nw">$P(1)$.</span> If the algorithm takes one line, that line is</p><p>$$\text{Line 1:}\quad a = q_1 b + 0.$$</p><p>Line 1 says <span class="nw">$b \mid a$,</span> so by Theorem 1, fact (4), <span class="nw">$\gcd(a, b) = b$.</span> The output is the divisor in Line 1, which is <span class="nw">$b$.</span> So $P(1)$ is true.</p></div>
+                    <p>Show <span class="nw">$P(1)$.</span> If the algorithm takes one line, that line is</p><p>$$\text{Line 1:}\quad a = q_1 b + 0.$$</p><p>Line 1 says <span class="nw">$b \mid a$,</span> so by <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, fact (4), <span class="nw">$\gcd(a, b) = b$.</span> The output is the divisor in Line 1, which is <span class="nw">$b$.</span> So $P(1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(m)$ is true for some integer <span class="nw">$m \ge 1$.</span> This is the inductive hypothesis. In words: for a pair that finishes in $m$ lines, you already know the output is the GCD. The goal is <span class="nw">$P(m + 1)$,</span> the same fact for a pair that needs one more line.</p>
+                    <p>Assume $P(m)$ is true for some integer <span class="nw">$m \ge 1$.</span> That is, assume:</p>
+                    <p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which the algorithm takes exactly $m$ lines, the output equals <span class="nw">$\gcd(a, b)$."</span></em></p>
+                    <p>This is the inductive hypothesis. The goal is to show <span class="nw">$P(m + 1)$,</span> that is:</p>
+                    <p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which the algorithm takes exactly $m + 1$ lines, the output equals <span class="nw">$\gcd(a, b)$."</span></em></p>
                     <p><strong>Write out the run.</strong> Pick a pair $(a, b)$ with $b &gt; 0$ that needs $m + 1$ lines. Nothing else is assumed about it, so what you show for this pair holds for every pair that needs $m + 1$ lines. Keep the names from above, $r_0 = a$ and <span class="nw">$r_1 = b$.</span> The run is</p>
                     <p>$$\begin{aligned} \text{Line 1:}\quad &amp; a = q_1 b + r_2 \\ \text{Line 2:}\quad &amp; b = q_2\, r_2 + r_3 \\ &amp; \;\;\vdots \\ \text{Line } m + 1\text{:}\quad &amp; r_m = q_{m+1}\, r_{m+1} + 0 \end{aligned}$$</p>
                     <p>The output is the divisor in Line <span class="nw">$m + 1$,</span> which is <span class="nw">$r_{m+1}$.</span> (When <span class="nw">$m = 1$,</span> Line 2 is the final line, and it reads <span class="nw">$b = q_2\, r_2 + 0$.)</span></p>
@@ -1198,11 +1260,11 @@ table.rep td.l { text-align:left; }
                     </div>
                     <p><strong>Use the inductive hypothesis on Lines 2 to <span class="nw">$m + 1$.</span></strong> The pair $(b, r_2)$ has $r_2 &gt; 0$ and its run has exactly $m$ lines, so $P(m)$ applies to it. Its output is its GCD:</p>
                     <p>$$r_{m+1} = \gcd(b, r_2).$$</p>
-                    <p><strong>Use Theorem 3 on Line 1.</strong> Line 1 is the division line <span class="nw">$a = q_1 b + r_2$,</span> so Theorem 3 gives</p>
+                    <p><strong>Use <a class="ref" href="#" data-ref="thm3">Theorem 3</a> on Line 1.</strong> Line 1 is the division line <span class="nw">$a = q_1 b + r_2$,</span> so <a class="ref" href="#" data-ref="thm3">Theorem 3</a> gives</p>
                     <p>$$\gcd(a, b) = \gcd(b, r_2).$$</p>
                     <p><strong>Join the two equations.</strong> Both have $\gcd(b, r_2)$ on the right, so</p>
                     <p>$$r_{m+1} = \gcd(b, r_2) = \gcd(a, b).$$</p>
-                    <p>The left side, <span class="nw">$r_{m+1}$,</span> is the output of the run on <span class="nw">$(a, b)$.</span> So the output equals <span class="nw">$\gcd(a, b)$,</span> which is what $P(m + 1)$ says about this pair. The pair stood for any pair that needs $m + 1$ lines, so $P(m + 1)$ is true.</p></div>
+                    <p>The left side, <span class="nw">$r_{m+1}$,</span> is the output of the run on <span class="nw">$(a, b)$.</span> So the output equals <span class="nw">$\gcd(a, b)$,</span> which is what $P(m + 1)$ says about this pair. The pair stood for any pair that needs $m + 1$ lines. That is the statement of <span class="nw">$P(m + 1)$,</span> so $P(m + 1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and whenever $P(m)$ is true, $P(m + 1)$ is true as well. By induction, $P(m)$ is true for every integer <span class="nw">$m \ge 1$.</span> By part (A) the algorithm always stops after some number of lines, so its output is always <span class="nw">$\gcd(a, b)$.</span></p></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1212,19 +1274,19 @@ table.rep td.l { text-align:left; }
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>A bonus from the proof: every common divisor divides the GCD</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5 <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers, not both zero. <span class="nw">$g = \gcd(a, b)$.</span> <span class="nw">$d$:</span> a positive integer.</div>
+            <div class="formula-card thm" id="ref-thm5"><div class="fc-title">Theorem 5 <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd>$= \gcd(a, b)$</dd><dt>$d$</dt><dd>a positive integer</dd></dl></div>
                 <p style="margin:8px 0 4px;">The common divisors of $a$ and $b$ are exactly the positive divisors of <span class="nw">$g$.</span> In particular,</p>
                 $$\text{if } d \mid a \text{ and } d \mid b, \text{ then } d \mid g.$$
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Theorem 3 says more than "same GCD." It says each line keeps the whole list of common divisors. Follow that list to the end of the algorithm.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Reduce to the standard case.</strong> By Theorem 1, swapping the two numbers or dropping minus signs changes neither the common divisors nor <span class="nw">$g$.</span> So assume $a \ge 0$ and <span class="nw">$b &gt; 0$.</span> (If one number is <span class="nw">$0$,</span> the common divisors are the divisors of the other number, and $g$ is that number's absolute value, so the claim holds.)</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Follow the list.</strong> By Theorem 3, the pairs <span class="nw">$(r_0, r_1)$,</span> <span class="nw">$(r_1, r_2)$,</span> and so on, down to <span class="nw">$(r_m, 0)$,</span> all have the same common divisors.</p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> <a class="ref" href="#" data-ref="thm3">Theorem 3</a> says more than "same GCD." It says each line keeps the whole list of common divisors. Follow that list to the end of the algorithm.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Reduce to the standard case.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, swapping the two numbers or dropping minus signs changes neither the common divisors nor <span class="nw">$g$.</span> So assume $a \ge 0$ and <span class="nw">$b &gt; 0$.</span> (If one number is <span class="nw">$0$,</span> the common divisors are the divisors of the other number, and $g$ is that number's absolute value, so the claim holds.)</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Follow the list.</strong> By <a class="ref" href="#" data-ref="thm3">Theorem 3</a>, the pairs <span class="nw">$(r_0, r_1)$,</span> <span class="nw">$(r_1, r_2)$,</span> and so on, down to <span class="nw">$(r_m, 0)$,</span> all have the same common divisors.</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read the last pair.</strong> Every positive integer divides <span class="nw">$0$,</span> so the common divisors of $r_m$ and $0$ are the positive divisors of <span class="nw">$r_m$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Tie it back to $a$ and <span class="nw">$b$.</span></strong> The first pair in step 2 is <span class="nw">$(r_0, r_1) = (a, b)$,</span> and the last pair is <span class="nw">$(r_m, 0)$.</span> Line up what each step gave:</p>
-                    <div class="chain-lines" style="margin:4px 0 12px 14px; line-height:1.9;">the common divisors of $a$ and $b$<br>= the common divisors of $r_m$ and $0$ <span class="note-sm">(step 2)</span><br>= the positive divisors of $r_m$ <span class="note-sm">(step 3)</span><br>= the positive divisors of $g$ <span class="note-sm">(Theorem 4)</span></div>
-                    <p>The last line uses Theorem 4, which says <span class="nw">$r_m = g$.</span> The first and last lines together are the first sentence of Theorem 5.</p>
+                    <div class="chain-lines" style="margin:4px 0 12px 14px; line-height:1.9;">the common divisors of $a$ and $b$<br>= the common divisors of $r_m$ and $0$ <span class="note-sm">(step 2)</span><br>= the positive divisors of $r_m$ <span class="note-sm">(step 3)</span><br>= the positive divisors of $g$ <span class="note-sm">(<a class="ref" href="#" data-ref="thm4">Theorem 4</a>)</span></div>
+                    <p>The last line uses <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, which says <span class="nw">$r_m = g$.</span> The first and last lines together are the first sentence of <a class="ref" href="#" data-ref="thm5">Theorem 5</a>.</p>
                     <p>Now the "in particular" line. Suppose $d \mid a$ and <span class="nw">$d \mid b$.</span> Then $d$ is a common divisor of $a$ and <span class="nw">$b$,</span> so by the chain above $d$ is a positive divisor of <span class="nw">$g$.</span> That is, <span class="nw">$d \mid g$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1356,9 +1418,9 @@ table.rep td.l { text-align:left; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Why Euclid is fast: the remainders halve <span class="beyond-badge">extra depth</span></h3>
-            <p>Theorem 4 only promised that the algorithm stops within $b$ lines. The real count is far smaller, because the remainders do not creep down. They drop by at least half every two lines.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: two lines halve the remainder <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a \ge b &gt; 0$:</span> integers. <span class="nw">$r_0 = a$,</span> <span class="nw">$r_1 = b$,</span> <span class="nw">$r_2, \ldots$:</span> the remainder sequence. <span class="nw">$k \ge 0$:</span> an index with <span class="nw">$r_{k+1} &gt; 0$.</span></div>
+            <p><a class="ref" href="#" data-ref="thm4">Theorem 4</a> only promised that the algorithm stops within $b$ lines. The real count is far smaller, because the remainders do not creep down. They drop by at least half every two lines.</p>
+            <div class="formula-card thm" id="ref-thm6"><div class="fc-title">Theorem 6: two lines halve the remainder <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a \ge b &gt; 0$</dt><dd>integers</dd><dt><span class="nw">$r_0 = a$,</span> <span class="nw">$r_1 = b$,</span> $r_2, \ldots$</dt><dd>the remainder sequence</dd><dt>$k \ge 0$</dt><dd>an index with $r_{k+1} &gt; 0$</dd></dl></div>
                 $$\boxed{r_{k+2} &lt; \tfrac{1}{2}\, r_k}$$
                 <p class="fc-vars">Consequence: the algorithm takes fewer than $2 \log_2 b + 2$ division lines.</p>
             </div>
@@ -1377,7 +1439,7 @@ table.rep td.l { text-align:left; }
             </div>
             <div class="formula-card" style="margin-top:14px;"><div class="fc-title">Lam&eacute;'s theorem <span class="status-pill later">stated, not proved here</span></div>
                 <p style="margin:6px 0 0;">For <span class="nw">$a \ge b &gt; 0$,</span> the number of division lines in the Euclidean algorithm is at most $5$ times the number of decimal digits of <span class="nw">$b$.</span></p>
-                <p class="fc-vars">Gabriel Lam&eacute; proved this in 1844. It is sharper than the bound from Theorem 6, and it is the source of the "at most" column in the table above. The slowest inputs are consecutive Fibonacci numbers, where every quotient except the last is <span class="nw">$1$:</span> Example 10 in <a href="#" onclick="goTab('t5'); return false;">tab 5</a> works one out.</p>
+                <p class="fc-vars">Gabriel Lam&eacute; proved this in 1844. It is sharper than the bound from <a class="ref" href="#" data-ref="thm6">Theorem 6</a>, and it is the source of the "at most" column in the table above. The slowest inputs are consecutive Fibonacci numbers, where every quotient except the last is <span class="nw">$1$:</span> Example 10 in <a href="#" onclick="goTab('t5'); return false;">tab 5</a> works one out.</p>
             </div>
         </div>
 
@@ -1421,7 +1483,7 @@ table.rep td.l { text-align:left; }
                     <li>Divisors of <span class="nw">$42$:</span> <span class="nw">$1, 2, 3, 6, 7, 14, 21, 42$.</span></li>
                     <li>On both lists: <span class="nw">$1, 2, 3, 6$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(30, 42) = 6$$ The common divisors $1, 2, 3, 6$ are the divisors of <span class="nw">$6$,</span> as Theorem 5 says.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;">$$\gcd(30, 42) = 6$$ The common divisors $1, 2, 3, 6$ are the divisors of <span class="nw">$6$,</span> as <a class="ref" href="#" data-ref="thm5">Theorem 5</a> says.</p></div>
             </div>
         </div>
 
@@ -3070,6 +3132,203 @@ window.__verifyHooks = function(){ var r = {};
     euSet(252, 105);
     var R = raceCompute(8633, 7387); r.race = [R.A.trials, R.B.trials, R.lines, R.g];
     return r; };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>

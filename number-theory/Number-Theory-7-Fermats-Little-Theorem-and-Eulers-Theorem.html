@@ -634,6 +634,65 @@ table.cmp.sq tr.used td { background:#EEF6F0; }
 @media (max-width:620px) { table.cmp.sq tr.used td { background:none; } table.cmp.sq tr.used, table.cmp.sq tr.used:nth-child(even) { background:#EEF6F0; } }
 table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap; }
 #sm-table table.cmp { margin:8px 0 10px; }
+
+/* ───────── Proof kit (shared by the proof-series sheets): stacked Keys, citation links, marks switch ───────── */
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.kv dd.kv-n { grid-column:1 / -1; color:var(--text-medium); }
+/* a row whose name or meaning holds a formula too wide for its column (set by proofkit.js): the name on its own line, the meaning under it */
+.kv dt.kv-w, .kv dd.kv-w { grid-column:1 / -1; }
+.kv dd.kv-w { border-top:none; padding-top:0; padding-left:14px; }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-note.kv-first { margin:0 0 5px; }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+a.ref.ref-n { padding:0 3px; margin:0 -1px; }
+.ref-store { display:none; }
+/* a long chain of equalities, stacked when the page is built */
+/* (on a narrow screen proofkit.js draws a chain that is too wide a little smaller) */
+.vc { display:block; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body ol, .ref-pop .rp-body ul { margin-left:0 !important; padding-left:24px; }      /* the numbers of a list stay inside the pop-up */
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
+/* marks in worked steps (bold and color) and the switch that turns them off: each marked formula is on the page twice,
+   with and without its marks, and words that only make sense with the marks on sit in .mk-on */
+.mk-off { display:none; }
+.mk-on.mk-d { display:block; }
+html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }
+html.mk-hide .mk-off { display:inline; }
+html.mk-hide .mk-off.mk-d { display:block; }
+.mk-bar { display:flex; justify-content:flex-end; margin:4px 0 2px; }
+.mk-toggle { display:inline-flex; align-items:center; gap:7px; background:#FFFDF8; border:1px solid #DCCFB6; border-radius:999px; padding:3px 11px 3px 5px; font:inherit; font-size:12.5px; font-weight:600; line-height:1.4; color:var(--text-medium); cursor:pointer; }
+.mk-toggle:hover, .mk-toggle:focus-visible { border-color:var(--gold); color:var(--text-dark); outline:none; }
+.mk-sw { position:relative; flex:none; width:26px; height:14px; border-radius:999px; background:#CFC6B4; transition:background .15s; }
+.mk-sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
+.mk-toggle[aria-pressed="true"] .mk-sw { background:#A85A14; }
+.mk-toggle[aria-pressed="true"] .mk-sw::after { left:14px; }
+@media print { .mk-bar { display:none !important; } }
 </style>
 </head>
 <body>
@@ -684,7 +743,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <tr class="hrow"><th>Symbol</th><th>Say it as</th><th>What it means</th></tr>
                 <tr><td><span class="th-m">Symbol</span>$n$</td><td><span class="th-m">Say it as</span>the modulus</td><td><span class="th-m">What it means</span>An integer with <span class="nw">$n \ge 2$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$a \equiv b \pmod n$</td><td><span class="th-m">Say it as</span>$a$ is congruent to $b$ modulo $n$</td><td><span class="th-m">What it means</span>$n$ divides $a - b$ (Sheet 1). Example: <span class="nw">$81 \equiv 1 \pmod{10}$.</span></td></tr>
-                <tr><td><span class="th-m">Symbol</span>unit</td><td class="empty"></td><td><span class="th-m">What it means</span>A class that has an inverse modulo <span class="nw">$n$.</span> These are the classes with $\gcd(a, n) = 1$ (Sheet 5, Theorem 1). The units modulo $10$ are <span class="nw">$1, 3, 7, 9$.</span></td></tr>
+                <tr><td><span class="th-m">Symbol</span>unit</td><td class="empty"></td><td><span class="th-m">What it means</span>A class that has an inverse modulo <span class="nw">$n$.</span> These are the classes with $\gcd(a, n) = 1$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Sheet 5, Theorem 1</a>). The units modulo $10$ are <span class="nw">$1, 3, 7, 9$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$\varphi(n)$</td><td><span class="th-m">Say it as</span>phi of $n$</td><td><span class="th-m">What it means</span>The number of units modulo $n$ (Sheet 6). Examples: <span class="nw">$\varphi(10) = 4$,</span> and $\varphi(p) = p - 1$ for a prime <span class="nw">$p$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$p$</td><td><span class="th-m">Say it as</span>a prime</td><td><span class="th-m">What it means</span>An integer greater than $1$ whose only positive divisors are $1$ and itself (Sheet 4).</td></tr>
                 <tr><td><span class="th-m">Symbol</span>$p \nmid a$</td><td><span class="th-m">Say it as</span>$p$ does not divide $a$</td><td><span class="th-m">What it means</span>$a$ is not a multiple of <span class="nw">$p$.</span> For a prime $p$ this is the same as <span class="nw">$\gcd(a, p) = 1$.</span></td></tr>
@@ -692,7 +751,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <tr><td><span class="th-m">Symbol</span>$a^{-1}$</td><td><span class="th-m">Say it as</span>the inverse of $a$</td><td><span class="th-m">What it means</span>The class with $a \cdot a^{-1} \equiv 1 \pmod n$ (Sheet 5). Only a unit has one.</td></tr>
                 <tr><td><span class="th-m">Symbol</span>$\operatorname{ord}_n(a)$</td><td><span class="th-m">Say it as</span>the order of $a$ modulo $n$</td><td><span class="th-m">What it means</span>For a unit <span class="nw">$a$:</span> the smallest integer $k \ge 1$ with <span class="nw">$a^k \equiv 1 \pmod n$.</span> Example: modulo $7$ the powers of $2$ are <span class="nw">$2, 4, 1$,</span> so <span class="nw">$\operatorname{ord}_7(2) = 3$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>$d \mid k$</td><td><span class="th-m">Say it as</span>$d$ divides $k$</td><td><span class="th-m">What it means</span>$k = dm$ for an integer $m$ (Sheet 1).</td></tr>
-                <tr><td><span class="th-m">Symbol</span>$k \bmod m$</td><td><span class="th-m">Say it as</span>$k$ mod $m$</td><td><span class="th-m">What it means</span>The remainder when $k$ is divided by $m$ (Sheet 1, Theorem 2). Example: <span class="nw">$222 \bmod 4 = 2$,</span> because <span class="nw">$222 = 55 \cdot 4 + 2$.</span></td></tr>
+                <tr><td><span class="th-m">Symbol</span>$k \bmod m$</td><td><span class="th-m">Say it as</span>$k$ mod $m$</td><td><span class="th-m">What it means</span>The remainder when $k$ is divided by $m$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">Sheet 1, Theorem 2</a>). Example: <span class="nw">$222 \bmod 4 = 2$,</span> because <span class="nw">$222 = 55 \cdot 4 + 2$.</span></td></tr>
                 <tr><td><span class="th-m">Symbol</span>binary form of $e$</td><td class="empty"></td><td><span class="th-m">What it means</span>$e$ written as a sum of different powers of <span class="nw">$2$.</span> Example: <span class="nw">$13 = 8 + 4 + 1$,</span> written $1101_2$ in binary digits.</td></tr>
             </table></div>
         </div>
@@ -711,7 +770,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <span class="rm-chip"><b>9</b>RSA</span>
                 <span class="rm-chip side"><b>10</b>Side branch: Probability in Cryptography</span>
             </div>
-            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> the division algorithm (Theorem 2) and arithmetic with congruences (Theorem 6): congruent numbers can replace each other in sums, products and powers. <strong>Used from Sheet 5:</strong> a class has an inverse exactly when $\gcd(a, n) = 1$ (Theorem 1), a unit can be cancelled from both sides of a congruence (Theorem 3), and modulo a prime every nonzero class is a unit (Theorem 7). <strong>Used from Sheet 6:</strong> the count $\varphi(n)$ of the units, with $\varphi(p) = p - 1$ (Theorem 2) and the formulas for computing it.</p>
+            <p class="note-sm" style="margin:8px 0 0;"><strong>Used from Sheet 1:</strong> the division algorithm (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">Theorem 2</a>) and arithmetic with congruences (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Theorem 6</a>): congruent numbers can replace each other in sums, products and powers. <strong>Used from Sheet 5:</strong> a class has an inverse exactly when $\gcd(a, n) = 1$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Theorem 1</a>), a unit can be cancelled from both sides of a congruence (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t3">Theorem 3</a>), and modulo a prime every nonzero class is a unit (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t7">Theorem 7</a>). <strong>Used from Sheet 6:</strong> the count $\varphi(n)$ of the units, with $\varphi(p) = p - 1$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t2">Theorem 2</a>) and the formulas for computing it.</p>
             <div class="rm-cols">
                 <div>
                     <h4>Proved in this sheet <span class="status-pill proved">proved</span></h4>
@@ -891,7 +950,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 1: FERMAT'S LITTLE THEOREM ═══════════════ -->
     <div id="tab-t1" class="tab-content">
         <div class="section-header"><div class="section-number">1</div><h2>Fermat's Little Theorem</h2></div>
-        <p>Sheet 6 ended with a preview: <span class="nw">$3^6 = 729 = 104 \cdot 7 + 1$,</span> so <span class="nw">$3^6 \equiv 1 \pmod 7$.</span> This tab proves that the same thing happens for every prime modulus (Theorem 2). The proof rests on one observation about multiplying units (Theorem 1), and tab 2 uses that observation again for every modulus. Start with the widget.</p>
+        <p>Sheet 6 ended with a preview: <span class="nw">$3^6 = 729 = 104 \cdot 7 + 1$,</span> so <span class="nw">$3^6 \equiv 1 \pmod 7$.</span> This tab proves that the same thing happens for every prime modulus (<a class="ref" href="#" data-ref="thm2">Theorem 2</a>). The proof rests on one observation about multiplying units (<a class="ref" href="#" data-ref="thm1">Theorem 1</a>), and tab 2 uses that observation again for every modulus. Start with the widget.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -917,8 +976,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The observation, with numbers</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> the modulus. <span class="nw">$u$:</span> a unit modulo <span class="nw">$n$,</span> written as a number from $1$ to <span class="nw">$n - 1$.</span> <span class="nw">$a$:</span> the number that every unit is multiplied by.</div>
-            <p>Modulo $7$ every nonzero class is a unit (Sheet 5, Theorem 7), so the units are <span class="nw">$1, 2, 3, 4, 5, 6$.</span> Multiply each one by $a = 3$ and reduce modulo <span class="nw">$7$.</span></p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$u$</dt><dd>a unit modulo <span class="nw">$n$,</span> written as a number from $1$ to $n - 1$</dd><dt>$a$</dt><dd>the number that every unit is multiplied by</dd></dl></div>
+            <p>Modulo $7$ every nonzero class is a unit (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t7">Sheet 5, Theorem 7</a>), so the units are <span class="nw">$1, 2, 3, 4, 5, 6$.</span> Multiply each one by $a = 3$ and reduce modulo <span class="nw">$7$.</span></p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Unit $u$</th><th>$3 \cdot u$</th><th>Remainder modulo $7$</th></tr>
                 <tr><td><span class="th-m">Unit $u$</span>$1$</td><td><span class="th-m">$3 \cdot u$</span>$3 \cdot 1 = 3$</td><td><span class="th-m">Remainder modulo $7$</span>$3$</td></tr>
@@ -934,18 +993,18 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Multiplying by a unit rearranges the units</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1: the rearrangement <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$:</span> an integer with <span class="nw">$\gcd(a, n) = 1$.</span> <span class="nw">$u_1, u_2, \ldots, u_{\varphi(n)}$:</span> the units modulo <span class="nw">$n$,</span> written as numbers from $1$ to <span class="nw">$n - 1$.</span></div>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1: the rearrangement <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer with $\gcd(a, n) = 1$</dd><dt>$u_1, u_2, \ldots, u_{\varphi(n)}$</dt><dd>the units modulo <span class="nw">$n$,</span> written as numbers from $1$ to $n - 1$</dd></dl></div>
                 <p style="margin:8px 0 0;">Reduce each of the products</p>
                 $$\boxed{a u_1,\ a u_2,\ \ldots,\ a u_{\varphi(n)}}$$
                 <p style="margin:0;">modulo <span class="nw">$n$.</span> The remainders are the units $u_1, u_2, \ldots, u_{\varphi(n)}$ again, each exactly once, in some order.</p>
                 <p class="fc-vars">Modulo $7$ with <span class="nw">$a = 3$:</span> $1, 2, 3, 4, 5, 6$ becomes <span class="nw">$3, 6, 2, 5, 1, 4$.</span> Modulo $10$ with <span class="nw">$a = 3$:</span> $1, 3, 7, 9$ becomes <span class="nw">$3, 9, 1, 7$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$u$,</span> <span class="nw">$u_i$,</span> <span class="nw">$u_j$:</span> units from the list. "The remainder of <span class="nw">$x$"</span> means the remainder of $x$ on division by <span class="nw">$n$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$u$,</span> <span class="nw">$u_i$,</span> $u_j$</dt><dd>units from the list</dd></dl><p class="kv-note">"The remainder of <span class="nw">$x$"</span> means the remainder of $x$ on division by <span class="nw">$n$.</span></p></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that every remainder is a unit, and that two different units give two different remainders. Then the $\varphi(n)$ remainders are $\varphi(n)$ different units, and there are only $\varphi(n)$ units in all.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Every remainder is a unit.</strong> Both $a$ and $u$ are units, and a product of two units is a unit: $a^{-1} u^{-1}$ is an inverse of <span class="nw">$au$,</span> since <span class="nw">$au \cdot a^{-1} u^{-1} \equiv 1 \pmod n$.</span> A unit is not congruent to <span class="nw">$0$,</span> so the remainder of $au$ is a number from $1$ to $n - 1$ that is a unit: it is one of <span class="nw">$u_1, \ldots, u_{\varphi(n)}$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Different units give different remainders.</strong> Suppose $a u_i$ and $a u_j$ have the same remainder, so <span class="nw">$a u_i \equiv a u_j \pmod n$.</span> Since <span class="nw">$\gcd(a, n) = 1$,</span> the factor $a$ can be cancelled (Sheet 5, Theorem 3): <span class="nw">$u_i \equiv u_j \pmod n$.</span> Both are numbers from $1$ to <span class="nw">$n - 1$,</span> so <span class="nw">$u_i = u_j$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Different units give different remainders.</strong> Suppose $a u_i$ and $a u_j$ have the same remainder, so <span class="nw">$a u_i \equiv a u_j \pmod n$.</span> Since <span class="nw">$\gcd(a, n) = 1$,</span> the factor $a$ can be cancelled (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t3">Sheet 5, Theorem 3</a>): <span class="nw">$u_i \equiv u_j \pmod n$.</span> Both are numbers from $1$ to <span class="nw">$n - 1$,</span> so <span class="nw">$u_i = u_j$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Conclude.</strong> By step 2 the $\varphi(n)$ products give $\varphi(n)$ different remainders. By step 1 each of them is one of the $\varphi(n)$ units. A list of $\varphi(n)$ different members of a set with $\varphi(n)$ members contains every member exactly once.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -957,20 +1016,20 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Fermat's little theorem</h3>
-            <p>Take a prime modulus <span class="nw">$p$.</span> The units are <span class="nw">$1, 2, \ldots, p - 1$.</span> Multiply them all together, once as they are and once after multiplying each by <span class="nw">$a$.</span> Theorem 1 says the two products contain the same factors modulo <span class="nw">$p$.</span></p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: Fermat's little theorem <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$a$:</span> an integer that is not a multiple of <span class="nw">$p$,</span> written <span class="nw">$p \nmid a$.</span></div>
+            <p>Take a prime modulus <span class="nw">$p$.</span> The units are <span class="nw">$1, 2, \ldots, p - 1$.</span> Multiply them all together, once as they are and once after multiplying each by <span class="nw">$a$.</span> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> says the two products contain the same factors modulo <span class="nw">$p$.</span></p>
+            <div class="formula-card thm" id="ref-thm2"><div class="fc-title">Theorem 2: Fermat's little theorem <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$a$</dt><dd>an integer that is not a multiple of <span class="nw">$p$,</span> written $p \nmid a$</dd></dl></div>
                 <p style="margin:8px 0 0;">If $p$ is prime and <span class="nw">$p \nmid a$,</span> then</p>
                 $$\boxed{a^{p - 1} \equiv 1 \pmod p}$$
                 <p class="fc-vars">Examples: <span class="nw">$2^6 = 64 = 9 \cdot 7 + 1$,</span> $3^6 = 729 = 104 \cdot 7 + 1$ and <span class="nw">$2^{10} = 1024 = 93 \cdot 11 + 1$.</span> The theorem is named after Pierre de Fermat, who stated it in a letter in 1640.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 2</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$P = 1 \cdot 2 \cdot 3 \cdots (p - 1)$:</span> the product of all the units modulo <span class="nw">$p$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Multiply all the numbers $a \cdot 1, a \cdot 2, \ldots, a \cdot (p - 1)$ together. On one hand the product is <span class="nw">$a^{p - 1} \cdot P$.</span> On the other hand, by Theorem 1, it is congruent to <span class="nw">$P$.</span> Then cancel <span class="nw">$P$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The units modulo <span class="nw">$p$.</span></strong> Since $p$ is prime, the units modulo $p$ are $1, 2, \ldots, p - 1$ (Sheet 5, Theorem 7), and there are $\varphi(p) = p - 1$ of them. Since <span class="nw">$p \nmid a$,</span> the class of $a$ is one of them, so <span class="nw">$\gcd(a, p) = 1$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The same factors in another order.</strong> By Theorem 1, the numbers $a \cdot 1,\ a \cdot 2,\ \ldots,\ a \cdot (p - 1)$ are congruent to $1, 2, \ldots, p - 1$ in some order. Congruent numbers can replace each other in a product (Sheet 1, Theorem 6), and the order of the factors does not matter, so $$\begin{aligned} & (a \cdot 1)(a \cdot 2) \cdots (a \cdot (p - 1)) \\ & \qquad \equiv P \pmod p. \end{aligned}$$</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$P = 1 \cdot 2 \cdot 3 \cdots (p - 1)$</dt><dd>the product of all the units modulo $p$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Multiply all the numbers $a \cdot 1, a \cdot 2, \ldots, a \cdot (p - 1)$ together. On one hand the product is <span class="nw">$a^{p - 1} \cdot P$.</span> On the other hand, by <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, it is congruent to <span class="nw">$P$.</span> Then cancel <span class="nw">$P$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The units modulo <span class="nw">$p$.</span></strong> Since $p$ is prime, the units modulo $p$ are $1, 2, \ldots, p - 1$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t7">Sheet 5, Theorem 7</a>), and there are $\varphi(p) = p - 1$ of them. Since <span class="nw">$p \nmid a$,</span> the class of $a$ is one of them, so <span class="nw">$\gcd(a, p) = 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The same factors in another order.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, the numbers $a \cdot 1,\ a \cdot 2,\ \ldots,\ a \cdot (p - 1)$ are congruent to $1, 2, \ldots, p - 1$ in some order. Congruent numbers can replace each other in a product (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>), and the order of the factors does not matter, so $$\begin{aligned} & (a \cdot 1)(a \cdot 2) \cdots (a \cdot (p - 1)) \\ & \qquad \equiv P \pmod p. \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Collect the factors <span class="nw">$a$.</span></strong> The left side has $p - 1$ factors <span class="nw">$a$,</span> and its other factors multiply to <span class="nw">$P$.</span> So <span class="nw">$a^{p - 1} \cdot P \equiv P \pmod p$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Cancel <span class="nw">$P$.</span></strong> $P$ is a product of units, so it is a unit, and a unit can be cancelled (Sheet 5, Theorem 3). Cancelling $P$ from $a^{p - 1} \cdot P \equiv 1 \cdot P$ leaves <span class="nw">$a^{p - 1} \equiv 1 \pmod p$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Cancel <span class="nw">$P$.</span></strong> $P$ is a product of units, so it is a unit, and a unit can be cancelled (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t3">Sheet 5, Theorem 3</a>). Cancelling $P$ from $a^{p - 1} \cdot P \equiv 1 \cdot P$ leaves <span class="nw">$a^{p - 1} \equiv 1 \pmod p$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="step-example"><span class="step-label">Reading the proof with numbers</span>
@@ -983,13 +1042,13 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">The check agrees: <span class="nw">$3^6 = 729 = 104 \cdot 7 + 1$.</span> The proof never computed <span class="nw">$3^6$.</span> It only compared two ways of writing one product.</p></div>
             </div>
-            <p class="note-sm" style="margin-bottom:0;"><strong>A link to Sheet 5.</strong> Wilson's theorem (Sheet 5, Theorem 9) says that <span class="nw">$P = (p - 1)! \equiv -1 \pmod p$,</span> and indeed <span class="nw">$720 \equiv 6 \equiv -1 \pmod 7$.</span> The proof above does not need the value of <span class="nw">$P$,</span> only that $P$ is a unit.</p>
+            <p class="note-sm" style="margin-bottom:0;"><strong>A link to Sheet 5.</strong> Wilson's theorem (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t9">Sheet 5, Theorem 9</a>) says that <span class="nw">$P = (p - 1)! \equiv -1 \pmod p$,</span> and indeed <span class="nw">$720 \equiv 6 \equiv -1 \pmod 7$.</span> The proof above does not need the value of <span class="nw">$P$,</span> only that $P$ is a unit.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Two more forms of the theorem</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: $a^p \equiv a$ for every integer, and the inverse as a power <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$a$:</span> an integer. In the second statement <span class="nw">$p \nmid a$.</span></div>
+            <div class="formula-card thm" id="ref-thm3" data-ref-title="Theorem 3: &#36;a^p \equiv a&#36; for every integer, and the inverse as a power"><div class="fc-title">Theorem 3: $a^p \equiv a$ for every integer, and the inverse as a power <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$a$</dt><dd>an integer</dd></dl><p class="kv-note">In the second statement <span class="nw">$p \nmid a$.</span></p></div>
                 <p style="margin:8px 0 0;">For every integer <span class="nw">$a$,</span></p>
                 $$\boxed{a^p \equiv a \pmod p}$$
                 <p style="margin:0;">And if <span class="nw">$p \nmid a$,</span> then the inverse of $a$ modulo $p$ is a power of <span class="nw">$a$:</span></p>
@@ -998,34 +1057,34 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 3</div>
                 <div class="givens"><span class="gk">Key</span> The first statement has two cases: $p \nmid a$ and <span class="nw">$p \mid a$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> If <span class="nw">$p \nmid a$,</span> multiply both sides of Theorem 2 by <span class="nw">$a$.</span> If <span class="nw">$p \mid a$,</span> both sides are congruent to <span class="nw">$0$.</span> For the inverse, split one factor $a$ off <span class="nw">$a^{p - 1}$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The case <span class="nw">$p \nmid a$.</span></strong> By Theorem 2, <span class="nw">$a^{p - 1} \equiv 1$.</span> Multiply both sides by <span class="nw">$a$:</span> $a^p$ $= a \cdot a^{p - 1}$ $\equiv a \cdot 1$ <span class="nw">$= a \pmod p$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case <span class="nw">$p \mid a$.</span></strong> Then <span class="nw">$a \equiv 0 \pmod p$,</span> so $a^p \equiv 0^p = 0$ (Sheet 1, Theorem 6). Both $a^p$ and $a$ are congruent to <span class="nw">$0$,</span> so <span class="nw">$a^p \equiv a \pmod p$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The inverse.</strong> Let <span class="nw">$p \nmid a$.</span> For <span class="nw">$p \ge 3$,</span> split off one factor: $a \cdot a^{p - 2}$ $= a^{p - 1}$ <span class="nw">$\equiv 1 \pmod p$.</span> So $a^{p - 2}$ is an inverse of <span class="nw">$a$,</span> and the inverse is unique modulo $p$ (Sheet 5, Theorem 2). For $p = 2$ the only unit is <span class="nw">$1$,</span> and $a^{0} = 1$ is its inverse.</p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> If <span class="nw">$p \nmid a$,</span> multiply both sides of <a class="ref" href="#" data-ref="thm2">Theorem 2</a> by <span class="nw">$a$.</span> If <span class="nw">$p \mid a$,</span> both sides are congruent to <span class="nw">$0$.</span> For the inverse, split one factor $a$ off <span class="nw">$a^{p - 1}$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The case <span class="nw">$p \nmid a$.</span></strong> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, <span class="nw">$a^{p - 1} \equiv 1$.</span> Multiply both sides by <span class="nw">$a$:</span> $a^p$ $= a \cdot a^{p - 1}$ $\equiv a \cdot 1$ <span class="nw">$= a \pmod p$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case <span class="nw">$p \mid a$.</span></strong> Then <span class="nw">$a \equiv 0 \pmod p$,</span> so $a^p \equiv 0^p = 0$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>). Both $a^p$ and $a$ are congruent to <span class="nw">$0$,</span> so <span class="nw">$a^p \equiv a \pmod p$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The inverse.</strong> Let <span class="nw">$p \nmid a$.</span> For <span class="nw">$p \ge 3$,</span> split off one factor: $a \cdot a^{p - 2}$ $= a^{p - 1}$ <span class="nw">$\equiv 1 \pmod p$.</span> So $a^{p - 2}$ is an inverse of <span class="nw">$a$,</span> and the inverse is unique modulo $p$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t2">Sheet 5, Theorem 2</a>). For $p = 2$ the only unit is <span class="nw">$1$,</span> and $a^{0} = 1$ is its inverse.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Way to find $3^{-1}$ modulo $7$</th><th>Working</th><th>Works for</th></tr>
                 <tr><td><span class="th-m">Way to find $3^{-1}$ modulo $7$</span>Scan the row (Sheet 5, method 1)</td><td><span class="th-m">Working</span><span class="nw">$3 \cdot 1 = 3$,</span> <span class="nw">$3 \cdot 2 = 6$,</span> <span class="nw">$3 \cdot 3 = 9 \equiv 2$,</span> <span class="nw">$3 \cdot 4 = 12 \equiv 5$,</span> <span class="nw">$3 \cdot 5 = 15 \equiv 1$.</span> The inverse is <span class="nw">$5$.</span></td><td><span class="th-m">Works for</span>A small modulus.</td></tr>
                 <tr><td><span class="th-m">Way to find $3^{-1}$ modulo $7$</span>Extended Euclidean algorithm (Sheet 5, method 2)</td><td><span class="th-m">Working</span><span class="nw">$7 = 2 \cdot 3 + 1$,</span> so $1 = 7 - 2 \cdot 3$ and <span class="nw">$3^{-1} \equiv -2 \equiv 5$.</span></td><td><span class="th-m">Works for</span>Any modulus.</td></tr>
-                <tr><td><span class="th-m">Way to find $3^{-1}$ modulo $7$</span>A power (Theorem 3)</td><td><span class="th-m">Working</span>$3^{7 - 2}$ $= 3^5$ $= 243$ <span class="nw">$= 34 \cdot 7 + 5$.</span> The inverse is <span class="nw">$5$.</span></td><td><span class="th-m">Works for</span>A prime modulus. Tab 2 gives the version for any modulus.</td></tr>
+                <tr><td><span class="th-m">Way to find $3^{-1}$ modulo $7$</span>A power (<a class="ref" href="#" data-ref="thm3">Theorem 3</a>)</td><td><span class="th-m">Working</span>$3^{7 - 2}$ $= 3^5$ $= 243$ <span class="nw">$= 34 \cdot 7 + 5$.</span> The inverse is <span class="nw">$5$.</span></td><td><span class="th-m">Works for</span>A prime modulus. Tab 2 gives the version for any modulus.</td></tr>
             </table></div>
             <p class="note-sm" style="margin-bottom:0;"><strong>Which way to use.</strong> By hand, the extended Euclidean algorithm is usually the shortest. The power $a^{p - 2}$ becomes practical with the fast method of <a href="#" onclick="goTab('t4'); return false;">tab 4</a>, and it is a formula, which is useful in proofs.</p>
         </div>
 
         <div class="card">
             <h3>Using the theorem: a large power modulo a prime</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$a$:</span> an integer with <span class="nw">$p \nmid a$.</span> <span class="nw">$e$:</span> the exponent, split as $e = q(p - 1) + r$ by the division algorithm.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$a$</dt><dd>an integer with $p \nmid a$</dd><dt>$e$</dt><dd>the exponent, split as $e = q(p - 1) + r$ by the division algorithm</dd></dl></div>
             <p>Since <span class="nw">$a^{p - 1} \equiv 1$,</span> every block of $p - 1$ factors $a$ contributes a factor <span class="nw">$1$.</span> Only the remainder $r$ of the exponent matters: $a^e$ $= (a^{p - 1})^q \cdot a^r$ <span class="nw">$\equiv a^r \pmod p$.</span></p>
             <div class="step-example"><span class="step-label">Worked example: $2^{100}$ modulo $13$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$p = 13$,</span> a prime, and <span class="nw">$a = 2$,</span> which is not a multiple of <span class="nw">$13$.</span> Wanted: the remainder of $2^{100}$ on division by <span class="nw">$13$.</span></div>
                 <ol>
-                    <li>By Theorem 2, <span class="nw">$2^{12} \equiv 1 \pmod{13}$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, <span class="nw">$2^{12} \equiv 1 \pmod{13}$.</span></li>
                     <li>Divide the exponent by <span class="nw">$12$:</span> <span class="nw">$100 = 8 \cdot 12 + 4$.</span></li>
-                    <li>$2^{100}$ $= (2^{12})^{8} \cdot 2^4$ $\equiv 1^8 \cdot 2^4$ <span class="nw">$= 16 \pmod{13}$.</span></li>
+                    <li><span class="vc">$$\begin{aligned} 2^{100} &amp;= (2^{12})^{8} \cdot 2^4 \\ &amp;\equiv 1^8 \cdot 2^4 \\ &amp;= 16 \pmod{13}. \end{aligned}$$</span></li>
                     <li><span class="nw">$16 = 1 \cdot 13 + 3$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$2^{100} \equiv 3 \pmod{13}$.</span> The number $2^{100}$ has $31$ digits, and the whole computation used one division and one small power. <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> states this step as a rule for every modulus (Theorem 5).</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$2^{100} \equiv 3 \pmod{13}$.</span> The number $2^{100}$ has $31$ digits, and the whole computation used one division and one small power. <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> states this step as a rule for every modulus (<a class="ref" href="#" data-ref="thm5">Theorem 5</a>).</p></div>
             </div>
         </div>
 
@@ -1033,10 +1092,10 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <p style="margin-bottom:8px;"><strong>Common mistakes and what to check</strong></p>
             <ul style="margin-bottom:0;">
                 <li><strong>Using the exponent $p$ where $p - 1$ is meant.</strong> Modulo <span class="nw">$7$:</span> <span class="nw">$2^6 = 64 \equiv 1$,</span> and <span class="nw">$2^7 = 128 \equiv 2$.</span> The power $a^{p - 1}$ gives <span class="nw">$1$,</span> and the power $a^p$ gives $a$ back.</li>
-                <li><strong>Using Theorem 2 when $p$ divides <span class="nw">$a$.</span></strong> $14^6$ is a multiple of <span class="nw">$7$,</span> so <span class="nw">$14^6 \equiv 0 \pmod 7$,</span> not <span class="nw">$1$.</span> Check $p \nmid a$ first.</li>
+                <li><strong>Using <a class="ref" href="#" data-ref="thm2">Theorem 2</a> when $p$ divides <span class="nw">$a$.</span></strong> $14^6$ is a multiple of <span class="nw">$7$,</span> so <span class="nw">$14^6 \equiv 0 \pmod 7$,</span> not <span class="nw">$1$.</span> Check $p \nmid a$ first.</li>
                 <li><strong>Using the exponent $n - 1$ for a composite modulus.</strong> <span class="nw">$2^8 = 256 = 28 \cdot 9 + 4$,</span> so <span class="nw">$2^8 \equiv 4 \pmod 9$,</span> not <span class="nw">$1$.</span> Tab 2 gives the exponent that works for <span class="nw">$9$.</span></li>
                 <li><strong>Reducing the exponent modulo <span class="nw">$p$.</span></strong> <span class="nw">$8 \equiv 1 \pmod 7$,</span> but <span class="nw">$2^8 = 256 = 36 \cdot 7 + 4$,</span> so <span class="nw">$2^8 \equiv 4$,</span> while <span class="nw">$2^1 = 2$.</span> The exponent is reduced modulo <span class="nw">$p - 1$:</span> $8 = 1 \cdot 6 + 2$ and <span class="nw">$2^8 \equiv 2^2 = 4$.</span></li>
-                <li><strong>Reading $p - 1$ as the smallest exponent that gives <span class="nw">$1$.</span></strong> Modulo <span class="nw">$7$,</span> already <span class="nw">$2^3 = 8 \equiv 1$.</span> Theorem 2 says that $p - 1$ works, not that it is the first. Tab 3 studies the first.</li>
+                <li><strong>Reading $p - 1$ as the smallest exponent that gives <span class="nw">$1$.</span></strong> Modulo <span class="nw">$7$,</span> already <span class="nw">$2^3 = 8 \equiv 1$.</span> <a class="ref" href="#" data-ref="thm2">Theorem 2</a> says that $p - 1$ works, not that it is the first. Tab 3 studies the first.</li>
             </ul>
         </div>
 
@@ -1046,7 +1105,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <ol style="margin-bottom:6px;">
                 <li>$7$ is prime and <span class="nw">$7 \nmid 3$,</span> so by Fermat's little theorem <span class="nw">$3^6 \equiv 1 \pmod 7$.</span></li>
                 <li><span class="nw">$100 = 16 \cdot 6 + 4$.</span></li>
-                <li>$3^{100}$ $= (3^6)^{16} \cdot 3^4$ $\equiv 3^4$ <span class="nw">$= 81 \pmod 7$.</span></li>
+                <li><span class="vc">$$\begin{aligned} 3^{100} &amp;= (3^6)^{16} \cdot 3^4 \\ &amp;\equiv 3^4 \\ &amp;= 81 \pmod 7. \end{aligned}$$</span></li>
                 <li><span class="nw">$81 = 11 \cdot 7 + 4$,</span> so the remainder is <span class="nw">$4$.</span></li>
             </ol>
             <p style="margin-bottom:0;">Name the theorem and check its condition, divide the exponent by <span class="nw">$p - 1$,</span> split the power, and reduce what is left.</p>
@@ -1056,7 +1115,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 2: EULER'S THEOREM ═══════════════ -->
     <div id="tab-t2" class="tab-content">
         <div class="section-header"><div class="section-number">2</div><h2>Euler's Theorem</h2></div>
-        <p>Fermat's little theorem needs a prime modulus. For a composite modulus the exponent $n - 1$ can fail: <span class="nw">$2^8 \equiv 4 \pmod 9$.</span> But the proof of Theorem 2 used only one fact about a prime: its units are <span class="nw">$1, 2, \ldots, p - 1$.</span> Run the same proof with the units of any modulus <span class="nw">$n$,</span> and the exponent becomes the number of units, <span class="nw">$\varphi(n)$.</span> That is Euler's theorem (Theorem 4). It leads to a rule for shrinking exponents (Theorem 5). Look at some powers first.</p>
+        <p>Fermat's little theorem needs a prime modulus. For a composite modulus the exponent $n - 1$ can fail: <span class="nw">$2^8 \equiv 4 \pmod 9$.</span> But the proof of <a class="ref" href="#" data-ref="thm2">Theorem 2</a> used only one fact about a prime: its units are <span class="nw">$1, 2, \ldots, p - 1$.</span> Run the same proof with the units of any modulus <span class="nw">$n$,</span> and the exponent becomes the number of units, <span class="nw">$\varphi(n)$.</span> That is Euler's theorem (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>). It leads to a rule for shrinking exponents (<a class="ref" href="#" data-ref="thm5">Theorem 5</a>). Look at some powers first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1082,18 +1141,18 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Euler's theorem</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4: Euler's theorem <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$:</span> an integer with <span class="nw">$\gcd(a, n) = 1$.</span> <span class="nw">$\varphi(n)$:</span> the number of units modulo $n$ (Sheet 6).</div>
+            <div class="formula-card thm" id="ref-thm4"><div class="fc-title">Theorem 4: Euler's theorem <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer with $\gcd(a, n) = 1$</dd><dt>$\varphi(n)$</dt><dd>the number of units modulo $n$ (Sheet 6)</dd></dl></div>
                 <p style="margin:8px 0 0;">If <span class="nw">$\gcd(a, n) = 1$,</span> then</p>
                 $$\boxed{a^{\varphi(n)} \equiv 1 \pmod n}$$
-                <p class="fc-vars">For a prime <span class="nw">$p$,</span> $\varphi(p) = p - 1$ and this is Theorem 2. Examples: $\varphi(10) = 4$ and <span class="nw">$3^4 = 81 = 8 \cdot 10 + 1$.</span> $\varphi(9) = 6$ and <span class="nw">$2^6 = 64 = 7 \cdot 9 + 1$.</span> The theorem is named after Leonhard Euler, who published it in 1763.</p>
+                <p class="fc-vars">For a prime <span class="nw">$p$,</span> $\varphi(p) = p - 1$ and this is <a class="ref" href="#" data-ref="thm2">Theorem 2</a>. Examples: $\varphi(10) = 4$ and <span class="nw">$3^4 = 81 = 8 \cdot 10 + 1$.</span> $\varphi(9) = 6$ and <span class="nw">$2^6 = 64 = 7 \cdot 9 + 1$.</span> The theorem is named after Leonhard Euler, who published it in 1763.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$u_1, u_2, \ldots, u_{\varphi(n)}$:</span> the units modulo <span class="nw">$n$,</span> written as numbers from $1$ to <span class="nw">$n - 1$.</span> <span class="nw">$U = u_1 u_2 \cdots u_{\varphi(n)}$:</span> their product.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Repeat the proof of Theorem 2 with the units modulo $n$ in place of the numbers $1$ to <span class="nw">$p - 1$,</span> and with $U$ in place of <span class="nw">$P$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The same factors in another order.</strong> By Theorem 1, the products $a u_1,\ a u_2,\ \ldots,\ a u_{\varphi(n)}$ are congruent to $u_1, u_2, \ldots, u_{\varphi(n)}$ in some order. So their product is congruent to <span class="nw">$U$:</span> $$\begin{aligned} & (a u_1)(a u_2) \cdots (a u_{\varphi(n)}) \\ & \qquad \equiv U \pmod n. \end{aligned}$$</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$u_1, u_2, \ldots, u_{\varphi(n)}$</dt><dd>the units modulo <span class="nw">$n$,</span> written as numbers from $1$ to $n - 1$</dd><dt>$U = u_1 u_2 \cdots u_{\varphi(n)}$</dt><dd>their product</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Repeat the proof of <a class="ref" href="#" data-ref="thm2">Theorem 2</a> with the units modulo $n$ in place of the numbers $1$ to <span class="nw">$p - 1$,</span> and with $U$ in place of <span class="nw">$P$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The same factors in another order.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, the products $a u_1,\ a u_2,\ \ldots,\ a u_{\varphi(n)}$ are congruent to $u_1, u_2, \ldots, u_{\varphi(n)}$ in some order. So their product is congruent to <span class="nw">$U$:</span> $$\begin{aligned} & (a u_1)(a u_2) \cdots (a u_{\varphi(n)}) \\ & \qquad \equiv U \pmod n. \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Collect the factors <span class="nw">$a$.</span></strong> The left side has $\varphi(n)$ factors <span class="nw">$a$,</span> one for each unit, and its other factors multiply to <span class="nw">$U$.</span> So <span class="nw">$a^{\varphi(n)} \cdot U \equiv U \pmod n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Cancel <span class="nw">$U$.</span></strong> $U$ is a product of units, so it is a unit, and it can be cancelled (Sheet 5, Theorem 3). That leaves <span class="nw">$a^{\varphi(n)} \equiv 1 \pmod n$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Cancel <span class="nw">$U$.</span></strong> $U$ is a product of units, so it is a unit, and it can be cancelled (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t3">Sheet 5, Theorem 3</a>). That leaves <span class="nw">$a^{\varphi(n)} \equiv 1 \pmod n$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="step-example"><span class="step-label">Reading the proof with numbers</span>
@@ -1121,19 +1180,19 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Shrinking an exponent</h3>
             <p>Sheet 1 warned that an exponent cannot be reduced modulo <span class="nw">$n$,</span> and promised the correct rule here. This is it: for a unit, the exponent is reduced modulo <span class="nw">$\varphi(n)$.</span></p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5: reduce the exponent modulo $\varphi(n)$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$:</span> an integer with <span class="nw">$\gcd(a, n) = 1$.</span> <span class="nw">$e$,</span> <span class="nw">$f$:</span> integers with $e \ge 0$ and <span class="nw">$f \ge 0$,</span> used as exponents.</div>
+            <div class="formula-card thm" id="ref-thm5" data-ref-title="Theorem 5: reduce the exponent modulo &#36;\varphi(n)&#36;"><div class="fc-title">Theorem 5: reduce the exponent modulo $\varphi(n)$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer with $\gcd(a, n) = 1$</dd><dt><span class="nw">$e$,</span> $f$</dt><dd>integers with $e \ge 0$ and <span class="nw">$f \ge 0$,</span> used as exponents</dd></dl></div>
                 <p style="margin:8px 0 0;">If $\gcd(a, n) = 1$ and <span class="nw">$e \equiv f \pmod{\varphi(n)}$,</span> then</p>
                 $$\boxed{a^e \equiv a^f \pmod n}$$
                 <p class="fc-vars">In particular <span class="nw">$a^e \equiv a^r$,</span> where $r$ is the remainder of $e$ on division by <span class="nw">$\varphi(n)$.</span> Example: $\varphi(10) = 4$ and <span class="nw">$222 = 55 \cdot 4 + 2$,</span> so $7^{222}$ $\equiv 7^2$ $= 49$ <span class="nw">$\equiv 9 \pmod{10}$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$t$:</span> the integer with <span class="nw">$e - f = t\,\varphi(n)$.</span> The names are chosen so that <span class="nw">$e \ge f$,</span> which makes <span class="nw">$t \ge 0$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$t$</dt><dd>the integer with $e - f = t\,\varphi(n)$</dd></dl><p class="kv-note">The names are chosen so that <span class="nw">$e \ge f$,</span> which makes <span class="nw">$t \ge 0$.</span></p></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> The two exponents differ by a multiple of <span class="nw">$\varphi(n)$.</span> Split that multiple off as a power of <span class="nw">$a^{\varphi(n)}$,</span> which Euler's theorem turns into <span class="nw">$1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Write out the hypothesis.</strong> If $e = f$ there is nothing to prove. Otherwise name the larger exponent <span class="nw">$e$.</span> Since <span class="nw">$e \equiv f \pmod{\varphi(n)}$,</span> the number $\varphi(n)$ divides <span class="nw">$e - f$:</span> there is an integer $t \ge 1$ with <span class="nw">$e = f + t\,\varphi(n)$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Split the power.</strong> By the laws of exponents, $a^e$ $= a^{f + t\varphi(n)}$ <span class="nw">$= a^f \cdot (a^{\varphi(n)})^t$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Use Euler's theorem.</strong> By Theorem 4, <span class="nw">$a^{\varphi(n)} \equiv 1 \pmod n$.</span> Raising both sides to the power $t$ (Sheet 1, Theorem 6) gives <span class="nw">$(a^{\varphi(n)})^t \equiv 1^t = 1$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> $a^e$ $= a^f \cdot (a^{\varphi(n)})^t$ $\equiv a^f \cdot 1$ <span class="nw">$= a^f \pmod n$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Use Euler's theorem.</strong> By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="nw">$a^{\varphi(n)} \equiv 1 \pmod n$.</span> Raising both sides to the power $t$ (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>) gives <span class="nw">$(a^{\varphi(n)})^t \equiv 1^t = 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Conclude.</strong> <span class="vc">$$\begin{aligned} a^e &amp;= a^f \cdot (a^{\varphi(n)})^t \\ &amp;\equiv a^f \cdot 1 \\ &amp;= a^f \pmod n. \end{aligned}$$</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="rule-ex">
@@ -1145,7 +1204,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <ol>
                     <li>Check the condition: <span class="nw">$\gcd(7, 10) = 1$.</span></li>
                     <li><span class="nw">$\varphi(10) = 4$,</span> and <span class="nw">$222 = 55 \cdot 4 + 2$.</span></li>
-                    <li>By Theorem 5, <span class="nw">$7^{222} \equiv 7^2 = 49 \pmod{10}$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, <span class="nw">$7^{222} \equiv 7^2 = 49 \pmod{10}$.</span></li>
                     <li><span class="nw">$49 \equiv 9 \pmod{10}$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">The last digit of $7^{222}$ is <span class="nw">$9$.</span> The table below shows why only the remainder of the exponent matters: the last digits of the powers of $7$ run through $7, 9, 3, 1$ and start over.</p></div>
@@ -1164,15 +1223,15 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             </table></div>
             <ul style="margin:12px 0 0;">
                 <li><strong>The column $k = 4$ holds only <span class="nw">$1$.</span></strong> That is Euler's theorem for <span class="nw">$n = 10$:</span> <span class="nw">$\varphi(10) = 4$.</span></li>
-                <li><strong>After column $4$ each row starts over.</strong> <span class="nw">$a^5 = a^4 \cdot a \equiv a$,</span> then <span class="nw">$a^6 \equiv a^2$,</span> and so on. That is Theorem 5.</li>
+                <li><strong>After column $4$ each row starts over.</strong> <span class="nw">$a^5 = a^4 \cdot a \equiv a$,</span> then <span class="nw">$a^6 \equiv a^2$,</span> and so on. That is <a class="ref" href="#" data-ref="thm5">Theorem 5</a>.</li>
                 <li><strong>Some rows reach $1$ earlier.</strong> The row of $9$ already has a $1$ in column <span class="nw">$2$.</span> Tab 3 is about the first $1$ in a row.</li>
             </ul>
         </div>
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Only for units</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n \ge 2$:</span> the modulus. <span class="nw">$a$:</span> an integer with <span class="nw">$\gcd(a, n) &gt; 1$,</span> so $a$ is not a unit. <span class="nw">$k$:</span> an integer with <span class="nw">$k \ge 1$.</span></div>
-            <p>Theorems 4 and 5 both ask for <span class="nw">$\gcd(a, n) = 1$.</span> The condition cannot be dropped. If $a$ is not a unit, then no power $a^k$ with $k \ge 1$ is congruent to $1$ modulo <span class="nw">$n$.</span> The reason is short: $a^k \equiv 1$ would say <span class="nw">$a \cdot a^{k - 1} \equiv 1$,</span> so $a^{k - 1}$ would be an inverse of <span class="nw">$a$,</span> and a class with $\gcd(a, n) &gt; 1$ has no inverse (Sheet 5, Theorem 1).</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n \ge 2$</dt><dd>the modulus</dd><dt>$a$</dt><dd>an integer with <span class="nw">$\gcd(a, n) &gt; 1$,</span> so $a$ is not a unit</dd><dt>$k$</dt><dd>an integer with $k \ge 1$</dd></dl></div>
+            <p>Theorems <a class="ref ref-n" href="#" data-ref="thm4">4</a> and <a class="ref ref-n" href="#" data-ref="thm5">5</a> both ask for <span class="nw">$\gcd(a, n) = 1$.</span> The condition cannot be dropped. If $a$ is not a unit, then no power $a^k$ with $k \ge 1$ is congruent to $1$ modulo <span class="nw">$n$.</span> The reason is short: $a^k \equiv 1$ would say <span class="nw">$a \cdot a^{k - 1} \equiv 1$,</span> so $a^{k - 1}$ would be an inverse of <span class="nw">$a$,</span> and a class with $\gcd(a, n) &gt; 1$ has no inverse (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t1">Sheet 5, Theorem 1</a>).</p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Modulus and base</th><th>The powers $a^1, a^2, a^3, \ldots$ reduced</th><th>What goes wrong</th></tr>
                 <tr><td><span class="th-m">Modulus and base</span><span class="nw">$n = 10$,</span> $a = 2$</td><td><span class="th-m">The powers $a^1, a^2, a^3, \ldots$ reduced</span>$2, 4, 8, 6, 2, 4, 8, 6, \ldots$</td><td><span class="th-m">What goes wrong</span>Never <span class="nw">$1$.</span> And <span class="nw">$2^4 \equiv 6$,</span> while <span class="nw">$2^0 = 1$:</span> the exponents $4$ and $0$ are congruent modulo <span class="nw">$\varphi(10) = 4$,</span> but the powers are not congruent.</td></tr>
@@ -1181,9 +1240,9 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             </table></div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">What does survive for a base that is not a unit <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> any integer. The modulus here is <span class="nw">$10 = 2 \cdot 5$,</span> a product of two different primes.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer</dd></dl><p class="kv-note">The modulus here is <span class="nw">$10 = 2 \cdot 5$,</span> a product of two different primes.</p></div>
                 <p>Look at fifth powers: <span class="nw">$2^5 = 32$,</span> $5^5 = 3125$ and <span class="nw">$6^5 = 7776$.</span> Each ends in the digit it started with. In fact $a^5 \equiv a \pmod{10}$ for every integer <span class="nw">$a$,</span> unit or not. The exponent is <span class="nw">$\varphi(10) + 1 = 5$.</span></p>
-                <p style="margin-bottom:0;">This is the composite version of $a^p \equiv a$ in Theorem 3. It holds whenever the modulus is a product of different primes, and it can fail otherwise: modulo <span class="nw">$12 = 2^2 \cdot 3$,</span> $\varphi(12) + 1 = 5$ and <span class="nw">$2^5 = 32 \equiv 8$,</span> not <span class="nw">$2$.</span> Sheet 9 proves the case <span class="nw">$n = pq$,</span> which is the reason RSA works for every message and not only for the units.</p>
+                <p style="margin-bottom:0;">This is the composite version of $a^p \equiv a$ in <a class="ref" href="#" data-ref="thm3">Theorem 3</a>. It holds whenever the modulus is a product of different primes, and it can fail otherwise: modulo <span class="nw">$12 = 2^2 \cdot 3$,</span> $\varphi(12) + 1 = 5$ and <span class="nw">$2^5 = 32 \equiv 8$,</span> not <span class="nw">$2$.</span> Sheet 9 proves the case <span class="nw">$n = pq$,</span> which is the reason RSA works for every message and not only for the units.</p>
             </div>
         </div>
 
@@ -1204,7 +1263,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <ol style="margin-bottom:6px;">
                 <li>$18 = 2 \cdot 3^2$ and $11$ is odd and not a multiple of <span class="nw">$3$,</span> so <span class="nw">$\gcd(11, 18) = 1$.</span></li>
                 <li>$\varphi(18)$ $= \varphi(2) \cdot \varphi(9)$ $= 1 \cdot 6$ $= 6$ (Sheet 6).</li>
-                <li><span class="nw">$50 = 8 \cdot 6 + 2$,</span> so by Theorem 5, <span class="nw">$11^{50} \equiv 11^2 = 121 \pmod{18}$.</span></li>
+                <li><span class="nw">$50 = 8 \cdot 6 + 2$,</span> so by <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, <span class="nw">$11^{50} \equiv 11^2 = 121 \pmod{18}$.</span></li>
                 <li><span class="nw">$121 = 6 \cdot 18 + 13$,</span> so the remainder is <span class="nw">$13$.</span></li>
             </ol>
             <p style="margin-bottom:0;">Check that the base is a unit, compute <span class="nw">$\varphi(n)$,</span> divide the exponent by it, and reduce the small power that is left.</p>
@@ -1214,7 +1273,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 3: THE ORDER OF A UNIT ═══════════════ -->
     <div id="tab-t3" class="tab-content">
         <div class="section-header"><div class="section-number">3</div><h2>The Order of a Unit</h2></div>
-        <p>Euler's theorem gives one exponent, <span class="nw">$\varphi(n)$,</span> that sends every unit to <span class="nw">$1$.</span> For a particular unit a smaller exponent may already do it: modulo <span class="nw">$7$,</span> <span class="nw">$2^3 = 8 \equiv 1$,</span> although <span class="nw">$\varphi(7) = 6$.</span> The smallest exponent that works is called the order of the unit. This tab proves that the order divides every exponent that gives $1$ (Theorem 6), so it divides $\varphi(n)$ (Theorem 7), and that the powers of a unit run through a cycle whose length is the order (Theorem 8). Look at all the units of one modulus first.</p>
+        <p>Euler's theorem gives one exponent, <span class="nw">$\varphi(n)$,</span> that sends every unit to <span class="nw">$1$.</span> For a particular unit a smaller exponent may already do it: modulo <span class="nw">$7$,</span> <span class="nw">$2^3 = 8 \equiv 1$,</span> although <span class="nw">$\varphi(7) = 6$.</span> The smallest exponent that works is called the order of the unit. This tab proves that the order divides every exponent that gives $1$ (<a class="ref" href="#" data-ref="thm6">Theorem 6</a>), so it divides $\varphi(n)$ (<a class="ref" href="#" data-ref="thm7">Theorem 7</a>), and that the powers of a unit run through a cycle whose length is the order (<a class="ref" href="#" data-ref="thm8">Theorem 8</a>). Look at all the units of one modulus first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1240,7 +1299,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The first power that is $1$</h3>
             <div class="formula-card"><div class="fc-title">Definition: the order of a unit</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$:</span> a unit modulo <span class="nw">$n$,</span> that is, <span class="nw">$\gcd(a, n) = 1$.</span> <span class="nw">$k$:</span> a positive integer, used as an exponent.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>a unit modulo <span class="nw">$n$,</span> that is, $\gcd(a, n) = 1$</dd><dt>$k$</dt><dd>a positive integer, used as an exponent</dd></dl></div>
                 <p style="margin:6px 0 0;">The <strong>order of $a$ modulo $n$</strong>, written <span class="nw">$\operatorname{ord}_n(a)$,</span> is</p>
                 $$\boxed{\begin{aligned} \operatorname{ord}_n(a) =\ & \text{the smallest } k \ge 1 \\ & \text{with } a^k \equiv 1 \pmod n \end{aligned}}$$
                 <p class="fc-vars">The full name is the multiplicative order. Example: modulo $7$ the powers of $2$ are <span class="nw">$2^1 = 2$,</span> <span class="nw">$2^2 = 4$,</span> <span class="nw">$2^3 = 8 \equiv 1$,</span> so <span class="nw">$\operatorname{ord}_7(2) = 3$.</span></p>
@@ -1269,23 +1328,23 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <tr><td><span class="th-m">Unit $a$</span>$7$</td><td><span class="th-m">$a^1, a^2, a^3, \ldots$ modulo <span class="nw">$10$,</span> up to the first $1$</span>$7, 9, 3, 1$</td><td><span class="th-m">Order of $a$</span>$4$</td></tr>
                 <tr><td><span class="th-m">Unit $a$</span>$9$</td><td><span class="th-m">$a^1, a^2, a^3, \ldots$ modulo <span class="nw">$10$,</span> up to the first $1$</span>$9, 1$</td><td><span class="th-m">Order of $a$</span>$2$</td></tr>
             </table></div>
-            <p class="note-sm" style="margin-bottom:0;">Modulo $7$ the orders are <span class="nw">$1, 3, 6, 3, 6, 2$.</span> Modulo $10$ they are <span class="nw">$1, 4, 4, 2$.</span> In the first list every number divides <span class="nw">$6 = \varphi(7)$,</span> and in the second every number divides <span class="nw">$4 = \varphi(10)$.</span> No unit modulo $7$ has order $4$ or <span class="nw">$5$.</span> Theorems 6 and 7 explain why.</p>
+            <p class="note-sm" style="margin-bottom:0;">Modulo $7$ the orders are <span class="nw">$1, 3, 6, 3, 6, 2$.</span> Modulo $10$ they are <span class="nw">$1, 4, 4, 2$.</span> In the first list every number divides <span class="nw">$6 = \varphi(7)$,</span> and in the second every number divides <span class="nw">$4 = \varphi(10)$.</span> No unit modulo $7$ has order $4$ or <span class="nw">$5$.</span> Theorems <a class="ref ref-n" href="#" data-ref="thm6">6</a> and <a class="ref ref-n" href="#" data-ref="thm7">7</a> explain why.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Which exponents give <span class="nw">$1$?</span></h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: $a^k \equiv 1$ exactly when the order divides $k$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$:</span> a unit modulo <span class="nw">$n$.</span> <span class="nw">$k$:</span> an integer with <span class="nw">$k \ge 0$.</span></div>
+            <div class="formula-card thm" id="ref-thm6" data-ref-title="Theorem 6: &#36;a^k \equiv 1&#36; exactly when the order divides &#36;k&#36;"><div class="fc-title">Theorem 6: $a^k \equiv 1$ exactly when the order divides $k$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>a unit modulo $n$</dd><dt>$k$</dt><dd>an integer with $k \ge 0$</dd></dl></div>
                 <p style="margin:8px 0 0;">The congruence $a^k \equiv 1 \pmod n$ holds if and only if</p>
                 $$\boxed{\operatorname{ord}_n(a) \mid k}$$
                 <p class="fc-vars">Example: <span class="nw">$\operatorname{ord}_7(2) = 3$,</span> so $2^k \equiv 1 \pmod 7$ exactly for $k = 0, 3, 6, 9, \ldots$ For instance $2^6 = 64 = 9 \cdot 7 + 1$ and <span class="nw">$2^9 = 512 = 73 \cdot 7 + 1$,</span> while <span class="nw">$2^4 = 16 \equiv 2$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 6</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$d = \operatorname{ord}_n(a)$.</span> <span class="nw">$q$,</span> <span class="nw">$r$:</span> the quotient and remainder when $k$ is divided by <span class="nw">$d$.</span> <span class="nw">$m$:</span> an integer.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$d$</dt><dd>$= \operatorname{ord}_n(a)$</dd><dt><span class="nw">$q$,</span> $r$</dt><dd>the quotient and remainder when $k$ is divided by $d$</dd><dt>$m$</dt><dd>an integer</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> One direction is a computation. For the other, divide $k$ by $d$ and show that the remainder is <span class="nw">$0$:</span> a positive remainder would be an exponent smaller than $d$ that gives <span class="nw">$1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>If <span class="nw">$d \mid k$,</span> then <span class="nw">$a^k \equiv 1$.</span></strong> Write <span class="nw">$k = dm$.</span> Then <span class="nw">$a^k = (a^d)^m \equiv 1^m = 1 \pmod n$,</span> because $a^d \equiv 1$ by the definition of the order.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Divide $k$ by <span class="nw">$d$.</span></strong> Now suppose <span class="nw">$a^k \equiv 1$.</span> By the division algorithm (Sheet 1, Theorem 2), $k = qd + r$ with <span class="nw">$0 \le r &lt; d$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The remainder gives $1$ too.</strong> $a^k$ $= (a^d)^q \cdot a^r$ $\equiv 1^q \cdot a^r$ <span class="nw">$= a^r \pmod n$.</span> Since <span class="nw">$a^k \equiv 1$,</span> also <span class="nw">$a^r \equiv 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Divide $k$ by <span class="nw">$d$.</span></strong> Now suppose <span class="nw">$a^k \equiv 1$.</span> By the division algorithm (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">Sheet 1, Theorem 2</a>), $k = qd + r$ with <span class="nw">$0 \le r &lt; d$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The remainder gives $1$ too.</strong> <span class="vc">$$\begin{aligned} a^k &amp;= (a^d)^q \cdot a^r \\ &amp;\equiv 1^q \cdot a^r \\ &amp;= a^r \pmod n. \end{aligned}$$</span> Since <span class="nw">$a^k \equiv 1$,</span> also <span class="nw">$a^r \equiv 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The remainder is <span class="nw">$0$.</span></strong> If <span class="nw">$r \ge 1$,</span> then $r$ would be a positive exponent with $a^r \equiv 1$ and <span class="nw">$r &lt; d$.</span> That contradicts the choice of $d$ as the smallest such exponent. So <span class="nw">$r = 0$,</span> and <span class="nw">$k = qd$:</span> <span class="nw">$d \mid k$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1297,19 +1356,19 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>The order divides $\varphi(n)$</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 7: the order of a unit divides $\varphi(n)$ <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$:</span> a unit modulo <span class="nw">$n$.</span> <span class="nw">$p$:</span> a prime.</div>
+            <div class="formula-card thm" id="ref-thm7" data-ref-title="Theorem 7: the order of a unit divides &#36;\varphi(n)&#36;"><div class="fc-title">Theorem 7: the order of a unit divides $\varphi(n)$ <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>a unit modulo $n$</dd><dt>$p$</dt><dd>a prime</dd></dl></div>
                 <p style="margin:8px 0 0;">For every unit $a$ modulo <span class="nw">$n$,</span></p>
                 $$\boxed{\operatorname{ord}_n(a) \mid \varphi(n)}$$
                 <p style="margin:0;">In particular, for a prime $p$ and <span class="nw">$p \nmid a$,</span> the order of $a$ modulo $p$ divides <span class="nw">$p - 1$.</span></p>
                 <p class="fc-vars">Modulo $13$ every order is one of the divisors of <span class="nw">$12$:</span> <span class="nw">$1, 2, 3, 4, 6, 12$.</span> Modulo $10$ every order is <span class="nw">$1$,</span> $2$ or <span class="nw">$4$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 7</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$d = \operatorname{ord}_n(a)$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Euler's theorem supplies one exponent that gives <span class="nw">$1$.</span> Theorem 6 says the order divides every such exponent.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>One exponent that works.</strong> By Theorem 4, <span class="nw">$a^{\varphi(n)} \equiv 1 \pmod n$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Apply Theorem 6.</strong> Take $k = \varphi(n)$ in Theorem 6: since <span class="nw">$a^k \equiv 1$,</span> the order $d$ divides <span class="nw">$k = \varphi(n)$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>A prime modulus.</strong> For a prime <span class="nw">$p$,</span> $\varphi(p) = p - 1$ (Sheet 6, Theorem 2), so the order divides <span class="nw">$p - 1$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$d$</dt><dd>$= \operatorname{ord}_n(a)$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Euler's theorem supplies one exponent that gives <span class="nw">$1$.</span> <a class="ref" href="#" data-ref="thm6">Theorem 6</a> says the order divides every such exponent.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>One exponent that works.</strong> By <a class="ref" href="#" data-ref="thm4">Theorem 4</a>, <span class="nw">$a^{\varphi(n)} \equiv 1 \pmod n$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Apply <a class="ref" href="#" data-ref="thm6">Theorem 6</a>.</strong> Take $k = \varphi(n)$ in <a class="ref" href="#" data-ref="thm6">Theorem 6</a>: since <span class="nw">$a^k \equiv 1$,</span> the order $d$ divides <span class="nw">$k = \varphi(n)$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>A prime modulus.</strong> For a prime <span class="nw">$p$,</span> $\varphi(p) = p - 1$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t2">Sheet 6, Theorem 2</a>), so the order divides <span class="nw">$p - 1$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <p><strong>A shorter search.</strong> To find <span class="nw">$\operatorname{ord}_n(a)$,</span> test only the divisors of <span class="nw">$\varphi(n)$,</span> from the smallest up, and stop at the first one that gives <span class="nw">$1$.</span></p>
@@ -1328,8 +1387,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>The powers run in a cycle</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 8: the powers repeat with period equal to the order <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 2$.</span> <span class="nw">$a$:</span> a unit modulo <span class="nw">$n$.</span> <span class="nw">$d = \operatorname{ord}_n(a)$.</span> <span class="nw">$i$,</span> <span class="nw">$j$:</span> integers with $i \ge 0$ and <span class="nw">$j \ge 0$.</span></div>
+            <div class="formula-card thm" id="ref-thm8"><div class="fc-title">Theorem 8: the powers repeat with period equal to the order <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>a unit modulo $n$</dd><dt>$d$</dt><dd>$= \operatorname{ord}_n(a)$</dd><dt><span class="nw">$i$,</span> $j$</dt><dd>integers with $i \ge 0$ and $j \ge 0$</dd></dl></div>
                 <p style="margin:8px 0 0;">The congruence $a^i \equiv a^j \pmod n$ holds if and only if</p>
                 $$\boxed{i \equiv j \pmod d}$$
                 <p style="margin:0;">So the $d$ powers $a^1, a^2, \ldots, a^d$ are $d$ different classes, and after them the list starts over.</p>
@@ -1337,31 +1396,31 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 8</div>
                 <div class="givens"><span class="gk">Key</span> The names are chosen so that <span class="nw">$i \ge j$.</span> Then $i - j \ge 0$ is an exponent.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Cancel the smaller power from both sides. What is left is a statement of the form <span class="nw">$a^k \equiv 1$,</span> and Theorem 6 decides it.</p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Cancel the smaller power from both sides. What is left is a statement of the form <span class="nw">$a^k \equiv 1$,</span> and <a class="ref" href="#" data-ref="thm6">Theorem 6</a> decides it.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Split the larger power.</strong> Since <span class="nw">$i \ge j$,</span> <span class="nw">$a^i = a^j \cdot a^{i - j}$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Cancel <span class="nw">$a^j$.</span></strong> The class $a^j$ is a product of units, so it is a unit. If <span class="nw">$a^i \equiv a^j$,</span> then <span class="nw">$a^j \cdot a^{i - j} \equiv a^j \cdot 1$,</span> and cancelling $a^j$ (Sheet 5, Theorem 3) gives <span class="nw">$a^{i - j} \equiv 1$.</span> In the other direction, if <span class="nw">$a^{i - j} \equiv 1$,</span> then <span class="nw">$a^i = a^j \cdot a^{i - j} \equiv a^j$.</span> So $a^i \equiv a^j$ exactly when <span class="nw">$a^{i - j} \equiv 1$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Apply Theorem 6.</strong> $a^{i - j} \equiv 1$ exactly when <span class="nw">$d \mid (i - j)$,</span> and that is the definition of <span class="nw">$i \equiv j \pmod d$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Cancel <span class="nw">$a^j$.</span></strong> The class $a^j$ is a product of units, so it is a unit. If <span class="nw">$a^i \equiv a^j$,</span> then <span class="nw">$a^j \cdot a^{i - j} \equiv a^j \cdot 1$,</span> and cancelling $a^j$ (<a class="ref" href="Number-Theory-5-Modular-Inverses-and-Prime-Moduli.html" target="_blank" rel="noopener" data-ref="s5t3">Sheet 5, Theorem 3</a>) gives <span class="nw">$a^{i - j} \equiv 1$.</span> In the other direction, if <span class="nw">$a^{i - j} \equiv 1$,</span> then <span class="nw">$a^i = a^j \cdot a^{i - j} \equiv a^j$.</span> So $a^i \equiv a^j$ exactly when <span class="nw">$a^{i - j} \equiv 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Apply <a class="ref" href="#" data-ref="thm6">Theorem 6</a>.</strong> $a^{i - j} \equiv 1$ exactly when <span class="nw">$d \mid (i - j)$,</span> and that is the definition of <span class="nw">$i \equiv j \pmod d$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The first $d$ powers are different.</strong> Two different exponents from $1$ to $d$ differ by less than <span class="nw">$d$,</span> so their difference is not a multiple of <span class="nw">$d$.</span> By step 3 their powers are not congruent.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="step-example"><span class="step-label">Worked example: the last two digits of $3^{2026}$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 3$ and <span class="nw">$n = 100$,</span> with <span class="nw">$\gcd(3, 100) = 1$.</span> Wanted: $3^{2026}$ modulo <span class="nw">$100$.</span></div>
                 <ol>
-                    <li>$\varphi(100) = 40$ (Sheet 6). By Theorem 7 the order of $3$ is a divisor of <span class="nw">$40$:</span> one of <span class="nw">$1, 2, 4, 5, 8, 10, 20, 40$.</span></li>
+                    <li>$\varphi(100) = 40$ (Sheet 6). By <a class="ref" href="#" data-ref="thm7">Theorem 7</a> the order of $3$ is a divisor of <span class="nw">$40$:</span> one of <span class="nw">$1, 2, 4, 5, 8, 10, 20, 40$.</span></li>
                     <li>Test them with squarings: <span class="nw">$3^2 = 9$,</span> <span class="nw">$3^4 = 81$,</span> <span class="nw">$3^5 = 243 \equiv 43$,</span> <span class="nw">$3^8 \equiv 81^2 = 6561 \equiv 61$,</span> <span class="nw">$3^{10} \equiv 43^2 = 1849 \equiv 49$,</span> <span class="nw">$3^{20} \equiv 49^2 = 2401 \equiv 1$.</span></li>
                     <li>None of <span class="nw">$3^1$,</span> <span class="nw">$3^2$,</span> <span class="nw">$3^4$,</span> <span class="nw">$3^5$,</span> <span class="nw">$3^8$,</span> $3^{10}$ is <span class="nw">$1$,</span> so <span class="nw">$\operatorname{ord}_{100}(3) = 20$.</span></li>
-                    <li><span class="nw">$2026 = 101 \cdot 20 + 6$,</span> so by Theorem 8, <span class="nw">$3^{2026} \equiv 3^6 \pmod{100}$.</span></li>
+                    <li><span class="nw">$2026 = 101 \cdot 20 + 6$,</span> so by <a class="ref" href="#" data-ref="thm8">Theorem 8</a>, <span class="nw">$3^{2026} \equiv 3^6 \pmod{100}$.</span></li>
                     <li><span class="nw">$3^6 = 729 \equiv 29 \pmod{100}$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;">$3^{2026}$ ends in the digits <span class="nw">$29$.</span> Theorem 5 alone would reduce the exponent only modulo <span class="nw">$40$:</span> <span class="nw">$2026 = 50 \cdot 40 + 26$,</span> leaving <span class="nw">$3^{26}$.</span> The order gives the sharper reduction.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;">$3^{2026}$ ends in the digits <span class="nw">$29$.</span> <a class="ref" href="#" data-ref="thm5">Theorem 5</a> alone would reduce the exponent only modulo <span class="nw">$40$:</span> <span class="nw">$2026 = 50 \cdot 40 + 26$,</span> leaving <span class="nw">$3^{26}$.</span> The order gives the sharper reduction.</p></div>
             </div>
-            <p class="note-sm" style="margin-bottom:0;"><strong>Theorem 5 and Theorem 8 side by side.</strong> Theorem 5 says: if two exponents are congruent modulo <span class="nw">$\varphi(n)$,</span> the powers are congruent. Theorem 8 says: the powers are congruent exactly when the exponents are congruent modulo the order. The second is sharper because the order divides <span class="nw">$\varphi(n)$,</span> and it works in both directions.</p>
+            <p class="note-sm" style="margin-bottom:0;"><strong><a class="ref" href="#" data-ref="thm5">Theorem 5</a> and <a class="ref" href="#" data-ref="thm8">Theorem 8</a> side by side.</strong> <a class="ref" href="#" data-ref="thm5">Theorem 5</a> says: if two exponents are congruent modulo <span class="nw">$\varphi(n)$,</span> the powers are congruent. <a class="ref" href="#" data-ref="thm8">Theorem 8</a> says: the powers are congruent exactly when the exponents are congruent modulo the order. The second is sharper because the order divides <span class="nw">$\varphi(n)$,</span> and it works in both directions.</p>
         </div>
 
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Units of the largest possible order</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n \ge 2$:</span> the modulus. <span class="nw">$a$:</span> a unit modulo <span class="nw">$n$.</span> <span class="nw">$p$:</span> a prime.</div>
-            <p>A unit whose order is all of $\varphi(n)$ is called a <strong>primitive root</strong> modulo <span class="nw">$n$.</span> By Theorem 8 its powers $a^1, a^2, \ldots, a^{\varphi(n)}$ are $\varphi(n)$ different units, so they are all the units: every unit is a power of <span class="nw">$a$.</span></p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n \ge 2$</dt><dd>the modulus</dd><dt>$a$</dt><dd>a unit modulo $n$</dd><dt>$p$</dt><dd>a prime</dd></dl></div>
+            <p>A unit whose order is all of $\varphi(n)$ is called a <strong>primitive root</strong> modulo <span class="nw">$n$.</span> By <a class="ref" href="#" data-ref="thm8">Theorem 8</a> its powers $a^1, a^2, \ldots, a^{\varphi(n)}$ are $\varphi(n)$ different units, so they are all the units: every unit is a power of <span class="nw">$a$.</span></p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>Modulus</th><th>$\varphi(n)$</th><th>Primitive roots</th><th>The powers of one of them</th></tr>
                 <tr><td><span class="th-m">Modulus</span>$7$</td><td><span class="th-m">$\varphi(n)$</span>$6$</td><td><span class="th-m">Primitive roots</span>$3, 5$</td><td><span class="th-m">The powers of one of them</span>Powers of <span class="nw">$3$:</span> $3, 2, 6, 4, 5, 1$</td></tr>
@@ -1372,14 +1431,14 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <p><strong>Every prime has one.</strong> For every prime $p$ there is a unit of order <span class="nw">$p - 1$.</span> <span class="status-pill later">stated, not proved here</span> The proof needs tools beyond this series. Composite moduli may or may not have one: $10$ does, and <span class="nw">$8$,</span> $12$ and $15$ do not.</p>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">How many units have each order? <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime. <span class="nw">$d$:</span> a positive divisor of <span class="nw">$p - 1$.</span> <span class="nw">$\varphi$:</span> Euler's totient function (Sheet 6).</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$d$</dt><dd>a positive divisor of $p - 1$</dd><dt>$\varphi$</dt><dd>Euler's totient function (Sheet 6)</dd></dl></div>
                 <p>Modulo a prime <span class="nw">$p$,</span> for each divisor $d$ of $p - 1$ there are exactly $\varphi(d)$ units of order <span class="nw">$d$.</span> <span class="status-pill later">stated, not proved here</span></p>
                 <p>Modulo <span class="nw">$13$:</span> order $1$ has $1$ unit, order $2$ has <span class="nw">$1$,</span> order $3$ has <span class="nw">$2$,</span> namely <span class="nw">$3, 9$,</span> order $4$ has <span class="nw">$2$,</span> namely <span class="nw">$5, 8$,</span> order $6$ has <span class="nw">$2$,</span> namely <span class="nw">$4, 10$,</span> and order $12$ has <span class="nw">$4$,</span> namely <span class="nw">$2, 6, 7, 11$.</span></p>
-                <p style="margin-bottom:0;">The counts are <span class="nw">$\varphi(1), \varphi(2), \varphi(3), \varphi(4), \varphi(6), \varphi(12)$,</span> and they add up to <span class="nw">$1 + 1 + 2 + 2 + 2 + 4 = 12$:</span> every unit has exactly one order. That total is Gauss's sum for $n = 12$ (Sheet 6, Theorem 8).</p>
+                <p style="margin-bottom:0;">The counts are <span class="nw">$\varphi(1), \varphi(2), \varphi(3), \varphi(4), \varphi(6), \varphi(12)$,</span> and they add up to <span class="nw">$1 + 1 + 2 + 2 + 2 + 4 = 12$:</span> every unit has exactly one order. That total is Gauss's sum for $n = 12$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t8">Sheet 6, Theorem 8</a>).</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">Where orders show up: repeating decimals <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$p$:</span> a prime other than $2$ and <span class="nw">$5$,</span> so that $10$ is a unit modulo <span class="nw">$p$.</span> <span class="nw">$d = \operatorname{ord}_p(10)$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime other than $2$ and <span class="nw">$5$,</span> so that $10$ is a unit modulo $p$</dd><dt>$d$</dt><dd>$= \operatorname{ord}_p(10)$</dd></dl></div>
                 <p>The decimal expansion of $\frac{1}{p}$ repeats, and the length of its repeating block is <span class="nw">$\operatorname{ord}_p(10)$.</span> The reason: $10^d \equiv 1 \pmod p$ says that <span class="nw">$10^d - 1$,</span> a row of $d$ nines, is a multiple of <span class="nw">$p$.</span></p>
                 <p style="margin-bottom:0;">Modulo <span class="nw">$7$:</span> <span class="nw">$10 \equiv 3$,</span> and <span class="nw">$\operatorname{ord}_7(3) = 6$.</span> Indeed <span class="nw">$999{,}999 = 7 \cdot 142{,}857$,</span> and $\frac{1}{7} = 0.142857\,142857\ldots$ with a block of six digits. Modulo <span class="nw">$37$:</span> <span class="nw">$10^3 = 1000 = 27 \cdot 37 + 1$,</span> so the order of $10$ is <span class="nw">$3$,</span> and $\frac{1}{37} = 0.027\,027\ldots$ with a block of three digits.</p>
             </div>
@@ -1401,7 +1460,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <p style="margin-bottom:8px;"><strong>Writing it up: what a complete answer shows</strong></p>
             <p style="margin-bottom:6px;"><em>Question.</em> Find the order of $3$ modulo <span class="nw">$11$.</span></p>
             <ol style="margin-bottom:6px;">
-                <li>$11$ is prime and <span class="nw">$11 \nmid 3$,</span> so $3$ is a unit, and by Theorem 7 its order divides <span class="nw">$\varphi(11) = 10$.</span></li>
+                <li>$11$ is prime and <span class="nw">$11 \nmid 3$,</span> so $3$ is a unit, and by <a class="ref" href="#" data-ref="thm7">Theorem 7</a> its order divides <span class="nw">$\varphi(11) = 10$.</span></li>
                 <li>The divisors of $10$ are <span class="nw">$1, 2, 5, 10$.</span></li>
                 <li>$3^1 = 3$ and <span class="nw">$3^2 = 9$.</span> Neither is <span class="nw">$1$.</span></li>
                 <li><span class="nw">$3^5 = 243 = 22 \cdot 11 + 1$,</span> so <span class="nw">$3^5 \equiv 1 \pmod{11}$.</span></li>
@@ -1414,7 +1473,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
     <!-- ═══════════════ TAB 4: FAST POWERS AND USES ═══════════════ -->
     <div id="tab-t4" class="tab-content">
         <div class="section-header"><div class="section-number">4</div><h2>Fast Powers and Uses</h2></div>
-        <p>Theorems 5 and 8 shrink an exponent, but what is left can still be large, and RSA (Sheet 9) works with exponents that have hundreds of digits. This tab shows how to compute $a^e$ modulo $n$ with a number of multiplications that grows with the number of digits of <span class="nw">$e$,</span> not with $e$ itself (Theorem 9). It then uses fast powers twice: for a test that can prove a number composite without finding a factor, and for a first look at why RSA decryption returns the message. Try the method first.</p>
+        <p>Theorems <a class="ref ref-n" href="#" data-ref="thm5">5</a> and <a class="ref ref-n" href="#" data-ref="thm8">8</a> shrink an exponent, but what is left can still be large, and RSA (Sheet 9) works with exponents that have hundreds of digits. This tab shows how to compute $a^e$ modulo $n$ with a number of multiplications that grows with the number of digits of <span class="nw">$e$,</span> not with $e$ itself (<a class="ref" href="#" data-ref="thm9">Theorem 9</a>). It then uses fast powers twice: for a test that can prove a number composite without finding a factor, and for a first look at why RSA decryption returns the message. Try the method first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1439,7 +1498,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>Step 1: write the exponent in binary</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$e$:</span> a positive integer. <span class="nw">$b$:</span> the number of binary digits of <span class="nw">$e$.</span> A subscript $2$ marks a number written in binary digits.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$e$</dt><dd>a positive integer</dd><dt>$b$</dt><dd>the number of binary digits of $e$</dd></dl><p class="kv-note">A subscript $2$ marks a number written in binary digits.</p></div>
             <p>Every positive integer is a sum of different powers of <span class="nw">$2$,</span> in exactly one way. To find the sum, subtract the largest power of $2$ that fits, and repeat with what is left. The binary form records which powers were used: the digit on the right stands for <span class="nw">$2^0 = 1$,</span> the next for <span class="nw">$2^1 = 2$,</span> then <span class="nw">$2^2 = 4$,</span> and so on.</p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>$e$</th><th>As a sum of powers of $2$</th><th>Binary form</th><th>Binary digits $b$</th></tr>
@@ -1454,13 +1513,13 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Steps 2 and 3: square, then multiply</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> the base. <span class="nw">$e$:</span> the exponent. <span class="nw">$n$:</span> the modulus. Every product is reduced modulo $n$ before the next step.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>the base</dd><dt>$e$</dt><dd>the exponent</dd><dt>$n$</dt><dd>the modulus</dd></dl><p class="kv-note">Every product is reduced modulo $n$ before the next step.</p></div>
             <ol>
                 <li><strong>Binary.</strong> Write $e$ as a sum of different powers of <span class="nw">$2$.</span></li>
                 <li><strong>Square.</strong> Starting from <span class="nw">$a^1 = a$,</span> square again and again to get <span class="nw">$a^2$,</span> <span class="nw">$a^4$,</span> <span class="nw">$a^8$,</span> and so on, up to the largest power of $2$ in the sum. Reduce modulo $n$ after each squaring.</li>
                 <li><strong>Multiply.</strong> Multiply together the powers $a^{1}, a^{2}, a^{4}, \ldots$ whose exponents appear in the sum. Reduce modulo $n$ after each multiplication.</li>
             </ol>
-            <p>Step 3 is the law of exponents: <span class="nw">$a^{8 + 4 + 1} = a^8 \cdot a^4 \cdot a^1$.</span> Reducing along the way is allowed because congruent numbers can replace each other in a product (Sheet 1, Theorem 6).</p>
+            <p>Step 3 is the law of exponents: <span class="nw">$a^{8 + 4 + 1} = a^8 \cdot a^4 \cdot a^1$.</span> Reducing along the way is allowed because congruent numbers can replace each other in a product (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>).</p>
             <div class="step-example"><span class="step-label">Worked example: $3^{13}$ modulo $100$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$a = 3$,</span> $e = 13$ and <span class="nw">$n = 100$.</span> Wanted: the last two digits of <span class="nw">$3^{13}$.</span></div>
                 <p style="margin:8px 0 6px;"><span class="nw">$13 = 8 + 4 + 1 = 1101_2$.</span> Read the binary digits from the right: they belong to the exponents <span class="nw">$1, 2, 4, 8$.</span></p>
@@ -1474,18 +1533,18 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 <p style="margin:8px 0 0;">Multiply the rows marked "yes": <span class="nw">$3 \cdot 81 = 243 \equiv 43$,</span> then <span class="nw">$43 \cdot 61 = 2623 \equiv 23$.</span></p>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$3^{13} \equiv 23 \pmod{100}$.</span> Check: <span class="nw">$3^{13} = 1{,}594{,}323$,</span> which ends in <span class="nw">$23$.</span> The method used three squarings and two more multiplications, five in all. Multiplying by $3$ twelve times would reach the same answer.</p></div>
             </div>
-            <div class="formula-card thm"><div class="fc-title">Theorem 9: the cost of square and multiply <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$e$:</span> an integer with <span class="nw">$e \ge 1$.</span> <span class="nw">$b$:</span> the number of binary digits of <span class="nw">$e$.</span> <span class="nw">$s$:</span> the number of those digits that are <span class="nw">$1$.</span> <span class="nw">$a$:</span> an integer. <span class="nw">$n$:</span> the modulus.</div>
+            <div class="formula-card thm" id="ref-thm9"><div class="fc-title">Theorem 9: the cost of square and multiply <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$e$</dt><dd>an integer with $e \ge 1$</dd><dt>$b$</dt><dd>the number of binary digits of $e$</dd><dt>$s$</dt><dd>the number of those digits that are $1$</dd><dt>$a$</dt><dd>an integer</dd><dt>$n$</dt><dd>the modulus</dd></dl></div>
                 <p style="margin:8px 0 0;">The remainder of $a^e$ modulo $n$ can be computed with $b - 1$ squarings and $s - 1$ further multiplications modulo <span class="nw">$n$.</span> Since <span class="nw">$s \le b$,</span> the total is</p>
                 $$\boxed{(b - 1) + (s - 1) \le 2b - 2}$$
                 <p class="fc-vars">For <span class="nw">$e = 13 = 1101_2$:</span> $b = 4$ and <span class="nw">$s = 3$,</span> so $3 + 2 = 5$ multiplications. The direct way, multiplying by $a$ again and again, takes <span class="nw">$e - 1 = 12$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 9</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$i_1 &lt; i_2 &lt; \cdots &lt; i_s$:</span> the positions of the binary digits of $e$ that are <span class="nw">$1$,</span> counted from $0$ on the right. So <span class="nw">$e = 2^{i_1} + 2^{i_2} + \cdots + 2^{i_s}$,</span> and <span class="nw">$i_s = b - 1$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$i_1 &lt; i_2 &lt; \cdots &lt; i_s$</dt><dd>the positions of the binary digits of $e$ that are <span class="nw">$1$,</span> counted from $0$ on the right</dd></dl><p class="kv-note">So <span class="nw">$e = 2^{i_1} + 2^{i_2} + \cdots + 2^{i_s}$,</span> and <span class="nw">$i_s = b - 1$.</span></p></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Count the squarings needed to reach the largest power of $2$ in the binary form, then count the multiplications that combine the chosen powers.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Squarings.</strong> Squaring $a^{2^i}$ gives $(a^{2^i})^2$ $= a^{2 \cdot 2^i}$ <span class="nw">$= a^{2^{i + 1}}$.</span> Starting from <span class="nw">$a = a^{2^0}$,</span> a chain of $b - 1$ squarings produces <span class="nw">$a^{2^1}, a^{2^2}, \ldots, a^{2^{b - 1}}$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Multiplications.</strong> By the law of exponents, <span class="nw">$a^e = a^{2^{i_1}} \cdot a^{2^{i_2}} \cdots a^{2^{i_s}}$.</span> All of these factors are in the chain of step 1, and multiplying $s$ numbers together takes $s - 1$ multiplications.</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Reducing is allowed.</strong> Replacing a product by its remainder modulo $n$ replaces it by a congruent number, and that does not change the class of any later product (Sheet 1, Theorem 6). So every number in the computation can be kept below <span class="nw">$n$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Reducing is allowed.</strong> Replacing a product by its remainder modulo $n$ replaces it by a congruent number, and that does not change the class of any later product (<a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t6">Sheet 1, Theorem 6</a>). So every number in the computation can be kept below <span class="nw">$n$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Count.</strong> The total is $(b - 1) + (s - 1)$ multiplications modulo <span class="nw">$n$.</span> Since <span class="nw">$s \le b$,</span> this is at most <span class="nw">$2b - 2$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1502,8 +1561,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="card">
             <h3>Reduce first, then square and multiply</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> a unit modulo <span class="nw">$n$.</span> <span class="nw">$e$:</span> the exponent. <span class="nw">$r$:</span> the remainder of $e$ on division by <span class="nw">$\varphi(n)$.</span></div>
-            <p>When $\varphi(n)$ is known, shrink the exponent with Theorem 5 before any squaring.</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>a unit modulo $n$</dd><dt>$e$</dt><dd>the exponent</dd><dt>$r$</dt><dd>the remainder of $e$ on division by $\varphi(n)$</dd></dl></div>
+            <p>When $\varphi(n)$ is known, shrink the exponent with <a class="ref" href="#" data-ref="thm5">Theorem 5</a> before any squaring.</p>
             <div class="step-example"><span class="step-label">Worked example: $7^{1000}$ modulo $13$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$a = 7$,</span> $e = 1000$ and <span class="nw">$n = 13$,</span> a prime with <span class="nw">$13 \nmid 7$.</span></div>
                 <ol>
@@ -1517,12 +1576,12 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Use 1: a test that proves a number composite</h3>
-            <p>Sheet 4 tested a number for primality by trial division and noted that faster tests start from Fermat's little theorem. Here is the starting point. Theorem 2 says what every prime does. A number that does not do it is not a prime.</p>
+            <p>Sheet 4 tested a number for primality by trial division and noted that faster tests start from Fermat's little theorem. Here is the starting point. <a class="ref" href="#" data-ref="thm2">Theorem 2</a> says what every prime does. A number that does not do it is not a prime.</p>
             <div class="formula-card"><div class="fc-title">The Fermat test <span class="status-pill proved">follows from Theorem 2</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer with <span class="nw">$n \ge 3$,</span> the number being tested. <span class="nw">$a$:</span> an integer with <span class="nw">$1 &lt; a &lt; n$,</span> called the base of the test.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with <span class="nw">$n \ge 3$,</span> the number being tested</dd><dt>$a$</dt><dd>an integer with <span class="nw">$1 &lt; a &lt; n$,</span> called the base of the test</dd></dl></div>
                 <p style="margin:6px 0 0;">Compute $a^{n - 1}$ modulo <span class="nw">$n$.</span></p>
                 $$\boxed{\begin{aligned} & a^{n - 1} \not\equiv 1 \pmod n \\ & \text{means that } n \text{ is composite} \end{aligned}}$$
-                <p class="fc-vars">Why: if $n$ were prime, then $n \nmid a$ because <span class="nw">$1 &lt; a &lt; n$,</span> and Theorem 2 would give <span class="nw">$a^{n - 1} \equiv 1$.</span> If the result is <span class="nw">$1$,</span> the test says nothing for certain: $n$ may be prime or composite.</p>
+                <p class="fc-vars">Why: if $n$ were prime, then $n \nmid a$ because <span class="nw">$1 &lt; a &lt; n$,</span> and <a class="ref" href="#" data-ref="thm2">Theorem 2</a> would give <span class="nw">$a^{n - 1} \equiv 1$.</span> If the result is <span class="nw">$1$,</span> the test says nothing for certain: $n$ may be prime or composite.</p>
             </div>
             <div class="step-example"><span class="step-label">Worked example: testing $91$ with the base $2$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $n = 91$ and <span class="nw">$a = 2$.</span> Wanted: $2^{90}$ modulo <span class="nw">$91$.</span></div>
@@ -1552,9 +1611,9 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <p class="note-sm"><strong>Why $341$ passes for the base <span class="nw">$2$.</span></strong> <span class="nw">$2^{10} = 1024 = 3 \cdot 341 + 1$,</span> so <span class="nw">$2^{10} \equiv 1 \pmod{341}$,</span> and <span class="nw">$2^{340} = (2^{10})^{34} \equiv 1$.</span> A composite number that passes the test for the base $a$ is called a pseudoprime to the base <span class="nw">$a$.</span> Trying a second base often exposes it, as the base $3$ does for <span class="nw">$341$.</span></p>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span><span class="tl">A composite number that passes for every base: $561$ <span class="beyond-badge">extra depth</span></span></button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> any integer with <span class="nw">$\gcd(a, 561) = 1$.</span> <span class="nw">$561 = 3 \cdot 11 \cdot 17$.</span></div>
-                <p>The number $560$ is a multiple of <span class="nw">$2$,</span> of $10$ and of <span class="nw">$16$:</span> $560$ $= 2 \cdot 280$ $= 10 \cdot 56$ <span class="nw">$= 16 \cdot 35$.</span> By Theorem 2, <span class="nw">$a^2 \equiv 1 \pmod 3$,</span> $a^{10} \equiv 1 \pmod{11}$ and <span class="nw">$a^{16} \equiv 1 \pmod{17}$.</span> Raising these to the powers <span class="nw">$280$,</span> $56$ and $35$ gives $a^{560} \equiv 1$ modulo <span class="nw">$3$,</span> modulo $11$ and modulo <span class="nw">$17$.</span></p>
-                <p style="margin-bottom:0;">So the three different primes <span class="nw">$3$,</span> $11$ and $17$ all divide <span class="nw">$a^{560} - 1$,</span> and then their product $561$ divides it (Sheet 4, Theorem 7). Hence $a^{560} \equiv 1 \pmod{561}$ for every base coprime to <span class="nw">$561$,</span> although $561$ is composite. Such numbers are called Carmichael numbers, and $561$ is the smallest. The prime tests used in practice add one more check to each round, and no composite number passes that stronger test for every base.</p>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer with $\gcd(a, 561) = 1$</dd><dt>$561$</dt><dd>$= 3 \cdot 11 \cdot 17$</dd></dl></div>
+                <p>The number $560$ is a multiple of <span class="nw">$2$,</span> of $10$ and of <span class="nw">$16$:</span> $560$ $= 2 \cdot 280$ $= 10 \cdot 56$ <span class="nw">$= 16 \cdot 35$.</span> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, <span class="nw">$a^2 \equiv 1 \pmod 3$,</span> $a^{10} \equiv 1 \pmod{11}$ and <span class="nw">$a^{16} \equiv 1 \pmod{17}$.</span> Raising these to the powers <span class="nw">$280$,</span> $56$ and $35$ gives $a^{560} \equiv 1$ modulo <span class="nw">$3$,</span> modulo $11$ and modulo <span class="nw">$17$.</span></p>
+                <p style="margin-bottom:0;">So the three different primes <span class="nw">$3$,</span> $11$ and $17$ all divide <span class="nw">$a^{560} - 1$,</span> and then their product $561$ divides it (<a class="ref" href="Number-Theory-4-Primes-and-Unique-Factorization.html" target="_blank" rel="noopener" data-ref="s4t7">Sheet 4, Theorem 7</a>). Hence $a^{560} \equiv 1 \pmod{561}$ for every base coprime to <span class="nw">$561$,</span> although $561$ is composite. Such numbers are called Carmichael numbers, and $561$ is the smallest. The prime tests used in practice add one more check to each round, and no composite number passes that stronger test for every base.</p>
             </div>
             <div class="card ifig" style="margin-bottom:0; margin-top:14px;">
                 <span class="ifig-tag">Calculator</span>
@@ -1580,10 +1639,10 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>Use 2: why a toy RSA key undoes itself <span class="beyond-badge">preview of Sheet 9</span></h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n = 55 = 5 \cdot 11$:</span> the modulus of the toy key from Sheets 5 and 6. <span class="nw">$\varphi(55) = 40$.</span> <span class="nw">$e = 7$:</span> the public exponent. <span class="nw">$d = 23$:</span> the private exponent. <span class="nw">$m$:</span> a message, a number from $1$ to $54$ with <span class="nw">$\gcd(m, 55) = 1$.</span> <span class="nw">$c$:</span> the encrypted message.</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n = 55 = 5 \cdot 11$</dt><dd>the modulus of the toy key from Sheets 5 and 6</dd><dt>$\varphi(55)$</dt><dd>$= 40$</dd><dt>$e = 7$</dt><dd>the public exponent</dd><dt>$d = 23$</dt><dd>the private exponent</dd><dt>$m$</dt><dd>a message, a number from $1$ to $54$ with $\gcd(m, 55) = 1$</dd><dt>$c$</dt><dd>the encrypted message</dd></dl></div>
             <p>Sheet 5 found $d = 23$ as the inverse of $e = 7$ modulo <span class="nw">$40$:</span> <span class="nw">$7 \cdot 23 = 161 = 4 \cdot 40 + 1$.</span> Encryption raises the message to the power <span class="nw">$e$,</span> and decryption raises the result to the power <span class="nw">$d$:</span></p>
             $$\begin{aligned} c &\equiv m^e \pmod n, \\ c^d &\equiv \left(m^e\right)^d = m^{ed} \pmod n. \end{aligned}$$
-            <p>The exponent $ed = 161$ is congruent to $1$ modulo <span class="nw">$\varphi(55) = 40$.</span> By Theorem 5, <span class="nw">$m^{161} \equiv m^1 = m \pmod{55}$.</span> Decryption returns the message.</p>
+            <p>The exponent $ed = 161$ is congruent to $1$ modulo <span class="nw">$\varphi(55) = 40$.</span> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, <span class="nw">$m^{161} \equiv m^1 = m \pmod{55}$.</span> Decryption returns the message.</p>
             <div class="step-example"><span class="step-label">Worked example: the message $m = 2$</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> <span class="nw">$m = 2$,</span> with <span class="nw">$\gcd(2, 55) = 1$.</span> Wanted: $c \equiv 2^7$ and then <span class="nw">$c^{23}$,</span> both modulo <span class="nw">$55$.</span></div>
                 <p style="margin:8px 0 6px;"><strong>Encrypt.</strong> <span class="nw">$2^7 = 128 = 2 \cdot 55 + 18$,</span> so <span class="nw">$c = 18$.</span></p>
@@ -1597,7 +1656,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                     <tr class="used"><td><span class="th-m">Exponent</span>$16$</td><td><span class="th-m">Power of <span class="nw">$18$,</span> reduced modulo $55$</span>$18^{16} \equiv 31^2 = 961 \equiv 26$</td><td><span class="th-m">Binary digit of $23$</span>$1$</td><td><span class="th-m">Used</span>yes</td></tr>
                 </table></div>
                 <p style="margin:8px 0 0;">Multiply the rows marked "yes": <span class="nw">$18 \cdot 49 = 882 \equiv 2$,</span> then <span class="nw">$2 \cdot 36 = 72 \equiv 17$,</span> then <span class="nw">$17 \cdot 26 = 442 \equiv 2$.</span></p>
-                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$18^{23} \equiv 2 \pmod{55}$:</span> the message is back. Theorem 5 predicted it without any of the arithmetic. Sheet 9 builds the whole system: how the key is chosen, what happens for a message that shares a factor with <span class="nw">$n$,</span> and why the key is hard to break.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$18^{23} \equiv 2 \pmod{55}$:</span> the message is back. <a class="ref" href="#" data-ref="thm5">Theorem 5</a> predicted it without any of the arithmetic. Sheet 9 builds the whole system: how the key is chosen, what happens for a message that shares a factor with <span class="nw">$n$,</span> and why the key is hard to break.</p></div>
             </div>
         </div>
 
@@ -1640,7 +1699,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$p = 19$,</span> a prime, and <span class="nw">$a = 2$,</span> which $19$ does not divide. Wanted: <span class="nw">$2^{2026} \bmod 19$.</span></div>
                 <ol>
-                    <li>By Theorem 2, <span class="nw">$2^{18} \equiv 1 \pmod{19}$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, <span class="nw">$2^{18} \equiv 1 \pmod{19}$.</span></li>
                     <li>Divide the exponent by <span class="nw">$18$:</span> <span class="nw">$2026 = 112 \cdot 18 + 10$.</span></li>
                     <li>So $2^{2026}$ $= (2^{18})^{112} \cdot 2^{10}$ <span class="nw">$\equiv 2^{10} \pmod{19}$.</span></li>
                     <li><span class="nw">$2^{10} = 1024 = 53 \cdot 19 + 17$.</span></li>
@@ -1658,10 +1717,10 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$p = 13$,</span> a prime, and <span class="nw">$a = 5$.</span> Wanted: the class $5^{-1}$ modulo <span class="nw">$13$.</span></div>
                 <ol>
-                    <li>By Theorem 3, <span class="nw">$5^{-1} \equiv 5^{11} \pmod{13}$.</span></li>
+                    <li>By <a class="ref" href="#" data-ref="thm3">Theorem 3</a>, <span class="nw">$5^{-1} \equiv 5^{11} \pmod{13}$.</span></li>
                     <li><span class="nw">$5^2 = 25 = 1 \cdot 13 + 12$,</span> so <span class="nw">$5^2 \equiv 12$.</span></li>
                     <li>$5^4$ $\equiv 12^2$ $= 144$ <span class="nw">$= 11 \cdot 13 + 1$,</span> so <span class="nw">$5^4 \equiv 1$,</span> and then <span class="nw">$5^8 \equiv 1$.</span></li>
-                    <li>$5^{11}$ $= 5^8 \cdot 5^2 \cdot 5$ $\equiv 1 \cdot 12 \cdot 5$ $= 60$ <span class="nw">$= 4 \cdot 13 + 8$.</span></li>
+                    <li><span class="vc">$$\begin{aligned} 5^{11} &amp;= 5^8 \cdot 5^2 \cdot 5 \\ &amp;\equiv 1 \cdot 12 \cdot 5 \\ &amp;= 60 \\ &amp;= 4 \cdot 13 + 8. \end{aligned}$$</span></li>
                     <li>Check: <span class="nw">$5 \cdot 8 = 40 = 3 \cdot 13 + 1$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$5^{-1} \equiv 8 \pmod{13}$.</span> Sheet 5's extended Euclidean algorithm gives the same class: <span class="nw">$1 = 2 \cdot 13 - 5 \cdot 5$,</span> so the inverse is <span class="nw">$-5$,</span> and <span class="nw">$-5 \equiv 8$.</span> Step 3 also shows that the order of $5$ modulo $13$ is <span class="nw">$4$,</span> as <a href="#" onclick="goTab('t3'); return false;">tab 3</a> found.</p></div>
@@ -1674,13 +1733,13 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <p>Check Euler's theorem modulo $15$ for $a = 7$ and for <span class="nw">$a = 2$.</span> Then compute the same power of <span class="nw">$a = 3$.</span></p>
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
             <div class="solution-body">
-                <div class="givens"><span class="gk">Given</span> <span class="nw">$n = 15 = 3 \cdot 5$,</span> so $\varphi(15) = 2 \cdot 4 = 8$ (Sheet 6, Theorem 4). Wanted: <span class="nw">$7^8$,</span> $2^8$ and $3^8$ modulo <span class="nw">$15$.</span></div>
+                <div class="givens"><span class="gk">Given</span> <span class="nw">$n = 15 = 3 \cdot 5$,</span> so $\varphi(15) = 2 \cdot 4 = 8$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t4">Sheet 6, Theorem 4</a>). Wanted: <span class="nw">$7^8$,</span> $2^8$ and $3^8$ modulo <span class="nw">$15$.</span></div>
                 <ol>
                     <li>$a = 7$ is a unit, since <span class="nw">$\gcd(7, 15) = 1$.</span> <span class="nw">$7^2 = 49 = 3 \cdot 15 + 4$,</span> so <span class="nw">$7^2 \equiv 4$.</span> Then <span class="nw">$7^4 \equiv 4^2 = 16 \equiv 1$,</span> and <span class="nw">$7^8 \equiv 1$.</span></li>
                     <li>$a = 2$ is a unit, since <span class="nw">$\gcd(2, 15) = 1$.</span> <span class="nw">$2^4 = 16 = 1 \cdot 15 + 1$,</span> so <span class="nw">$2^4 \equiv 1$,</span> and <span class="nw">$2^8 \equiv 1$.</span></li>
                     <li>$a = 3$ is not a unit, since <span class="nw">$\gcd(3, 15) = 3$.</span> Its powers modulo $15$ are <span class="nw">$3, 9, 12, 6, 3, 9, 12, 6$,</span> so <span class="nw">$3^8 \equiv 6$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;">$7^8 \equiv 1$ and <span class="nw">$2^8 \equiv 1 \pmod{15}$,</span> as Theorem 4 says. Both units already reach $1$ at the exponent <span class="nw">$4$:</span> each has order <span class="nw">$4$,</span> a divisor of $8$ (Theorem 7). For $a = 3$ the theorem makes no claim, and <span class="nw">$3^8 \equiv 6$.</span> Every power of $3$ is a multiple of <span class="nw">$3$,</span> and $1$ plus a multiple of $15$ is not, so no power of $3$ is congruent to <span class="nw">$1$.</span></p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;">$7^8 \equiv 1$ and <span class="nw">$2^8 \equiv 1 \pmod{15}$,</span> as <a class="ref" href="#" data-ref="thm4">Theorem 4</a> says. Both units already reach $1$ at the exponent <span class="nw">$4$:</span> each has order <span class="nw">$4$,</span> a divisor of $8$ (<a class="ref" href="#" data-ref="thm7">Theorem 7</a>). For $a = 3$ the theorem makes no claim, and <span class="nw">$3^8 \equiv 6$.</span> Every power of $3$ is a multiple of <span class="nw">$3$,</span> and $1$ plus a multiple of $15$ is not, so no power of $3$ is congruent to <span class="nw">$1$.</span></p></div>
             </div>
         </div>
 
@@ -1692,8 +1751,8 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> $a = 7$ and <span class="nw">$n = 100$.</span> The last two digits of a number are its remainder modulo <span class="nw">$100$.</span> Wanted: <span class="nw">$7^{2026} \bmod 100$.</span></div>
                 <ol>
-                    <li><span class="nw">$\gcd(7, 100) = 1$,</span> so $7$ is a unit. <span class="nw">$100 = 2^2 \cdot 5^2$,</span> so $\varphi(100)$ $= 100 - 50 - 20 + 10$ $= 40$ (Sheet 6, Theorem 5).</li>
-                    <li><span class="nw">$2026 = 50 \cdot 40 + 26$,</span> so by Theorem 5, <span class="nw">$7^{2026} \equiv 7^{26} \pmod{100}$.</span></li>
+                    <li><span class="nw">$\gcd(7, 100) = 1$,</span> so $7$ is a unit. <span class="nw">$100 = 2^2 \cdot 5^2$,</span> so $\varphi(100)$ $= 100 - 50 - 20 + 10$ $= 40$ (<a class="ref" href="Number-Theory-6-Eulers-Totient-Function.html" target="_blank" rel="noopener" data-ref="s6t5">Sheet 6, Theorem 5</a>).</li>
+                    <li><span class="nw">$2026 = 50 \cdot 40 + 26$,</span> so by <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, <span class="nw">$7^{2026} \equiv 7^{26} \pmod{100}$.</span></li>
                     <li>$7^2 = 49$ and <span class="nw">$7^4 = 49^2 = 2401$,</span> so <span class="nw">$7^4 \equiv 1 \pmod{100}$.</span></li>
                     <li><span class="nw">$26 = 6 \cdot 4 + 2$,</span> so <span class="nw">$7^{26} = (7^4)^{6} \cdot 7^2 \equiv 49$.</span></li>
                 </ol>
@@ -1704,12 +1763,12 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
         <div class="card">
             <h3>Example 5: a base that is not a unit</h3>
             <span class="step-label" style="background:rgba(66,38,13,0.10); color:#8B5E3C;">When the theorems do not apply</span>
-            <p>Find the last digit of <span class="nw">$2^{222}$,</span> and explain why Theorem 5 cannot be used.</p>
+            <p>Find the last digit of <span class="nw">$2^{222}$,</span> and explain why <a class="ref" href="#" data-ref="thm5">Theorem 5</a> cannot be used.</p>
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> $a = 2$ and <span class="nw">$n = 10$,</span> with <span class="nw">$\gcd(2, 10) = 2$.</span> Wanted: <span class="nw">$2^{222} \bmod 10$.</span></div>
                 <ol>
-                    <li>$2$ is not a unit modulo <span class="nw">$10$,</span> so Theorems 4 and 5 make no claim about it. Every power of $2$ is even, so no power of $2$ is congruent to $1$ modulo <span class="nw">$10$.</span></li>
+                    <li>$2$ is not a unit modulo <span class="nw">$10$,</span> so Theorems <a class="ref ref-n" href="#" data-ref="thm4">4</a> and <a class="ref ref-n" href="#" data-ref="thm5">5</a> make no claim about it. Every power of $2$ is even, so no power of $2$ is congruent to $1$ modulo <span class="nw">$10$.</span></li>
                     <li>List the powers instead: $2^1, 2^2, \dots, 2^8$ leave the remainders <span class="nw">$2, 4, 8, 6, 2, 4, 8, 6$.</span></li>
                     <li><span class="nw">$2^5 = 32 \equiv 2^1$,</span> so the list repeats with period $4$ from the exponent $1$ on: $2^{k + 4} \equiv 2^k$ for every <span class="nw">$k \ge 1$.</span></li>
                     <li><span class="nw">$222 = 55 \cdot 4 + 2$,</span> so <span class="nw">$2^{222} \equiv 2^2 = 4 \pmod{10}$.</span></li>
@@ -1726,7 +1785,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$n = 17$,</span> a prime, so <span class="nw">$\varphi(17) = 16$.</span> Wanted: the order of $2$ and the order of $3$ modulo <span class="nw">$17$.</span></div>
                 <ol>
-                    <li>By Theorem 7, each order divides <span class="nw">$16$.</span> The divisors of $16$ are <span class="nw">$1, 2, 4, 8, 16$,</span> so only these exponents need testing, and each is the double of the one before.</li>
+                    <li>By <a class="ref" href="#" data-ref="thm7">Theorem 7</a>, each order divides <span class="nw">$16$.</span> The divisors of $16$ are <span class="nw">$1, 2, 4, 8, 16$,</span> so only these exponents need testing, and each is the double of the one before.</li>
                     <li>For <span class="nw">$a = 2$:</span> <span class="nw">$2^2 = 4$,</span> <span class="nw">$2^4 = 16$,</span> and $2^8$ $\equiv 16^2$ $= 256$ <span class="nw">$= 15 \cdot 17 + 1$,</span> so <span class="nw">$2^8 \equiv 1$.</span> The exponents <span class="nw">$1$,</span> $2$ and $4$ do not give <span class="nw">$1$,</span> so the order is <span class="nw">$8$.</span></li>
                     <li>For <span class="nw">$a = 3$:</span> <span class="nw">$3^2 = 9$,</span> <span class="nw">$3^4 = 81 = 4 \cdot 17 + 13$,</span> so <span class="nw">$3^4 \equiv 13$.</span> Then $3^8$ $\equiv 13^2$ $= 169$ <span class="nw">$= 9 \cdot 17 + 16$,</span> so <span class="nw">$3^8 \equiv 16$.</span></li>
                     <li>None of the exponents <span class="nw">$1$,</span> <span class="nw">$2$,</span> <span class="nw">$4$,</span> $8$ gives $1$ for <span class="nw">$a = 3$,</span> so its order is the one divisor left, <span class="nw">$16$.</span> Check: <span class="nw">$3^{16} \equiv 16^2 = 256 \equiv 1$.</span></li>
@@ -1743,9 +1802,9 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$\operatorname{ord}_{17}(2) = 8$,</span> from Example 6. Wanted: all exponents $k \ge 0$ in each part.</div>
                 <ol>
-                    <li>(a) By Theorem 6, $2^k \equiv 1$ exactly when <span class="nw">$8 \mid k$.</span> So $k = 0, 8, 16, 24, \dots$</li>
-                    <li>(b) <span class="nw">$8 = 2^3$.</span> By Theorem 8, $2^k \equiv 2^3$ exactly when <span class="nw">$k \equiv 3 \pmod 8$.</span> So $k = 3, 11, 19, 27, \dots$</li>
-                    <li>(c) By Theorem 8, the powers of $2$ take only the eight values <span class="nw">$2^1, \dots, 2^8$,</span> which are $2, 4, 8, 16, 15, 13, 9, 1$ modulo <span class="nw">$17$.</span> The class $3$ is not among them.</li>
+                    <li>(a) By <a class="ref" href="#" data-ref="thm6">Theorem 6</a>, $2^k \equiv 1$ exactly when <span class="nw">$8 \mid k$.</span> So $k = 0, 8, 16, 24, \dots$</li>
+                    <li>(b) <span class="nw">$8 = 2^3$.</span> By <a class="ref" href="#" data-ref="thm8">Theorem 8</a>, $2^k \equiv 2^3$ exactly when <span class="nw">$k \equiv 3 \pmod 8$.</span> So $k = 3, 11, 19, 27, \dots$</li>
+                    <li>(c) By <a class="ref" href="#" data-ref="thm8">Theorem 8</a>, the powers of $2$ take only the eight values <span class="nw">$2^1, \dots, 2^8$,</span> which are $2, 4, 8, 16, 15, 13, 9, 1$ modulo <span class="nw">$17$.</span> The class $3$ is not among them.</li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">(a) <span class="nw">$k \equiv 0 \pmod 8$.</span> (b) <span class="nw">$k \equiv 3 \pmod 8$.</span> (c) No exponent works. The exponents are compared modulo the order, <span class="nw">$8$.</span> They are not compared modulo <span class="nw">$17$,</span> and $16$ would give only some of the answers.</p></div>
             </div>
@@ -1759,7 +1818,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
             <div class="solution-body">
                 <div class="givens"><span class="gk">Given</span> <span class="nw">$a = 11$,</span> $e = 1000$ and <span class="nw">$n = 37$,</span> a prime that does not divide <span class="nw">$11$.</span> Wanted: <span class="nw">$11^{1000} \bmod 37$.</span></div>
                 <ol>
-                    <li>$\varphi(37) = 36$ and <span class="nw">$1000 = 27 \cdot 36 + 28$,</span> so by Theorem 5, <span class="nw">$11^{1000} \equiv 11^{28} \pmod{37}$.</span></li>
+                    <li>$\varphi(37) = 36$ and <span class="nw">$1000 = 27 \cdot 36 + 28$,</span> so by <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, <span class="nw">$11^{1000} \equiv 11^{28} \pmod{37}$.</span></li>
                     <li><span class="nw">$28 = 16 + 8 + 4 = 11100_2$.</span></li>
                     <li>Square repeatedly, reducing modulo $37$ each time:</li>
                 </ol>
@@ -1775,7 +1834,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                     <li>Multiply the rows marked "yes": <span class="nw">$26 \cdot 10 = 260 \equiv 1$,</span> then <span class="nw">$1 \cdot 26 = 26$.</span></li>
                     <li>Check with the order. The table gives $11^2 \equiv 10$ and <span class="nw">$11^4 \equiv 26$,</span> so $11^6$ $\equiv 10 \cdot 26$ $= 260$ <span class="nw">$= 7 \cdot 37 + 1$,</span> and <span class="nw">$11^6 \equiv 1$.</span> Then $1000 = 166 \cdot 6 + 4$ gives <span class="nw">$11^{1000} \equiv 11^4 \equiv 26$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$11^{1000} \equiv 26 \pmod{37}$.</span> After the reduction the exponent $28$ has $5$ binary digits and $3$ ones, so the work was $4$ squarings and $2$ more multiplications, as Theorem 9 counts.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$11^{1000} \equiv 26 \pmod{37}$.</span> After the reduction the exponent $28$ has $5$ binary digits and $3$ ones, so the work was $4$ squarings and $2$ more multiplications, as <a class="ref" href="#" data-ref="thm9">Theorem 9</a> counts.</p></div>
             </div>
         </div>
 
@@ -1805,7 +1864,7 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                     <li>Multiply the rows marked "yes": <span class="nw">$16 \cdot 35 = 560 \equiv 118$,</span> then <span class="nw">$118 \cdot 120 = 14{,}160 \equiv 16$,</span> then <span class="nw">$16 \cdot 120 = 1920 \equiv 152$,</span> then <span class="nw">$152 \cdot 35 = 5320 \equiv 16$.</span></li>
                     <li>So <span class="nw">$2^{220} \equiv 16 \pmod{221}$,</span> which is not <span class="nw">$1$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$2^{220} \equiv 16 \pmod{221}$.</span> If $221$ were prime, Theorem 2 would give <span class="nw">$1$.</span> So $221$ is composite. The test does not name a factor. Trial division by the primes up to $13$ finds one: <span class="nw">$221 = 13 \cdot 17$.</span></p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$2^{220} \equiv 16 \pmod{221}$.</span> If $221$ were prime, <a class="ref" href="#" data-ref="thm2">Theorem 2</a> would give <span class="nw">$1$.</span> So $221$ is composite. The test does not name a factor. Trial division by the primes up to $13$ finds one: <span class="nw">$221 = 13 \cdot 17$.</span></p></div>
             </div>
         </div>
 
@@ -1830,14 +1889,14 @@ table.cmp.sq td:nth-child(3), table.cmp.sq td:nth-child(4) { white-space:nowrap;
                 </table></div>
                 <ol start="3">
                     <li>Multiply the rows marked "yes": <span class="nw">$42 \cdot 4 = 168 \equiv 3$,</span> then <span class="nw">$3 \cdot 16 = 48$,</span> then <span class="nw">$48 \cdot 31 = 1488 \equiv 3$.</span></li>
-                    <li>Why it had to work: $\gcd(3, 55) = 1$ and <span class="nw">$7 \cdot 23 = 161 = 4 \cdot 40 + 1$,</span> so <span class="nw">$161 \equiv 1 \pmod{40}$.</span> By Theorem 5, <span class="nw">$(3^7)^{23} = 3^{161} \equiv 3^1 \pmod{55}$.</span></li>
+                    <li>Why it had to work: $\gcd(3, 55) = 1$ and <span class="nw">$7 \cdot 23 = 161 = 4 \cdot 40 + 1$,</span> so <span class="nw">$161 \equiv 1 \pmod{40}$.</span> By <a class="ref" href="#" data-ref="thm5">Theorem 5</a>, <span class="nw">$(3^7)^{23} = 3^{161} \equiv 3^1 \pmod{55}$.</span></li>
                 </ol>
-                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$3 \to 42 \to 3$:</span> the message is back. Encryption and decryption are each one use of square and multiply, and Theorem 5 is the reason the second undoes the first. This is a toy with a two-digit modulus. Sheet 9 builds the full system.</p></div>
+                <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$3 \to 42 \to 3$:</span> the message is back. Encryption and decryption are each one use of square and multiply, and <a class="ref" href="#" data-ref="thm5">Theorem 5</a> is the reason the second undoes the first. This is a toy with a two-digit modulus. Sheet 9 builds the full system.</p></div>
             </div>
         </div>
 
         <div class="idea-box">
-            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Check first that the base is a unit. Then find the exponent that returns <span class="nw">$1$:</span> $p - 1$ for a prime (Theorem 2), $\varphi(n)$ in general (Theorem 4), or the order itself when you know it (Theorem 6). Reduce the exponent by that number, and compute what is left by squaring, with a reduction modulo $n$ after every step. When the base is not a unit, as in Example 5, the theorems make no claim, and a short list of powers shows the pattern.</p>
+            <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Check first that the base is a unit. Then find the exponent that returns <span class="nw">$1$:</span> $p - 1$ for a prime (<a class="ref" href="#" data-ref="thm2">Theorem 2</a>), $\varphi(n)$ in general (<a class="ref" href="#" data-ref="thm4">Theorem 4</a>), or the order itself when you know it (<a class="ref" href="#" data-ref="thm6">Theorem 6</a>). Reduce the exponent by that number, and compute what is left by squaring, with a reduction modulo $n$ after every step. When the base is not a unit, as in Example 5, the theorems make no claim, and a short list of powers shows the pattern.</p>
         </div>
     </div>
 
@@ -2114,6 +2173,21 @@ use ||| The last digit of $2^{222}$ ||| <strong>$4$.</strong> $2$ is not a unit 
     <p><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: white; text-decoration: none; font-family: 'Switzer', 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.5px;">Learning Curve Collective</a>: Number Theory 7, Fermat's Little Theorem and Euler's Theorem. Part of the Open Learning library.</p>
     <p style="font-size: 12px; margin-top: 10px;"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener" style="color: var(--gold-light); text-decoration: none;">learningcurvecollective.com</a></p>
 </div>
+
+    <div class="ref-store" hidden>
+        <div id="ref-s1t2" data-ref-title="Sheet 1, Theorem 2: the division algorithm" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>any integer, the number being divided</dd><dt>$n$</dt><dd>a positive integer, the modulus</dd><dt>$q$</dt><dd>the quotient</dd><dt>$r$</dt><dd>the remainder</dd></dl></div> <p style="margin:8px 0 0;">For any integer $a$ and any positive integer <span class="nw">$n$,</span> there exist unique integers $q$ and $r$ such that</p> $$\boxed{a = qn + r, \qquad 0 \le r &lt; n}$$</div>
+        <div id="ref-s1t6" data-ref-title="Sheet 1, Theorem 6: arithmetic with congruences" data-ref-sheet="1"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> <span class="nw">$b$,</span> <span class="nw">$c$,</span> $d$</dt><dd>any integers</dd><dt>$n$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>a positive integer used as an exponent</dd><dt><span class="nw">$s$,</span> $t$</dt><dd>integers that appear in the proof</dd></dl></div> <p style="margin:8px 0 0;">Suppose $a \equiv b \pmod n$ and <span class="nw">$c \equiv d \pmod n$.</span> Then, modulo <span class="nw">$n$:</span></p> $$\begin{aligned} (1)\quad &amp; a + c \equiv b + d \\ (2)\quad &amp; a - c \equiv b - d \\ (3)\quad &amp; ac \equiv bd \\ (4)\quad &amp; a^k \equiv b^k \end{aligned}$$</div>
+        <div id="ref-s4t7" data-ref-title="Sheet 4, Theorem 7: the divisor test" data-ref-sheet="4"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$d$,</span> $n$</dt><dd>positive integers</dd><dt>$p$</dt><dd>any prime</dd><dt>$v_p$</dt><dd>the exponent of $p$</dd></dl></div> <p style="margin:8px 0 0;">$d \mid n$ exactly when</p> $$\boxed{v_p(d) \le v_p(n) \ \text{ for every prime } p}$$</div>
+        <div id="ref-s5t1" data-ref-title="Sheet 5, Theorem 1: an inverse exists exactly when &#36;\gcd(a, n) = 1&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt>$a$</dt><dd>an integer</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers to be found</dd></dl></div> <p style="margin:8px 0 0;">The integer $a$ has an inverse modulo $n$ if and only if</p> $$\boxed{\gcd(a, n) = 1}$$</div>
+        <div id="ref-s5t2" data-ref-title="Sheet 5, Theorem 2: the inverse is unique modulo &#36;n&#36;" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt>$a$</dt><dd>an integer</dd><dt><span class="nw">$x$,</span> $x'$</dt><dd>two inverses of $a$ modulo $n$</dd></dl></div> <p style="margin:8px 0 0;">If $ax \equiv 1$ and <span class="nw">$ax' \equiv 1 \pmod n$,</span> then</p> $$\boxed{x \equiv x' \pmod n}$$</div>
+        <div id="ref-s5t3" data-ref-title="Sheet 5, Theorem 3: cancellation" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>the modulus</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$c$</dt><dd>the factor to cancel, with $\gcd(c, n) = 1$</dd></dl></div> <p style="margin:8px 0 0;">If $\gcd(c, n) = 1$ and <span class="nw">$ca \equiv cb \pmod n$,</span> then</p> $$\boxed{a \equiv b \pmod n}$$</div>
+        <div id="ref-s5t7" data-ref-title="Sheet 5, Theorem 7: &#36;n&#36; is prime exactly when every nonzero class is a unit" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer with $n \ge 2$</dd><dt><span class="nw">$a$,</span> $b$</dt><dd>integers</dd><dt>$p$</dt><dd>a prime</dd></dl></div> <p style="margin:8px 0 0;">The following three statements about $n$ say the same thing:</p> <ol style="margin:4px 0 0;"> <li>$n$ is prime.</li> <li>Every class $a$ with $a \not\equiv 0 \pmod n$ has an inverse modulo <span class="nw">$n$.</span></li> <li>There are no zero divisors modulo <span class="nw">$n$:</span> if <span class="nw">$ab \equiv 0 \pmod n$,</span> then $a \equiv 0$ or <span class="nw">$b \equiv 0 \pmod n$.</span></li> </ol></div>
+        <div id="ref-s5t9" data-ref-title="Sheet 5, Theorem 9: Wilson's theorem" data-ref-sheet="5"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$(p - 1)!$</dt><dd><span class="nw">$= 1 \cdot 2 \cdot 3 \cdots (p - 1)$,</span> the product of the nonzero classes</dd></dl></div> $$\boxed{(p - 1)! \equiv -1 \pmod p}$$</div>
+        <div id="ref-s6t2" data-ref-title="Sheet 6, Theorem 2: &#36;\varphi(p) = p - 1&#36;, and only a prime reaches &#36;n - 1&#36;" data-ref-sheet="6"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p$</dt><dd>a prime</dd><dt>$n$</dt><dd>an integer with $n \ge 2$</dd></dl></div> <p style="margin:8px 0 0;">For every prime <span class="nw">$p$,</span></p> $$\boxed{\varphi(p) = p - 1}$$ <p style="margin:0;">And for an integer <span class="nw">$n \ge 2$:</span> $\varphi(n) = n - 1$ if and only if $n$ is prime.</p></div>
+        <div id="ref-s6t4" data-ref-title="Sheet 6, Theorem 4: &#36;\varphi(pq) = (p - 1)(q - 1)&#36;" data-ref-sheet="6"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>primes with $p \ne q$</dd></dl></div> <p style="margin:8px 0 0;">For two different primes $p$ and <span class="nw">$q$,</span></p> $$\boxed{\varphi(pq) = (p - 1)(q - 1)}$$</div>
+        <div id="ref-s6t5" data-ref-title="Sheet 6, Theorem 5: the count for &#36;n = p^j q^k&#36;" data-ref-sheet="6"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$p$,</span> $q$</dt><dd>primes with $p \ne q$</dd><dt><span class="nw">$j$,</span> $k$</dt><dd>integers with $j \ge 1$ and $k \ge 1$</dd><dt>$n$</dt><dd>$= p^j q^k$</dd></dl></div> <p style="margin:8px 0 0;">For <span class="nw">$n = p^j q^k$,</span></p> $$\boxed{\varphi(n) = n - \frac{n}{p} - \frac{n}{q} + \frac{n}{pq}}$$ <p style="margin:0;">and the right side can be written in two more ways:</p> $$\begin{aligned} \varphi(n) &= n\left(1 - \frac{1}{p}\right)\left(1 - \frac{1}{q}\right) \\ &= \varphi(p^j)\,\varphi(q^k). \end{aligned}$$</div>
+        <div id="ref-s6t8" data-ref-title="Sheet 6, Theorem 8: the totients of the divisors of &#36;n&#36; add up to &#36;n&#36;" data-ref-sheet="6"><div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive integer</dd><dt>$d$</dt><dd>runs over the positive divisors of $n$</dd><dt>$\sum_{d \mid n}$</dt><dd>a sum with one term for each divisor</dd></dl></div> <p style="margin:8px 0 0;">For every positive integer <span class="nw">$n$,</span></p> $$\boxed{\sum_{d \mid n} \varphi(d) = n}$$</div>
+    </div>
 
 <script>
 
@@ -3454,6 +3528,203 @@ window.__verifyHooks = function(){ var r = {};
     ftSet(91, 2); r.ft91_2 = txt('ft-out'); ftSet(91, 3); r.ft91_3 = txt('ft-out'); ftSet(341, 2); r.ft341_2 = txt('ft-out'); ftSet(561, 2); r.ft561_2 = txt('ft-out'); ftSet(561, 3); r.ft561_3 = txt('ft-out'); ftSet(97, 5); r.ft97_5 = txt('ft-out'); ftSet(221, 2); r.ft221_2 = txt('ft-out'); ftSet(91, 2);
     r.qpWhy = [qpWhy(7, 222, 10), qpWhy(2, 100, 13), qpWhy(3, 600, 7), qpWhy(5, 401, 16)].join(' || ');
     return r; };
+
+/* ───────── Proof kit (shared by the proof-series sheets): citation links and the marks switch ───────── */
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('.mk-bar').forEach(function(e){ e.remove(); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; kitFit(refPop); refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) { kitFit(refPop); refPlace(a); } }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
+
+/* ---- marks switch: the color and bold marks in worked steps, on or off (remembered in this browser for every sheet) ---- */
+var MK_KEY = 'lcc-proof-marks';
+function mkIsOn() { return !document.documentElement.classList.contains('mk-hide'); }
+function mkPaint() {
+    var on = mkIsOn();
+    document.querySelectorAll('.mk-toggle').forEach(function(b){
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var l = b.querySelector('.mk-lab'); if (l) l.textContent = 'Color and bold: ' + (on ? 'on' : 'off');
+    });
+}
+function mkSet(on, keep) {
+    var y0 = keep ? keep.getBoundingClientRect().top : 0;
+    document.documentElement.classList.toggle('mk-hide', !on);
+    try { localStorage.setItem(MK_KEY, on ? 'on' : 'off'); } catch (e) {}
+    mkPaint();
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - y0);      // the button that was pressed stays where it is
+}
+try { if (localStorage.getItem(MK_KEY) === 'off') document.documentElement.classList.add('mk-hide'); } catch (e) {}
+document.addEventListener('click', function(e){ var b = e.target && e.target.closest ? e.target.closest('.mk-toggle') : null; if (b) mkSet(!mkIsOn(), b); });
+mkPaint();
+
+/* ───────── a narrow screen: stacked chains and stacked Keys ───────── */
+/* A formula cannot wrap, so on a phone held upright a formula can be wider than the place it has.
+   Stacked chain: the kit made it one display formula. When its widest line is wider than the paragraph, the chain is
+   drawn a little smaller so that it fits. It never goes below VC_MIN of the text size; a chain that would need less is
+   left as it is, and the page test reports it.
+   Stacked Key: when a name or a meaning holds a formula that is wider than its column, that one row is laid out with the
+   name on a line of its own and the meaning under it (class kv-w), so both have the full width of the box. */
+var VC_MIN = 0.8;
+function vcFit(el) {
+    var svg = el.querySelector('mjx-container svg'), room = el.clientWidth;
+    if (!svg || !room || el._vcRoom === room) return;          // not drawn yet, inside a closed tab or drop-down, or already fitted to this width
+    el._vcRoom = room;
+    el.style.fontSize = '';
+    var w = svg.getBoundingClientRect().width;
+    if (w > room) { var k = Math.floor(1000 * room / w) / 1000; if (k >= VC_MIN) el.style.fontSize = (100 * k).toFixed(1) + '%'; }
+}
+function kvOver(cell) {
+    if (cell.scrollWidth > cell.clientWidth + 1) return true;
+    var right = cell.getBoundingClientRect().right + 1, ms = cell.querySelectorAll('mjx-container'), i;
+    for (i = 0; i < ms.length; i++) if (ms[i].getBoundingClientRect().right > right) return true;
+    return false;
+}
+function kvFit(dl) {
+    if (!dl.clientWidth) return;                               // inside a closed tab or drop-down
+    var was = Array.prototype.slice.call(dl.querySelectorAll('.kv-w')), wide = [], names = dl.children, i;
+    was.forEach(function(e){ e.classList.remove('kv-w'); });   // measure every row in the two-column layout
+    for (i = 0; i < names.length; i++) {
+        var dt = names[i], dd = dt.nextElementSibling;
+        if (dt.tagName !== 'DT' || !dd || dd.tagName !== 'DD' || dd.classList.contains('kv-n')) continue;
+        if (kvOver(dt) || kvOver(dd)) wide.push(dt, dd);
+    }
+    wide.forEach(function(e){ e.classList.add('kv-w'); });
+}
+function kitFit(root) {
+    (root || document).querySelectorAll('.vc').forEach(vcFit);
+    (root || document).querySelectorAll('dl.kv').forEach(kvFit);
+}
+if (window.ResizeObserver) {
+    /* the observer also reports a chain or a Key when its tab or drop-down opens, and when MathJax has drawn it */
+    var kitSeen = new ResizeObserver(function(list){ requestAnimationFrame(function(){ list.forEach(function(e){ if (e.target.classList.contains('vc')) vcFit(e.target); else kvFit(e.target); }); }); });
+    document.querySelectorAll('.vc, dl.kv').forEach(function(el){ kitSeen.observe(el); });
+} else {
+    window.addEventListener('resize', function(){ kitFit(); });
+    document.addEventListener('click', function(){ setTimeout(kitFit, 80); });
+}
+/* once more when MathJax has drawn the page for the first time (it loads after this script) */
+(function kitWait(n){
+    if (window.MathJax && MathJax.startup && MathJax.startup.promise) MathJax.startup.promise.then(function(){ kitFit(); }, function(){});
+    else if (n < 300) setTimeout(function(){ kitWait(n + 1); }, 100);
+})(0);
 </script>
 </body>
 </html>
