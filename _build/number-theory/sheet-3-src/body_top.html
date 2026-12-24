@@ -83,6 +83,7 @@
                         <li>Every combination $ax + by$ is a multiple of $\gcd(a, b)$. (tab 1)</li>
                         <li>B&eacute;zout's identity: some combination equals $\gcd(a, b)$. Two proofs. (tab 2)</li>
                         <li>Every row of the extended Euclidean table is a true equation $a\,x_k + b\,y_k = r_k$. (tab 3)</li>
+                        <li>The coefficients in the answer row stay small: $|x| \le \frac{b}{2g}$ and $|y| \le \frac{a}{2g}$ when $a &gt; b &gt; 0$. The proof is extra depth. (tab 3)</li>
                         <li>$ax + by = c$ has an integer solution exactly when $\gcd(a, b)$ divides $c$, and all of its solutions follow from one. (tab 4)</li>
                         <li>Euclid's lemma, and from it the uniqueness of prime factorization that Sheet 2 used. (tab 4)</li>
                     </ul>
@@ -90,7 +91,6 @@
                 <div>
                     <h4>Used or coming up <span class="status-pill later">not proved yet</span></h4>
                     <ul>
-                        <li>Tab 3 quotes a bound on the size of the coefficients without proof.</li>
                         <li>Tab 3 reuses Lam&eacute;'s theorem from Sheet 2 (at most 5 division lines per digit), which was stated there without proof.</li>
                         <li>Sheet 4: primes, and a fuller proof that every integer greater than $1$ is a product of primes in only one way.</li>
                         <li>Sheet 5: $a$ has an inverse modulo $n$ exactly when $\gcd(a,n) = 1$. Tab 4 previews it.</li>
@@ -166,7 +166,7 @@
             <div class="cs-body">
                 <h4>Method 2: the extended Euclidean table</h4>
                 <p class="cs-econ"><span class="cs-k">Math</span>Carry two extra columns. Start with the rows $(r, x, y) = (a, 1, 0)$ and $(b, 0, 1)$. The row above the remainder $0$ gives $\gcd(a, b)$ with its $x$ and $y$.</p>
-                <p class="cs-plain"><span class="cs-k">Plain English</span>The same divisions as Euclid's algorithm, run forwards, with bookkeeping that records how each remainder was built from $a$ and $b$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The same divisions as Euclid's algorithm, run forwards, with two extra columns that record how each remainder was built from $a$ and $b$.</p>
             </div>
         </div>
 
@@ -196,12 +196,12 @@
 
         <div class="cs-row">
             <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
-                <text x="110" y="18" font-size="11.5" font-weight="700" fill="#21442B" text-anchor="middle">252x + 105y = 63</text><text x="110" y="36" font-size="8.5" fill="#4A4A4A" text-anchor="middle">63 = 3&#183;21 and 21 = gcd(252, 105)</text><rect x="18" y="46" width="70" height="24" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="53" y="62" font-size="10.5" font-weight="700" fill="#21442B" text-anchor="middle">(&#8722;2, 5)</text><text x="110" y="62" font-size="10" font-weight="700" fill="#8B6914" text-anchor="middle">&#215; 3</text><rect x="132" y="46" width="70" height="24" rx="6" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/><text x="167" y="62" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">(&#8722;6, 15)</text><rect x="14" y="84" width="192" height="28" rx="8" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/><text x="110" y="102" font-size="11" font-weight="700" fill="#42260D" text-anchor="middle">252(&#8722;6) + 105(15) = 63</text><text x="110" y="132" font-size="8.5" fill="#4A4A4A" text-anchor="middle">solve for the GCD first, then scale</text>
+                <text x="110" y="16" font-size="11" font-weight="700" fill="#21442B" text-anchor="middle">goal: 252x + 105y = 63</text><text x="110" y="32" font-size="8.5" fill="#4A4A4A" text-anchor="middle">start: 252(&#8722;2) + 105(5) = 21</text><text x="110" y="45" font-size="8.5" fill="#4A4A4A" text-anchor="middle">63 = 3&#183;21, so multiply both sides by 3</text><rect x="18" y="53" width="70" height="24" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="53" y="69" font-size="10.5" font-weight="700" fill="#21442B" text-anchor="middle">(&#8722;2, 5)</text><text x="110" y="69" font-size="10" font-weight="700" fill="#8B6914" text-anchor="middle">&#215; 3</text><rect x="132" y="53" width="70" height="24" rx="6" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/><text x="167" y="69" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">(&#8722;6, 15)</text><rect x="14" y="86" width="192" height="26" rx="8" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/><text x="110" y="103" font-size="11" font-weight="700" fill="#42260D" text-anchor="middle">252(&#8722;6) + 105(15) = 63</text><text x="110" y="127" font-size="8.5" fill="#4A4A4A" text-anchor="middle">target not a multiple of 21:</text><text x="110" y="140" font-size="9" font-weight="700" fill="#8B6914" text-anchor="middle">no solution</text>
             </svg></div>
             <div class="cs-body">
                 <h4>Solving $ax + by = c$</h4>
-                <p class="cs-econ"><span class="cs-k">Math</span>If $g \mid c$, write $c = kg$ and multiply a B&eacute;zout pair by $k$. Since $63 = 3 \cdot 21$, the pair $(-2, 5)$ becomes $(-6, 15)$: $252(-6) + 105(15) = 63$. If $g \nmid c$, there is no solution.</p>
-                <p class="cs-plain"><span class="cs-k">Plain English</span>Solve for the GCD first, then scale up to the target.</p>
+                <p class="cs-econ"><span class="cs-k">Math</span>Goal: find integers $x$ and $y$ with $ax + by = c$. Write $g = \gcd(a, b)$. Example: $252x + 105y = 63$, where $g = 21$. Start from B&eacute;zout's identity in Part A: $252(-2) + 105(5) = 21$. The target is $63 = 3 \cdot 21$, so multiply both sides by $3$: $252(-6) + 105(15) = 63$. So $x = -6$ and $y = 15$ is a solution. In general, if $c = kg$, multiply the pair for $g$ by $k$. If $g \nmid c$, there is no solution, because $ax + by$ is always a multiple of $g$.</p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Find a way to make the GCD first. If the target is a multiple of the GCD, scale that answer up. If it is not, there is no answer.</p>
             </div>
         </div>
 

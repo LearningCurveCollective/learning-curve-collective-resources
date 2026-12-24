@@ -58,7 +58,7 @@ QUIZ = {
            r"In the row whose remainder is $0$, the last row written",
            r"In row $1$, the row that starts with the number $b$",
            r"In the row that holds the largest quotient $q_k$"],
-  "exp": r"The last nonzero remainder is the GCD (Sheet 2), and its row carries the matching $x$ and $y$. The row with remainder $0$ is a check: it holds $b / g$ and $a / g$, apart from signs.",
+  "exp": r"The last nonzero remainder is the GCD (Sheet 2), and its row holds the matching $x$ and $y$. The row with remainder $0$ is a check: it holds $b / g$ and $a / g$, apart from signs.",
   "ref": "tab 3"},
  {"q": r"Exactly when does $ax + by = c$ have a solution in integers $x$ and $y$?",
   "opts": [r"When $\gcd(a, b)$ divides $c$",

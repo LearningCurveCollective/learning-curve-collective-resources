@@ -122,13 +122,14 @@ F['check'] = (t(110, 19, 'check by substituting', 10, G, bold=True)
 
 # 9. solve for the gcd, then scale
 kk = 63 // g0
-F['solvable'] = (t(110, 18, '%dx + %dy = 63' % (A0, B0), 11.5, G, bold=True)
-    + t(110, 36, '63 = %d%s%d and %d = gcd(%d, %d)' % (kk, DOT, g0, g0, A0, B0), 8.5, TX)
-    + rect(18, 46, 70, 24, GL, G, 1.2, 6) + t(53, 62, pair(x0, y0), 10.5, G, bold=True)
-    + t(110, 62, '%s %d' % (TIMES, kk), 10, GT, bold=True)
-    + rect(132, 46, 70, 24, GP, GO, 1.2, 6) + t(167, 62, pair(kk * x0, kk * y0), 10.5, BD, bold=True)
-    + rect(14, 84, 192, 28, GP, GO, 1.4, 8) + t(110, 102, '%s = 63' % comb(A0, kk * x0, B0, kk * y0), 11, BD, bold=True)
-    + t(110, 132, 'solve for the GCD first, then scale', 8.5, TX))
+F['solvable'] = (t(110, 16, 'goal: %dx + %dy = 63' % (A0, B0), 11, G, bold=True)
+    + t(110, 32, 'start: %s = %d' % (comb(A0, x0, B0, y0), g0), 8.5, TX)
+    + t(110, 45, '63 = %d%s%d, so multiply both sides by %d' % (kk, DOT, g0, kk), 8.5, TX)
+    + rect(18, 53, 70, 24, GL, G, 1.2, 6) + t(53, 69, pair(x0, y0), 10.5, G, bold=True)
+    + t(110, 69, '%s %d' % (TIMES, kk), 10, GT, bold=True)
+    + rect(132, 53, 70, 24, GP, GO, 1.2, 6) + t(167, 69, pair(kk * x0, kk * y0), 10.5, BD, bold=True)
+    + rect(14, 86, 192, 26, GP, GO, 1.4, 8) + t(110, 103, '%s = 63' % comb(A0, kk * x0, B0, kk * y0), 11, BD, bold=True)
+    + t(110, 127, 'target not a multiple of %d:' % g0, 8.5, TX) + t(110, 140, 'no solution', 9, GT, bold=True))
 
 # 10. the family of solutions
 sx, sy = B0 // g0, A0 // g0                 # 5 and 12

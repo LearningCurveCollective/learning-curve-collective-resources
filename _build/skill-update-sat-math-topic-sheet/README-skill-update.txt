@@ -82,6 +82,16 @@ scripts/   Builder files for the SAT Desmos series and the SAT Math topic sheets
            verify_series_order.py now also checks that sheet and the labels of links to it (674 checks). No other sheet was
            changed: the links from the topic sheets to the strategies are a separate pass.
 
+           2026-12-23, the links between sheets: series_links.py is new. It holds the anchors on every rule and Desmos move,
+           36 more Desmos badges and 21 strategy badges on rules, 40 "Builds on" and "More on this" lines between topic
+           sheets, and the question tags (92 Desmos, 64 strategy) that show under a solution once a question is answered.
+           Every SAT builder and desmos_common.py now call series_links.strip() on the shell and series_links.apply() before
+           writing, and the 12 ACT builders strip the Triangles shell, so the ACT sheets did not change. The Linear Equations
+           page takes the layer from "python3 series_links.py linear". verify_series_links.py is new (2,682 checks, standard
+           library only), and verify_series_order.py now runs 897 checks, because there are more links to read. The seven
+           checkers that read a built page strip the layer first. build_area_volume.py: the check of practice question 11
+           now uses r = 2 (with r = 1 two of the choices gave the same value), and verify_area_volume.py runs 3,404 checks.
+
 SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to the series table, notes that
            the older Desmos sheet is retired, points all wording at the lcc-style-guide skill, and adds a
            language step to verification. On 2026-11-18 it gained the SAT Math 4 row and a note on the geometry
@@ -91,7 +101,8 @@ SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to
            series table was renumbered into the work-through order, and it gained the rules for that order (file names stay,
            the number shows only in the catalog title, links name the topic), the radians box of the arcs sheet, the catalog
            rules for builds_on, and a note on running the scripts on a machine with no Python. The same day it gained the
-           row and the rules for the strategies sheet (its anchors and how other sheets label a link to it).
+           row and the rules for the strategies sheet (its anchors and how other sheets label a link to it), and then the
+           section "Links between sheets" with the rules for series_links.py.
 
 To move everything in, one Terminal line:
 

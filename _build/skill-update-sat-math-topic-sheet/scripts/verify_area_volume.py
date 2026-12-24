@@ -546,7 +546,10 @@ CTX['P10'] = [{'h': 24, 'r': 7, 'k': 392}]
 sa = 2 * pi * r**2 + 2 * pi * r * (2 * r)
 mcq(G[10], sa, [r'$4\pi r^2$', r'$6\pi r^2$', r'$2\pi r^3$', r'$6\pi r^3$'], 'P11')
 named(G[10], 'A', 2 * pi * r * 2 * r, 'P11'); named(G[10], 'C', pi * r**2 * 2 * r, 'P11')
-numbers('P11', [], [2, 4, 6, 3, 1])
+numbers('P11', [], [2, 4, 6, 3, 8, 16, 24])
+# the check uses r = 2: at r = 1 the choices 6 pi r^2 and 6 pi r^3 give the same value, so 1 would not tell them apart
+ok('with $r = 2$ and $h = 4$' in G[10]['sol'] and 2 * 2**2 == 8 and 2 * 2 * 4 == 16 and 8 + 16 == 24 and 6 * 2**2 == 24 and 6 * 2**3 != 24 and 4 * 2**2 != 24 and 2 * 2**3 != 24,
+   'P11: the check with numbers, where only the correct choice gives 24 pi')
 ok('its height is twice its radius' in G[10]['stem'], 'P11: h = 2r')
 # P12: y = x(x - 6)/4 and y = x/2
 xp = [v for v in solve(R(1, 4) * x * (x - 6) - half * x, x) if v != 0][0]; yp = half * xp
@@ -720,9 +723,9 @@ KNOWN = {
     ('P11.sol', '2\\pi r^2'),
     ('P11.sol', '2\\pi rh = 2\\pi r(2r)'),
     ('P11.sol', '4\\pi r^2'),
-    ('P11.sol', 'h = 2'),
     ('P11.sol', 'h = 2r'),
-    ('P11.sol', 'r = 1'),
+    ('P11.sol', 'h = 4'),
+    ('P11.sol', 'r = 2'),
     ('P2.trap', '2\\pi r'),
     ('P2.trap', '\\pi r^2'),
     ('P5.trap', 'r^2'),
@@ -1166,7 +1169,7 @@ FINGERPRINTS = {
     'P10.trap': 'a6becaa3',
     'P10.label': '105e6663',
     'P11.stem': 'f140f8f5',
-    'P11.sol': 'e22ee118',
+    'P11.sol': 'c0b64450',
     'P11.trap': 'e27854bf',
     'P11.opt0': '284e849d',
     'P11.opt1': 'b4852496',

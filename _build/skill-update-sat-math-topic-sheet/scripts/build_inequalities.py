@@ -25,6 +25,7 @@ while not os.path.exists(os.path.join(ROOT, 'catalog.js')):
     assert parent != ROOT, 'repo root with catalog.js not found above this script'
     ROOT = parent
 sys.path.insert(0, HERE)
+import series_links
 try:
     import desmos_voice as voice                      # the LCC voice table for shell and results-kit copy
 except ImportError:                                   # e.g. when this file sits in the skill folder without it
@@ -925,7 +926,7 @@ def replace_n(src, old, new, n):
 
 
 def build(out=OUT):
-    html = open(SRC, encoding='utf-8').read()
+    html = series_links.strip(open(SRC, encoding='utf-8').read())          # the shell carries its own links between sheets; start from the bare shell
     html = re.sub(r'\s*<p style="font-size:14px; margin-top:10px;">Ready for the next topic\?.*?</p>', '', html, flags=re.S)
 
     # --- header / titles / footer
@@ -1020,6 +1021,7 @@ def build(out=OUT):
     for m in MATH_RE.finditer(re.sub(r'<[a-zA-Z/][^<>]*>', ' ', body)):
         if '<' in m.group(0) or '>' in m.group(0):
             sys.exit('bare angle bracket inside math on the rules tab: ' + m.group(0)[:80])
+    html = series_links.apply(html, os.path.basename(OUT)[:-len('.html')])          # anchors, badges, links between sheets and question tags
     open(out, 'w', encoding='utf-8').write(html)
     print('wrote', out, len(html), 'bytes;', len(STEPS), 'steps,', sum(len(s['items']) for s in FLUENCY), 'skill practice,',
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', N_FIGS, 'figures')

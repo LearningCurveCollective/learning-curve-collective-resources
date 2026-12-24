@@ -18,6 +18,9 @@ What this builder adds to the shell:
   - curved edges that the renderer has no shape for (a sector, the rim of a cylinder) are drawn as many short straight pieces.
 """
 import json, math, re, sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'skill-update-sat-math-topic-sheet', 'scripts'))
+import series_links
 from fractions import Fraction
 
 TITLE = 'ACT Math: Polygons, Circles and Solids'
@@ -1029,7 +1032,7 @@ def count_words(n, one, many):
 
 
 def build(shell):
-    html = shell
+    html = series_links.strip(shell)          # the Triangles page without its links between the SAT sheets
 
     def sub(pattern, repl, count=1, flags=re.S):
         nonlocal html

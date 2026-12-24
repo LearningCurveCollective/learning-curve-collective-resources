@@ -54,4 +54,4 @@ Rebuild and check, from the repo root:
     python3 _build/act-math/build_act_functions_graphs.py test-prep/sat/SAT-Math-4-Triangles.html test-prep/act/ACT-Math-Functions-and-Graphs.html
     python3 _build/act-math/verify_act_functions_graphs.py
 
-The builder uses the built SAT Math Triangles sheet (`test-prep/sat/SAT-Math-4-Triangles.html`) as its shell (tabs, graders, figure renderer, calculator panel, results kit) and swaps in the ACT content. Every swap asserts that it matched, so a changed shell fails loudly.
+The builder uses the built SAT Math Triangles sheet (`test-prep/sat/SAT-Math-4-Triangles.html`) as its shell (tabs, graders, figure renderer, calculator panel, results kit) and swaps in the ACT content. Every swap asserts that it matched, so a changed shell fails loudly. Since 2026-12-23 the Triangles sheet also carries the links between the SAT sheets (rule anchors, badges, question tags). Each builder here takes that layer off first with `series_links.strip()` from `_build/skill-update-sat-math-topic-sheet/scripts/`, so the ACT sheets carry none of it and do not change when a SAT link does.

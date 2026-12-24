@@ -117,6 +117,13 @@ def static_part(name):
 head = rd(os.path.join(SHELL, 'head.html')).replace('{{TITLE}}', TITLE)
 assert head.count('</style>') == 1
 head = head.replace('</style>', rd(os.path.join(HERE, 'extra.css')) + '</style>')
+# The back-substitution chains color their like terms (\textcolor), and the proof of Theorem 3 uses bold letters (\boldsymbol).
+# Load those two MathJax packages together with MathJax,
+# so that no formula has to fetch it later: a formula that waits for a package can collide with the typeset calls the tabs make.
+MJ_OLD = """window.MathJax = { tex: { inlineMath: [["$","$"]], displayMath: [["$$","$$"]] }, svg: { fontCache: 'global' } };"""
+MJ_NEW = """window.MathJax = { loader: { load: ["[tex]/color", "[tex]/boldsymbol"] }, tex: { inlineMath: [["$","$"]], displayMath: [["$$","$$"]], packages: { "[+]": ["color", "boldsymbol"] } }, svg: { fontCache: 'global' } };"""
+assert head.count(MJ_OLD) == 1, 'the MathJax settings in head.html changed: update MJ_OLD in assemble.py'
+head = head.replace(MJ_OLD, MJ_NEW)
 
 logo = rd(os.path.join(SHELL, 'logo-base64.txt')).strip()
 body_top = static_part('body_top.html').replace('{{LOGO}}', logo)

@@ -1053,7 +1053,7 @@ _tmp = tempfile.mkdtemp(prefix='verify_modeling_')
 try:
     with contextlib.redirect_stdout(io.StringIO()):
         B.build(os.path.join(_tmp, 'page.html'))
-    PAGE = open(os.path.join(_tmp, 'page.html'), encoding='utf-8').read()
+    PAGE = B.series_links.strip(open(os.path.join(_tmp, 'page.html'), encoding='utf-8').read())          # the page without the links between sheets (verify_series_links.py checks those)
 finally:
     shutil.rmtree(_tmp, ignore_errors=True)
 def page_has(text, what, times=1):

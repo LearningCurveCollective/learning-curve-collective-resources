@@ -52,9 +52,9 @@ function cbSolve(a, b, c){
 function cbSet(a, b){ byId('cb-a').value = a; byId('cb-b').value = b; var s = cbSolve(a, b, gcd(a, b)); byId('cb-x').value = s[0]; byId('cb-y').value = s[1]; cbDraw(); }
 function cbTarget(n){
     var a = readInt('cb-a', 1, 40, 6), b = readInt('cb-b', 1, 40, 15), g = gcd(a, b), s = cbSolve(a, b, n);
-    if (!s) cbMsg = '<span class="no">Target ' + nn(n) + ' cannot be reached.</span> gcd(' + a + ', ' + b + ') = ' + g + ', and ' + g + ' does not divide ' + nn(n) + '. Every combination of ' + a + ' and ' + b + ' is a multiple of ' + g + ' (Theorem 1).';
-    else if (Math.abs(s[0]) > 30 || Math.abs(s[1]) > 30) cbMsg = '<span class="ok">Target ' + nn(n) + ' can be reached:</span> ' + nw(prod(a, s[0]) + ' + ' + prod(b, s[1]) + ' = ' + nn(n)) + '. These coefficients are beyond the range of the sliders.';
-    else { byId('cb-x').value = s[0]; byId('cb-y').value = s[1]; cbMsg = '<span class="ok">Target ' + nn(n) + ' reached.</span> The sliders moved to x = ' + nn(s[0]) + ' and y = ' + nn(s[1]) + '.'; }
+    if (!s) cbMsg = '<span class="no">You cannot reach ' + nn(n) + '.</span> Every combination of ' + a + ' and ' + b + ' is a multiple of ' + g + ' (Theorem 1), and ' + nn(n) + ' is not.';
+    else if (Math.abs(s[0]) > 30 || Math.abs(s[1]) > 30) cbMsg = '<span class="ok">You can reach ' + nn(n) + ':</span> ' + nw(prod(a, s[0]) + ' + ' + prod(b, s[1]) + ' = ' + nn(n)) + '. These values of x and y are past the ends of the sliders, so the sliders have not moved.';
+    else { byId('cb-x').value = s[0]; byId('cb-y').value = s[1]; cbMsg = '<span class="ok">You can reach ' + nn(n) + '.</span> The sliders moved to x = ' + nn(s[0]) + ' and y = ' + nn(s[1]) + ', one pair that reaches it.'; }
     cbDraw(true);
 }
 function cbDraw(keep){
@@ -65,10 +65,10 @@ function cbDraw(keep){
     for (var n = CB_LO; n <= CB_HI; n++) html += '<button class="cb-cell' + (n % g === 0 ? ' reach' : '') + (n === v ? ' cur' : '') + '" onclick="cbTarget(' + n + ')" aria-label="Target ' + n + '">' + nn(n) + '</button>';
     byId('cb-grid').innerHTML = html;
     var out = '<span class="big">' + nw(prod(a, x) + ' + ' + prod(b, y) + ' = ' + nn(v)) + '</span><br>'
-        + 'The two products are ' + nn(a * x) + ' and ' + nn(b * y) + '.';
-    if (v === g) out += ' <span class="ok">This value is gcd(' + a + ', ' + b + ') itself,</span> the smallest positive number that can be reached.';
-    else if (v < CB_LO || v > CB_HI) out += ' The value ' + nn(v) + ' is outside the grid, which shows ' + nn(CB_LO) + ' to ' + CB_HI + '.';
-    out += '<br><span class="muted">gcd(' + a + ', ' + b + ') = ' + g + '. ' + (g === 1 ? 'The numbers are coprime, so every integer can be reached.' : 'The green numbers are the multiples of ' + g + '. No other number can be reached.') + '</span>';
+        + 'The two products are ' + nn(a * x) + ' and ' + nn(b * y) + ', and they add to ' + nn(v) + '.';
+    if (v === g) out += ' <span class="ok">You have reached the GCD of ' + a + ' and ' + b + '.</span> Of all the positive numbers you can reach, it is the smallest.';
+    else if (v < CB_LO || v > CB_HI) out += ' This value is outside the grid, which shows the numbers from ' + nn(CB_LO) + ' to ' + CB_HI + '.';
+    out += '<br><span class="muted">gcd(' + a + ', ' + b + ') = ' + g + ', so ' + (g === 1 ? a + ' and ' + b + ' are coprime: they share no factor larger than 1. Their combinations reach every integer.' : a + ' and ' + b + ' are both multiples of ' + g + '. Every combination of them is a multiple of ' + g + ' too, which is why only the multiples of ' + g + ' are green.') + '</span>';
     if (cbMsg) out += '<br>' + cbMsg;
     byId('cb-out').innerHTML = out;
 }
@@ -83,6 +83,11 @@ function ladReset(){
     for (var i = m - 2; i >= 0; i--) { var u = lad.co[i + 1][0], v = lad.co[i + 1][1]; lad.co[i] = [v, u - lad.L[i][2] * v]; }
     ladDraw();
 }
+/* parts of a step up: a sentence, then equations split at the equals sign so that the signs line up down the page */
+function ladSay(t){ return '<div class="ll">' + t + '</div>'; }
+function ladEq(lhs, rhs){ return '<span class="lh">' + lhs + '</span><span class="lf">' + rhs + '</span>'; }
+function ladBold(s){ return '<b class="hl">' + s + '</b>'; }      /* the number that is swapped out */
+function ladSoft(s){ return '<span class="hl">' + s + '</span>'; } /* what is swapped in */
 function ladNext(){ if (lad.step < 2 * lad.L.length) { lad.step++; ladDraw(); } }
 function ladAll(){ lad.step = 2 * lad.L.length; ladDraw(); }
 function ladDraw(){
@@ -109,13 +114,24 @@ function ladDraw(){
         if (i2 === m - 1) {
             out = '<span class="big">Base case: ' + nw(g + ' = ' + prod(P[0], 0) + ' + ' + prod(P[1], 1)) + '</span><br>The pair (' + P[0] + ', ' + P[1] + ') takes one line, so ' + P[1] + ' divides ' + P[0] + ' and the GCD is ' + P[1] + ' itself. The coefficients 0 and 1 work.';
         } else {
-            var u = lad.co[i2 + 1][0], v = lad.co[i2 + 1][1], q2 = P[2], r2 = P[3];
-            out = '<span class="big">Up to line ' + (i2 + 1) + ': ' + nw(g + ' = ' + prod(P[0], x) + ' + ' + prod(P[1], y)) + '</span><br>'
-                + 'The pair below gave ' + nw(g + ' = ' + prod(P[1], u) + ' + ' + prod(r2, v)) + '. Line ' + (i2 + 1) + ' says ' + nw(r2 + ' = ' + P[0] + ' − ' + q2 + ' · ' + P[1]) + '. Substitute for ' + r2 + ' and collect:<br>'
-                + 'coefficient of ' + P[0] + ': ' + nn(v) + '. Coefficient of ' + P[1] + ': ' + nw(nn(u) + ' − ' + q2 + ' · ' + (v < 0 ? '(' + nn(v) + ')' : v) + ' = ' + nn(y)) + '.';
+            /* the pair below is (B, r) with g = B*u + r*v; line i2 + 1 says r = A - q*B; so g = A*v + B*(u - q*v) */
+            var u = lad.co[i2 + 1][0], v = lad.co[i2 + 1][1], q2 = P[2], r2 = P[3], pv = (v < 0 ? '(' + nn(v) + ')' : v), w = q2 * v, sol = P[0] + ' − ' + q2 + ' · ' + P[1];
+            out = '<span class="big">Up to line ' + (i2 + 1) + ': ' + nw(g + ' = ' + prod(P[0], x) + ' + ' + prod(P[1], y)) + '</span>';
+            if (q2 === 0) out += '<br>Line ' + (i2 + 1) + ' only swapped the pair, so there is nothing to substitute. The pair below gave ' + nw(g + ' = ' + prod(P[1], u) + ' + ' + prod(r2, v)) + '. Write the same two terms in the other order.';
+            else out += '<div class="lad-sub">'
+                + ladSay('Start from the pair below, (' + P[1] + ', ' + r2 + '):')
+                + ladEq(g, nw('= ' + prod(P[1], u)) + ' ' + nw('+ ' + ladBold(r2) + '(' + nn(v) + ')'))
+                + ladSay('Solve line ' + (i2 + 1) + ' for its remainder:')
+                + ladEq(ladBold(r2), nw('= ' + sol))
+                + ladSay('Swap the bold ' + r2 + ' for ' + nw(sol) + ', then multiply out and collect the ' + P[1] + 's:')
+                + ladEq(g, nw('= ' + prod(P[1], u)) + ' ' + nw('+ ' + ladSoft('(' + sol + ')') + '(' + nn(v) + ')'))
+                + ladEq('', nw('= ' + prod(P[1], u)) + ' ' + nw('+ ' + prod(P[0], v)) + ' ' + nw('− ' + P[1] + '(' + q2 + ' · ' + pv + ')'))
+                + ladEq('', nw('= ' + prod(P[0], v)) + ' ' + nw('+ ' + P[1] + '(' + nn(u) + (w < 0 ? ' + ' + (-w) : ' − ' + w) + ')'))
+                + ladEq('', nw('= ' + prod(P[0], x)) + ' ' + nw('+ ' + prod(P[1], y)))
+                + '</div>';
         }
-        if (i2 === 0) out += '<br><span class="ok">' + nw(prod(lad.a, x) + ' + ' + prod(lad.b, y) + ' = ' + g) + '</span>. Check: ' + nw(sum2(lad.a * x, lad.b * y) + ' = ' + g) + '.'
-            + '<br><span class="muted">The induction in Proof 1 is this climb, written for any number of lines.</span>';
+        if (i2 === 0) out += '<div class="lad-done"><span class="ok">' + nw(prod(lad.a, x) + ' + ' + prod(lad.b, y) + ' = ' + g) + '</span>. Check: ' + nw(sum2(lad.a * x, lad.b * y) + ' = ' + g) + '.'
+            + '<br><span class="muted">The induction in Proof 1 is this climb, written for any number of lines.</span></div>';
     }
     byId('lad-out').innerHTML = out;
 }
@@ -171,6 +187,12 @@ function seState(){
     else { var n2 = a * a + b * b; S.cx = Math.round(a * c / n2); S.cy = Math.round(b * c / n2); }
     return S;
 }
+/* the slope of a*x + b*y = c as text: -a/b, and the same in lowest terms when that reads differently */
+function seSlope(S){
+    function fr(n, d){ return d === 1 ? String(n) : n + '/' + d; }
+    var raw = '−' + fr(S.a, S.b), low = '−' + fr(S.sy, S.sx);
+    return raw === low ? raw : raw + ' = ' + low;
+}
 function seFig(S){
     var svg = byId('se-svg'); clearEl(svg);
     var W = boxW(svg); W = W ? Math.max(280, Math.min(560, W)) : 560;
@@ -192,13 +214,24 @@ function seFig(S){
     function inside(xx, yy){ return xx >= x0 && xx <= x0 + 2 * SE_HX && yy >= y1 - 2 * SE_HY && yy <= y1; }
     var curIn = false;
     if (S.ok) {
+        /* where the gold dot's label goes: up and to the right of the dot, to the left when it would leave the picture, below the dot in the top rows */
+        var lab = '(' + nn(S.x) + ', ' + nn(S.y) + ')', lw = lab.length * 6.4 + 10, lx = px(S.x) + 10, ly = py(S.y) - 10, labLow = false;
+        if (lx + lw > ox + pw + u / 2) lx = px(S.x) - 10 - lw;
+        if (ly - 16 < oy - u / 2) { ly = py(S.y) + 26; labLow = true; }
+        /* one step from the gold dot to the next solution: a/g down, then b/g to the right. Drawn when both dots are in the picture and the labels have room. */
+        if (inside(S.x, S.y) && inside(S.x + S.sx, S.y - S.sy) && !labLow) {
+            var sL = px(S.x), sT = py(S.y), sB = py(S.y - S.sy), sR = px(S.x + S.sx), SC = '#A85A14';
+            var yRight = sL - 7 - (String(S.sy).length + 1) * 7 < ox - u / 2, xAbove = sB + 16 > oy + ph + u / 2;      /* no room on the left, no room underneath */
+            if (!(yRight && xAbove)) {
+                svg.appendChild(svgEl('path', { 'class': 'se-step', d: 'M' + sL.toFixed(1) + ' ' + sT.toFixed(1) + ' V' + sB.toFixed(1) + ' H' + sR.toFixed(1), fill: 'none', stroke: SC, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }));
+                svg.appendChild(svgEl('text', { 'class': 'se-step-y', x: (sL + (yRight ? 6 : -6)).toFixed(1), y: ((sT + sB) / 2 + 4).toFixed(1), 'font-size': 11.5, 'font-weight': 700, fill: SC, stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'text-anchor': yRight ? 'start' : 'end' }, '−' + S.sy));
+                svg.appendChild(svgEl('text', { 'class': 'se-step-x', x: ((sL + sR) / 2).toFixed(1), y: (sB + (xAbove ? -6 : 14)).toFixed(1), 'font-size': 11.5, 'font-weight': 700, fill: SC, stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'text-anchor': 'middle' }, '+' + S.sx));
+            }
+        }
         for (var t = -60; t <= 60; t++) { var sxp = S.X + S.sx * t, syp = S.Y - S.sy * t; if (inside(sxp, syp) && t !== S.t) svg.appendChild(svgEl('circle', { cx: px(sxp).toFixed(1), cy: py(syp).toFixed(1), r: 5, fill: '#39864E', stroke: 'white', 'stroke-width': 1.2 })); }
         if (inside(S.x, S.y)) {
             curIn = true;
             svg.appendChild(svgEl('circle', { cx: px(S.x).toFixed(1), cy: py(S.y).toFixed(1), r: 6.5, fill: '#DDA25E', stroke: '#42260D', 'stroke-width': 1.6 }));
-            var lab = '(' + nn(S.x) + ', ' + nn(S.y) + ')', lw = lab.length * 6.4 + 10, lx = px(S.x) + 10, ly = py(S.y) - 10;
-            if (lx + lw > ox + pw + u / 2) lx = px(S.x) - 10 - lw;
-            if (ly - 16 < oy - u / 2) ly = py(S.y) + 26;
             svg.appendChild(svgEl('rect', { x: lx.toFixed(1), y: (ly - 14).toFixed(1), width: lw.toFixed(1), height: 19, rx: 5, fill: '#FCEFD8', stroke: '#DDA25E', 'stroke-width': 1 }));
             svg.appendChild(svgEl('text', { x: (lx + lw / 2).toFixed(1), y: ly.toFixed(1), 'font-size': 12, 'font-weight': 700, fill: '#42260D', 'text-anchor': 'middle' }, lab));
         }
@@ -214,11 +247,13 @@ function seDraw(reset){
     byId('se-tv').textContent = nn(S.t);
     var curIn = seFig(S), eq = a + 'x + ' + b + 'y = ' + nn(c), out = '<span class="big">' + nw(eq) + '</span><br>';
     if (!S.ok) out += '<span class="no">No solution in integers.</span> gcd(' + a + ', ' + b + ') = ' + S.g + ', and ' + S.g + ' does not divide ' + nn(c) + '.'
-        + '<br><span class="muted">Every value of ' + a + 'x + ' + b + 'y is a multiple of ' + S.g + '. The line passes between the grid points and never through one.</span>';
+        + '<br><span class="muted">Every value of ' + a + 'x + ' + b + 'y is a multiple of ' + S.g + '. The line passes between the grid points and never through one.</span>'
+        + '<br><span class="muted">Slope of the line: ' + nw(seSlope(S)) + '. The line goes ' + S.sy + ' down for every ' + S.sx + ' to the right.</span>';
     else {
         function stepStr(v0, s, up){ return nn(v0) + (up ? ' + ' : ' − ') + (s === 1 ? '' : s) + 't'; }
         out += 'gcd(' + a + ', ' + b + ') = ' + S.g + ', and ' + S.g + ' divides ' + nn(c) + ', so there are integer solutions.'
             + '<br>All solutions: ' + nw('x = ' + stepStr(S.X, S.sx, true)) + ', ' + nw('y = ' + stepStr(S.Y, S.sy, false)) + ', for any integer t.'
+            + '<br>Slope of the line: ' + nw(seSlope(S)) + '. One step of t moves the gold dot ' + S.sx + ' to the right and ' + S.sy + ' down, to the next solution.'
             + '<br><span class="ok">t = ' + nn(S.t) + ': (x, y) = (' + nn(S.x) + ', ' + nn(S.y) + ')</span>. Check: ' + nw(prod(a, S.x) + ' + ' + prod(b, S.y)) + ' ' + nw('= ' + sum2(a * S.x, b * S.y) + ' = ' + nn(c)) + '.'
             + (curIn ? '' : ' <span class="muted">This solution is outside the picture.</span>');
         /* solutions with x >= 0 and y >= 0: t from ceil(-X/sx) to floor(Y/sy) */
@@ -399,7 +434,7 @@ window.addEventListener('DOMContentLoaded', function() {
 });
 
 /* verification hooks (used by the build check; harmless in the browser) */
-window.__nt3 = { gcd: gcd, euclidLines: euclidLines, extTable: extTable, bezout: bezout, cbSolve: cbSolve, seBase: seBase, seState: seState };
+window.__nt3 = { gcd: gcd, euclidLines: euclidLines, extTable: extTable, bezout: bezout, cbSolve: cbSolve, seBase: seBase, seState: seState, seSlope: seSlope };
 window.__verifyHooks = function(){ var r = {};
     cbSet(6, 15); r.cb1 = byId('cb-out').textContent; cbTarget(9); r.cb9 = byId('cb-out').textContent + ' | ' + byId('cb-x').value + ',' + byId('cb-y').value; cbTarget(4); r.cb4 = byId('cb-out').textContent;
     cbSet(6, 15);
@@ -409,3 +444,126 @@ window.__verifyHooks = function(){ var r = {};
     xtSet(240, 46);
     seSet(12, 7, 100); r.se1 = byId('se-out').textContent; seSet(6, 15, 4); r.se2 = byId('se-out').textContent; seSet(6, 15, 9);
     return r; };
+
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) refPlace(a); }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});

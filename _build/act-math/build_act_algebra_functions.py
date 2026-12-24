@@ -12,6 +12,9 @@ All questions are original to Learning Curve Collective.
 verify_act_algebra_functions.py imports this file and recomputes the answer key.
 """
 import json, re, sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'skill-update-sat-math-topic-sheet', 'scripts'))
+import series_links
 
 TITLE = 'ACT Math: Algebra and Functions'
 KEY = 'act-algebra-functions-sheet:rule'
@@ -420,7 +423,7 @@ def js_data(obj):
 
 
 def build(shell):
-    html = shell
+    html = series_links.strip(shell)          # the Triangles page without its links between the SAT sheets
 
     def sub(pattern, repl, count=1, flags=re.S):
         nonlocal html

@@ -1,7 +1,7 @@
     <!-- ═══════════════ TAB 3: EXTENDED EUCLID ═══════════════ -->
     <div id="tab-t3" class="tab-content">
         <div class="section-header"><div class="section-number">3</div><h2>The Extended Euclidean Algorithm: Finding $x$ and $y$</h2></div>
-        <p>B&eacute;zout's identity says the coefficients exist. This tab finds them. Proof 1 in tab 2 already contains the method, and here it becomes two procedures you can run by hand: back-substitution, and the extended Euclidean table. Step through the table first.</p>
+        <p><a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> says the coefficients exist. This tab finds them. Proof 1 in tab 2 already contains the method, and here it becomes two procedures you can run by hand: back-substitution, and the extended Euclidean table. Step through the table first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -44,13 +44,13 @@
                 [[SOLVED:252,105]]
                 <p><strong>Steps 3 and 4: start from the line for $21$, and replace $42$.</strong></p>
                 [[BACKSUB:252,105]]
-                <p>The second line replaced $42$ by $252 - 2 \cdot 105$. The third line collected: there is one $105$ at the front and $(-2)(-2) = 4$ more from the bracket, which makes $5$.</p>
+                <p>The second line replaced $\mathbf{42}$ by $\mathbf{252 - 2 \cdot 105}$. Both are in bold. The third line collected the terms with $\textcolor{#A85A14}{105}$, which are in color: there is one $\textcolor{#A85A14}{105}$ at the front and $(-2)(-2) = 4$ more from the bracket, which makes $\textcolor{#A85A14}{5(105)}$.</p>
                 <div class="highlight-box"><p style="margin-bottom:0;">$$252(-2) + 105(5) = 21$$ So $x = -2$ and $y = 5$. Check: $-504 + 525 = 21$.</p></div>
             </div>
             <div class="step-example"><span class="step-label">A longer run</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 240$ and $b = 46$. Wanted: $x$ and $y$ with $240x + 46y = \gcd(240, 46)$.</div>
                 [[EUCLID:240,46]]
-                <p>The GCD is $2$. Start from the line that produced it, $2 = 6 - 4$, and replace one remainder at a time: first $4$, then $6$, then $10$.</p>
+                <p>The GCD is $2$. Start from the line that produced it, $2 = 6 - 4$, and replace one remainder at a time: first $4$, then $6$, then $10$. Bold marks the number being replaced and the expression that replaces it. Color marks the like terms that the next line collects.</p>
                 [[BACKSUB:240,46]]
                 <div class="highlight-box"><p style="margin-bottom:0;">$$240(-9) + 46(47) = 2$$ So $x = -9$ and $y = 47$. Check: $-2160 + 2162 = 2$.</p></div>
             </div>
@@ -59,9 +59,9 @@
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Method 2: the extended Euclidean table</h3>
-            <p>Back-substitution runs Euclid's algorithm down and then climbs back up. The table does the same bookkeeping on the way down, so one pass is enough. It adds two columns to Euclid's algorithm, and it keeps one promise: in every row, $a\,x_k + b\,y_k = r_k$.</p>
+            <p>Back-substitution goes down through Euclid's algorithm and then works back up. The table records the same information on the way down, so one pass is enough. It adds two columns to Euclid's algorithm, one for $x$ and one for $y$. In every row, this equation is true: $a\,x_k + b\,y_k = r_k$.</p>
             <div class="formula-card"><div class="fc-title">The extended Euclidean algorithm</div>
-                <div class="givens"><span class="gk">Key</span> $a$: an integer. $b$: a positive integer. $k$: the row number. $r_k$: the remainder in row $k$. $q_k$: the quotient written in row $k$, which is how many times $r_k$ fits into $r_{k-1}$. $x_k$, $y_k$: the coefficients in row $k$.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer</dd><dt>$b$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>the row number</dd><dt>$r_k$</dt><dd>the remainder in row $k$</dd><dt>$q_k$</dt><dd>the quotient written in row $k$, which is how many times $r_k$ fits into $r_{k-1}$</dd><dt>$x_k$, $y_k$</dt><dd>the coefficients in row $k$</dd></dl></div>
                 <p style="margin:8px 0 4px;"><strong>Start</strong> with two rows: $(r_0, x_0, y_0) = (a, 1, 0)$ and $(r_1, x_1, y_1) = (b, 0, 1)$.</p>
                 <p style="margin:4px 0 0;"><strong>Row rule.</strong> Divide: $r_{k-1} = q_k\, r_k + r_{k+1}$. Then</p>
                 $$\begin{aligned} r_{k+1} &amp;= r_{k-1} - q_k\, r_k \\ x_{k+1} &amp;= x_{k-1} - q_k\, x_k \\ y_{k+1} &amp;= y_{k-1} - q_k\, y_k \end{aligned}$$
@@ -77,28 +77,32 @@
                 <div class="highlight-box"><p style="margin-bottom:0;">The remainder reaches $0$ in row $6$, so the answer is in row $5$: $$240(-9) + 46(47) = 2$$ This is the pair that back-substitution found, with less writing.</p></div>
             </div>
 
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: every row is a true equation <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $a$: an integer. $b$: a positive integer. $r_k$, $x_k$, $y_k$: the entries of row $k$ of the table. $r_m$: the last nonzero remainder.</div>
+            <div class="formula-card thm" id="ref-thm3"><div class="fc-title">Theorem 3: every row is a true equation <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer</dd><dt>$b$</dt><dd>a positive integer</dd><dt>$r_k$, $x_k$, $y_k$</dt><dd>the entries of row $k$ of the table</dd><dt>$r_m$</dt><dd>the last nonzero remainder</dd></dl></div>
                 <p style="margin:8px 0 0;">For every row $k$ of the extended Euclidean table,</p>
                 $$\boxed{a\,x_k + b\,y_k = r_k}$$
-                <p class="fc-vars">In particular, row $m$ reads $a\,x_m + b\,y_m = \gcd(a, b)$, because $r_m = \gcd(a, b)$ by Sheet 2.</p>
+                <p class="fc-vars">In particular, row $m$ reads $a\,x_m + b\,y_m = \gcd(a, b)$, because $r_m = \gcd(a, b)$ by <a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t4">Sheet 2</a>.</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 3: base case, inductive step, conclusion</button>
             <div class="example-body">
-                <p>Each row is built from the two rows above it, so the induction carries two rows at a time. Let $P(k)$ be the statement:</p>
+                <p>Each row is built from the two rows above it, so the induction works with two rows at a time. Let $P(k)$ be the statement:</p>
                 <p style="margin-left:14px;"><em>"Rows $k - 1$ and $k$ are both true equations."</em></p>
                 <div class="ind-part"><span class="step-label">Base case</span>
                     <p>Show $P(1)$. Row $0$ has $x_0 = 1$ and $y_0 = 0$: $a(1) + b(0) = a$, and $a = r_0$. Row $1$ has $x_1 = 0$ and $y_1 = 1$: $a(0) + b(1) = b$, and $b = r_1$. Both rows are true, so $P(1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(k)$ is true for some $k \ge 1$, and suppose the table has a row $k + 1$. The goal is to show $P(k + 1)$: rows $k$ and $k + 1$ are true. Row $k$ is true by the hypothesis. For row $k + 1$, use the row rule and regroup:</p>
-                    <p>$$\begin{aligned} a\,x_{k+1} + b\,y_{k+1} &amp;= a(x_{k-1} - q_k x_k) \\ &amp;\quad + b(y_{k-1} - q_k y_k) \\ &amp;= (a\,x_{k-1} + b\,y_{k-1}) \\ &amp;\quad - q_k\,(a\,x_k + b\,y_k) \\ &amp;= r_{k-1} - q_k\, r_k \\ &amp;= r_{k+1}. \end{aligned}$$</p>
-                    <p>The hypothesis was used to replace the two brackets by $r_{k-1}$ and $r_k$. The final equality is the row rule for the remainders. So row $k + 1$ is true, and $P(k + 1)$ holds.</p></div>
+                    <p>Assume $P(k)$ is true for some integer $k \ge 1$. That is, assume rows $k - 1$ and $k$ are both true equations:</p>
+                    <p>$$\begin{aligned} \textcolor{#A85A14}{a\,x_{k-1} + b\,y_{k-1}} &amp;= \textcolor{#A85A14}{r_{k-1}}, \\ \textcolor{#1D5FA8}{a\,x_k + b\,y_k} &amp;= \textcolor{#1D5FA8}{r_k}. \end{aligned}$$</p>
+                    <p>This is the inductive hypothesis. Suppose the table has a row $k + 1$. The goal is to show $P(k + 1)$, that is, rows $k$ and $k + 1$ are both true equations. Row $k$ is true by the hypothesis, so what is left to show is</p>
+                    <p>$$a\,x_{k+1} + b\,y_{k+1} = r_{k+1}.$$</p>
+                    <p>Start from the left side, use the row rule and regroup:</p>
+                    <p>$$\begin{aligned} &amp;a\,\boldsymbol{x_{k+1}} + b\,\boldsymbol{y_{k+1}} \\ &amp;\quad = a(\boldsymbol{x_{k-1} - q_k x_k}) \\ &amp;\quad \phantom{=}\ + b(\boldsymbol{y_{k-1} - q_k y_k}) \\ &amp;\quad = \textcolor{#A85A14}{(a\,x_{k-1} + b\,y_{k-1})} \\ &amp;\quad \phantom{=}\ - q_k\,\textcolor{#1D5FA8}{(a\,x_k + b\,y_k)} \\ &amp;\quad = \textcolor{#A85A14}{r_{k-1}} - q_k\, \textcolor{#1D5FA8}{r_k} \\ &amp;\quad = r_{k+1}. \end{aligned}$$</p>
+                    <p>The first equality is the row rule: the bold expressions replace $\boldsymbol{x_{k+1}}$ and $\boldsymbol{y_{k+1}}$. The second equality regroups the terms. The third is the inductive hypothesis: each bracket in color is replaced by the remainder of the same color, $\textcolor{#A85A14}{r_{k-1}}$ or $\textcolor{#1D5FA8}{r_k}$. The final equality is the row rule for the remainders. So row $k + 1$ is a true equation. Rows $k$ and $k + 1$ are both true, which is the statement of $P(k + 1)$.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and $P(k)$ gives $P(k + 1)$ whenever the table has another row. By induction, every row of the table is a true equation.</p></div>
                 <p class="qed">End of proof &#9632;</p>
-                <p class="note-sm" style="margin:8px 0 0;">This keeps a promise from Sheet 2: every remainder in Euclid's algorithm is a combination of $a$ and $b$, and the table shows which one. Row $m$ is also a third proof of B&eacute;zout's identity when $b &gt; 0$.</p>
+                <p class="note-sm" style="margin:8px 0 0;">Sheet 2 said that every remainder in Euclid's algorithm is a combination of $a$ and $b$. The table proves it and shows which combination. Row $m$ is also a third proof of <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> when $b &gt; 0$.</p>
             </div>
-            <p class="note-sm" style="margin:12px 0 0;"><strong>The row with remainder $0$ is a check.</strong> In the example it reads $240(23) + 46(-120) = 0$, and $23 = 46 \div 2$ while $120 = 240 \div 2$. In every table the last row holds $b / g$ and $a / g$, apart from signs, where $g$ is the GCD. If your last row does not, look for a slip above it. This fact is stated here without proof.</p>
+            <p class="note-sm" style="margin:12px 0 0;"><strong>The row with remainder $0$ is a check.</strong> In the example it reads $240(23) + 46(-120) = 0$, and $23 = 46 \div 2$ while $120 = 240 \div 2$. In every table the last row holds $b / g$ and $a / g$, apart from signs, where $g$ is the GCD. If your last row does not, look for a slip above it. The proof that the coefficients stay small, later in this tab, shows why.</p>
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
@@ -119,13 +123,49 @@
                 <div><div class="rl">A negative input</div>Work with absolute values, then move the sign to the coefficient. From $252(-2) + 105(5) = 21$: for $a = -252$, use $x = 2$, because $(-252)(2) = 252(-2)$.</div>
                 <div><div class="rl ex">The smaller number first</div>For $a = 105$ and $b = 252$, swap the roles: $105(5) + 252(-2) = 21$. The table does this by itself, because its first quotient is $0$.</div>
             </div>
-            <p><strong>Cost.</strong> The extended algorithm uses the same division lines as Euclid's algorithm. So Lam&eacute;'s theorem from Sheet 2 applies: at most $5$ lines for each decimal digit of the smaller number. For $240$ and $46$ that allows up to $10$ lines, and the run took $5$.</p>
-            <div class="formula-card"><div class="fc-title">The coefficients stay small <span class="status-pill later">stated, not proved here</span></div>
-                <div class="givens"><span class="gk">Key</span> $a &gt; b &gt; 0$: integers. $g = \gcd(a, b)$. $x$, $y$: the coefficients in the answer row of the table.</div>
+            <p><strong>Cost.</strong> The extended algorithm uses the same division lines as Euclid's algorithm. So <a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2lame">Lam&eacute;'s theorem from Sheet 2</a> applies: at most $5$ lines for each decimal digit of the smaller number. For $240$ and $46$ that allows up to $10$ lines, and the run took $5$.</p>
+            <div class="formula-card"><div class="fc-title">The coefficients stay small <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$, $b$</dt><dd>integers with $a &gt; b &gt; 0$</dd><dt>$g$</dt><dd>$\gcd(a, b)$, the greatest common divisor of $a$ and $b$</dd><dt>$x$, $y$</dt><dd>the coefficients in the answer row of the table</dd></dl></div>
+                <p style="margin:8px 0 0;">In the answer row of the table, $|x|$ is at most half of $b / g$, and $|y|$ is at most half of $a / g$. In symbols:</p>
                 $$|x| \le \frac{b}{2g} \qquad\text{and}\qquad |y| \le \frac{a}{2g}$$
                 <p class="fc-vars">Example: for $240$ and $46$ the table gives $x = -9$ and $y = 47$. The bounds are $\frac{46}{4} = 11.5$ and $\frac{240}{4} = 60$.</p>
             </div>
-            <p class="note-sm" style="margin-bottom:0;">So the numbers in the table never get much longer than $a$ and $b$, and the method stays quick for numbers with hundreds of digits. Sheet 9 uses it to compute one part of an RSA key.</p>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof that the coefficients stay small (extra depth)</button>
+            <div class="example-body">
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$r_k$, $x_k$, $y_k$</dt><dd>the entries of row $k$ of the table</dd><dt>$q_k$</dt><dd>the quotient in the row rule, $r_{k-1} = q_k\, r_k + r_{k+1}$</dd><dt>$m$</dt><dd>the number of the answer row, so $r_m = g$ and $r_{m+1} = 0$</dd><dt>$u_k$</dt><dd>$(-1)^k x_k$, which is $x_k$ with its sign changed in the odd rows</dd><dt>$v_k$</dt><dd>$(-1)^{k+1} y_k$, which is $y_k$ with its sign changed in the even rows</dd></dl><p class="kv-note">The answer row holds $x = x_m$ and $y = y_m$.</p></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Work with the $x$ column first. The $y$ column goes the same way and comes at the end. There are three parts. First, remove the signs from the $x$ column, so that its row rule has a plus sign. Second, show by induction that one expression built from two neighboring rows equals $b$ in every row. Third, read that equation at the answer row.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Remove the signs.</strong> In the worked example the $x$ column is $1, 0, 1, -4, 5, -9, 23$. From row $2$ on, the signs alternate. To remove them, let $u_k = (-1)^k x_k$. The table starts with $x_0 = 1$ and $x_1 = 0$, so $u_0 = 1$ and $u_1 = 0$. For the later rows, use the row rule for $x$:</p><p>$$\begin{aligned} &amp;u_{k+1} \\ &amp;\quad = (-1)^{k+1}\, \boldsymbol{x_{k+1}} \\ &amp;\quad = (-1)^{k+1}\,(\boldsymbol{x_{k-1} - q_k x_k}) \\ &amp;\quad = (-1)^{k-1} x_{k-1} + q_k\,(-1)^k x_k \\ &amp;\quad = u_{k-1} + q_k\, u_k. \end{aligned}$$</p><p>The second line uses the row rule: the bold expression replaces $\boldsymbol{x_{k+1}}$. The next line multiplies out, using $(-1)^{k+1} = (-1)^{k-1}$ and $-(-1)^{k+1} = (-1)^k$. So the $u$ column follows the row rule with a plus sign in place of the minus sign. In the worked example the $u$ column is $1, 0, 1, 4, 5, 9, 23$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>State what the induction proves.</strong> Let $P(k)$ be the statement:</p><p style="margin-left:14px;"><em>"$u_{k-1} \ge 0$, $u_k \ge 0$, and $r_{k-1}\,u_k + r_k\,u_{k-1} = b$."</em></p><p>The induction shows $P(k)$ for every $k$ from $1$ to $m + 1$. It uses one fact about the table: no quotient $q_k$ is negative, because $a$ and $b$ are positive and so no remainder is negative.</p></div></div>
+                <div class="ind-part"><span class="step-label">Base case</span>
+                    <p>Show $P(1)$. The table starts with $u_0 = 1$ and $u_1 = 0$, and neither is negative. With $r_0 = a$ and $r_1 = b$:</p>
+                    <p>$$r_0\,u_1 + r_1\,u_0 = a(0) + b(1) = b.$$</p>
+                    <p>So $P(1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Inductive step</span>
+                    <p>Assume $P(k)$ is true for some integer $k$ with $1 \le k \le m$. That is, assume:</p>
+                    <p style="margin-left:14px;"><em>"$u_{k-1} \ge 0$, $u_k \ge 0$, and $r_{k-1}\,u_k + r_k\,u_{k-1} = b$."</em></p>
+                    <p>This is the inductive hypothesis. The goal is to show $P(k + 1)$, that is:</p>
+                    <p style="margin-left:14px;"><em>"$u_k \ge 0$, $u_{k+1} \ge 0$, and $r_k\,u_{k+1} + r_{k+1}\,u_k = b$."</em></p>
+                    <p><strong>The two signs.</strong> The hypothesis says $u_k \ge 0$. And $u_{k+1} = u_{k-1} + q_k\, u_k$ is built from three numbers that are not negative, so $u_{k+1} \ge 0$.</p>
+                    <p><strong>The equation.</strong> Start from the left side. Use the row rules for $u$ and for $r$, then multiply out:</p>
+                    <p>$$\begin{aligned} &amp;r_k\,\boldsymbol{u_{k+1}} + \boldsymbol{r_{k+1}}\,u_k \\ &amp;\quad = r_k\,(\boldsymbol{u_{k-1} + q_k u_k}) \\ &amp;\quad \phantom{=}\ + (\boldsymbol{r_{k-1} - q_k r_k})\,u_k \\ &amp;\quad = r_k\,u_{k-1} + \textcolor{#A85A14}{q_k\,r_k\,u_k} \\ &amp;\quad \phantom{=}\ + r_{k-1}\,u_k - \textcolor{#A85A14}{q_k\,r_k\,u_k} \\ &amp;\quad = r_k\,u_{k-1} + r_{k-1}\,u_k \\ &amp;\quad = b. \end{aligned}$$</p>
+                    <p>The first step uses the two row rules: the bold expressions replace $\boldsymbol{u_{k+1}}$ and $\boldsymbol{r_{k+1}}$. The two terms in color cancel. The last equality is the inductive hypothesis. All three parts of $P(k + 1)$ are shown, so $P(k + 1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Conclusion</span>
+                    <p>$P(1)$ is true, and $P(k)$ gives $P(k + 1)$ for every $k$ from $1$ to $m$. By induction, $P(k)$ is true for every $k$ from $1$ to $m + 1$. Two things follow. No $u_k$ is negative, so $u_k = |x_k|$. And for every $k$ from $1$ to $m + 1$,</p>
+                    <p>$$r_{k-1}\,|x_k| + r_k\,|x_{k-1}| = b.$$</p></div>
+                <div class="idea-box">
+                    <p style="margin-bottom:8px;"><strong>Follow the equation down the worked example</strong></p>
+                    <div class="givens"><span class="gk">Given</span> $a = 240$ and $b = 46$. In the table of the worked example, the $r$ column is $240, 46, 10, 6, 4, 2, 0$ and the $u$ column is $1, 0, 1, 4, 5, 9, 23$.</div>
+                    <p class="fa-lines">$k = 1$: $240(0) + 46(1) = 46$<br>$k = 2$: $46(1) + 10(0) = 46$<br>$k = 3$: $10(4) + 6(1) = 46$<br>$k = 4$: $6(5) + 4(4) = 46$<br>$k = 5$: $4(9) + 2(5) = 46$<br>$k = 6$: $2(23) + 0(9) = 46$</p>
+                    <p style="margin-bottom:0;">Every line gives $46$, which is $b$. The answer row is row $5$, so $m = 5$.</p>
+                </div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read the equation at the answer row.</strong> Take $k = m$:</p><p>$$r_{m-1}\,|x_m| + r_m\,|x_{m-1}| = b.$$</p><p>The second term is not negative, so $r_{m-1}\,|x_m| \le b$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The remainder above the answer row is at least $2g$.</strong> The row rule at $k = m$ is the last division, $r_{m-1} = q_m\, r_m + 0$. Since $r_m = g$, this says $r_{m-1} = q_m\, g$, which is a multiple of $g$. Also $r_{m-1}$ is larger than $r_m$. From row $2$ on, each remainder is smaller than the one above it, because it is left over from a division by the one above it. And $r_1 = b$ is smaller than $r_0 = a$, which is given. A multiple of $g$ that is larger than $g$ is at least $2g$, so</p><p>$$r_{m-1} \ge 2g.$$</p><p>This is the only step that uses $a &gt; b$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Put the two together.</strong></p><p>$$\begin{aligned} 2g\,|x_m| &amp;\le r_{m-1}\,|x_m| \\ &amp;\le b. \end{aligned}$$</p><p>Divide by $2g$, which is positive: $|x_m| \le \frac{b}{2g}$. The answer row holds $x = x_m$, so this is the bound for $x$. In the worked example, $4(9) = 36 \le 46$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>The $y$ column.</strong> Let $v_k = (-1)^{k+1} y_k$. The table starts with $y_0 = 0$ and $y_1 = 1$, so $v_0 = 0$ and $v_1 = 1$. Steps 1 and 2 go through with $v$ in place of $u$ and $y$ in place of $x$, except that the equation now has $a$ on its right side. The base case shows why:</p><p>$$r_0\,v_1 + r_1\,v_0 = a(1) + b(0) = a.$$</p><p>So $r_{k-1}\,|y_k| + r_k\,|y_{k-1}| = a$ for every $k$ from $1$ to $m + 1$, and steps 3 to 5, with $a$ in place of $b$, give $|y_m| \le \frac{a}{2g}$.</p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+                <p class="note-sm" style="margin:8px 0 0;"><strong>The row with remainder $0$.</strong> Take $k = m + 1$ in the two equations. Since $r_m = g$ and $r_{m+1} = 0$, they read $g\,|x_{m+1}| = b$ and $g\,|y_{m+1}| = a$. So the last row holds $b / g$ and $a / g$, apart from signs. That is the check described earlier in this tab. In the worked example, $2(23) = 46$ and $2(120) = 240$.</p>
+            </div>
+            <p class="note-sm" style="margin:10px 0 0;">So the numbers in the table never get much longer than $a$ and $b$, and the method stays quick for numbers with hundreds of digits. Sheet 9 uses it to compute one part of an RSA key.</p>
         </div>
 
         <div class="warning-box">
@@ -178,22 +218,23 @@
             </div>
             <div class="nl-wrap"><svg id="se-svg" class="fig-svg" viewBox="0 0 520 320" role="img" aria-label="A grid of points with integer coordinates and the line ax + by = c. The integer solutions are the grid points on the line."></svg></div>
             <div class="readout" id="se-out"></div>
-            <p class="note-sm" style="margin:10px 0 0;">Each dot is a point $(x, y)$ with integer coordinates. The line is $ax + by = c$. Integer solutions are the dots that lie on the line: green for a solution, gold for the one the slider has chosen. Whole numbers from $1$ to $300$ work for $a$ and $b$, and from $-999$ to $999$ for $c$.</p>
+            <p class="note-sm" style="margin:10px 0 0;">Each dot is a point $(x, y)$ with integer coordinates. The line is $ax + by = c$. Integer solutions are the dots that lie on the line: green for a solution, gold for the one the slider has chosen. The dashed lines mark one step from the gold dot to the next solution, when there is room for it in the picture. Whole numbers from $1$ to $300$ work for $a$ and $b$, and from $-999$ to $999$ for $c$.</p>
+            <div class="cb-notice se-slope"><p style="margin:0;"><strong>What the slope means.</strong> The slope of the line is $-a/b$. In lowest terms that is $a/g$ down for every $b/g$ to the right, where $g = \gcd(a, b)$. No shorter move along the line changes both $x$ and $y$ by whole numbers, so this move takes each solution to the next. It is one step of the $t$ slider.</p></div>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>When does $ax + by = c$ have a solution?</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4: the solvability test <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers, not both zero. $g = \gcd(a, b)$. $c$: any integer, the target. $x$, $y$: integers.</div>
+            <div class="formula-card thm" id="ref-thm4"><div class="fc-title">Theorem 4: the solvability test <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$, $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd>$\gcd(a, b)$, the greatest common divisor of $a$ and $b$</dd><dt>$c$</dt><dd>any integer, the target</dd><dt>$x$, $y$</dt><dd>integers, the unknowns of the equation</dd></dl></div>
                 <p style="margin:8px 0 0;">The equation $ax + by = c$ has a solution in integers $x$ and $y$ exactly when</p>
                 $$\boxed{g \mid c}$$
                 <p class="fc-vars">Said another way: the numbers that can be written as $ax + by$ are exactly the multiples of $\gcd(a, b)$.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
-                <div class="givens"><span class="gk">Key</span> $k$: the integer with $c = kg$. $u$, $v$: B&eacute;zout coefficients, so $au + bv = g$.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> "Exactly when" is two claims. First: if there is a solution, then $g \mid c$. Second: if $g \mid c$, then there is a solution. Theorem 1 gives the first, and B&eacute;zout's identity gives the second.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A solution forces $g \mid c$.</strong> If $ax + by = c$ for some integers $x$ and $y$, then $c$ is a combination of $a$ and $b$. By Theorem 1, $g \mid c$.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Now suppose $g \mid c$.</strong> Write $c = kg$ for an integer $k$. By B&eacute;zout's identity (Theorem 2) there are integers $u$ and $v$ with $au + bv = g$.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the integer with $c = kg$</dd><dt>$u$, $v$</dt><dd>B&eacute;zout coefficients, so $au + bv = g$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> "Exactly when" is two claims. First: if there is a solution, then $g \mid c$. Second: if $g \mid c$, then there is a solution. <a class="ref" href="#" data-ref="thm1">Theorem 1</a> gives the first, and <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> gives the second.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A solution forces $g \mid c$.</strong> If $ax + by = c$ for some integers $x$ and $y$, then $c$ is a combination of $a$ and $b$. By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $g \mid c$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Now suppose $g \mid c$.</strong> Write $c = kg$ for an integer $k$. By <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity (Theorem 2)</a> there are integers $u$ and $v$ with $au + bv = g$.</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Scale up.</strong> Multiply both sides by $k$:</p><p>$$a(ku) + b(kv) = kg = c.$$</p><p>So $x = ku$ and $y = kv$ are integers that solve the equation.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -214,10 +255,10 @@
 
         <div class="card">
             <h3>Three quick consequences</h3>
-            <div class="givens"><span class="gk">Key</span> $a$, $b$: integers, not both zero. $g = \gcd(a, b)$. $x$, $y$: integers.</div>
-            <div class="formula-card"><div class="fc-title">1. A test for coprime</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$, $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd>$\gcd(a, b)$, the greatest common divisor of $a$ and $b$</dd><dt>$x$, $y$</dt><dd>integers</dd></dl></div>
+            <div class="formula-card" id="ref-coprime" data-ref-title="A test for coprime" data-ref-go="the test for coprime"><div class="fc-title">1. A test for coprime</div>
                 <p style="margin:6px 0 0;">$\gcd(a, b) = 1$ exactly when there are integers $x$ and $y$ with $ax + by = 1$.</p>
-                <p class="fc-vars"><strong>Why.</strong> If $\gcd(a, b) = 1$, B&eacute;zout's identity gives the pair. In the other direction, if $ax + by = 1$, then $g \mid 1$ by Theorem 1, and the only positive divisor of $1$ is $1$.</p>
+                <p class="fc-vars" data-ref-skip><strong>Why.</strong> If $\gcd(a, b) = 1$, <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> gives the pair. In the other direction, if $ax + by = 1$, then $g \mid 1$ by <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, and the only positive divisor of $1$ is $1$.</p>
             </div>
             <div class="formula-card"><div class="fc-title">2. Dividing out the GCD leaves a coprime pair</div>
                 $$\gcd\!\left(\frac{a}{g},\ \frac{b}{g}\right) = 1$$
@@ -225,25 +266,25 @@
             </div>
             <div class="formula-card"><div class="fc-title">3. Any common divisor divides the GCD, again</div>
                 <p style="margin:6px 0 0;">If $d \mid a$ and $d \mid b$, then $d \mid g$.</p>
-                <p class="fc-vars"><strong>Why.</strong> $d$ divides the combination $ax + by$, and one of those combinations is $g$. Sheet 2 proved this by following Euclid's algorithm. With B&eacute;zout's identity it takes one line.</p>
+                <p class="fc-vars"><strong>Why.</strong> $d$ divides the combination $ax + by$, and one of those combinations is $g$. Sheet 2 proved this by following Euclid's algorithm. With <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> it takes one line.</p>
             </div>
             <p class="note-sm" style="margin-bottom:0;"><strong>Only the value $1$ works in consequence 1.</strong> From $3(4) + 5(-2) = 2$ you cannot conclude $\gcd(3, 5) = 2$. You can only conclude that the GCD divides $2$.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Euclid's lemma</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5: Euclid's lemma <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $a$: a positive integer. $b$, $c$: integers. $p$: a prime.</div>
+            <div class="formula-card thm" id="ref-thm5"><div class="fc-title">Theorem 5: Euclid's lemma <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>a positive integer</dd><dt>$b$, $c$</dt><dd>integers</dd><dt>$p$</dt><dd>a prime</dd></dl></div>
                 <p style="margin:8px 0 0;">If $a \mid bc$ and $\gcd(a, b) = 1$, then</p>
                 $$\boxed{a \mid c}$$
                 <p class="fc-vars"><strong>For a prime:</strong> if $p \mid bc$, then $p \mid b$ or $p \mid c$.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write $1$ as a combination of $a$ and $b$. Multiply by $c$. Then $c$ is a sum of two terms, and $a$ divides each of them.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Use B&eacute;zout's identity.</strong> Since $\gcd(a, b) = 1$, there are integers $x$ and $y$ with $ax + by = 1$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Use <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a>.</strong> Since $\gcd(a, b) = 1$, there are integers $x$ and $y$ with $ax + by = 1$.</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Multiply both sides by $c$.</strong></p><p>$$acx + bcy = c$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Look at each term.</strong> $a$ divides $acx$, because $a$ is a factor of it. And $a$ divides $bcy$, because $a \mid bc$ is given.</p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Add.</strong> So $a$ divides the sum $acx + bcy$, by the combination fact from Sheet 1. The sum is $c$. So $a \mid c$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Add.</strong> So $a$ divides the sum $acx + bcy$, by the <a class="ref" href="#" data-ref="combo">combination fact from Sheet 1</a>. The sum is $c$. So $a \mid c$.</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>The version for a prime.</strong> Suppose $p \mid bc$. If $p \mid b$, there is nothing to do. Otherwise, $\gcd(p, b)$ is a positive divisor of $p$, so it is $1$ or $p$. It is not $p$, because $p \nmid b$. So $\gcd(p, b) = 1$, and the lemma gives $p \mid c$.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -256,19 +297,19 @@
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>All the solutions of $ax + by = c$</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: one solution gives all of them <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $a$, $b$: positive integers. $g = \gcd(a, b)$. $c$: an integer with $g \mid c$. $(X, Y)$: one known solution of $ax + by = c$. $t$: any integer.</div>
+            <div class="formula-card thm" id="ref-thm6"><div class="fc-title">Theorem 6: one solution gives all of them <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$, $b$</dt><dd>positive integers</dd><dt>$g$</dt><dd>$\gcd(a, b)$, the greatest common divisor of $a$ and $b$</dd><dt>$c$</dt><dd>an integer with $g \mid c$</dd><dt>$(X, Y)$</dt><dd>one known solution of $ax + by = c$</dd><dt>$t$</dt><dd>any integer</dd></dl></div>
                 <p style="margin:8px 0 0;">The integer solutions of $ax + by = c$ are exactly the pairs</p>
                 $$\boxed{\begin{aligned} x &amp;= X + \frac{b}{g}\,t \\ y &amp;= Y - \frac{a}{g}\,t \end{aligned}}$$
                 <p class="fc-vars">Each integer $t$ gives one solution, and every solution comes from some $t$. The same formula holds when $a$ or $b$ is negative, with small changes to the proof.</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 6, step by step</button>
             <div class="example-body">
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Two claims again. First: every pair of this form is a solution, which is a substitution. Second: every solution has this form, which uses Euclid's lemma.</p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Two claims again. First: every pair of this form is a solution, which is a substitution. Second: every solution has this form, which uses <a class="ref" href="#" data-ref="thm5">Euclid's lemma</a>.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Each pair is a solution.</strong> Substitute, and the two terms with $t$ cancel:</p><p>$$\begin{aligned} ax + by &amp;= aX + \frac{ab}{g}\,t + bY - \frac{ab}{g}\,t \\ &amp;= aX + bY \\ &amp;= c. \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Take any solution and subtract.</strong> Let $(x, y)$ be any solution. Then $ax + by = c$ and $aX + bY = c$. Subtract the second equation from the first and rearrange:</p><p>$$a(x - X) = b(Y - y).$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Divide by $g$.</strong></p><p>$$\frac{a}{g}\,(x - X) = \frac{b}{g}\,(Y - y)$$</p><p>The numbers $\frac{a}{g}$ and $\frac{b}{g}$ are positive integers, and they are coprime (consequence 2 above).</p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Use Euclid's lemma.</strong> The equation shows that $\frac{b}{g}$ divides the product $\frac{a}{g}\,(x - X)$. Since $\frac{b}{g}$ is coprime to $\frac{a}{g}$, Theorem 5 says $\frac{b}{g}$ divides $x - X$. So there is an integer $t$ with</p><p>$$x - X = \frac{b}{g}\,t.$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Use Euclid's lemma.</strong> The equation shows that $\frac{b}{g}$ divides the product $\frac{a}{g}\,(x - X)$. Since $\frac{b}{g}$ is coprime to $\frac{a}{g}$, <a class="ref" href="#" data-ref="thm5">Theorem 5</a> says $\frac{b}{g}$ divides $x - X$. So there is an integer $t$ with</p><p>$$x - X = \frac{b}{g}\,t.$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Find $y$.</strong> Put this into the equation of step 3 and cancel $\frac{b}{g}$, which is not zero:</p><p>$$Y - y = \frac{a}{g}\,t.$$</p><p>So $x = X + \frac{b}{g}\,t$ and $y = Y - \frac{a}{g}\,t$, the stated form.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -288,19 +329,19 @@
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
-            <h3>Unique factorization, at last <span class="beyond-badge">extra depth</span></h3>
-            <p>Sheet 2 used the fundamental theorem of arithmetic and said that its "only one way" part needed a tool from this sheet. The tool is Euclid's lemma.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 7: the fundamental theorem of arithmetic <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $n$: an integer greater than $1$. A prime on its own counts as a product of primes, with one factor.</div>
+            <h3>Unique factorization, proved with Euclid's lemma <span class="beyond-badge">extra depth</span></h3>
+            <p>Sheet 2 used the fundamental theorem of arithmetic and said that its "only one way" part needed a tool from this sheet. The tool is <a class="ref" href="#" data-ref="thm5">Euclid's lemma</a>.</p>
+            <div class="formula-card thm" id="ref-thm7"><div class="fc-title">Theorem 7: the fundamental theorem of arithmetic <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd></dl><p class="kv-note">A prime on its own counts as a product of primes, with one factor.</p></div>
                 <p style="margin:8px 0 0;">Every integer $n &gt; 1$ can be written as a product of primes, and apart from the order of the factors there is only one way to do it.</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 7, step by step</button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> $p_1, \ldots, p_j$ and $q_1, \ldots, q_k$: two lists of primes with the same product $n$. In this proof only, the letters $q_1, \ldots, q_k$ stand for primes and not for quotients.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Both halves use the same device: suppose the claim fails, take the smallest integer where it fails, and produce a smaller one. The well-ordering principle supplies the smallest integer.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p_1, \ldots, p_j$</dt><dd>a list of primes with product $n$</dd><dt>$q_1, \ldots, q_k$</dt><dd>a second list of primes with the same product $n$</dd></dl><p class="kv-warn"><strong>Careful.</strong> In this proof only, the letters $q_1, \ldots, q_k$ stand for primes and not for quotients.</p></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Both halves use the same method: suppose the claim fails, take the smallest integer where it fails, and produce a smaller one. The <a class="ref" href="#" data-ref="wop">well-ordering principle</a> says that a smallest such integer exists.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A factorization exists.</strong> Suppose some integer greater than $1$ is not a product of primes, and let $n$ be the smallest. Then $n$ is not prime, so $n = cd$ with $1 &lt; c &lt; n$ and $1 &lt; d &lt; n$. Both $c$ and $d$ are smaller than $n$, so each is a product of primes. Then so is $n = cd$. That contradicts the choice of $n$.</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Set up uniqueness.</strong> Suppose some integer greater than $1$ has two different factorizations, and let $n$ be the smallest:</p><p>$$n = p_1 p_2 \cdots p_j = q_1 q_2 \cdots q_k.$$</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Find $p_1$ on the other side.</strong> The prime $p_1$ divides $n$, so it divides the product $q_1 q_2 \cdots q_k$. By Euclid's lemma for primes, $p_1$ divides one of the factors, say $q_i$. But $q_i$ is prime, so its only positive divisors are $1$ and $q_i$. Since $p_1 &gt; 1$, $p_1 = q_i$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Find $p_1$ on the other side.</strong> The prime $p_1$ divides $n$, so it divides the product $q_1 q_2 \cdots q_k$. By <a class="ref" href="#" data-ref="thm5">Euclid's lemma for primes</a>, $p_1$ divides one of the factors, say $q_i$. But $q_i$ is prime, so its only positive divisors are $1$ and $q_i$. Since $p_1 &gt; 1$, $p_1 = q_i$.</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Cancel it.</strong> Divide both sides by $p_1$. The number $n / p_1$ is the product of the remaining $p$'s, and also the product of the remaining $q$'s.</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Reach a contradiction.</strong> If $n / p_1 = 1$, both lists are now empty, so each original list was the single prime $p_1$. Otherwise $n / p_1$ is greater than $1$ and smaller than $n$, so by the choice of $n$ its two factorizations are the same list. In both cases, putting $p_1$ back gives the same list on both sides. That contradicts "two different factorizations."</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -310,8 +351,8 @@
 
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Where this goes next: inverses modulo $n$</h3>
-            <div class="givens"><span class="gk">Key</span> $n$: a positive integer, the modulus. $a$: an integer with $\gcd(a, n) = 1$. $x$, $y$: B&eacute;zout coefficients for $a$ and $n$.</div>
-            <p>If $\gcd(a, n) = 1$, B&eacute;zout's identity gives $ax + ny = 1$. Rearranged, $ax - 1 = n(-y)$. So $n$ divides $ax - 1$, which is the definition of a congruence from Sheet 1:</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive integer, the modulus</dd><dt>$a$</dt><dd>an integer with $\gcd(a, n) = 1$</dd><dt>$x$, $y$</dt><dd>B&eacute;zout coefficients for $a$ and $n$</dd></dl></div>
+            <p>If $\gcd(a, n) = 1$, <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> gives $ax + ny = 1$. Rearranged, $ax - 1 = n(-y)$. So $n$ divides $ax - 1$, which is the <a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1cong">definition of a congruence from Sheet 1</a>:</p>
             <p>$$ax \equiv 1 \pmod n$$</p>
             <div class="rule-ex">
                 <div><div class="rl">Example</div>$17(-7) + 60(2) = 1$, so $17 \cdot (-7) \equiv 1 \pmod{60}$. Since $-7 \equiv 53 \pmod{60}$, also $17 \cdot 53 \equiv 1 \pmod{60}$.</div>
@@ -361,7 +402,7 @@
                     <li>The GCD: $20 = 1(12) + 8$, $12 = 1(8) + 4$, $8 = 2(4) + 0$. So $\gcd(12, 20) = 4$.</li>
                     <li>A pair for the GCD: $12(2) + 20(-1) = 4$.</li>
                     <li>$28 = 7 \cdot 4$. Multiply the pair by $7$: $12(14) + 20(-7) = 28$.</li>
-                    <li>$30 = 7(4) + 2$, so $4 \nmid 30$. By Theorem 1, $30$ cannot be reached.</li>
+                    <li>$30 = 7(4) + 2$, so $4 \nmid 30$. By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $30$ cannot be reached.</li>
                     <li>$44 = 11 \cdot 4$. Multiply the pair by $11$: $12(22) + 20(-11) = 44$.</li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">$28$ and $44$ can be reached, and $30$ cannot. Smaller pairs also work: $12(-1) + 20(2) = 28$ and $12(2) + 20(1) = 44$.</p></div>
@@ -380,6 +421,7 @@
                 <p><strong>2. The GCD</strong> is the last nonzero remainder, $3$.</p>
                 <p><strong>3. Back-substitute,</strong> starting from $3 = 15 - 2(6)$ and replacing $6$, then $15$, then $21$:</p>
                 [[BACKSUB:99,78]]
+                <p class="note-sm" style="margin-top:0;">Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.</p>
                 <div class="highlight-box"><p style="margin-bottom:0;">$$99(-11) + 78(14) = 3$$ So $x = -11$ and $y = 14$. Check: $-1089 + 1092 = 3$.</p></div>
             </div>
         </div>
@@ -425,7 +467,8 @@
                 [[EUCLID:60,17]]
                 <p><strong>2. Back-substitute</strong> from $1 = 9 - 8$:</p>
                 [[BACKSUB:60,17]]
-                <p><strong>3. Read off the pair.</strong> $60(2) + 17(-7) = 1$. A combination equal to $1$ exists, so $\gcd(60, 17) = 1$ by the test for coprime in tab 4.</p>
+                <p class="note-sm" style="margin-top:0;">Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.</p>
+                <p><strong>3. Read off the pair.</strong> $60(2) + 17(-7) = 1$. A combination equal to $1$ exists, so $\gcd(60, 17) = 1$ by the <a class="ref" href="#" data-ref="coprime">test for coprime</a> in tab 4.</p>
                 <p><strong>4. The inverse.</strong> From the equation, $17(-7) = 1 - 2(60)$, so $17 \cdot (-7) \equiv 1 \pmod{60}$. Add $60$ to get a number in the wanted range: $-7 + 60 = 53$.</p>
                 <div class="highlight-box"><p style="margin-bottom:0;">$n = 53$. Check: $17 \cdot 53 = 901$ and $901 = 15(60) + 1$.</p></div>
             </div>
@@ -443,6 +486,7 @@
                 <p>So $\gcd(84, 60) = 12$.</p>
                 <p><strong>2. A pair for the GCD.</strong></p>
                 [[BACKSUB:84,60]]
+                <p class="note-sm" style="margin-top:0;">Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.</p>
                 <p>So $84(-2) + 60(3) = 12$.</p>
                 <p><strong>3. Target $36$.</strong> $36 = 3 \cdot 12$. Multiply the pair by $3$: $x = -6$ and $y = 9$.</p>
                 <p><strong>4. Target $40$.</strong> $40 = 3(12) + 4$, so $12 \nmid 40$. Every value of $84x + 60y$ is a multiple of $12$, and $40$ is not.</p>
@@ -462,6 +506,7 @@
                 <p>The GCD is $1$, and $1$ divides $100$, so integer solutions exist.</p>
                 <p><strong>2. A pair for the GCD.</strong></p>
                 [[BACKSUB:12,7]]
+                <p class="note-sm" style="margin-top:0;">Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.</p>
                 <p>So $12(3) + 7(-5) = 1$.</p>
                 <p><strong>3. One solution.</strong> Multiply by $100$: $12(300) + 7(-500) = 100$. So $(X, Y) = (300, -500)$.</p>
                 <p><strong>4. All solutions.</strong> Here $g = 1$, so the steps are $7$ and $12$: $x = 300 + 7t$ and $y = -500 - 12t$.</p>
@@ -494,7 +539,7 @@
             <p>Let $n$ be any integer. Show that $\gcd(n, n + 1) = 1$ and that $\gcd(2n + 1, 3n + 1) = 1$.</p>
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
             <div class="solution-body">
-                <div class="givens"><span class="gk">Given</span> $n$: any integer. Tool: the test for coprime from tab 4. If some combination of two numbers equals $1$, their GCD is $1$.</div>
+                <div class="givens"><span class="gk">Given</span> $n$: any integer. Tool: the <a class="ref" href="#" data-ref="coprime">test for coprime</a> from tab 4. If some combination of two numbers equals $1$, their GCD is $1$.</div>
                 <ol>
                     <li>For $n$ and $n + 1$: take the coefficients $-1$ and $1$. Then $n(-1) + (n + 1)(1) = 1$.</li>
                     <li>So $\gcd(n, n + 1) = 1$: two consecutive integers are always coprime.</li>
@@ -516,7 +561,7 @@
                 <ol>
                     <li>Since $a \mid c$, write $c = am$ for an integer $m$.</li>
                     <li>Since $b \mid c$, the number $b$ divides the product $am$.</li>
-                    <li>$b$ is coprime to $a$. By Euclid's lemma (Theorem 5), $b \mid m$. Write $m = bn$.</li>
+                    <li>$b$ is coprime to $a$. By <a class="ref" href="#" data-ref="thm5">Euclid's lemma (Theorem 5)</a>, $b \mid m$. Write $m = bn$.</li>
                     <li>Then $c = am = abn$, so $ab \mid c$.</li>
                 </ol>
                 <div class="rule-ex">
@@ -531,4 +576,11 @@
             <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Decide first what the question is asking for: a yes or no about whether a target can be reached, one pair of coefficients, all solutions, or a proof. For a yes or no, compute the GCD and test whether it divides the target. For a pair, run Euclid's algorithm and then back-substitute or fill in the table. For all solutions, find one and add the steps $\frac{b}{g}$ and $\frac{a}{g}$. For a proof about coprime numbers, look for a combination that equals $1$. Finish by substituting your answer into the original equation.</p>
         </div>
     </div>
-
+    <div class="ref-store" hidden>
+        <div id="ref-s2t1" data-ref-title="Sheet 2, Theorem 1" data-ref-sheet="2"><p>For integers $a$ and $b$, not both zero:</p>$$\begin{aligned} (1)\quad &amp; \gcd(a, b) = \gcd(b, a) \\ (2)\quad &amp; \gcd(a, b) = \gcd(|a|, |b|) \\ (3)\quad &amp; \gcd(a, 0) = |a| \ \text{ if } a \ne 0 \\ (4)\quad &amp; \gcd(a, b) = b \ \text{ if } b &gt; 0,\ b \mid a \end{aligned}$$</div>
+        <div id="ref-s2t3" data-ref-title="Sheet 2, Theorem 3: Euclid's step" data-ref-sheet="2"><p>Here $a$ is any integer, $b$ is a positive integer, and $a = qb + r$ is the division line, so $r = a \bmod b$.</p><p>The pairs $(a, b)$ and $(b, r)$ have exactly the same common divisors. So</p>$$\boxed{\gcd(a, b) = \gcd(b,\ a \bmod b)}$$</div>
+        <div id="ref-s2t4" data-ref-title="Sheet 2, Theorem 4" data-ref-sheet="2"><p>Here $a$ is an integer, $b$ is a positive integer, and $r_m$ is the last nonzero remainder.</p><p><strong>(A)</strong> The Euclidean algorithm stops after at most $b$ lines.<br><strong>(B)</strong> When it stops, the last nonzero remainder $r_m$ equals $\gcd(a, b)$.</p></div>
+        <div id="ref-s2lame" data-ref-title="Sheet 2: Lam&eacute;'s theorem" data-ref-sheet="2"><p>For $a \ge b &gt; 0$, the number of division lines in the Euclidean algorithm is at most $5$ times the number of decimal digits of $b$.</p></div>
+        <div id="ref-s1t2" data-ref-title="Sheet 1, Theorem 2: the division algorithm" data-ref-sheet="1"><p>For any integer $a$ and any positive integer $n$, there exist unique integers $q$ and $r$ such that</p>$$\boxed{a = qn + r, \qquad 0 \le r &lt; n}$$<p>Here $q$ is the quotient and $r$ is the remainder.</p></div>
+        <div id="ref-s1cong" data-ref-title="Sheet 1: congruence modulo n" data-ref-sheet="1"><p>Here $a$ and $b$ are any integers, and $n$ is a positive integer.</p>$$\boxed{a \equiv b \pmod n \iff n \mid (a - b)}$$<p>Two integers are congruent modulo $n$ when their difference is an integer multiple of $n$.</p></div>
+    </div>

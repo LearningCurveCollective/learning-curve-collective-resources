@@ -316,7 +316,7 @@ import tempfile, io, contextlib
 _tmp = os.path.join(tempfile.mkdtemp(prefix='verify_exponents_'), 'sheet.html')
 with contextlib.redirect_stdout(io.StringIO()):
     B.build(_tmp)
-PAGE = open(_tmp, encoding='utf-8').read()
+PAGE = B.series_links.strip(open(_tmp, encoding='utf-8').read())          # the page without the links between sheets (verify_series_links.py checks those)
 os.remove(_tmp); os.rmdir(os.path.dirname(_tmp))
 def page_has(text, what):
     ok(PAGE.count(text) == 1, what + ': the built page prints ' + text)

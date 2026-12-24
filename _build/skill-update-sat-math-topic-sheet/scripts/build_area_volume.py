@@ -24,6 +24,7 @@ while not os.path.exists(os.path.join(ROOT, 'catalog.js')):
     assert parent != ROOT, 'repo root with catalog.js not found above this script'
     ROOT = parent
 sys.path.insert(0, HERE)
+import series_links
 try:
     import desmos_voice as voice                      # the LCC voice table for shell and results-kit copy
 except ImportError:                                   # e.g. when this file sits in the skill folder without it
@@ -431,7 +432,7 @@ GAUNTLET = [
  {"ess": False, "type": "mc", "diff": "Medium-hard",
   "stem": r"A cylinder has a radius of $r$, and its height is twice its radius. Which expression gives the surface area of the cylinder, including both circular ends?",
   "options": [r"$4\pi r^2$", r"$6\pi r^2$", r"$2\pi r^3$", r"$6\pi r^3$"], "correct": 1,
-  "sol": r"<strong>Given:</strong> $h = 2r$.<br><br><strong>The two circles.</strong> $2\pi r^2$.<br><strong>The side.</strong> $2\pi rh = 2\pi r(2r)$, which is $4\pi r^2$.<br><strong>Add.</strong> $2\pi r^2 + 4\pi r^2 = 6\pi r^2$.<br><strong>Check:</strong> with $r = 1$ and $h = 2$, the surface area is $2\pi + 4\pi = 6\pi$. ✓",
+  "sol": r"<strong>Given:</strong> $h = 2r$.<br><br><strong>The two circles.</strong> $2\pi r^2$.<br><strong>The side.</strong> $2\pi rh = 2\pi r(2r)$, which is $4\pi r^2$.<br><strong>Add.</strong> $2\pi r^2 + 4\pi r^2 = 6\pi r^2$.<br><strong>Check:</strong> with $r = 2$ and $h = 4$, the surface area is $8\pi + 16\pi = 24\pi$, and $6\pi(2)^2 = 24\pi$. ✓",
   "trap": r"Choice A is the side alone. Choice C is the volume of this cylinder. A surface area is an area, so the radius appears to the second power, not the third."},
  {"ess": True, "type": "ne", "diff": "Medium-hard", "fig": "p12", "desmos": ["y=x(x-6)/4", "y=x/2"],
   "stem": r"The graphs of $y = \dfrac{1}{4}x(x - 6)$ and $y = \dfrac{1}{2}x$ are shown above. The graphs cross at the origin $O$ and at point $P$. Point $Q$ is on the $x$-axis, directly below $P$. What is the area of right triangle $OPQ$?",
@@ -743,7 +744,7 @@ def replace_n(src, old, new, n):
 
 
 def build(out=OUT):
-    html = open(SRC, encoding='utf-8').read()
+    html = series_links.strip(open(SRC, encoding='utf-8').read())          # the shell carries its own links between sheets; start from the bare shell
     html = re.sub(r'\s*<p style="font-size:14px; margin-top:10px;">Ready for the next topic\?.*?</p>', '', html, flags=re.S)
 
     # --- header / titles / footer
@@ -834,6 +835,7 @@ def build(out=OUT):
     if dash in html:
         i = html.index(dash)
         sys.exit('em dash found: ' + html[max(0, i - 80):i + 40])
+    html = series_links.apply(html, os.path.basename(OUT)[:-len('.html')])          # anchors, badges, links between sheets and question tags
     open(out, 'w', encoding='utf-8').write(html)
     print('wrote', out, len(html), 'bytes;', len(STEPS), 'steps,', sum(len(s['items']) for s in FLUENCY), 'skill practice,',
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', N_FIGS, 'figures')

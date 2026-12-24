@@ -18,6 +18,9 @@ What this builder adds to the shell:
     so the numbers in a table and the totals printed with it cannot drift apart.
 """
 import json, math, re, sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'skill-update-sat-math-topic-sheet', 'scripts'))
+import series_links
 from fractions import Fraction
 
 TITLE = 'ACT Math: Probability and Counting'
@@ -691,7 +694,7 @@ def count_words(n, one, many):
 
 
 def build(shell):
-    html = shell
+    html = series_links.strip(shell)          # the Triangles page without its links between the SAT sheets
 
     def sub(pattern, repl, count=1, flags=re.S):
         nonlocal html

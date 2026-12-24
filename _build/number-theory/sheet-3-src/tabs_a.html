@@ -6,6 +6,13 @@
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
             <h3>Combination explorer: which numbers can you reach?</h3>
+            <p style="margin-bottom:6px;">Think of $ax + by$ as $x$ copies of $a$ together with $y$ copies of $b$. A negative $x$ or $y$ means that many copies are taken away. The grid shows which numbers you can reach this way.</p>
+            <ol class="cb-how">
+                <li>Choose $a$ and $b$: type them in the boxes, or pick one of the pairs beside "Try." Whole numbers from $1$ to $40$ work for $a$ and $b$.</li>
+                <li>Move the sliders to choose $x$ and $y$. The <span class="cb-key cur">gold</span> number is the value of $ax + by$ for the sliders as they are set now.</li>
+                <li>Read the colors. A <span class="cb-key reach">green</span> number can be reached: some integers $x$ and $y$ give it. A <span class="cb-key">gray</span> number cannot be reached, whichever integers you try.</li>
+                <li>To aim for a number, choose it in the grid. If it can be reached, the sliders move to a pair that reaches it. If it cannot, the box under the grid says why.</li>
+            </ol>
             <div class="ctl-row">
                 <span class="ctl"><label for="cb-a">a</label><input type="number" id="cb-a" min="1" max="40" step="1" value="6" oninput="cbDraw()"></span>
                 <span class="ctl"><label for="cb-b">b</label><input type="number" id="cb-b" min="1" max="40" step="1" value="15" oninput="cbDraw()"></span>
@@ -23,13 +30,22 @@
             </div>
             <div class="cb-grid" id="cb-grid" role="group" aria-label="The integers from -12 to 47. Choose one to make it the target."></div>
             <div class="readout" id="cb-out"></div>
-            <p class="note-sm" style="margin:10px 0 0;">Green numbers can be reached by some choice of $x$ and $y$. The gold number is the value of $ax + by$ for the sliders as they are set now. Choose any number in the grid to make it the target: if it can be reached, the sliders move to a pair that reaches it. Whole numbers from $1$ to $40$ work for $a$ and $b$.</p>
+            <div class="cb-notice">
+                <p><strong>What to notice.</strong> Compare three of the pairs beside "Try."</p>
+                <ul>
+                    <li>$12$ and $20$: the largest factor they share is $4$, and only every fourth number is green.</li>
+                    <li>$6$ and $15$: the largest factor they share is $3$, and only every third number is green.</li>
+                    <li>$7$ and $12$: they share no factor larger than $1$, and every number in the grid is green.</li>
+                </ul>
+                <p>A shared factor holds the combinations back. If $a$ and $b$ are both multiples of $4$, then every number built from them is a multiple of $4$ too, and the numbers in between stay out of reach. So the less two numbers have in common (the smaller their GCD), the more numbers their combinations can reach. When $\gcd(a, b) = 1$, nothing holds the combinations back, and they reach every integer.</p>
+                <p style="margin-bottom:0;">So far this is a pattern you can see in the grid. The rest of this tab and <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> prove it.</p>
+            </div>
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The definition</h3>
             <div class="formula-card"><div class="fc-title">Definition: linear combination</div>
-                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers. $x$, $y$: integers, called the coefficients. They may be positive, negative or zero.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$, $b$</dt><dd>integers, the two numbers being combined</dd><dt>$x$, $y$</dt><dd>integers, called the coefficients. Each one may be positive, negative or zero.</dd></dl></div>
                 <p style="margin:8px 0 0;">A <strong>linear combination</strong> of $a$ and $b$ is any number of the form</p>
                 $$\boxed{ax + by}$$
                 <p class="fc-vars">Sheets 1 and 2 already used this idea under the name "combination," with the letters $s$ and $t$ for the coefficients. In this sheet "combination" always means a linear combination with integer coefficients.</p>
@@ -43,31 +59,32 @@
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Which numbers can never be reached</h3>
-            <p>Sheet 1 proved the combination fact: if a positive integer $d$ divides both $a$ and $b$, then $d$ divides $ax + by$ for all integers $x$ and $y$. Apply it to the largest common divisor.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1: every combination is a multiple of the GCD <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers, not both zero. $g = \gcd(a, b)$. $x$, $y$: any integers. $c$: an integer, the target.</div>
+            <p>Sheet 1 proved the combination fact: <span id="ref-combo" data-ref-title="The combination fact, from Sheet 1" data-ref-go="where Tab 1 states it">if a positive integer $d$ divides both $a$ and $b$, then $d$ divides $ax + by$ for all integers $x$ and $y$</span>. Apply it to the largest common divisor.</p>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1: every combination is a multiple of the GCD <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$, $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd>$\gcd(a, b)$, the greatest common divisor of $a$ and $b$</dd><dt>$x$, $y$</dt><dd>any integers, the coefficients</dd><dt>$c$</dt><dd>an integer, the target</dd></dl></div>
+                <p style="margin:8px 0 0;">Whichever integers $x$ and $y$ you choose, the combination $ax + by$ is a multiple of $g$. In symbols, $g$ divides $ax + by$:</p>
                 $$\boxed{g \mid (ax + by)}$$
-                <p class="fc-vars">So if $g \nmid c$, the equation $ax + by = c$ has no solution in integers.</p>
+                <p class="fc-vars">So a number that is not a multiple of $g$ cannot be reached. If $g \nmid c$, the equation $ax + by = c$ has no solution in integers $x$ and $y$.</p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
-                <div class="givens"><span class="gk">Key</span> $a_1$, $b_1$: the integers with $a = g\,a_1$ and $b = g\,b_1$.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a_1$, $b_1$</dt><dd>the integers with $a = g\,a_1$ and $b = g\,b_1$. Step 1 shows why they exist.</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write $a$ and $b$ as multiples of $g$. Then every combination has $g$ as a factor.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Write $a$ and $b$ as multiples of $g$.</strong> The GCD divides both numbers. By the definition of "divides," there are integers $a_1$ and $b_1$ with</p><p>$$a = g\,a_1 \qquad\text{and}\qquad b = g\,b_1.$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Substitute and factor.</strong> For any integers $x$ and $y$,</p><p>$$\begin{aligned} ax + by &amp;= g\,a_1 x + g\,b_1 y \\ &amp;= g\,(a_1 x + b_1 y). \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read off the conclusion.</strong> The number $a_1 x + b_1 y$ is an integer. So $ax + by$ is $g$ times an integer, which is what $g \mid (ax + by)$ means.</p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The consequence for equations.</strong> If $ax + by = c$ for some integers $x$ and $y$, then $c$ is a combination, so $g \mid c$. Turn that around: when $g \nmid c$, no integers $x$ and $y$ can work.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The consequence for equations.</strong> If $ax + by = c$ for some integers $x$ and $y$, then $c$ is a combination, so $g \mid c$. Now turn that around: if $g \nmid c$, then no integers $x$ and $y$ can work.</p><p>The turned-around statement is called the <strong>contrapositive</strong>. A statement "if this, then that" and its contrapositive "if not that, then not this" are true together or false together, so proving one proves the other.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="rule-ex">
                 <div><div class="rl">Example</div>$\gcd(6, 15) = 3$, so every value of $6x + 15y$ is a multiple of $3$. The equation $6x + 15y = 4$ has no integer solution, because $3 \nmid 4$.</div>
                 <div><div class="rl ex">The same idea with even numbers</div>$\gcd(4, 6) = 2$, so $4x + 6y$ is always even. It never equals $7$.</div>
             </div>
-            <p class="note-sm" style="margin-bottom:0;">Theorem 1 can only rule numbers out. It says the reachable numbers are among the multiples of $g$. It does not say that every multiple of $g$ is reachable.</p>
+            <p class="note-sm" style="margin-bottom:0;"><a class="ref" href="#" data-ref="thm1">Theorem 1</a> can only rule numbers out. It says the reachable numbers are among the multiples of $g$. It does not say that every multiple of $g$ is reachable.</p>
         </div>
 
         <div class="card">
-            <h3>The question this sheet answers</h3>
-            <p>Is the GCD itself reachable? Here is the evidence for five pairs. Each combination in the last column was found by trying small coefficients.</p>
+            <h3>The open question: can the GCD itself be reached?</h3>
+            <p><a class="ref" href="#" data-ref="thm1">Theorem 1</a> shows which numbers cannot be reached: every number that is not a multiple of $g$. It says nothing about the multiples of $g$ themselves. So take the smallest positive one, $g$ itself, and ask whether it can be reached. The table tries five pairs. Each combination in the last column was found by trying small coefficients.</p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr><th>$a$ and $b$</th><th>$g = \gcd(a, b)$</th><th>A combination that equals $g$</th></tr>
                 <tr><td>$6$ and $15$</td><td>$3$</td><td>$6(-2) + 15(1) = 3$</td></tr>
@@ -76,8 +93,9 @@
                 <tr><td>$12$ and $20$</td><td>$4$</td><td>$12(2) + 20(-1) = 4$</td></tr>
                 <tr><td>$252$ and $105$</td><td>$21$</td><td>$252(-2) + 105(5) = 21$</td></tr>
             </table></div>
-            <p>In every row the GCD can be reached. <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> proves that this happens for every pair. That result is B&eacute;zout's identity.</p>
-            <p style="margin-bottom:0;"><strong>From one combination, many.</strong> Once $g$ is reachable, every multiple of $g$ is reachable too. Multiply the whole equation by an integer $k$: if $ax + by = g$, then $a(kx) + b(ky) = kg$. For example, multiplying $6(-2) + 15(1) = 3$ by $4$ gives $6(-8) + 15(4) = 12$.</p>
+            <p>In every row the GCD can be reached. Five examples are evidence, not a proof.</p>
+            <p><strong>From one combination, many.</strong> Once $g$ is reachable, every multiple of $g$ is reachable too. Multiply the whole equation by an integer $k$: if $ax + by = g$, then $a(kx) + b(ky) = kg$. For example, multiplying $6(-2) + 15(1) = 3$ by $4$ gives $6(-8) + 15(4) = 12$.</p>
+            <p style="margin-bottom:0;"><strong>Looking ahead.</strong> One question is still open: can the GCD of $a$ and $b$ always be written as a linear combination $ax + by$? <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> answers it. The result is called B&eacute;zout's identity, and it completes the pattern from the explorer: the numbers you can reach are exactly the multiples of $g$.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
@@ -100,7 +118,7 @@
                 <li><strong>Using a fraction as a coefficient.</strong> $x$ and $y$ are integers. With fractions every number could be reached, and the question would be empty.</li>
                 <li><strong>A sign slip in the check.</strong> Work out each product first: $6(-2) = -12$ and $15(1) = 15$. Then add: $-12 + 15 = 3$.</li>
                 <li><strong>Expecting to reach every integer.</strong> $6x + 15y$ reaches only multiples of $3$. Check the GCD before you search.</li>
-                <li><strong>Using Theorem 1 to show a number can be reached.</strong> Theorem 1 only rules numbers out. To show a number can be reached, give the coefficients.</li>
+                <li><strong>Using Theorem 1 to show a number can be reached.</strong> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> only rules numbers out. To show a number can be reached, give the coefficients.</li>
             </ul>
         </div>
 
@@ -109,10 +127,10 @@
             <p style="margin-bottom:6px;"><em>Question.</em> Is $10$ a linear combination of $6$ and $15$? Is $9$?</p>
             <ol style="margin-bottom:6px;">
                 <li>The GCD: $\gcd(6, 15) = 3$.</li>
-                <li>For $10$: $3 \nmid 10$, so by Theorem 1 no integers $x$ and $y$ give $6x + 15y = 10$.</li>
+                <li>For $10$: $3 \nmid 10$, so by <a class="ref" href="#" data-ref="thm1">Theorem 1</a> no integers $x$ and $y$ give $6x + 15y = 10$.</li>
                 <li>For $9$: give the coefficients. $6(-1) + 15(1) = 9$, so $9$ is a combination.</li>
             </ol>
-            <p style="margin-bottom:0;">The two halves are argued differently. A "no" needs a reason that covers every $x$ and $y$, and Theorem 1 supplies it. A "yes" needs one pair that works.</p>
+            <p style="margin-bottom:0;">The two halves are argued differently. A "no" needs a reason that covers every $x$ and $y$, and <a class="ref" href="#" data-ref="thm1">Theorem 1</a> gives it. A "yes" needs one pair that works.</p>
         </div>
     </div>
 
@@ -140,40 +158,43 @@
             </div>
             <div class="tbl-wrap"><table class="rep lad" id="lad-table"></table></div>
             <div class="readout" id="lad-out"></div>
-            <p class="note-sm" style="margin:10px 0 0;">Going down, each line replaces a pair by a smaller pair with the same GCD. The last pair needs one line, and its GCD is easy to write as a combination. Going up, each line turns a combination for the smaller pair into a combination for the pair above it. Whole numbers from $1$ to $999$ work here.</p>
+            <p class="note-sm" style="margin:10px 0 0;">Going down, each line replaces a pair by a smaller pair with the same GCD. The last pair needs one line, and its GCD is easy to write as a combination. Going up, each step is one substitution. The combination for the pair below contains that pair's smaller number, which is the remainder of the line above. Replace it with what that line says it equals, then collect like terms. The result is a combination for the pair above. Whole numbers from $1$ to $999$ work here.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>The theorem</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: B&eacute;zout's identity <span class="status-pill proved">proved below, two ways</span></div>
-                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers, not both zero. $x$, $y$: integers.</div>
+            <div class="formula-card thm" id="ref-thm2"><div class="fc-title">Theorem 2: B&eacute;zout's identity <span class="status-pill proved">proved below, two ways</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$, $b$</dt><dd>integers, not both zero</dd><dt>$x$, $y$</dt><dd>integers, the coefficients that the theorem says exist</dd></dl></div>
                 <p style="margin:8px 0 0;">There are integers $x$ and $y$ with</p>
                 $$\boxed{ax + by = \gcd(a, b)}$$
                 <p class="fc-vars">Example: $252(-2) + 105(5) = 21$ and $\gcd(252, 105) = 21$. Such a pair $(x, y)$ is called a pair of <strong>B&eacute;zout coefficients</strong>. The theorem says that a pair exists. It does not say the pair is unique, and it is not.</p>
             </div>
 
             <div class="proof"><div class="proof-head">Proof 1 of Theorem 2: induction on the number of lines</div>
-                <div class="givens"><span class="gk">Key</span> $m$: the number of division lines Euclid's algorithm takes on a pair, counting the line with remainder $0$. $q$, $r$: the quotient and remainder in the first line, $a = qb + r$. $u$, $v$: coefficients for the smaller pair $(b, r)$. $P(m)$: the statement defined in step 1.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$m$</dt><dd>the number of division lines Euclid's algorithm takes on a pair, counting the line with remainder $0$</dd><dt>$q$, $r$</dt><dd>the quotient and remainder in the first line, $a = qb + r$</dd><dt>$u$, $v$</dt><dd>coefficients for the smaller pair $(b, r)$. They come from the inductive hypothesis.</dd><dt>$P(m)$</dt><dd>the statement defined in step 1</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Handle $b &gt; 0$ first, by induction on how many lines Euclid's algorithm takes. One line is easy. For more lines, the first line swaps the pair $(a, b)$ for the smaller pair $(b, r)$, which takes one line fewer. A combination for the smaller pair can be rewritten as a combination for $(a, b)$. The cases $b &lt; 0$ and $b = 0$ are short and come last.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>State what the induction proves.</strong> Let $P(m)$ be the statement:</p><p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which Euclid's algorithm takes exactly $m$ lines, there are integers $x$ and $y$ with $ax + by = \gcd(a, b)$."</em></p></div></div>
                 <div class="ind-part"><span class="step-label">Base case</span>
-                    <p>Show $P(1)$. If the algorithm takes one line, that line is $a = qb + 0$. So $b \mid a$, and by Sheet 2 (Theorem 1, fact 4) $\gcd(a, b) = b$.</p>
+                    <p>Show $P(1)$. If the algorithm takes one line, that line is $a = qb + 0$. So $b \mid a$, and by <a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t1">Sheet 2 (Theorem 1, fact 4)</a> $\gcd(a, b) = b$.</p>
                     <p>Take $x = 0$ and $y = 1$. Then $a(0) + b(1) = b$, which is $\gcd(a, b)$. So $P(1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(m)$ is true for some integer $m \ge 1$. This is the inductive hypothesis. The goal is to show $P(m + 1)$.</p>
+                    <p>Assume $P(m)$ is true for some integer $m \ge 1$. That is, assume:</p>
+                    <p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which Euclid's algorithm takes exactly $m$ lines, there are integers $x$ and $y$ with $ax + by = \gcd(a, b)$."</em></p>
+                    <p>This is the inductive hypothesis. The goal is to show $P(m + 1)$, that is:</p>
+                    <p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which Euclid's algorithm takes exactly $m + 1$ lines, there are integers $x$ and $y$ with $ax + by = \gcd(a, b)$."</em></p>
                     <p>Take any pair $(a, b)$ with $b &gt; 0$ on which the algorithm takes $m + 1$ lines. Its first line is $a = qb + r$ with $0 &lt; r &lt; b$. The remainder is not $0$, because a remainder of $0$ would have stopped the algorithm after one line.</p>
-                    <p><strong>Use the hypothesis on the smaller pair.</strong> Lines $2$ to $m + 1$ are exactly the algorithm run on the pair $(b, r)$, and $r &gt; 0$. That run takes $m$ lines. By the inductive hypothesis there are integers $u$ and $v$ with</p>
+                    <p><strong>Use the hypothesis on the smaller pair.</strong> Lines $2$ to $m + 1$ are exactly the algorithm run on the pair $(b, r)$, and $r &gt; 0$. That run takes $m$ lines. So the inductive hypothesis applies to it, with $(b, r)$ as the pair: there are integers, call them $u$ and $v$, with</p>
                     <p>$$bu + rv = \gcd(b, r).$$</p>
                     <p><strong>Replace $r$.</strong> The first line says $r = a - qb$. Substitute, then collect the terms with $a$ and the terms with $b$:</p>
                     <p>$$\begin{aligned} \gcd(b, r) &amp;= bu + (a - qb)\,v \\ &amp;= a(v) + b(u - qv). \end{aligned}$$</p>
-                    <p><strong>Change the GCD.</strong> By Euclid's step (Sheet 2, Theorem 3), $\gcd(b, r) = \gcd(a, b)$. So</p>
+                    <p><strong>Change the GCD.</strong> By <a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t3">Euclid's step (Sheet 2, Theorem 3)</a>, $\gcd(b, r) = \gcd(a, b)$. So</p>
                     <p>$$a(v) + b(u - qv) = \gcd(a, b).$$</p>
-                    <p>The numbers $x = v$ and $y = u - qv$ are integers. So $P(m + 1)$ is true.</p></div>
+                    <p>The numbers $x = v$ and $y = u - qv$ are integers, and they give $ax + by = \gcd(a, b)$. The pair $(a, b)$ was any pair on which the algorithm takes $m + 1$ lines. That is the statement of $P(m + 1)$, so $P(m + 1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and whenever $P(m)$ is true, $P(m + 1)$ is true as well. By induction, $P(m)$ is true for every integer $m \ge 1$.</p>
-                    <p>For any pair with $b &gt; 0$, Euclid's algorithm stops after some number of lines (Sheet 2, Theorem 4). So the identity holds for every pair with $b &gt; 0$.</p></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case $b &lt; 0$.</strong> Then $-b &gt; 0$, so the part already proved gives integers $x$ and $w$ with $ax + (-b)\,w = \gcd(a, -b)$. A sign does not change a GCD (Sheet 2, Theorem 1, fact 2), so $\gcd(a, -b) = \gcd(a, b)$. Rewrite the left side as $ax + b(-w)$. Then $y = -w$ works.</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The case $b = 0$.</strong> Then $a \ne 0$, and $\gcd(a, 0) = |a|$ (Sheet 2, Theorem 1, fact 3). Take $y = 0$, and take $x = 1$ if $a &gt; 0$ or $x = -1$ if $a &lt; 0$. Then $ax + 0 \cdot y = |a|$.</p></div></div>
+                    <p>For any pair with $b &gt; 0$, Euclid's algorithm stops after some number of lines (<a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t4">Sheet 2, Theorem 4</a>). So the identity holds for every pair with $b &gt; 0$.</p></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case $b &lt; 0$.</strong> Then $-b &gt; 0$, so the part already proved gives integers $x$ and $w$ with $ax + (-b)\,w = \gcd(a, -b)$. A sign does not change a GCD (<a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t1">Sheet 2, Theorem 1, fact 2</a>), so $\gcd(a, -b) = \gcd(a, b)$. Rewrite the left side as $ax + b(-w)$. Then $y = -w$ works.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The case $b = 0$.</strong> Then $a \ne 0$, and $\gcd(a, 0) = |a|$ (<a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t1">Sheet 2, Theorem 1, fact 3</a>). Take $y = 0$, and take $x = 1$ if $a &gt; 0$ or $x = -1$ if $a &lt; 0$. Then $ax + 0 \cdot y = |a|$.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
 
@@ -189,20 +210,20 @@
 
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show Proof 2 of Theorem 2: the smallest positive combination (no induction)</button>
             <div class="example-body">
-                <p>This second proof is shorter and uses no induction. It trades the algorithm for one basic property of the integers, which Sheet 1 also used:</p>
-                <div class="formula-card"><div class="fc-title">The well-ordering principle</div>
+                <p>This second proof is shorter and uses no induction. Instead of the algorithm, it uses one basic property of the integers, which Sheet 1 also used:</p>
+                <div class="formula-card" id="ref-wop" data-ref-go="the well-ordering principle"><div class="fc-title">The well-ordering principle</div>
                     <p style="margin:6px 0 0;">Every nonempty set of nonnegative integers has a smallest element.</p>
                     <p class="fc-vars">For example, the smallest element of $\{12, 5, 40, 9\}$ is $5$. The principle says a smallest element exists even when the set is infinite.</p>
                 </div>
-                <div class="givens"><span class="gk">Key</span> $g = \gcd(a, b)$. $S$: the set of all positive integers of the form $ax + by$. $s$: the smallest element of $S$. $u$, $v$: integers with $s = au + bv$. $q$, $r$: the quotient and remainder when $a$ is divided by $s$.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$g$</dt><dd>$\gcd(a, b)$, the greatest common divisor of $a$ and $b$</dd><dt>$S$</dt><dd>the set of all positive integers of the form $ax + by$</dd><dt>$s$</dt><dd>the smallest element of $S$</dd><dt>$u$, $v$</dt><dd>integers with $s = au + bv$</dd><dt>$q$, $r$</dt><dd>the quotient and remainder when $a$ is divided by $s$</dd></dl><p class="kv-warn"><strong>Careful.</strong> In this proof $q$ and $r$ come from dividing $a$ by $s$. In Proof 1 they came from dividing $a$ by $b$.</p></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Collect every positive combination of $a$ and $b$ into a set, and take the smallest one, $s$. Show that $s$ divides both $a$ and $b$. Then show that $s$ is the greatest common divisor.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The set is not empty.</strong> Take $x = a$ and $y = b$. The combination is $a \cdot a + b \cdot b$, a sum of two squares. It is positive, because $a$ and $b$ are not both zero. So $S$ has at least one element.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Take the smallest element.</strong> By the well-ordering principle, $S$ has a smallest element $s$. It is a combination, so $s = au + bv$ for some integers $u$ and $v$.</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Divide $a$ by $s$.</strong> By the division algorithm (Sheet 1), $a = qs + r$ with $0 \le r &lt; s$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Take the smallest element.</strong> By the <a class="ref" href="#" data-ref="wop">well-ordering principle</a>, $S$ has a smallest element $s$. It is a combination, so $s = au + bv$ for some integers $u$ and $v$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Divide $a$ by $s$.</strong> By the <a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">division algorithm (Sheet 1)</a>, $a = qs + r$ with $0 \le r &lt; s$.</p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The remainder is a combination too.</strong> Solve for $r$ and substitute $s = au + bv$:</p><p>$$\begin{aligned} r &amp;= a - qs \\ &amp;= a - q(au + bv) \\ &amp;= a(1 - qu) + b(-qv). \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>So the remainder is zero.</strong> If $r$ were positive, it would be a positive combination, so it would belong to $S$. But $r &lt; s$, and $s$ is the smallest element of $S$. That is impossible. So $r = 0$, which means $a = qs$ and $s \mid a$.</p></div></div>
                 <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>The same for $b$.</strong> Repeat steps 3 to 5 with $b$ in place of $a$. The result is $s \mid b$. So $s$ is a common divisor of $a$ and $b$, and no common divisor is larger than the greatest one: $s \le g$.</p></div></div>
-                <div class="derivation-step"><div class="step-num">7</div><div class="step-body"><p><strong>The other inequality.</strong> By Theorem 1, $g$ divides every combination, so $g \mid s$. Both numbers are positive, so $g \le s$.</p></div></div>
+                <div class="derivation-step"><div class="step-num">7</div><div class="step-body"><p><strong>The other inequality.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $g$ divides every combination, so $g \mid s$. Both numbers are positive, so $g \le s$.</p></div></div>
                 <div class="derivation-step"><div class="step-num">8</div><div class="step-body"><p><strong>Conclude.</strong> From $s \le g$ and $g \le s$, $s = g$. So $g = au + bv$: the GCD is a combination of $a$ and $b$.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
                 <p class="note-sm" style="margin:8px 0 0;">Look at what $s$ was: the smallest positive combination. So this proof shows one more fact. The GCD is the smallest positive number that can be written as $ax + by$.</p>
@@ -214,7 +235,7 @@
             <div class="tbl-wrap"><table class="cmp">
                 <tr><th></th><th>Proof 1: induction</th><th>Proof 2: smallest combination</th></tr>
                 <tr><td><strong>What it uses</strong></td><td>Euclid's algorithm and Euclid's step, both from Sheet 2</td><td>The well-ordering principle and the division algorithm, both from Sheet 1</td></tr>
-                <tr><td><strong>Does it tell you how to find $x$ and $y$?</strong></td><td>Yes. Unrolled into steps, it is the method of tab 3.</td><td>No. It shows that a pair exists and gives no way to compute one.</td></tr>
+                <tr><td><strong>Does it tell you how to find $x$ and $y$?</strong></td><td>Yes. Written out as steps, it is the method of tab 3.</td><td>No. It shows that a pair exists and gives no way to compute one.</td></tr>
                 <tr><td><strong>The extra fact it gives</strong></td><td>Every remainder in Euclid's algorithm is a combination of $a$ and $b$.</td><td>The GCD is the smallest positive combination.</td></tr>
             </table></div>
             <p class="note-sm" style="margin-bottom:0;">Both are complete proofs. Read the one that is clearer to you first. Proof 1 is the one this sheet builds on, because tab 3 turns it into an algorithm.</p>
@@ -223,13 +244,13 @@
         <div class="card">
             <h3>Two facts that come with the theorem</h3>
             <div class="formula-card"><div class="fc-title">The GCD is the smallest positive combination</div>
-                <div class="givens"><span class="gk">Key</span> $a$, $b$: integers, not both zero. $g = \gcd(a, b)$. $c$: a positive combination of $a$ and $b$.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$, $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd>$\gcd(a, b)$, the greatest common divisor of $a$ and $b$</dd><dt>$c$</dt><dd>a positive combination of $a$ and $b$</dd></dl></div>
                 <p style="margin:8px 0 0;">Among the positive numbers of the form $ax + by$, the smallest is $g$.</p>
-                <p class="fc-vars">Why: by Theorem 1, $g \mid c$, and both are positive, so $c \ge g$. By Theorem 2, $g$ itself is a combination. Example: the positive values of $6x + 15y$ are $3, 6, 9, 12, \ldots$, and the smallest is $3$.</p>
+                <p class="fc-vars">Why: by <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $g \mid c$, and both are positive, so $c \ge g$. By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, $g$ itself is a combination. Example: the positive values of $6x + 15y$ are $3, 6, 9, 12, \ldots$, and the smallest is $3$.</p>
             </div>
             <div class="rule-ex">
                 <div><div class="rl">A pair is not unique</div>$252(-2) + 105(5) = 21$<br>$252(3) + 105(-7) = 21$<br>Both pairs are B&eacute;zout coefficients for $252$ and $105$.</div>
-                <div><div class="rl ex">The converse needs care</div>$3(4) + 5(-2) = 2$, but $\gcd(3, 5)$ is $1$, not $2$. A combination that equals $d$ only shows that the GCD divides $d$.</div>
+                <div><div class="rl ex">The converse is not always true</div><p style="margin:0;">B&eacute;zout's identity says that $\gcd(a, b)$ can be written as $ax + by$. The converse would say: if $ax + by = d$, then $d = \gcd(a, b)$. That is not always true.</p><p style="margin:6px 0 0;"><strong>Example.</strong> $3(4) + 5(-2) = 2$, but $\gcd(3, 5) = 1$, not $2$.</p><p style="margin:6px 0 0;"><strong>What is true.</strong> If $ax + by = d$, then $\gcd(a, b)$ divides $d$. This is <a class="ref" href="#" data-ref="thm1">Theorem 1</a>.</p><p style="margin:6px 0 0;"><strong>One case where it does hold.</strong> If $ax + by = 1$, then $\gcd(a, b) = 1$, because the only positive divisor of $1$ is $1$.</p></div>
             </div>
             <p class="note-sm" style="margin-bottom:0;">The identity is named after &Eacute;tienne B&eacute;zout, an 18th-century French mathematician.</p>
         </div>

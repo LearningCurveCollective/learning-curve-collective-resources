@@ -781,7 +781,7 @@ import contextlib, io, tempfile
 _tmp = os.path.join(tempfile.mkdtemp(prefix='verify_radical_rational_'), 'sheet.html')
 with contextlib.redirect_stdout(io.StringIO()):
     B.build(_tmp)
-PAGE = open(_tmp, encoding='utf-8').read()
+PAGE = B.series_links.strip(open(_tmp, encoding='utf-8').read())          # the page without the links between sheets (verify_series_links.py checks those)
 os.remove(_tmp); os.rmdir(os.path.dirname(_tmp))
 def page_has(text, what, times=1):
     ok(PAGE.count(text) == times, what + ': the built page prints ' + text)

@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
     <script>
-    window.MathJax = { tex: { inlineMath: [["$","$"]], displayMath: [["$$","$$"]] }, svg: { fontCache: 'global' } };
+    window.MathJax = { loader: { load: ["[tex]/color", "[tex]/boldsymbol"] }, tex: { inlineMath: [["$","$"]], displayMath: [["$$","$$"]], packages: { "[+]": ["color", "boldsymbol"] } }, svg: { fontCache: 'global' } };
     </script>
     <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 <style>
@@ -533,6 +533,34 @@ table.rep td.l { text-align:left; }
 .cb-cell { text-align:center; font-family:'Inter',sans-serif; font-size:13px; font-weight:600; padding:7px 0; border-radius:5px; border:1.5px solid transparent; background:#F4F1EA; color:#8A8478; cursor:pointer; font-variant-numeric:tabular-nums; transition:background 0.15s, border-color 0.15s; }
 .cb-cell:hover { border-color:var(--gold); }
 .cb-cell.reach { background:#E8F5E9; color:var(--green-dark); font-weight:700; }
+.lad-sub { display:grid; grid-template-columns:max-content minmax(0, 1fr); margin:4px 0 2px; }
+.lad-sub .ll { grid-column:1 / -1; padding-top:7px; }
+.lad-sub .ll:first-child { padding-top:0; }
+.lad-sub .lh, .lad-sub .lf { font-size:15.5px; color:var(--green-dark); font-variant-numeric:tabular-nums; }
+.lad-sub .lh { text-align:right; padding:0 6px 0 22px; }
+.lad-sub .lf { padding-left:1.1em; text-indent:-1.1em; }   /* a piece that wraps sits to the right of the equals signs */
+.lad-sub .hl { background:#F6DFB8; border-radius:4px; padding:0 3px; }
+.lad-sub b.hl { font-weight:700; box-shadow:inset 0 0 0 1px var(--gold); }
+.lad-done { margin-top:6px; }
+@media (max-width:620px) { .lad-sub .lh { padding-left:10px; } .lad-sub .lh, .lad-sub .lf { font-size:14.5px; } }
+/* a Key with one symbol per line */
+.givens.keyv .gk { display:block; margin-bottom:3px; }
+.kv { display:grid; grid-template-columns:fit-content(45%) minmax(0, 1fr); column-gap:16px; margin:0; }
+.kv dt, .kv dd { margin:0; padding:2px 0; border-top:1px dotted rgba(74,58,40,0.18); }
+.kv dt:first-of-type, .kv dd:first-of-type { border-top:none; }
+.kv dt { font-weight:600; color:var(--green-dark); }
+.givens .kv-note { margin:5px 0 0; color:var(--text-medium); }
+.givens .kv-warn { margin:6px 0 0; padding:4px 9px; border-radius:5px; background:rgba(188,108,38,0.11); color:#7A4311; }
+.givens .kv-warn strong { color:var(--copper); }
+.cb-how { margin:0 0 12px 22px; }
+.cb-how li { margin-bottom:5px; }
+.cb-key { display:inline-block; padding:0 7px; border-radius:5px; font-weight:700; line-height:1.45; background:#F4F1EA; color:#8A8478; border:1.5px solid transparent; }
+.cb-key.reach { background:#E8F5E9; color:var(--green-dark); }
+.cb-key.cur { background:var(--gold); border-color:var(--brown-dark); color:var(--brown-dark); }
+.cb-notice { margin-top:12px; padding:12px 14px; border-radius:8px; background:rgba(33,68,43,0.06); border-left:4px solid var(--green-dark); }
+.cb-notice p { margin-bottom:8px; }
+.cb-notice ul { margin:0 0 8px 20px; }
+.cb-notice li { margin-bottom:3px; }
 .cb-cell.cur { background:var(--gold); border-color:var(--brown-dark); color:var(--brown-dark); font-weight:700; }
 @media (max-width:620px) { .cb-grid { grid-template-columns:repeat(10, 1fr); gap:3px; } .cb-cell { font-size:11.5px; padding:6px 0; } }
 /* extended Euclidean table and the down-and-back-up table */
@@ -568,6 +596,29 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
     .q-card .opt { margin-left:-46px; width:calc(100% + 46px); }
     .q-card .q-exp { margin-left:-46px; }
 }
+/* citation links: a dotted underline; the cited result appears in a pop-up on hover, or on a tap on a phone */
+a.ref { color:var(--green-dark); text-decoration:underline dotted; text-decoration-thickness:1.5px; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+a.ref:hover, a.ref:focus-visible, a.ref.on { background:rgba(221,162,94,0.24); text-decoration-style:solid; outline:none; }
+.ref-store { display:none; }
+.ref-pop { position:absolute; z-index:400; left:8px; top:0; width:460px; max-width:calc(100vw - 16px); box-sizing:border-box; background:#FFFDF8; border:1.5px solid var(--gold); border-radius:10px; box-shadow:0 8px 28px rgba(60,40,10,0.24); padding:12px 14px 10px; font-size:14.5px; line-height:1.5; color:var(--text-dark); font-weight:400; text-align:left; }
+.ref-pop[hidden] { display:none; }
+.ref-pop .rp-title { font-size:11.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--copper); margin-bottom:6px; }
+.ref-pop .rp-body::first-letter { text-transform:uppercase; }
+.ref-pop .rp-body > * { margin-top:6px !important; margin-bottom:0 !important; }
+.ref-pop .rp-body > *:first-child { margin-top:0 !important; }
+.ref-pop .rp-body .givens { padding:6px 10px; }
+.ref-pop .rp-body .fc-vars { font-size:13.5px; }
+.ref-pop .rp-body mjx-container[display="true"] { margin:8px 0 !important; }
+.ref-pop .rp-foot { margin-top:9px; padding-top:7px; border-top:1px solid #EADFCB; font-size:13px; }
+.ref-pop .rp-go { background:none; border:none; padding:0; font:inherit; font-weight:600; color:var(--green-light); cursor:pointer; text-decoration:underline; }
+.ref-flash { animation:refFlash 2.3s ease-out; }
+@keyframes refFlash { 0%, 40% { box-shadow:0 0 0 4px rgba(221,162,94,0.85); } 100% { box-shadow:0 0 0 4px rgba(221,162,94,0); } }
+.ref-back { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:350; display:flex; align-items:center; background:var(--green-dark); color:#fff; border-radius:999px; padding:3px 6px 3px 12px; box-shadow:0 6px 20px rgba(0,0,0,0.28); font-size:14px; white-space:nowrap; }
+.ref-back[hidden] { display:none; }
+.ref-back button { background:none; border:none; color:inherit; font:inherit; cursor:pointer; padding:7px 8px; }
+.ref-back .rb-go { font-weight:600; }
+.ref-back .rb-x { font-size:18px; line-height:1; opacity:0.85; }
+@media print { .ref-pop, .ref-back { display:none !important; } a.ref { text-decoration:none; color:inherit; } }
 </style>
 </head>
 <body>
@@ -655,6 +706,7 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                         <li>Every combination $ax + by$ is a multiple of <span class="nw">$\gcd(a, b)$.</span> (tab 1)</li>
                         <li>B&eacute;zout's identity: some combination equals <span class="nw">$\gcd(a, b)$.</span> Two proofs. (tab 2)</li>
                         <li>Every row of the extended Euclidean table is a true equation <span class="nw">$a\,x_k + b\,y_k = r_k$.</span> (tab 3)</li>
+                        <li>The coefficients in the answer row stay small: $|x| \le \frac{b}{2g}$ and $|y| \le \frac{a}{2g}$ when <span class="nw">$a &gt; b &gt; 0$.</span> The proof is extra depth. (tab 3)</li>
                         <li>$ax + by = c$ has an integer solution exactly when $\gcd(a, b)$ divides <span class="nw">$c$,</span> and all of its solutions follow from one. (tab 4)</li>
                         <li>Euclid's lemma, and from it the uniqueness of prime factorization that Sheet 2 used. (tab 4)</li>
                     </ul>
@@ -662,7 +714,6 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 <div>
                     <h4>Used or coming up <span class="status-pill later">not proved yet</span></h4>
                     <ul>
-                        <li>Tab 3 quotes a bound on the size of the coefficients without proof.</li>
                         <li>Tab 3 reuses Lam&eacute;'s theorem from Sheet 2 (at most 5 division lines per digit), which was stated there without proof.</li>
                         <li>Sheet 4: primes, and a fuller proof that every integer greater than $1$ is a product of primes in only one way.</li>
                         <li>Sheet 5: $a$ has an inverse modulo $n$ exactly when <span class="nw">$\gcd(a,n) = 1$.</span> Tab 4 previews it.</li>
@@ -738,7 +789,7 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
             <div class="cs-body">
                 <h4>Method 2: the extended Euclidean table</h4>
                 <p class="cs-econ"><span class="cs-k">Math</span>Carry two extra columns. Start with the rows $(r, x, y) = (a, 1, 0)$ and <span class="nw">$(b, 0, 1)$.</span> The row above the remainder $0$ gives $\gcd(a, b)$ with its $x$ and <span class="nw">$y$.</span></p>
-                <p class="cs-plain"><span class="cs-k">Plain English</span>The same divisions as Euclid's algorithm, run forwards, with bookkeeping that records how each remainder was built from $a$ and <span class="nw">$b$.</span></p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>The same divisions as Euclid's algorithm, run forwards, with two extra columns that record how each remainder was built from $a$ and <span class="nw">$b$.</span></p>
             </div>
         </div>
 
@@ -768,12 +819,12 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
 
         <div class="cs-row">
             <div class="cs-fig"><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg">
-                <text x="110" y="18" font-size="11.5" font-weight="700" fill="#21442B" text-anchor="middle">252x + 105y = 63</text><text x="110" y="36" font-size="8.5" fill="#4A4A4A" text-anchor="middle">63 = 3&#183;21 and 21 = gcd(252, 105)</text><rect x="18" y="46" width="70" height="24" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="53" y="62" font-size="10.5" font-weight="700" fill="#21442B" text-anchor="middle">(&#8722;2, 5)</text><text x="110" y="62" font-size="10" font-weight="700" fill="#8B6914" text-anchor="middle">&#215; 3</text><rect x="132" y="46" width="70" height="24" rx="6" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/><text x="167" y="62" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">(&#8722;6, 15)</text><rect x="14" y="84" width="192" height="28" rx="8" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/><text x="110" y="102" font-size="11" font-weight="700" fill="#42260D" text-anchor="middle">252(&#8722;6) + 105(15) = 63</text><text x="110" y="132" font-size="8.5" fill="#4A4A4A" text-anchor="middle">solve for the GCD first, then scale</text>
+                <text x="110" y="16" font-size="11" font-weight="700" fill="#21442B" text-anchor="middle">goal: 252x + 105y = 63</text><text x="110" y="32" font-size="8.5" fill="#4A4A4A" text-anchor="middle">start: 252(&#8722;2) + 105(5) = 21</text><text x="110" y="45" font-size="8.5" fill="#4A4A4A" text-anchor="middle">63 = 3&#183;21, so multiply both sides by 3</text><rect x="18" y="53" width="70" height="24" rx="6" fill="#D9EBDD" stroke="#21442B" stroke-width="1.2"/><text x="53" y="69" font-size="10.5" font-weight="700" fill="#21442B" text-anchor="middle">(&#8722;2, 5)</text><text x="110" y="69" font-size="10" font-weight="700" fill="#8B6914" text-anchor="middle">&#215; 3</text><rect x="132" y="53" width="70" height="24" rx="6" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.2"/><text x="167" y="69" font-size="10.5" font-weight="700" fill="#42260D" text-anchor="middle">(&#8722;6, 15)</text><rect x="14" y="86" width="192" height="26" rx="8" fill="#FCEFD8" stroke="#DDA25E" stroke-width="1.4"/><text x="110" y="103" font-size="11" font-weight="700" fill="#42260D" text-anchor="middle">252(&#8722;6) + 105(15) = 63</text><text x="110" y="127" font-size="8.5" fill="#4A4A4A" text-anchor="middle">target not a multiple of 21:</text><text x="110" y="140" font-size="9" font-weight="700" fill="#8B6914" text-anchor="middle">no solution</text>
             </svg></div>
             <div class="cs-body">
                 <h4>Solving $ax + by = c$</h4>
-                <p class="cs-econ"><span class="cs-k">Math</span>If <span class="nw">$g \mid c$,</span> write $c = kg$ and multiply a B&eacute;zout pair by <span class="nw">$k$.</span> Since <span class="nw">$63 = 3 \cdot 21$,</span> the pair $(-2, 5)$ becomes <span class="nw">$(-6, 15)$:</span> <span class="nw">$252(-6) + 105(15) = 63$.</span> If <span class="nw">$g \nmid c$,</span> there is no solution.</p>
-                <p class="cs-plain"><span class="cs-k">Plain English</span>Solve for the GCD first, then scale up to the target.</p>
+                <p class="cs-econ"><span class="cs-k">Math</span>Goal: find integers $x$ and $y$ with <span class="nw">$ax + by = c$.</span> Write <span class="nw">$g = \gcd(a, b)$.</span> Example: <span class="nw">$252x + 105y = 63$,</span> where <span class="nw">$g = 21$.</span> Start from B&eacute;zout's identity in Part A: <span class="nw">$252(-2) + 105(5) = 21$.</span> The target is <span class="nw">$63 = 3 \cdot 21$,</span> so multiply both sides by <span class="nw">$3$:</span> <span class="nw">$252(-6) + 105(15) = 63$.</span> So $x = -6$ and $y = 15$ is a solution. In general, if <span class="nw">$c = kg$,</span> multiply the pair for $g$ by <span class="nw">$k$.</span> If <span class="nw">$g \nmid c$,</span> there is no solution, because $ax + by$ is always a multiple of <span class="nw">$g$.</span></p>
+                <p class="cs-plain"><span class="cs-k">Plain English</span>Find a way to make the GCD first. If the target is a multiple of the GCD, scale that answer up. If it is not, there is no answer.</p>
             </div>
         </div>
 
@@ -831,6 +882,13 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
             <h3>Combination explorer: which numbers can you reach?</h3>
+            <p style="margin-bottom:6px;">Think of $ax + by$ as $x$ copies of $a$ together with $y$ copies of <span class="nw">$b$.</span> A negative $x$ or $y$ means that many copies are taken away. The grid shows which numbers you can reach this way.</p>
+            <ol class="cb-how">
+                <li>Choose $a$ and <span class="nw">$b$:</span> type them in the boxes, or pick one of the pairs beside "Try." Whole numbers from $1$ to $40$ work for $a$ and <span class="nw">$b$.</span></li>
+                <li>Move the sliders to choose $x$ and <span class="nw">$y$.</span> The <span class="cb-key cur">gold</span> number is the value of $ax + by$ for the sliders as they are set now.</li>
+                <li>Read the colors. A <span class="cb-key reach">green</span> number can be reached: some integers $x$ and $y$ give it. A <span class="cb-key">gray</span> number cannot be reached, whichever integers you try.</li>
+                <li>To aim for a number, choose it in the grid. If it can be reached, the sliders move to a pair that reaches it. If it cannot, the box under the grid says why.</li>
+            </ol>
             <div class="ctl-row">
                 <span class="ctl"><label for="cb-a">a</label><input type="number" id="cb-a" min="1" max="40" step="1" value="6" oninput="cbDraw()"></span>
                 <span class="ctl"><label for="cb-b">b</label><input type="number" id="cb-b" min="1" max="40" step="1" value="15" oninput="cbDraw()"></span>
@@ -848,13 +906,22 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
             </div>
             <div class="cb-grid" id="cb-grid" role="group" aria-label="The integers from -12 to 47. Choose one to make it the target."></div>
             <div class="readout" id="cb-out"></div>
-            <p class="note-sm" style="margin:10px 0 0;">Green numbers can be reached by some choice of $x$ and <span class="nw">$y$.</span> The gold number is the value of $ax + by$ for the sliders as they are set now. Choose any number in the grid to make it the target: if it can be reached, the sliders move to a pair that reaches it. Whole numbers from $1$ to $40$ work for $a$ and <span class="nw">$b$.</span></p>
+            <div class="cb-notice">
+                <p><strong>What to notice.</strong> Compare three of the pairs beside "Try."</p>
+                <ul>
+                    <li>$12$ and <span class="nw">$20$:</span> the largest factor they share is <span class="nw">$4$,</span> and only every fourth number is green.</li>
+                    <li>$6$ and <span class="nw">$15$:</span> the largest factor they share is <span class="nw">$3$,</span> and only every third number is green.</li>
+                    <li>$7$ and <span class="nw">$12$:</span> they share no factor larger than <span class="nw">$1$,</span> and every number in the grid is green.</li>
+                </ul>
+                <p>A shared factor holds the combinations back. If $a$ and $b$ are both multiples of <span class="nw">$4$,</span> then every number built from them is a multiple of $4$ too, and the numbers in between stay out of reach. So the less two numbers have in common (the smaller their GCD), the more numbers their combinations can reach. When <span class="nw">$\gcd(a, b) = 1$,</span> nothing holds the combinations back, and they reach every integer.</p>
+                <p style="margin-bottom:0;">So far this is a pattern you can see in the grid. The rest of this tab and <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> prove it.</p>
+            </div>
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
             <h3>The definition</h3>
             <div class="formula-card"><div class="fc-title">Definition: linear combination</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers. <span class="nw">$x$,</span> <span class="nw">$y$:</span> integers, called the coefficients. They may be positive, negative or zero.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, the two numbers being combined</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers, called the coefficients. Each one may be positive, negative or zero.</dd></dl></div>
                 <p style="margin:8px 0 0;">A <strong>linear combination</strong> of $a$ and $b$ is any number of the form</p>
                 $$\boxed{ax + by}$$
                 <p class="fc-vars">Sheets 1 and 2 already used this idea under the name "combination," with the letters $s$ and $t$ for the coefficients. In this sheet "combination" always means a linear combination with integer coefficients.</p>
@@ -868,31 +935,32 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>Which numbers can never be reached</h3>
-            <p>Sheet 1 proved the combination fact: if a positive integer $d$ divides both $a$ and <span class="nw">$b$,</span> then $d$ divides $ax + by$ for all integers $x$ and <span class="nw">$y$.</span> Apply it to the largest common divisor.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 1: every combination is a multiple of the GCD <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers, not both zero. <span class="nw">$g = \gcd(a, b)$.</span> <span class="nw">$x$,</span> <span class="nw">$y$:</span> any integers. <span class="nw">$c$:</span> an integer, the target.</div>
+            <p>Sheet 1 proved the combination fact: <span id="ref-combo" data-ref-title="The combination fact, from Sheet 1" data-ref-go="where Tab 1 states it">if a positive integer $d$ divides both $a$ and <span class="nw">$b$,</span> then $d$ divides $ax + by$ for all integers $x$ and $y$</span>. Apply it to the largest common divisor.</p>
+            <div class="formula-card thm" id="ref-thm1"><div class="fc-title">Theorem 1: every combination is a multiple of the GCD <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>any integers, the coefficients</dd><dt>$c$</dt><dd>an integer, the target</dd></dl></div>
+                <p style="margin:8px 0 0;">Whichever integers $x$ and $y$ you choose, the combination $ax + by$ is a multiple of <span class="nw">$g$.</span> In symbols, $g$ divides <span class="nw">$ax + by$:</span></p>
                 $$\boxed{g \mid (ax + by)}$$
-                <p class="fc-vars">So if <span class="nw">$g \nmid c$,</span> the equation $ax + by = c$ has no solution in integers.</p>
+                <p class="fc-vars">So a number that is not a multiple of $g$ cannot be reached. If <span class="nw">$g \nmid c$,</span> the equation $ax + by = c$ has no solution in integers $x$ and <span class="nw">$y$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 1</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a_1$,</span> <span class="nw">$b_1$:</span> the integers with $a = g\,a_1$ and <span class="nw">$b = g\,b_1$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a_1$,</span> $b_1$</dt><dd>the integers with $a = g\,a_1$ and <span class="nw">$b = g\,b_1$.</span> Step 1 shows why they exist.</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write $a$ and $b$ as multiples of <span class="nw">$g$.</span> Then every combination has $g$ as a factor.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Write $a$ and $b$ as multiples of <span class="nw">$g$.</span></strong> The GCD divides both numbers. By the definition of "divides," there are integers $a_1$ and $b_1$ with</p><p>$$a = g\,a_1 \qquad\text{and}\qquad b = g\,b_1.$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Substitute and factor.</strong> For any integers $x$ and <span class="nw">$y$,</span></p><p>$$\begin{aligned} ax + by &amp;= g\,a_1 x + g\,b_1 y \\ &amp;= g\,(a_1 x + b_1 y). \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read off the conclusion.</strong> The number $a_1 x + b_1 y$ is an integer. So $ax + by$ is $g$ times an integer, which is what $g \mid (ax + by)$ means.</p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The consequence for equations.</strong> If $ax + by = c$ for some integers $x$ and <span class="nw">$y$,</span> then $c$ is a combination, so <span class="nw">$g \mid c$.</span> Turn that around: when <span class="nw">$g \nmid c$,</span> no integers $x$ and $y$ can work.</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The consequence for equations.</strong> If $ax + by = c$ for some integers $x$ and <span class="nw">$y$,</span> then $c$ is a combination, so <span class="nw">$g \mid c$.</span> Now turn that around: if <span class="nw">$g \nmid c$,</span> then no integers $x$ and $y$ can work.</p><p>The turned-around statement is called the <strong>contrapositive</strong>. A statement "if this, then that" and its contrapositive "if not that, then not this" are true together or false together, so proving one proves the other.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
             <div class="rule-ex">
                 <div><div class="rl">Example</div><span class="nw">$\gcd(6, 15) = 3$,</span> so every value of $6x + 15y$ is a multiple of <span class="nw">$3$.</span> The equation $6x + 15y = 4$ has no integer solution, because <span class="nw">$3 \nmid 4$.</span></div>
                 <div><div class="rl ex">The same idea with even numbers</div><span class="nw">$\gcd(4, 6) = 2$,</span> so $4x + 6y$ is always even. It never equals <span class="nw">$7$.</span></div>
             </div>
-            <p class="note-sm" style="margin-bottom:0;">Theorem 1 can only rule numbers out. It says the reachable numbers are among the multiples of <span class="nw">$g$.</span> It does not say that every multiple of $g$ is reachable.</p>
+            <p class="note-sm" style="margin-bottom:0;"><a class="ref" href="#" data-ref="thm1">Theorem 1</a> can only rule numbers out. It says the reachable numbers are among the multiples of <span class="nw">$g$.</span> It does not say that every multiple of $g$ is reachable.</p>
         </div>
 
         <div class="card">
-            <h3>The question this sheet answers</h3>
-            <p>Is the GCD itself reachable? Here is the evidence for five pairs. Each combination in the last column was found by trying small coefficients.</p>
+            <h3>The open question: can the GCD itself be reached?</h3>
+            <p><a class="ref" href="#" data-ref="thm1">Theorem 1</a> shows which numbers cannot be reached: every number that is not a multiple of <span class="nw">$g$.</span> It says nothing about the multiples of $g$ themselves. So take the smallest positive one, $g$ itself, and ask whether it can be reached. The table tries five pairs. Each combination in the last column was found by trying small coefficients.</p>
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th>$a$ and $b$</th><th>$g = \gcd(a, b)$</th><th>A combination that equals $g$</th></tr>
                 <tr><td><span class="th-m">$a$ and $b$</span>$6$ and $15$</td><td><span class="th-m">$g = \gcd(a, b)$</span>$3$</td><td><span class="th-m">A combination that equals $g$</span>$6(-2) + 15(1) = 3$</td></tr>
@@ -901,8 +969,9 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 <tr><td><span class="th-m">$a$ and $b$</span>$12$ and $20$</td><td><span class="th-m">$g = \gcd(a, b)$</span>$4$</td><td><span class="th-m">A combination that equals $g$</span>$12(2) + 20(-1) = 4$</td></tr>
                 <tr><td><span class="th-m">$a$ and $b$</span>$252$ and $105$</td><td><span class="th-m">$g = \gcd(a, b)$</span>$21$</td><td><span class="th-m">A combination that equals $g$</span>$252(-2) + 105(5) = 21$</td></tr>
             </table></div>
-            <p>In every row the GCD can be reached. <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> proves that this happens for every pair. That result is B&eacute;zout's identity.</p>
-            <p style="margin-bottom:0;"><strong>From one combination, many.</strong> Once $g$ is reachable, every multiple of $g$ is reachable too. Multiply the whole equation by an integer <span class="nw">$k$:</span> if <span class="nw">$ax + by = g$,</span> then <span class="nw">$a(kx) + b(ky) = kg$.</span> For example, multiplying $6(-2) + 15(1) = 3$ by $4$ gives <span class="nw">$6(-8) + 15(4) = 12$.</span></p>
+            <p>In every row the GCD can be reached. Five examples are evidence, not a proof.</p>
+            <p><strong>From one combination, many.</strong> Once $g$ is reachable, every multiple of $g$ is reachable too. Multiply the whole equation by an integer <span class="nw">$k$:</span> if <span class="nw">$ax + by = g$,</span> then <span class="nw">$a(kx) + b(ky) = kg$.</span> For example, multiplying $6(-2) + 15(1) = 3$ by $4$ gives <span class="nw">$6(-8) + 15(4) = 12$.</span></p>
+            <p style="margin-bottom:0;"><strong>Looking ahead.</strong> One question is still open: can the GCD of $a$ and $b$ always be written as a linear combination <span class="nw">$ax + by$?</span> <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> answers it. The result is called B&eacute;zout's identity, and it completes the pattern from the explorer: the numbers you can reach are exactly the multiples of <span class="nw">$g$.</span></p>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
@@ -925,7 +994,7 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 <li><strong>Using a fraction as a coefficient.</strong> $x$ and $y$ are integers. With fractions every number could be reached, and the question would be empty.</li>
                 <li><strong>A sign slip in the check.</strong> Work out each product first: $6(-2) = -12$ and <span class="nw">$15(1) = 15$.</span> Then add: <span class="nw">$-12 + 15 = 3$.</span></li>
                 <li><strong>Expecting to reach every integer.</strong> $6x + 15y$ reaches only multiples of <span class="nw">$3$.</span> Check the GCD before you search.</li>
-                <li><strong>Using Theorem 1 to show a number can be reached.</strong> Theorem 1 only rules numbers out. To show a number can be reached, give the coefficients.</li>
+                <li><strong>Using Theorem 1 to show a number can be reached.</strong> <a class="ref" href="#" data-ref="thm1">Theorem 1</a> only rules numbers out. To show a number can be reached, give the coefficients.</li>
             </ul>
         </div>
 
@@ -934,10 +1003,10 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
             <p style="margin-bottom:6px;"><em>Question.</em> Is $10$ a linear combination of $6$ and <span class="nw">$15$?</span> Is <span class="nw">$9$?</span></p>
             <ol style="margin-bottom:6px;">
                 <li>The GCD: <span class="nw">$\gcd(6, 15) = 3$.</span></li>
-                <li>For <span class="nw">$10$:</span> <span class="nw">$3 \nmid 10$,</span> so by Theorem 1 no integers $x$ and $y$ give <span class="nw">$6x + 15y = 10$.</span></li>
+                <li>For <span class="nw">$10$:</span> <span class="nw">$3 \nmid 10$,</span> so by <a class="ref" href="#" data-ref="thm1">Theorem 1</a> no integers $x$ and $y$ give <span class="nw">$6x + 15y = 10$.</span></li>
                 <li>For <span class="nw">$9$:</span> give the coefficients. <span class="nw">$6(-1) + 15(1) = 9$,</span> so $9$ is a combination.</li>
             </ol>
-            <p style="margin-bottom:0;">The two halves are argued differently. A "no" needs a reason that covers every $x$ and <span class="nw">$y$,</span> and Theorem 1 supplies it. A "yes" needs one pair that works.</p>
+            <p style="margin-bottom:0;">The two halves are argued differently. A "no" needs a reason that covers every $x$ and <span class="nw">$y$,</span> and <a class="ref" href="#" data-ref="thm1">Theorem 1</a> gives it. A "yes" needs one pair that works.</p>
         </div>
     </div>
 
@@ -965,40 +1034,43 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
             </div>
             <div class="tbl-wrap"><table class="rep lad" id="lad-table"></table></div>
             <div class="readout" id="lad-out"></div>
-            <p class="note-sm" style="margin:10px 0 0;">Going down, each line replaces a pair by a smaller pair with the same GCD. The last pair needs one line, and its GCD is easy to write as a combination. Going up, each line turns a combination for the smaller pair into a combination for the pair above it. Whole numbers from $1$ to $999$ work here.</p>
+            <p class="note-sm" style="margin:10px 0 0;">Going down, each line replaces a pair by a smaller pair with the same GCD. The last pair needs one line, and its GCD is easy to write as a combination. Going up, each step is one substitution. The combination for the pair below contains that pair's smaller number, which is the remainder of the line above. Replace it with what that line says it equals, then collect like terms. The result is a combination for the pair above. Whole numbers from $1$ to $999$ work here.</p>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>The theorem</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 2: B&eacute;zout's identity <span class="status-pill proved">proved below, two ways</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers, not both zero. <span class="nw">$x$,</span> <span class="nw">$y$:</span> integers.</div>
+            <div class="formula-card thm" id="ref-thm2"><div class="fc-title">Theorem 2: B&eacute;zout's identity <span class="status-pill proved">proved below, two ways</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers, the coefficients that the theorem says exist</dd></dl></div>
                 <p style="margin:8px 0 0;">There are integers $x$ and $y$ with</p>
                 $$\boxed{ax + by = \gcd(a, b)}$$
                 <p class="fc-vars">Example: $252(-2) + 105(5) = 21$ and <span class="nw">$\gcd(252, 105) = 21$.</span> Such a pair $(x, y)$ is called a pair of <strong>B&eacute;zout coefficients</strong>. The theorem says that a pair exists. It does not say the pair is unique, and it is not.</p>
             </div>
 
             <div class="proof"><div class="proof-head">Proof 1 of Theorem 2: induction on the number of lines</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$m$:</span> the number of division lines Euclid's algorithm takes on a pair, counting the line with remainder <span class="nw">$0$.</span> <span class="nw">$q$,</span> <span class="nw">$r$:</span> the quotient and remainder in the first line, <span class="nw">$a = qb + r$.</span> <span class="nw">$u$,</span> <span class="nw">$v$:</span> coefficients for the smaller pair <span class="nw">$(b, r)$.</span> <span class="nw">$P(m)$:</span> the statement defined in step 1.</div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$m$</dt><dd>the number of division lines Euclid's algorithm takes on a pair, counting the line with remainder $0$</dd><dt><span class="nw">$q$,</span> $r$</dt><dd>the quotient and remainder in the first line, $a = qb + r$</dd><dt><span class="nw">$u$,</span> $v$</dt><dd>coefficients for the smaller pair <span class="nw">$(b, r)$.</span> They come from the inductive hypothesis.</dd><dt>$P(m)$</dt><dd>the statement defined in step 1</dd></dl></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Handle $b &gt; 0$ first, by induction on how many lines Euclid's algorithm takes. One line is easy. For more lines, the first line swaps the pair $(a, b)$ for the smaller pair <span class="nw">$(b, r)$,</span> which takes one line fewer. A combination for the smaller pair can be rewritten as a combination for <span class="nw">$(a, b)$.</span> The cases $b &lt; 0$ and $b = 0$ are short and come last.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>State what the induction proves.</strong> Let $P(m)$ be the statement:</p><p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which Euclid's algorithm takes exactly $m$ lines, there are integers $x$ and $y$ with <span class="nw">$ax + by = \gcd(a, b)$."</span></em></p></div></div>
                 <div class="ind-part"><span class="step-label">Base case</span>
-                    <p>Show <span class="nw">$P(1)$.</span> If the algorithm takes one line, that line is <span class="nw">$a = qb + 0$.</span> So <span class="nw">$b \mid a$,</span> and by Sheet 2 (Theorem 1, fact 4) <span class="nw">$\gcd(a, b) = b$.</span></p>
+                    <p>Show <span class="nw">$P(1)$.</span> If the algorithm takes one line, that line is <span class="nw">$a = qb + 0$.</span> So <span class="nw">$b \mid a$,</span> and by <a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t1">Sheet 2 (Theorem 1, fact 4)</a> <span class="nw">$\gcd(a, b) = b$.</span></p>
                     <p>Take $x = 0$ and <span class="nw">$y = 1$.</span> Then <span class="nw">$a(0) + b(1) = b$,</span> which is <span class="nw">$\gcd(a, b)$.</span> So $P(1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(m)$ is true for some integer <span class="nw">$m \ge 1$.</span> This is the inductive hypothesis. The goal is to show <span class="nw">$P(m + 1)$.</span></p>
+                    <p>Assume $P(m)$ is true for some integer <span class="nw">$m \ge 1$.</span> That is, assume:</p>
+                    <p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which Euclid's algorithm takes exactly $m$ lines, there are integers $x$ and $y$ with <span class="nw">$ax + by = \gcd(a, b)$."</span></em></p>
+                    <p>This is the inductive hypothesis. The goal is to show <span class="nw">$P(m + 1)$,</span> that is:</p>
+                    <p style="margin-left:14px;"><em>"For every pair $(a, b)$ with $b &gt; 0$ on which Euclid's algorithm takes exactly $m + 1$ lines, there are integers $x$ and $y$ with <span class="nw">$ax + by = \gcd(a, b)$."</span></em></p>
                     <p>Take any pair $(a, b)$ with $b &gt; 0$ on which the algorithm takes $m + 1$ lines. Its first line is $a = qb + r$ with <span class="nw">$0 &lt; r &lt; b$.</span> The remainder is not <span class="nw">$0$,</span> because a remainder of $0$ would have stopped the algorithm after one line.</p>
-                    <p><strong>Use the hypothesis on the smaller pair.</strong> Lines $2$ to $m + 1$ are exactly the algorithm run on the pair <span class="nw">$(b, r)$,</span> and <span class="nw">$r &gt; 0$.</span> That run takes $m$ lines. By the inductive hypothesis there are integers $u$ and $v$ with</p>
+                    <p><strong>Use the hypothesis on the smaller pair.</strong> Lines $2$ to $m + 1$ are exactly the algorithm run on the pair <span class="nw">$(b, r)$,</span> and <span class="nw">$r &gt; 0$.</span> That run takes $m$ lines. So the inductive hypothesis applies to it, with $(b, r)$ as the pair: there are integers, call them $u$ and <span class="nw">$v$,</span> with</p>
                     <p>$$bu + rv = \gcd(b, r).$$</p>
                     <p><strong>Replace <span class="nw">$r$.</span></strong> The first line says <span class="nw">$r = a - qb$.</span> Substitute, then collect the terms with $a$ and the terms with <span class="nw">$b$:</span></p>
                     <p>$$\begin{aligned} \gcd(b, r) &amp;= bu + (a - qb)\,v \\ &amp;= a(v) + b(u - qv). \end{aligned}$$</p>
-                    <p><strong>Change the GCD.</strong> By Euclid's step (Sheet 2, Theorem 3), <span class="nw">$\gcd(b, r) = \gcd(a, b)$.</span> So</p>
+                    <p><strong>Change the GCD.</strong> By <a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t3">Euclid's step (Sheet 2, Theorem 3)</a>, <span class="nw">$\gcd(b, r) = \gcd(a, b)$.</span> So</p>
                     <p>$$a(v) + b(u - qv) = \gcd(a, b).$$</p>
-                    <p>The numbers $x = v$ and $y = u - qv$ are integers. So $P(m + 1)$ is true.</p></div>
+                    <p>The numbers $x = v$ and $y = u - qv$ are integers, and they give <span class="nw">$ax + by = \gcd(a, b)$.</span> The pair $(a, b)$ was any pair on which the algorithm takes $m + 1$ lines. That is the statement of <span class="nw">$P(m + 1)$,</span> so $P(m + 1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and whenever $P(m)$ is true, $P(m + 1)$ is true as well. By induction, $P(m)$ is true for every integer <span class="nw">$m \ge 1$.</span></p>
-                    <p>For any pair with <span class="nw">$b &gt; 0$,</span> Euclid's algorithm stops after some number of lines (Sheet 2, Theorem 4). So the identity holds for every pair with <span class="nw">$b &gt; 0$.</span></p></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case <span class="nw">$b &lt; 0$.</span></strong> Then <span class="nw">$-b &gt; 0$,</span> so the part already proved gives integers $x$ and $w$ with <span class="nw">$ax + (-b)\,w = \gcd(a, -b)$.</span> A sign does not change a GCD (Sheet 2, Theorem 1, fact 2), so <span class="nw">$\gcd(a, -b) = \gcd(a, b)$.</span> Rewrite the left side as <span class="nw">$ax + b(-w)$.</span> Then $y = -w$ works.</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The case <span class="nw">$b = 0$.</span></strong> Then <span class="nw">$a \ne 0$,</span> and $\gcd(a, 0) = |a|$ (Sheet 2, Theorem 1, fact 3). Take <span class="nw">$y = 0$,</span> and take $x = 1$ if $a &gt; 0$ or $x = -1$ if <span class="nw">$a &lt; 0$.</span> Then <span class="nw">$ax + 0 \cdot y = |a|$.</span></p></div></div>
+                    <p>For any pair with <span class="nw">$b &gt; 0$,</span> Euclid's algorithm stops after some number of lines (<a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t4">Sheet 2, Theorem 4</a>). So the identity holds for every pair with <span class="nw">$b &gt; 0$.</span></p></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The case <span class="nw">$b &lt; 0$.</span></strong> Then <span class="nw">$-b &gt; 0$,</span> so the part already proved gives integers $x$ and $w$ with <span class="nw">$ax + (-b)\,w = \gcd(a, -b)$.</span> A sign does not change a GCD (<a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t1">Sheet 2, Theorem 1, fact 2</a>), so <span class="nw">$\gcd(a, -b) = \gcd(a, b)$.</span> Rewrite the left side as <span class="nw">$ax + b(-w)$.</span> Then $y = -w$ works.</p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The case <span class="nw">$b = 0$.</span></strong> Then <span class="nw">$a \ne 0$,</span> and $\gcd(a, 0) = |a|$ (<a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t1">Sheet 2, Theorem 1, fact 3</a>). Take <span class="nw">$y = 0$,</span> and take $x = 1$ if $a &gt; 0$ or $x = -1$ if <span class="nw">$a &lt; 0$.</span> Then <span class="nw">$ax + 0 \cdot y = |a|$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
 
@@ -1014,20 +1086,20 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
 
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show Proof 2 of Theorem 2: the smallest positive combination (no induction)</button>
             <div class="example-body">
-                <p>This second proof is shorter and uses no induction. It trades the algorithm for one basic property of the integers, which Sheet 1 also used:</p>
-                <div class="formula-card"><div class="fc-title">The well-ordering principle</div>
+                <p>This second proof is shorter and uses no induction. Instead of the algorithm, it uses one basic property of the integers, which Sheet 1 also used:</p>
+                <div class="formula-card" id="ref-wop" data-ref-go="the well-ordering principle"><div class="fc-title">The well-ordering principle</div>
                     <p style="margin:6px 0 0;">Every nonempty set of nonnegative integers has a smallest element.</p>
                     <p class="fc-vars">For example, the smallest element of $\{12, 5, 40, 9\}$ is <span class="nw">$5$.</span> The principle says a smallest element exists even when the set is infinite.</p>
                 </div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$g = \gcd(a, b)$.</span> <span class="nw">$S$:</span> the set of all positive integers of the form <span class="nw">$ax + by$.</span> <span class="nw">$s$:</span> the smallest element of <span class="nw">$S$.</span> <span class="nw">$u$,</span> <span class="nw">$v$:</span> integers with <span class="nw">$s = au + bv$.</span> <span class="nw">$q$,</span> <span class="nw">$r$:</span> the quotient and remainder when $a$ is divided by <span class="nw">$s$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt>$S$</dt><dd>the set of all positive integers of the form $ax + by$</dd><dt>$s$</dt><dd>the smallest element of $S$</dd><dt><span class="nw">$u$,</span> $v$</dt><dd>integers with $s = au + bv$</dd><dt><span class="nw">$q$,</span> $r$</dt><dd>the quotient and remainder when $a$ is divided by $s$</dd></dl><p class="kv-warn"><strong>Careful.</strong> In this proof $q$ and $r$ come from dividing $a$ by <span class="nw">$s$.</span> In Proof 1 they came from dividing $a$ by <span class="nw">$b$.</span></p></div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Collect every positive combination of $a$ and $b$ into a set, and take the smallest one, <span class="nw">$s$.</span> Show that $s$ divides both $a$ and <span class="nw">$b$.</span> Then show that $s$ is the greatest common divisor.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The set is not empty.</strong> Take $x = a$ and <span class="nw">$y = b$.</span> The combination is <span class="nw">$a \cdot a + b \cdot b$,</span> a sum of two squares. It is positive, because $a$ and $b$ are not both zero. So $S$ has at least one element.</p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Take the smallest element.</strong> By the well-ordering principle, $S$ has a smallest element <span class="nw">$s$.</span> It is a combination, so $s = au + bv$ for some integers $u$ and <span class="nw">$v$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Divide $a$ by <span class="nw">$s$.</span></strong> By the division algorithm (Sheet 1), $a = qs + r$ with <span class="nw">$0 \le r &lt; s$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Take the smallest element.</strong> By the <a class="ref" href="#" data-ref="wop">well-ordering principle</a>, $S$ has a smallest element <span class="nw">$s$.</span> It is a combination, so $s = au + bv$ for some integers $u$ and <span class="nw">$v$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Divide $a$ by <span class="nw">$s$.</span></strong> By the <a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1t2">division algorithm (Sheet 1)</a>, $a = qs + r$ with <span class="nw">$0 \le r &lt; s$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The remainder is a combination too.</strong> Solve for $r$ and substitute <span class="nw">$s = au + bv$:</span></p><p>$$\begin{aligned} r &amp;= a - qs \\ &amp;= a - q(au + bv) \\ &amp;= a(1 - qu) + b(-qv). \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>So the remainder is zero.</strong> If $r$ were positive, it would be a positive combination, so it would belong to <span class="nw">$S$.</span> But <span class="nw">$r &lt; s$,</span> and $s$ is the smallest element of <span class="nw">$S$.</span> That is impossible. So <span class="nw">$r = 0$,</span> which means $a = qs$ and <span class="nw">$s \mid a$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>The same for <span class="nw">$b$.</span></strong> Repeat steps 3 to 5 with $b$ in place of <span class="nw">$a$.</span> The result is <span class="nw">$s \mid b$.</span> So $s$ is a common divisor of $a$ and <span class="nw">$b$,</span> and no common divisor is larger than the greatest one: <span class="nw">$s \le g$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">7</div><div class="step-body"><p><strong>The other inequality.</strong> By Theorem 1, $g$ divides every combination, so <span class="nw">$g \mid s$.</span> Both numbers are positive, so <span class="nw">$g \le s$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">7</div><div class="step-body"><p><strong>The other inequality.</strong> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $g$ divides every combination, so <span class="nw">$g \mid s$.</span> Both numbers are positive, so <span class="nw">$g \le s$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">8</div><div class="step-body"><p><strong>Conclude.</strong> From $s \le g$ and <span class="nw">$g \le s$,</span> <span class="nw">$s = g$.</span> So <span class="nw">$g = au + bv$:</span> the GCD is a combination of $a$ and <span class="nw">$b$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
                 <p class="note-sm" style="margin:8px 0 0;">Look at what $s$ was: the smallest positive combination. So this proof shows one more fact. The GCD is the smallest positive number that can be written as <span class="nw">$ax + by$.</span></p>
@@ -1039,7 +1111,7 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
             <div class="tbl-wrap"><table class="cmp">
                 <tr class="hrow"><th></th><th>Proof 1: induction</th><th>Proof 2: smallest combination</th></tr>
                 <tr><td><strong>What it uses</strong></td><td><span class="th-m">Proof 1: induction</span>Euclid's algorithm and Euclid's step, both from Sheet 2</td><td><span class="th-m">Proof 2: smallest combination</span>The well-ordering principle and the division algorithm, both from Sheet 1</td></tr>
-                <tr><td><strong>Does it tell you how to find $x$ and <span class="nw">$y$?</span></strong></td><td><span class="th-m">Proof 1: induction</span>Yes. Unrolled into steps, it is the method of tab 3.</td><td><span class="th-m">Proof 2: smallest combination</span>No. It shows that a pair exists and gives no way to compute one.</td></tr>
+                <tr><td><strong>Does it tell you how to find $x$ and <span class="nw">$y$?</span></strong></td><td><span class="th-m">Proof 1: induction</span>Yes. Written out as steps, it is the method of tab 3.</td><td><span class="th-m">Proof 2: smallest combination</span>No. It shows that a pair exists and gives no way to compute one.</td></tr>
                 <tr><td><strong>The extra fact it gives</strong></td><td><span class="th-m">Proof 1: induction</span>Every remainder in Euclid's algorithm is a combination of $a$ and <span class="nw">$b$.</span></td><td><span class="th-m">Proof 2: smallest combination</span>The GCD is the smallest positive combination.</td></tr>
             </table></div>
             <p class="note-sm" style="margin-bottom:0;">Both are complete proofs. Read the one that is clearer to you first. Proof 1 is the one this sheet builds on, because tab 3 turns it into an algorithm.</p>
@@ -1048,13 +1120,13 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
         <div class="card">
             <h3>Two facts that come with the theorem</h3>
             <div class="formula-card"><div class="fc-title">The GCD is the smallest positive combination</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers, not both zero. <span class="nw">$g = \gcd(a, b)$.</span> <span class="nw">$c$:</span> a positive combination of $a$ and <span class="nw">$b$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt>$c$</dt><dd>a positive combination of $a$ and $b$</dd></dl></div>
                 <p style="margin:8px 0 0;">Among the positive numbers of the form <span class="nw">$ax + by$,</span> the smallest is <span class="nw">$g$.</span></p>
-                <p class="fc-vars">Why: by Theorem 1, <span class="nw">$g \mid c$,</span> and both are positive, so <span class="nw">$c \ge g$.</span> By Theorem 2, $g$ itself is a combination. Example: the positive values of $6x + 15y$ are <span class="nw">$3, 6, 9, 12, \ldots$,</span> and the smallest is <span class="nw">$3$.</span></p>
+                <p class="fc-vars">Why: by <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, <span class="nw">$g \mid c$,</span> and both are positive, so <span class="nw">$c \ge g$.</span> By <a class="ref" href="#" data-ref="thm2">Theorem 2</a>, $g$ itself is a combination. Example: the positive values of $6x + 15y$ are <span class="nw">$3, 6, 9, 12, \ldots$,</span> and the smallest is <span class="nw">$3$.</span></p>
             </div>
             <div class="rule-ex">
                 <div><div class="rl">A pair is not unique</div>$252(-2) + 105(5) = 21$<br>$252(3) + 105(-7) = 21$<br>Both pairs are B&eacute;zout coefficients for $252$ and <span class="nw">$105$.</span></div>
-                <div><div class="rl ex">The converse needs care</div><span class="nw">$3(4) + 5(-2) = 2$,</span> but $\gcd(3, 5)$ is <span class="nw">$1$,</span> not <span class="nw">$2$.</span> A combination that equals $d$ only shows that the GCD divides <span class="nw">$d$.</span></div>
+                <div><div class="rl ex">The converse is not always true</div><p style="margin:0;">B&eacute;zout's identity says that $\gcd(a, b)$ can be written as <span class="nw">$ax + by$.</span> The converse would say: if <span class="nw">$ax + by = d$,</span> then <span class="nw">$d = \gcd(a, b)$.</span> That is not always true.</p><p style="margin:6px 0 0;"><strong>Example.</strong> <span class="nw">$3(4) + 5(-2) = 2$,</span> but <span class="nw">$\gcd(3, 5) = 1$,</span> not <span class="nw">$2$.</span></p><p style="margin:6px 0 0;"><strong>What is true.</strong> If <span class="nw">$ax + by = d$,</span> then $\gcd(a, b)$ divides <span class="nw">$d$.</span> This is <a class="ref" href="#" data-ref="thm1">Theorem 1</a>.</p><p style="margin:6px 0 0;"><strong>One case where it does hold.</strong> If <span class="nw">$ax + by = 1$,</span> then <span class="nw">$\gcd(a, b) = 1$,</span> because the only positive divisor of $1$ is <span class="nw">$1$.</span></p></div>
             </div>
             <p class="note-sm" style="margin-bottom:0;">The identity is named after &Eacute;tienne B&eacute;zout, an 18th-century French mathematician.</p>
         </div>
@@ -1085,7 +1157,7 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
     <!-- ═══════════════ TAB 3: EXTENDED EUCLID ═══════════════ -->
     <div id="tab-t3" class="tab-content">
         <div class="section-header"><div class="section-number">3</div><h2>The Extended Euclidean Algorithm: Finding $x$ and $y$</h2></div>
-        <p>B&eacute;zout's identity says the coefficients exist. This tab finds them. Proof 1 in tab 2 already contains the method, and here it becomes two procedures you can run by hand: back-substitution, and the extended Euclidean table. Step through the table first.</p>
+        <p><a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> says the coefficients exist. This tab finds them. Proof 1 in tab 2 already contains the method, and here it becomes two procedures you can run by hand: back-substitution, and the extended Euclidean table. Step through the table first.</p>
 
         <div class="card ifig">
             <span class="ifig-tag">Play first, read second</span>
@@ -1127,15 +1199,15 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 <p><strong>Step 2: solve each line for its remainder.</strong></p>
                 $$\begin{aligned} 42 &amp;= 252 - 2(105) \\ 21 &amp;= 105 - 2(42) \end{aligned}$$
                 <p><strong>Steps 3 and 4: start from the line for <span class="nw">$21$,</span> and replace <span class="nw">$42$.</span></strong></p>
-                $$\begin{aligned} 21 &amp;= 105 - 2(42) \\ &amp;= 105 - 2(252 - 2 \cdot 105) \\ &amp;= 5(105) - 2(252) \end{aligned}$$
-                <p>The second line replaced $42$ by <span class="nw">$252 - 2 \cdot 105$.</span> The third line collected: there is one $105$ at the front and $(-2)(-2) = 4$ more from the bracket, which makes <span class="nw">$5$.</span></p>
+                $$\begin{aligned} 21 &amp;= 105 - 2(\mathbf{42}) \\ &amp;= \textcolor{#A85A14}{105} - 2(\mathbf{252 - \textcolor{#A85A14}{2 \cdot 105}}) \\ &amp;= \textcolor{#A85A14}{5(105)} - 2(252) \end{aligned}$$
+                <p>The second line replaced $\mathbf{42}$ by <span class="nw">$\mathbf{252 - 2 \cdot 105}$.</span> Both are in bold. The third line collected the terms with <span class="nw">$\textcolor{#A85A14}{105}$,</span> which are in color: there is one $\textcolor{#A85A14}{105}$ at the front and $(-2)(-2) = 4$ more from the bracket, which makes <span class="nw">$\textcolor{#A85A14}{5(105)}$.</span></p>
                 <div class="highlight-box"><p style="margin-bottom:0;">$$252(-2) + 105(5) = 21$$ So $x = -2$ and <span class="nw">$y = 5$.</span> Check: <span class="nw">$-504 + 525 = 21$.</span></p></div>
             </div>
             <div class="step-example"><span class="step-label">A longer run</span>
                 <div class="givens" style="margin-top:8px;"><span class="gk">Given</span> $a = 240$ and <span class="nw">$b = 46$.</span> Wanted: $x$ and $y$ with <span class="nw">$240x + 46y = \gcd(240, 46)$.</span></div>
                 $$\begin{aligned} 240 &amp;= 5(46) + 10 \\ 46 &amp;= 4(10) + 6 \\ 10 &amp;= 1(6) + 4 \\ 6 &amp;= 1(4) + 2 \\ 4 &amp;= 2(2) + 0 \end{aligned}$$
-                <p>The GCD is <span class="nw">$2$.</span> Start from the line that produced it, <span class="nw">$2 = 6 - 4$,</span> and replace one remainder at a time: first <span class="nw">$4$,</span> then <span class="nw">$6$,</span> then <span class="nw">$10$.</span></p>
-                $$\begin{aligned} 2 &amp;= 6 - 4 \\ &amp;= 6 - (10 - 6) \\ &amp;= 2(6) - 10 \\ &amp;= 2(46 - 4 \cdot 10) - 10 \\ &amp;= 2(46) - 9(10) \\ &amp;= 2(46) - 9(240 - 5 \cdot 46) \\ &amp;= 47(46) - 9(240) \end{aligned}$$
+                <p>The GCD is <span class="nw">$2$.</span> Start from the line that produced it, <span class="nw">$2 = 6 - 4$,</span> and replace one remainder at a time: first <span class="nw">$4$,</span> then <span class="nw">$6$,</span> then <span class="nw">$10$.</span> Bold marks the number being replaced and the expression that replaces it. Color marks the like terms that the next line collects.</p>
+                $$\begin{aligned} 2 &amp;= 6 - \mathbf{4} \\ &amp;= \textcolor{#A85A14}{6} - (\mathbf{10 - \textcolor{#A85A14}{6}}) \\ &amp;= \textcolor{#A85A14}{2(\mathbf{6})} - 10 \\ &amp;= 2(\mathbf{46 - \textcolor{#A85A14}{4 \cdot 10}}) - \textcolor{#A85A14}{10} \\ &amp;= 2(46) - \textcolor{#A85A14}{9(\mathbf{10})} \\ &amp;= \textcolor{#A85A14}{2(46)} - 9(\mathbf{240 - \textcolor{#A85A14}{5 \cdot 46}}) \\ &amp;= \textcolor{#A85A14}{47(46)} - 9(240) \end{aligned}$$
                 <div class="highlight-box"><p style="margin-bottom:0;">$$240(-9) + 46(47) = 2$$ So $x = -9$ and <span class="nw">$y = 47$.</span> Check: <span class="nw">$-2160 + 2162 = 2$.</span></p></div>
             </div>
             <p class="note-sm" style="margin-bottom:0;"><strong>Treat the remainders like letters.</strong> Keep <span class="nw">$46$,</span> $10$ and $6$ visible, and only add up how many of each you have. If you multiply out, writing $2(46)$ as <span class="nw">$92$,</span> the number you need to replace next disappears.</p>
@@ -1143,9 +1215,9 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Method 2: the extended Euclidean table</h3>
-            <p>Back-substitution runs Euclid's algorithm down and then climbs back up. The table does the same bookkeeping on the way down, so one pass is enough. It adds two columns to Euclid's algorithm, and it keeps one promise: in every row, <span class="nw">$a\,x_k + b\,y_k = r_k$.</span></p>
+            <p>Back-substitution goes down through Euclid's algorithm and then works back up. The table records the same information on the way down, so one pass is enough. It adds two columns to Euclid's algorithm, one for $x$ and one for <span class="nw">$y$.</span> In every row, this equation is true: <span class="nw">$a\,x_k + b\,y_k = r_k$.</span></p>
             <div class="formula-card"><div class="fc-title">The extended Euclidean algorithm</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> an integer. <span class="nw">$b$:</span> a positive integer. <span class="nw">$k$:</span> the row number. <span class="nw">$r_k$:</span> the remainder in row <span class="nw">$k$.</span> <span class="nw">$q_k$:</span> the quotient written in row <span class="nw">$k$,</span> which is how many times $r_k$ fits into <span class="nw">$r_{k-1}$.</span> <span class="nw">$x_k$,</span> <span class="nw">$y_k$:</span> the coefficients in row <span class="nw">$k$.</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer</dd><dt>$b$</dt><dd>a positive integer</dd><dt>$k$</dt><dd>the row number</dd><dt>$r_k$</dt><dd>the remainder in row $k$</dd><dt>$q_k$</dt><dd>the quotient written in row <span class="nw">$k$,</span> which is how many times $r_k$ fits into $r_{k-1}$</dd><dt><span class="nw">$x_k$,</span> $y_k$</dt><dd>the coefficients in row $k$</dd></dl></div>
                 <p style="margin:8px 0 4px;"><strong>Start</strong> with two rows: $(r_0, x_0, y_0) = (a, 1, 0)$ and <span class="nw">$(r_1, x_1, y_1) = (b, 0, 1)$.</span></p>
                 <p style="margin:4px 0 0;"><strong>Row rule.</strong> Divide: <span class="nw">$r_{k-1} = q_k\, r_k + r_{k+1}$.</span> Then</p>
                 $$\begin{aligned} r_{k+1} &amp;= r_{k-1} - q_k\, r_k \\ x_{k+1} &amp;= x_{k-1} - q_k\, x_k \\ y_{k+1} &amp;= y_{k-1} - q_k\, y_k \end{aligned}$$
@@ -1170,28 +1242,32 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 <div class="highlight-box"><p style="margin-bottom:0;">The remainder reaches $0$ in row <span class="nw">$6$,</span> so the answer is in row <span class="nw">$5$:</span> $$240(-9) + 46(47) = 2$$ This is the pair that back-substitution found, with less writing.</p></div>
             </div>
 
-            <div class="formula-card thm"><div class="fc-title">Theorem 3: every row is a true equation <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> an integer. <span class="nw">$b$:</span> a positive integer. <span class="nw">$r_k$,</span> <span class="nw">$x_k$,</span> <span class="nw">$y_k$:</span> the entries of row $k$ of the table. <span class="nw">$r_m$:</span> the last nonzero remainder.</div>
+            <div class="formula-card thm" id="ref-thm3"><div class="fc-title">Theorem 3: every row is a true equation <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>an integer</dd><dt>$b$</dt><dd>a positive integer</dd><dt><span class="nw">$r_k$,</span> <span class="nw">$x_k$,</span> $y_k$</dt><dd>the entries of row $k$ of the table</dd><dt>$r_m$</dt><dd>the last nonzero remainder</dd></dl></div>
                 <p style="margin:8px 0 0;">For every row $k$ of the extended Euclidean table,</p>
                 $$\boxed{a\,x_k + b\,y_k = r_k}$$
-                <p class="fc-vars">In particular, row $m$ reads <span class="nw">$a\,x_m + b\,y_m = \gcd(a, b)$,</span> because $r_m = \gcd(a, b)$ by Sheet 2.</p>
+                <p class="fc-vars">In particular, row $m$ reads <span class="nw">$a\,x_m + b\,y_m = \gcd(a, b)$,</span> because $r_m = \gcd(a, b)$ by <a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2t4">Sheet 2</a>.</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 3: base case, inductive step, conclusion</button>
             <div class="example-body">
-                <p>Each row is built from the two rows above it, so the induction carries two rows at a time. Let $P(k)$ be the statement:</p>
+                <p>Each row is built from the two rows above it, so the induction works with two rows at a time. Let $P(k)$ be the statement:</p>
                 <p style="margin-left:14px;"><em>"Rows $k - 1$ and $k$ are both true equations."</em></p>
                 <div class="ind-part"><span class="step-label">Base case</span>
                     <p>Show <span class="nw">$P(1)$.</span> Row $0$ has $x_0 = 1$ and <span class="nw">$y_0 = 0$:</span> <span class="nw">$a(1) + b(0) = a$,</span> and <span class="nw">$a = r_0$.</span> Row $1$ has $x_1 = 0$ and <span class="nw">$y_1 = 1$:</span> <span class="nw">$a(0) + b(1) = b$,</span> and <span class="nw">$b = r_1$.</span> Both rows are true, so $P(1)$ is true.</p></div>
                 <div class="ind-part"><span class="step-label">Inductive step</span>
-                    <p>Assume $P(k)$ is true for some <span class="nw">$k \ge 1$,</span> and suppose the table has a row <span class="nw">$k + 1$.</span> The goal is to show <span class="nw">$P(k + 1)$:</span> rows $k$ and $k + 1$ are true. Row $k$ is true by the hypothesis. For row <span class="nw">$k + 1$,</span> use the row rule and regroup:</p>
-                    <p>$$\begin{aligned} a\,x_{k+1} + b\,y_{k+1} &amp;= a(x_{k-1} - q_k x_k) \\ &amp;\quad + b(y_{k-1} - q_k y_k) \\ &amp;= (a\,x_{k-1} + b\,y_{k-1}) \\ &amp;\quad - q_k\,(a\,x_k + b\,y_k) \\ &amp;= r_{k-1} - q_k\, r_k \\ &amp;= r_{k+1}. \end{aligned}$$</p>
-                    <p>The hypothesis was used to replace the two brackets by $r_{k-1}$ and <span class="nw">$r_k$.</span> The final equality is the row rule for the remainders. So row $k + 1$ is true, and $P(k + 1)$ holds.</p></div>
+                    <p>Assume $P(k)$ is true for some integer <span class="nw">$k \ge 1$.</span> That is, assume rows $k - 1$ and $k$ are both true equations:</p>
+                    <p>$$\begin{aligned} \textcolor{#A85A14}{a\,x_{k-1} + b\,y_{k-1}} &amp;= \textcolor{#A85A14}{r_{k-1}}, \\ \textcolor{#1D5FA8}{a\,x_k + b\,y_k} &amp;= \textcolor{#1D5FA8}{r_k}. \end{aligned}$$</p>
+                    <p>This is the inductive hypothesis. Suppose the table has a row <span class="nw">$k + 1$.</span> The goal is to show <span class="nw">$P(k + 1)$,</span> that is, rows $k$ and $k + 1$ are both true equations. Row $k$ is true by the hypothesis, so what is left to show is</p>
+                    <p>$$a\,x_{k+1} + b\,y_{k+1} = r_{k+1}.$$</p>
+                    <p>Start from the left side, use the row rule and regroup:</p>
+                    <p>$$\begin{aligned} &amp;a\,\boldsymbol{x_{k+1}} + b\,\boldsymbol{y_{k+1}} \\ &amp;\quad = a(\boldsymbol{x_{k-1} - q_k x_k}) \\ &amp;\quad \phantom{=}\ + b(\boldsymbol{y_{k-1} - q_k y_k}) \\ &amp;\quad = \textcolor{#A85A14}{(a\,x_{k-1} + b\,y_{k-1})} \\ &amp;\quad \phantom{=}\ - q_k\,\textcolor{#1D5FA8}{(a\,x_k + b\,y_k)} \\ &amp;\quad = \textcolor{#A85A14}{r_{k-1}} - q_k\, \textcolor{#1D5FA8}{r_k} \\ &amp;\quad = r_{k+1}. \end{aligned}$$</p>
+                    <p>The first equality is the row rule: the bold expressions replace $\boldsymbol{x_{k+1}}$ and <span class="nw">$\boldsymbol{y_{k+1}}$.</span> The second equality regroups the terms. The third is the inductive hypothesis: each bracket in color is replaced by the remainder of the same color, $\textcolor{#A85A14}{r_{k-1}}$ or <span class="nw">$\textcolor{#1D5FA8}{r_k}$.</span> The final equality is the row rule for the remainders. So row $k + 1$ is a true equation. Rows $k$ and $k + 1$ are both true, which is the statement of <span class="nw">$P(k + 1)$.</span></p></div>
                 <div class="ind-part"><span class="step-label">Conclusion</span>
                     <p>$P(1)$ is true, and $P(k)$ gives $P(k + 1)$ whenever the table has another row. By induction, every row of the table is a true equation.</p></div>
                 <p class="qed">End of proof &#9632;</p>
-                <p class="note-sm" style="margin:8px 0 0;">This keeps a promise from Sheet 2: every remainder in Euclid's algorithm is a combination of $a$ and <span class="nw">$b$,</span> and the table shows which one. Row $m$ is also a third proof of B&eacute;zout's identity when <span class="nw">$b &gt; 0$.</span></p>
+                <p class="note-sm" style="margin:8px 0 0;">Sheet 2 said that every remainder in Euclid's algorithm is a combination of $a$ and <span class="nw">$b$.</span> The table proves it and shows which combination. Row $m$ is also a third proof of <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> when <span class="nw">$b &gt; 0$.</span></p>
             </div>
-            <p class="note-sm" style="margin:12px 0 0;"><strong>The row with remainder $0$ is a check.</strong> In the example it reads <span class="nw">$240(23) + 46(-120) = 0$,</span> and $23 = 46 \div 2$ while <span class="nw">$120 = 240 \div 2$.</span> In every table the last row holds $b / g$ and <span class="nw">$a / g$,</span> apart from signs, where $g$ is the GCD. If your last row does not, look for a slip above it. This fact is stated here without proof.</p>
+            <p class="note-sm" style="margin:12px 0 0;"><strong>The row with remainder $0$ is a check.</strong> In the example it reads <span class="nw">$240(23) + 46(-120) = 0$,</span> and $23 = 46 \div 2$ while <span class="nw">$120 = 240 \div 2$.</span> In every table the last row holds $b / g$ and <span class="nw">$a / g$,</span> apart from signs, where $g$ is the GCD. If your last row does not, look for a slip above it. The proof that the coefficients stay small, later in this tab, shows why.</p>
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
@@ -1212,13 +1288,49 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 <div><div class="rl">A negative input</div>Work with absolute values, then move the sign to the coefficient. From <span class="nw">$252(-2) + 105(5) = 21$:</span> for <span class="nw">$a = -252$,</span> use <span class="nw">$x = 2$,</span> because <span class="nw">$(-252)(2) = 252(-2)$.</span></div>
                 <div><div class="rl ex">The smaller number first</div>For $a = 105$ and <span class="nw">$b = 252$,</span> swap the roles: <span class="nw">$105(5) + 252(-2) = 21$.</span> The table does this by itself, because its first quotient is <span class="nw">$0$.</span></div>
             </div>
-            <p><strong>Cost.</strong> The extended algorithm uses the same division lines as Euclid's algorithm. So Lam&eacute;'s theorem from Sheet 2 applies: at most $5$ lines for each decimal digit of the smaller number. For $240$ and $46$ that allows up to $10$ lines, and the run took <span class="nw">$5$.</span></p>
-            <div class="formula-card"><div class="fc-title">The coefficients stay small <span class="status-pill later">stated, not proved here</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a &gt; b &gt; 0$:</span> integers. <span class="nw">$g = \gcd(a, b)$.</span> <span class="nw">$x$,</span> <span class="nw">$y$:</span> the coefficients in the answer row of the table.</div>
+            <p><strong>Cost.</strong> The extended algorithm uses the same division lines as Euclid's algorithm. So <a class="ref" href="Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html" target="_blank" rel="noopener" data-ref="s2lame">Lam&eacute;'s theorem from Sheet 2</a> applies: at most $5$ lines for each decimal digit of the smaller number. For $240$ and $46$ that allows up to $10$ lines, and the run took <span class="nw">$5$.</span></p>
+            <div class="formula-card"><div class="fc-title">The coefficients stay small <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers with $a &gt; b &gt; 0$</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>the coefficients in the answer row of the table</dd></dl></div>
+                <p style="margin:8px 0 0;">In the answer row of the table, $|x|$ is at most half of <span class="nw">$b / g$,</span> and $|y|$ is at most half of <span class="nw">$a / g$.</span> In symbols:</p>
                 $$|x| \le \frac{b}{2g} \qquad\text{and}\qquad |y| \le \frac{a}{2g}$$
                 <p class="fc-vars">Example: for $240$ and $46$ the table gives $x = -9$ and <span class="nw">$y = 47$.</span> The bounds are $\frac{46}{4} = 11.5$ and <span class="nw">$\frac{240}{4} = 60$.</span></p>
             </div>
-            <p class="note-sm" style="margin-bottom:0;">So the numbers in the table never get much longer than $a$ and <span class="nw">$b$,</span> and the method stays quick for numbers with hundreds of digits. Sheet 9 uses it to compute one part of an RSA key.</p>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof that the coefficients stay small (extra depth)</button>
+            <div class="example-body">
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$r_k$,</span> <span class="nw">$x_k$,</span> $y_k$</dt><dd>the entries of row $k$ of the table</dd><dt>$q_k$</dt><dd>the quotient in the row rule, $r_{k-1} = q_k\, r_k + r_{k+1}$</dd><dt>$m$</dt><dd>the number of the answer row, so $r_m = g$ and $r_{m+1} = 0$</dd><dt>$u_k$</dt><dd><span class="nw">$(-1)^k x_k$,</span> which is $x_k$ with its sign changed in the odd rows</dd><dt>$v_k$</dt><dd><span class="nw">$(-1)^{k+1} y_k$,</span> which is $y_k$ with its sign changed in the even rows</dd></dl><p class="kv-note">The answer row holds $x = x_m$ and <span class="nw">$y = y_m$.</span></p></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Work with the $x$ column first. The $y$ column goes the same way and comes at the end. There are three parts. First, remove the signs from the $x$ column, so that its row rule has a plus sign. Second, show by induction that one expression built from two neighboring rows equals $b$ in every row. Third, read that equation at the answer row.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Remove the signs.</strong> In the worked example the $x$ column is <span class="nw">$1, 0, 1, -4, 5, -9, 23$.</span> From row $2$ on, the signs alternate. To remove them, let <span class="nw">$u_k = (-1)^k x_k$.</span> The table starts with $x_0 = 1$ and <span class="nw">$x_1 = 0$,</span> so $u_0 = 1$ and <span class="nw">$u_1 = 0$.</span> For the later rows, use the row rule for <span class="nw">$x$:</span></p><p>$$\begin{aligned} &amp;u_{k+1} \\ &amp;\quad = (-1)^{k+1}\, \boldsymbol{x_{k+1}} \\ &amp;\quad = (-1)^{k+1}\,(\boldsymbol{x_{k-1} - q_k x_k}) \\ &amp;\quad = (-1)^{k-1} x_{k-1} + q_k\,(-1)^k x_k \\ &amp;\quad = u_{k-1} + q_k\, u_k. \end{aligned}$$</p><p>The second line uses the row rule: the bold expression replaces <span class="nw">$\boldsymbol{x_{k+1}}$.</span> The next line multiplies out, using $(-1)^{k+1} = (-1)^{k-1}$ and <span class="nw">$-(-1)^{k+1} = (-1)^k$.</span> So the $u$ column follows the row rule with a plus sign in place of the minus sign. In the worked example the $u$ column is <span class="nw">$1, 0, 1, 4, 5, 9, 23$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>State what the induction proves.</strong> Let $P(k)$ be the statement:</p><p style="margin-left:14px;"><em><span class="nw">"$u_{k-1} \ge 0$,</span> <span class="nw">$u_k \ge 0$,</span> and <span class="nw">$r_{k-1}\,u_k + r_k\,u_{k-1} = b$."</span></em></p><p>The induction shows $P(k)$ for every $k$ from $1$ to <span class="nw">$m + 1$.</span> It uses one fact about the table: no quotient $q_k$ is negative, because $a$ and $b$ are positive and so no remainder is negative.</p></div></div>
+                <div class="ind-part"><span class="step-label">Base case</span>
+                    <p>Show <span class="nw">$P(1)$.</span> The table starts with $u_0 = 1$ and <span class="nw">$u_1 = 0$,</span> and neither is negative. With $r_0 = a$ and <span class="nw">$r_1 = b$:</span></p>
+                    <p>$$r_0\,u_1 + r_1\,u_0 = a(0) + b(1) = b.$$</p>
+                    <p>So $P(1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Inductive step</span>
+                    <p>Assume $P(k)$ is true for some integer $k$ with <span class="nw">$1 \le k \le m$.</span> That is, assume:</p>
+                    <p style="margin-left:14px;"><em><span class="nw">"$u_{k-1} \ge 0$,</span> <span class="nw">$u_k \ge 0$,</span> and <span class="nw">$r_{k-1}\,u_k + r_k\,u_{k-1} = b$."</span></em></p>
+                    <p>This is the inductive hypothesis. The goal is to show <span class="nw">$P(k + 1)$,</span> that is:</p>
+                    <p style="margin-left:14px;"><em><span class="nw">"$u_k \ge 0$,</span> <span class="nw">$u_{k+1} \ge 0$,</span> and <span class="nw">$r_k\,u_{k+1} + r_{k+1}\,u_k = b$."</span></em></p>
+                    <p><strong>The two signs.</strong> The hypothesis says <span class="nw">$u_k \ge 0$.</span> And $u_{k+1} = u_{k-1} + q_k\, u_k$ is built from three numbers that are not negative, so <span class="nw">$u_{k+1} \ge 0$.</span></p>
+                    <p><strong>The equation.</strong> Start from the left side. Use the row rules for $u$ and for <span class="nw">$r$,</span> then multiply out:</p>
+                    <p>$$\begin{aligned} &amp;r_k\,\boldsymbol{u_{k+1}} + \boldsymbol{r_{k+1}}\,u_k \\ &amp;\quad = r_k\,(\boldsymbol{u_{k-1} + q_k u_k}) \\ &amp;\quad \phantom{=}\ + (\boldsymbol{r_{k-1} - q_k r_k})\,u_k \\ &amp;\quad = r_k\,u_{k-1} + \textcolor{#A85A14}{q_k\,r_k\,u_k} \\ &amp;\quad \phantom{=}\ + r_{k-1}\,u_k - \textcolor{#A85A14}{q_k\,r_k\,u_k} \\ &amp;\quad = r_k\,u_{k-1} + r_{k-1}\,u_k \\ &amp;\quad = b. \end{aligned}$$</p>
+                    <p>The first step uses the two row rules: the bold expressions replace $\boldsymbol{u_{k+1}}$ and <span class="nw">$\boldsymbol{r_{k+1}}$.</span> The two terms in color cancel. The last equality is the inductive hypothesis. All three parts of $P(k + 1)$ are shown, so $P(k + 1)$ is true.</p></div>
+                <div class="ind-part"><span class="step-label">Conclusion</span>
+                    <p>$P(1)$ is true, and $P(k)$ gives $P(k + 1)$ for every $k$ from $1$ to <span class="nw">$m$.</span> By induction, $P(k)$ is true for every $k$ from $1$ to <span class="nw">$m + 1$.</span> Two things follow. No $u_k$ is negative, so <span class="nw">$u_k = |x_k|$.</span> And for every $k$ from $1$ to <span class="nw">$m + 1$,</span></p>
+                    <p>$$r_{k-1}\,|x_k| + r_k\,|x_{k-1}| = b.$$</p></div>
+                <div class="idea-box">
+                    <p style="margin-bottom:8px;"><strong>Follow the equation down the worked example</strong></p>
+                    <div class="givens"><span class="gk">Given</span> $a = 240$ and <span class="nw">$b = 46$.</span> In the table of the worked example, the $r$ column is $240, 46, 10, 6, 4, 2, 0$ and the $u$ column is <span class="nw">$1, 0, 1, 4, 5, 9, 23$.</span></div>
+                    <p class="fa-lines"><span class="nw">$k = 1$:</span> $240(0) + 46(1) = 46$<br><span class="nw">$k = 2$:</span> $46(1) + 10(0) = 46$<br><span class="nw">$k = 3$:</span> $10(4) + 6(1) = 46$<br><span class="nw">$k = 4$:</span> $6(5) + 4(4) = 46$<br><span class="nw">$k = 5$:</span> $4(9) + 2(5) = 46$<br><span class="nw">$k = 6$:</span> $2(23) + 0(9) = 46$</p>
+                    <p style="margin-bottom:0;">Every line gives <span class="nw">$46$,</span> which is <span class="nw">$b$.</span> The answer row is row <span class="nw">$5$,</span> so <span class="nw">$m = 5$.</span></p>
+                </div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Read the equation at the answer row.</strong> Take <span class="nw">$k = m$:</span></p><p>$$r_{m-1}\,|x_m| + r_m\,|x_{m-1}| = b.$$</p><p>The second term is not negative, so <span class="nw">$r_{m-1}\,|x_m| \le b$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The remainder above the answer row is at least <span class="nw">$2g$.</span></strong> The row rule at $k = m$ is the last division, <span class="nw">$r_{m-1} = q_m\, r_m + 0$.</span> Since <span class="nw">$r_m = g$,</span> this says <span class="nw">$r_{m-1} = q_m\, g$,</span> which is a multiple of <span class="nw">$g$.</span> Also $r_{m-1}$ is larger than <span class="nw">$r_m$.</span> From row $2$ on, each remainder is smaller than the one above it, because it is left over from a division by the one above it. And $r_1 = b$ is smaller than <span class="nw">$r_0 = a$,</span> which is given. A multiple of $g$ that is larger than $g$ is at least <span class="nw">$2g$,</span> so</p><p>$$r_{m-1} \ge 2g.$$</p><p>This is the only step that uses <span class="nw">$a &gt; b$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Put the two together.</strong></p><p>$$\begin{aligned} 2g\,|x_m| &amp;\le r_{m-1}\,|x_m| \\ &amp;\le b. \end{aligned}$$</p><p>Divide by <span class="nw">$2g$,</span> which is positive: <span class="nw">$|x_m| \le \frac{b}{2g}$.</span> The answer row holds <span class="nw">$x = x_m$,</span> so this is the bound for <span class="nw">$x$.</span> In the worked example, <span class="nw">$4(9) = 36 \le 46$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">6</div><div class="step-body"><p><strong>The $y$ column.</strong> Let <span class="nw">$v_k = (-1)^{k+1} y_k$.</span> The table starts with $y_0 = 0$ and <span class="nw">$y_1 = 1$,</span> so $v_0 = 0$ and <span class="nw">$v_1 = 1$.</span> Steps 1 and 2 go through with $v$ in place of $u$ and $y$ in place of <span class="nw">$x$,</span> except that the equation now has $a$ on its right side. The base case shows why:</p><p>$$r_0\,v_1 + r_1\,v_0 = a(1) + b(0) = a.$$</p><p>So $r_{k-1}\,|y_k| + r_k\,|y_{k-1}| = a$ for every $k$ from $1$ to <span class="nw">$m + 1$,</span> and steps 3 to 5, with $a$ in place of <span class="nw">$b$,</span> give <span class="nw">$|y_m| \le \frac{a}{2g}$.</span></p></div></div>
+                <p class="qed">End of proof &#9632;</p>
+                <p class="note-sm" style="margin:8px 0 0;"><strong>The row with remainder <span class="nw">$0$.</span></strong> Take $k = m + 1$ in the two equations. Since $r_m = g$ and <span class="nw">$r_{m+1} = 0$,</span> they read $g\,|x_{m+1}| = b$ and <span class="nw">$g\,|y_{m+1}| = a$.</span> So the last row holds $b / g$ and <span class="nw">$a / g$,</span> apart from signs. That is the check described earlier in this tab. In the worked example, $2(23) = 46$ and <span class="nw">$2(120) = 240$.</span></p>
+            </div>
+            <p class="note-sm" style="margin:10px 0 0;">So the numbers in the table never get much longer than $a$ and <span class="nw">$b$,</span> and the method stays quick for numbers with hundreds of digits. Sheet 9 uses it to compute one part of an RSA key.</p>
         </div>
 
         <div class="warning-box">
@@ -1271,22 +1383,23 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
             </div>
             <div class="nl-wrap"><svg id="se-svg" class="fig-svg" viewBox="0 0 520 320" role="img" aria-label="A grid of points with integer coordinates and the line ax + by = c. The integer solutions are the grid points on the line."></svg></div>
             <div class="readout" id="se-out"></div>
-            <p class="note-sm" style="margin:10px 0 0;">Each dot is a point $(x, y)$ with integer coordinates. The line is <span class="nw">$ax + by = c$.</span> Integer solutions are the dots that lie on the line: green for a solution, gold for the one the slider has chosen. Whole numbers from $1$ to $300$ work for $a$ and <span class="nw">$b$,</span> and from $-999$ to $999$ for <span class="nw">$c$.</span></p>
+            <p class="note-sm" style="margin:10px 0 0;">Each dot is a point $(x, y)$ with integer coordinates. The line is <span class="nw">$ax + by = c$.</span> Integer solutions are the dots that lie on the line: green for a solution, gold for the one the slider has chosen. The dashed lines mark one step from the gold dot to the next solution, when there is room for it in the picture. Whole numbers from $1$ to $300$ work for $a$ and <span class="nw">$b$,</span> and from $-999$ to $999$ for <span class="nw">$c$.</span></p>
+            <div class="cb-notice se-slope"><p style="margin:0;"><strong>What the slope means.</strong> The slope of the line is <span class="nw">$-a/b$.</span> In lowest terms that is $a/g$ down for every $b/g$ to the right, where <span class="nw">$g = \gcd(a, b)$.</span> No shorter move along the line changes both $x$ and $y$ by whole numbers, so this move takes each solution to the next. It is one step of the $t$ slider.</p></div>
         </div>
 
         <div class="technique-section" style="background: rgba(33,68,43,0.06); border-left: 4px solid #21442B;">
             <h3>When does $ax + by = c$ have a solution?</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 4: the solvability test <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers, not both zero. <span class="nw">$g = \gcd(a, b)$.</span> <span class="nw">$c$:</span> any integer, the target. <span class="nw">$x$,</span> <span class="nw">$y$:</span> integers.</div>
+            <div class="formula-card thm" id="ref-thm4"><div class="fc-title">Theorem 4: the solvability test <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt>$c$</dt><dd>any integer, the target</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers, the unknowns of the equation</dd></dl></div>
                 <p style="margin:8px 0 0;">The equation $ax + by = c$ has a solution in integers $x$ and $y$ exactly when</p>
                 $$\boxed{g \mid c}$$
                 <p class="fc-vars">Said another way: the numbers that can be written as $ax + by$ are exactly the multiples of <span class="nw">$\gcd(a, b)$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 4</div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$k$:</span> the integer with <span class="nw">$c = kg$.</span> <span class="nw">$u$,</span> <span class="nw">$v$:</span> B&eacute;zout coefficients, so <span class="nw">$au + bv = g$.</span></div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> "Exactly when" is two claims. First: if there is a solution, then <span class="nw">$g \mid c$.</span> Second: if <span class="nw">$g \mid c$,</span> then there is a solution. Theorem 1 gives the first, and B&eacute;zout's identity gives the second.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A solution forces <span class="nw">$g \mid c$.</span></strong> If $ax + by = c$ for some integers $x$ and <span class="nw">$y$,</span> then $c$ is a combination of $a$ and <span class="nw">$b$.</span> By Theorem 1, <span class="nw">$g \mid c$.</span></p></div></div>
-                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Now suppose <span class="nw">$g \mid c$.</span></strong> Write $c = kg$ for an integer <span class="nw">$k$.</span> By B&eacute;zout's identity (Theorem 2) there are integers $u$ and $v$ with <span class="nw">$au + bv = g$.</span></p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$k$</dt><dd>the integer with $c = kg$</dd><dt><span class="nw">$u$,</span> $v$</dt><dd>B&eacute;zout coefficients, so $au + bv = g$</dd></dl></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> "Exactly when" is two claims. First: if there is a solution, then <span class="nw">$g \mid c$.</span> Second: if <span class="nw">$g \mid c$,</span> then there is a solution. <a class="ref" href="#" data-ref="thm1">Theorem 1</a> gives the first, and <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> gives the second.</p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A solution forces <span class="nw">$g \mid c$.</span></strong> If $ax + by = c$ for some integers $x$ and <span class="nw">$y$,</span> then $c$ is a combination of $a$ and <span class="nw">$b$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, <span class="nw">$g \mid c$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Now suppose <span class="nw">$g \mid c$.</span></strong> Write $c = kg$ for an integer <span class="nw">$k$.</span> By <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity (Theorem 2)</a> there are integers $u$ and $v$ with <span class="nw">$au + bv = g$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Scale up.</strong> Multiply both sides by <span class="nw">$k$:</span></p><p>$$a(ku) + b(kv) = kg = c.$$</p><p>So $x = ku$ and $y = kv$ are integers that solve the equation.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1307,10 +1420,10 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
 
         <div class="card">
             <h3>Three quick consequences</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> integers, not both zero. <span class="nw">$g = \gcd(a, b)$.</span> <span class="nw">$x$,</span> <span class="nw">$y$:</span> integers.</div>
-            <div class="formula-card"><div class="fc-title">1. A test for coprime</div>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>integers, not both zero</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>integers</dd></dl></div>
+            <div class="formula-card" id="ref-coprime" data-ref-title="A test for coprime" data-ref-go="the test for coprime"><div class="fc-title">1. A test for coprime</div>
                 <p style="margin:6px 0 0;">$\gcd(a, b) = 1$ exactly when there are integers $x$ and $y$ with <span class="nw">$ax + by = 1$.</span></p>
-                <p class="fc-vars"><strong>Why.</strong> If <span class="nw">$\gcd(a, b) = 1$,</span> B&eacute;zout's identity gives the pair. In the other direction, if <span class="nw">$ax + by = 1$,</span> then $g \mid 1$ by Theorem 1, and the only positive divisor of $1$ is <span class="nw">$1$.</span></p>
+                <p class="fc-vars" data-ref-skip><strong>Why.</strong> If <span class="nw">$\gcd(a, b) = 1$,</span> <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> gives the pair. In the other direction, if <span class="nw">$ax + by = 1$,</span> then $g \mid 1$ by <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, and the only positive divisor of $1$ is <span class="nw">$1$.</span></p>
             </div>
             <div class="formula-card"><div class="fc-title">2. Dividing out the GCD leaves a coprime pair</div>
                 $$\gcd\!\left(\frac{a}{g},\ \frac{b}{g}\right) = 1$$
@@ -1318,25 +1431,25 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
             </div>
             <div class="formula-card"><div class="fc-title">3. Any common divisor divides the GCD, again</div>
                 <p style="margin:6px 0 0;">If $d \mid a$ and <span class="nw">$d \mid b$,</span> then <span class="nw">$d \mid g$.</span></p>
-                <p class="fc-vars"><strong>Why.</strong> $d$ divides the combination <span class="nw">$ax + by$,</span> and one of those combinations is <span class="nw">$g$.</span> Sheet 2 proved this by following Euclid's algorithm. With B&eacute;zout's identity it takes one line.</p>
+                <p class="fc-vars"><strong>Why.</strong> $d$ divides the combination <span class="nw">$ax + by$,</span> and one of those combinations is <span class="nw">$g$.</span> Sheet 2 proved this by following Euclid's algorithm. With <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> it takes one line.</p>
             </div>
             <p class="note-sm" style="margin-bottom:0;"><strong>Only the value $1$ works in consequence 1.</strong> From $3(4) + 5(-2) = 2$ you cannot conclude <span class="nw">$\gcd(3, 5) = 2$.</span> You can only conclude that the GCD divides <span class="nw">$2$.</span></p>
         </div>
 
         <div class="technique-section" style="background: rgba(221,162,94,0.06); border-left: 4px solid #DDA25E;">
             <h3>Euclid's lemma</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 5: Euclid's lemma <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$:</span> a positive integer. <span class="nw">$b$,</span> <span class="nw">$c$:</span> integers. <span class="nw">$p$:</span> a prime.</div>
+            <div class="formula-card thm" id="ref-thm5"><div class="fc-title">Theorem 5: Euclid's lemma <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$a$</dt><dd>a positive integer</dd><dt><span class="nw">$b$,</span> $c$</dt><dd>integers</dd><dt>$p$</dt><dd>a prime</dd></dl></div>
                 <p style="margin:8px 0 0;">If $a \mid bc$ and <span class="nw">$\gcd(a, b) = 1$,</span> then</p>
                 $$\boxed{a \mid c}$$
                 <p class="fc-vars"><strong>For a prime:</strong> if <span class="nw">$p \mid bc$,</span> then $p \mid b$ or <span class="nw">$p \mid c$.</span></p>
             </div>
             <div class="proof"><div class="proof-head">Proof of Theorem 5</div>
                 <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Write $1$ as a combination of $a$ and <span class="nw">$b$.</span> Multiply by <span class="nw">$c$.</span> Then $c$ is a sum of two terms, and $a$ divides each of them.</p></div></div>
-                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Use B&eacute;zout's identity.</strong> Since <span class="nw">$\gcd(a, b) = 1$,</span> there are integers $x$ and $y$ with <span class="nw">$ax + by = 1$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Use <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a>.</strong> Since <span class="nw">$\gcd(a, b) = 1$,</span> there are integers $x$ and $y$ with <span class="nw">$ax + by = 1$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Multiply both sides by <span class="nw">$c$.</span></strong></p><p>$$acx + bcy = c$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Look at each term.</strong> $a$ divides <span class="nw">$acx$,</span> because $a$ is a factor of it. And $a$ divides <span class="nw">$bcy$,</span> because $a \mid bc$ is given.</p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Add.</strong> So $a$ divides the sum <span class="nw">$acx + bcy$,</span> by the combination fact from Sheet 1. The sum is <span class="nw">$c$.</span> So <span class="nw">$a \mid c$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Add.</strong> So $a$ divides the sum <span class="nw">$acx + bcy$,</span> by the <a class="ref" href="#" data-ref="combo">combination fact from Sheet 1</a>. The sum is <span class="nw">$c$.</span> So <span class="nw">$a \mid c$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>The version for a prime.</strong> Suppose <span class="nw">$p \mid bc$.</span> If <span class="nw">$p \mid b$,</span> there is nothing to do. Otherwise, $\gcd(p, b)$ is a positive divisor of <span class="nw">$p$,</span> so it is $1$ or <span class="nw">$p$.</span> It is not <span class="nw">$p$,</span> because <span class="nw">$p \nmid b$.</span> So <span class="nw">$\gcd(p, b) = 1$,</span> and the lemma gives <span class="nw">$p \mid c$.</span></p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1349,19 +1462,19 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
 
         <div class="technique-section" style="background: rgba(66,38,13,0.06); border-left: 4px solid #8B5E3C;">
             <h3>All the solutions of $ax + by = c$</h3>
-            <div class="formula-card thm"><div class="fc-title">Theorem 6: one solution gives all of them <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$a$,</span> <span class="nw">$b$:</span> positive integers. <span class="nw">$g = \gcd(a, b)$.</span> <span class="nw">$c$:</span> an integer with <span class="nw">$g \mid c$.</span> <span class="nw">$(X, Y)$:</span> one known solution of <span class="nw">$ax + by = c$.</span> <span class="nw">$t$:</span> any integer.</div>
+            <div class="formula-card thm" id="ref-thm6"><div class="fc-title">Theorem 6: one solution gives all of them <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt><span class="nw">$a$,</span> $b$</dt><dd>positive integers</dd><dt>$g$</dt><dd><span class="nw">$\gcd(a, b)$,</span> the greatest common divisor of $a$ and $b$</dd><dt>$c$</dt><dd>an integer with $g \mid c$</dd><dt>$(X, Y)$</dt><dd>one known solution of $ax + by = c$</dd><dt>$t$</dt><dd>any integer</dd></dl></div>
                 <p style="margin:8px 0 0;">The integer solutions of $ax + by = c$ are exactly the pairs</p>
                 $$\boxed{\begin{aligned} x &amp;= X + \frac{b}{g}\,t \\ y &amp;= Y - \frac{a}{g}\,t \end{aligned}}$$
                 <p class="fc-vars">Each integer $t$ gives one solution, and every solution comes from some <span class="nw">$t$.</span> The same formula holds when $a$ or $b$ is negative, with small changes to the proof.</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 6, step by step</button>
             <div class="example-body">
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Two claims again. First: every pair of this form is a solution, which is a substitution. Second: every solution has this form, which uses Euclid's lemma.</p></div></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Two claims again. First: every pair of this form is a solution, which is a substitution. Second: every solution has this form, which uses <a class="ref" href="#" data-ref="thm5">Euclid's lemma</a>.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Each pair is a solution.</strong> Substitute, and the two terms with $t$ cancel:</p><p>$$\begin{aligned} ax + by &amp;= aX + \frac{ab}{g}\,t + bY - \frac{ab}{g}\,t \\ &amp;= aX + bY \\ &amp;= c. \end{aligned}$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Take any solution and subtract.</strong> Let $(x, y)$ be any solution. Then $ax + by = c$ and <span class="nw">$aX + bY = c$.</span> Subtract the second equation from the first and rearrange:</p><p>$$a(x - X) = b(Y - y).$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Divide by <span class="nw">$g$.</span></strong></p><p>$$\frac{a}{g}\,(x - X) = \frac{b}{g}\,(Y - y)$$</p><p>The numbers $\frac{a}{g}$ and $\frac{b}{g}$ are positive integers, and they are coprime (consequence 2 above).</p></div></div>
-                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Use Euclid's lemma.</strong> The equation shows that $\frac{b}{g}$ divides the product <span class="nw">$\frac{a}{g}\,(x - X)$.</span> Since $\frac{b}{g}$ is coprime to <span class="nw">$\frac{a}{g}$,</span> Theorem 5 says $\frac{b}{g}$ divides <span class="nw">$x - X$.</span> So there is an integer $t$ with</p><p>$$x - X = \frac{b}{g}\,t.$$</p></div></div>
+                <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Use Euclid's lemma.</strong> The equation shows that $\frac{b}{g}$ divides the product <span class="nw">$\frac{a}{g}\,(x - X)$.</span> Since $\frac{b}{g}$ is coprime to <span class="nw">$\frac{a}{g}$,</span> <a class="ref" href="#" data-ref="thm5">Theorem 5</a> says $\frac{b}{g}$ divides <span class="nw">$x - X$.</span> So there is an integer $t$ with</p><p>$$x - X = \frac{b}{g}\,t.$$</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Find <span class="nw">$y$.</span></strong> Put this into the equation of step 3 and cancel <span class="nw">$\frac{b}{g}$,</span> which is not zero:</p><p>$$Y - y = \frac{a}{g}\,t.$$</p><p>So $x = X + \frac{b}{g}\,t$ and <span class="nw">$y = Y - \frac{a}{g}\,t$,</span> the stated form.</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
             </div>
@@ -1381,19 +1494,19 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
         </div>
 
         <div class="card" style="border-left-color:var(--green-dark);">
-            <h3>Unique factorization, at last <span class="beyond-badge">extra depth</span></h3>
-            <p>Sheet 2 used the fundamental theorem of arithmetic and said that its "only one way" part needed a tool from this sheet. The tool is Euclid's lemma.</p>
-            <div class="formula-card thm"><div class="fc-title">Theorem 7: the fundamental theorem of arithmetic <span class="status-pill proved">proved below</span></div>
-                <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> an integer greater than <span class="nw">$1$.</span> A prime on its own counts as a product of primes, with one factor.</div>
+            <h3>Unique factorization, proved with Euclid's lemma <span class="beyond-badge">extra depth</span></h3>
+            <p>Sheet 2 used the fundamental theorem of arithmetic and said that its "only one way" part needed a tool from this sheet. The tool is <a class="ref" href="#" data-ref="thm5">Euclid's lemma</a>.</p>
+            <div class="formula-card thm" id="ref-thm7"><div class="fc-title">Theorem 7: the fundamental theorem of arithmetic <span class="status-pill proved">proved below</span></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>an integer greater than $1$</dd></dl><p class="kv-note">A prime on its own counts as a product of primes, with one factor.</p></div>
                 <p style="margin:8px 0 0;">Every integer $n &gt; 1$ can be written as a product of primes, and apart from the order of the factors there is only one way to do it.</p>
             </div>
             <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 7, step by step</button>
             <div class="example-body">
-                <div class="givens"><span class="gk">Key</span> $p_1, \ldots, p_j$ and <span class="nw">$q_1, \ldots, q_k$:</span> two lists of primes with the same product <span class="nw">$n$.</span> In this proof only, the letters $q_1, \ldots, q_k$ stand for primes and not for quotients.</div>
-                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Both halves use the same device: suppose the claim fails, take the smallest integer where it fails, and produce a smaller one. The well-ordering principle supplies the smallest integer.</p></div></div>
+                <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$p_1, \ldots, p_j$</dt><dd>a list of primes with product $n$</dd><dt>$q_1, \ldots, q_k$</dt><dd>a second list of primes with the same product $n$</dd></dl><p class="kv-warn"><strong>Careful.</strong> In this proof only, the letters $q_1, \ldots, q_k$ stand for primes and not for quotients.</p></div>
+                <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Both halves use the same method: suppose the claim fails, take the smallest integer where it fails, and produce a smaller one. The <a class="ref" href="#" data-ref="wop">well-ordering principle</a> says that a smallest such integer exists.</p></div></div>
                 <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>A factorization exists.</strong> Suppose some integer greater than $1$ is not a product of primes, and let $n$ be the smallest. Then $n$ is not prime, so $n = cd$ with $1 &lt; c &lt; n$ and <span class="nw">$1 &lt; d &lt; n$.</span> Both $c$ and $d$ are smaller than <span class="nw">$n$,</span> so each is a product of primes. Then so is <span class="nw">$n = cd$.</span> That contradicts the choice of <span class="nw">$n$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Set up uniqueness.</strong> Suppose some integer greater than $1$ has two different factorizations, and let $n$ be the smallest:</p><p>$$n = p_1 p_2 \cdots p_j = q_1 q_2 \cdots q_k.$$</p></div></div>
-                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Find $p_1$ on the other side.</strong> The prime $p_1$ divides <span class="nw">$n$,</span> so it divides the product <span class="nw">$q_1 q_2 \cdots q_k$.</span> By Euclid's lemma for primes, $p_1$ divides one of the factors, say <span class="nw">$q_i$.</span> But $q_i$ is prime, so its only positive divisors are $1$ and <span class="nw">$q_i$.</span> Since <span class="nw">$p_1 &gt; 1$,</span> <span class="nw">$p_1 = q_i$.</span></p></div></div>
+                <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Find $p_1$ on the other side.</strong> The prime $p_1$ divides <span class="nw">$n$,</span> so it divides the product <span class="nw">$q_1 q_2 \cdots q_k$.</span> By <a class="ref" href="#" data-ref="thm5">Euclid's lemma for primes</a>, $p_1$ divides one of the factors, say <span class="nw">$q_i$.</span> But $q_i$ is prime, so its only positive divisors are $1$ and <span class="nw">$q_i$.</span> Since <span class="nw">$p_1 &gt; 1$,</span> <span class="nw">$p_1 = q_i$.</span></p></div></div>
                 <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Cancel it.</strong> Divide both sides by <span class="nw">$p_1$.</span> The number $n / p_1$ is the product of the remaining $p$'s, and also the product of the remaining $q$'s.</p></div></div>
                 <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Reach a contradiction.</strong> If <span class="nw">$n / p_1 = 1$,</span> both lists are now empty, so each original list was the single prime <span class="nw">$p_1$.</span> Otherwise $n / p_1$ is greater than $1$ and smaller than <span class="nw">$n$,</span> so by the choice of $n$ its two factorizations are the same list. In both cases, putting $p_1$ back gives the same list on both sides. That contradicts "two different factorizations."</p></div></div>
                 <p class="qed">End of proof &#9632;</p>
@@ -1403,8 +1516,8 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
 
         <div class="card" style="border-left-color:#8B5E3C;">
             <h3>Where this goes next: inverses modulo $n$</h3>
-            <div class="givens"><span class="gk">Key</span> <span class="nw">$n$:</span> a positive integer, the modulus. <span class="nw">$a$:</span> an integer with <span class="nw">$\gcd(a, n) = 1$.</span> <span class="nw">$x$,</span> <span class="nw">$y$:</span> B&eacute;zout coefficients for $a$ and <span class="nw">$n$.</span></div>
-            <p>If <span class="nw">$\gcd(a, n) = 1$,</span> B&eacute;zout's identity gives <span class="nw">$ax + ny = 1$.</span> Rearranged, <span class="nw">$ax - 1 = n(-y)$.</span> So $n$ divides <span class="nw">$ax - 1$,</span> which is the definition of a congruence from Sheet 1:</p>
+            <div class="givens keyv"><span class="gk">Key</span><dl class="kv"><dt>$n$</dt><dd>a positive integer, the modulus</dd><dt>$a$</dt><dd>an integer with $\gcd(a, n) = 1$</dd><dt><span class="nw">$x$,</span> $y$</dt><dd>B&eacute;zout coefficients for $a$ and $n$</dd></dl></div>
+            <p>If <span class="nw">$\gcd(a, n) = 1$,</span> <a class="ref" href="#" data-ref="thm2">B&eacute;zout's identity</a> gives <span class="nw">$ax + ny = 1$.</span> Rearranged, <span class="nw">$ax - 1 = n(-y)$.</span> So $n$ divides <span class="nw">$ax - 1$,</span> which is the <a class="ref" href="Number-Theory-1-Modular-Arithmetic.html" target="_blank" rel="noopener" data-ref="s1cong">definition of a congruence from Sheet 1</a>:</p>
             <p>$$ax \equiv 1 \pmod n$$</p>
             <div class="rule-ex">
                 <div><div class="rl">Example</div><span class="nw">$17(-7) + 60(2) = 1$,</span> so <span class="nw">$17 \cdot (-7) \equiv 1 \pmod{60}$.</span> Since <span class="nw">$-7 \equiv 53 \pmod{60}$,</span> also <span class="nw">$17 \cdot 53 \equiv 1 \pmod{60}$.</span></div>
@@ -1454,7 +1567,7 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                     <li>The GCD: <span class="nw">$20 = 1(12) + 8$,</span> <span class="nw">$12 = 1(8) + 4$,</span> <span class="nw">$8 = 2(4) + 0$.</span> So <span class="nw">$\gcd(12, 20) = 4$.</span></li>
                     <li>A pair for the GCD: <span class="nw">$12(2) + 20(-1) = 4$.</span></li>
                     <li><span class="nw">$28 = 7 \cdot 4$.</span> Multiply the pair by <span class="nw">$7$:</span> <span class="nw">$12(14) + 20(-7) = 28$.</span></li>
-                    <li><span class="nw">$30 = 7(4) + 2$,</span> so <span class="nw">$4 \nmid 30$.</span> By Theorem 1, $30$ cannot be reached.</li>
+                    <li><span class="nw">$30 = 7(4) + 2$,</span> so <span class="nw">$4 \nmid 30$.</span> By <a class="ref" href="#" data-ref="thm1">Theorem 1</a>, $30$ cannot be reached.</li>
                     <li><span class="nw">$44 = 11 \cdot 4$.</span> Multiply the pair by <span class="nw">$11$:</span> <span class="nw">$12(22) + 20(-11) = 44$.</span></li>
                 </ol>
                 <div class="highlight-box"><p style="margin-bottom:0;">$28$ and $44$ can be reached, and $30$ cannot. Smaller pairs also work: $12(-1) + 20(2) = 28$ and <span class="nw">$12(2) + 20(1) = 44$.</span></p></div>
@@ -1472,7 +1585,8 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 $$\begin{aligned} 99 &amp;= 1(78) + 21 \\ 78 &amp;= 3(21) + 15 \\ 21 &amp;= 1(15) + 6 \\ 15 &amp;= 2(6) + 3 \\ 6 &amp;= 2(3) + 0 \end{aligned}$$
                 <p><strong>2. The GCD</strong> is the last nonzero remainder, <span class="nw">$3$.</span></p>
                 <p><strong>3. Back-substitute,</strong> starting from $3 = 15 - 2(6)$ and replacing <span class="nw">$6$,</span> then <span class="nw">$15$,</span> then <span class="nw">$21$:</span></p>
-                $$\begin{aligned} 3 &amp;= 15 - 2(6) \\ &amp;= 15 - 2(21 - 15) \\ &amp;= 3(15) - 2(21) \\ &amp;= 3(78 - 3 \cdot 21) - 2(21) \\ &amp;= 3(78) - 11(21) \\ &amp;= 3(78) - 11(99 - 78) \\ &amp;= 14(78) - 11(99) \end{aligned}$$
+                $$\begin{aligned} 3 &amp;= 15 - 2(\mathbf{6}) \\ &amp;= \textcolor{#A85A14}{15} - 2(\mathbf{21 - \textcolor{#A85A14}{15}}) \\ &amp;= \textcolor{#A85A14}{3(\mathbf{15})} - 2(21) \\ &amp;= 3(\mathbf{78 - \textcolor{#A85A14}{3 \cdot 21}}) - \textcolor{#A85A14}{2(21)} \\ &amp;= 3(78) - \textcolor{#A85A14}{11(\mathbf{21})} \\ &amp;= \textcolor{#A85A14}{3(78)} - 11(\mathbf{99 - \textcolor{#A85A14}{78}}) \\ &amp;= \textcolor{#A85A14}{14(78)} - 11(99) \end{aligned}$$
+                <p class="note-sm" style="margin-top:0;">Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.</p>
                 <div class="highlight-box"><p style="margin-bottom:0;">$$99(-11) + 78(14) = 3$$ So $x = -11$ and <span class="nw">$y = 14$.</span> Check: <span class="nw">$-1089 + 1092 = 3$.</span></p></div>
             </div>
         </div>
@@ -1525,8 +1639,9 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 <p><strong>1. Euclid's algorithm.</strong></p>
                 $$\begin{aligned} 60 &amp;= 3(17) + 9 \\ 17 &amp;= 1(9) + 8 \\ 9 &amp;= 1(8) + 1 \\ 8 &amp;= 8(1) + 0 \end{aligned}$$
                 <p><strong>2. Back-substitute</strong> from <span class="nw">$1 = 9 - 8$:</span></p>
-                $$\begin{aligned} 1 &amp;= 9 - 8 \\ &amp;= 9 - (17 - 9) \\ &amp;= 2(9) - 17 \\ &amp;= 2(60 - 3 \cdot 17) - 17 \\ &amp;= 2(60) - 7(17) \end{aligned}$$
-                <p><strong>3. Read off the pair.</strong> <span class="nw">$60(2) + 17(-7) = 1$.</span> A combination equal to $1$ exists, so $\gcd(60, 17) = 1$ by the test for coprime in tab 4.</p>
+                $$\begin{aligned} 1 &amp;= 9 - \mathbf{8} \\ &amp;= \textcolor{#A85A14}{9} - (\mathbf{17 - \textcolor{#A85A14}{9}}) \\ &amp;= \textcolor{#A85A14}{2(\mathbf{9})} - 17 \\ &amp;= 2(\mathbf{60 - \textcolor{#A85A14}{3 \cdot 17}}) - \textcolor{#A85A14}{17} \\ &amp;= 2(60) - \textcolor{#A85A14}{7(17)} \end{aligned}$$
+                <p class="note-sm" style="margin-top:0;">Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.</p>
+                <p><strong>3. Read off the pair.</strong> <span class="nw">$60(2) + 17(-7) = 1$.</span> A combination equal to $1$ exists, so $\gcd(60, 17) = 1$ by the <a class="ref" href="#" data-ref="coprime">test for coprime</a> in tab 4.</p>
                 <p><strong>4. The inverse.</strong> From the equation, <span class="nw">$17(-7) = 1 - 2(60)$,</span> so <span class="nw">$17 \cdot (-7) \equiv 1 \pmod{60}$.</span> Add $60$ to get a number in the wanted range: <span class="nw">$-7 + 60 = 53$.</span></p>
                 <div class="highlight-box"><p style="margin-bottom:0;"><span class="nw">$n = 53$.</span> Check: $17 \cdot 53 = 901$ and <span class="nw">$901 = 15(60) + 1$.</span></p></div>
             </div>
@@ -1543,7 +1658,8 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 $$\begin{aligned} 84 &amp;= 1(60) + 24 \\ 60 &amp;= 2(24) + 12 \\ 24 &amp;= 2(12) + 0 \end{aligned}$$
                 <p>So <span class="nw">$\gcd(84, 60) = 12$.</span></p>
                 <p><strong>2. A pair for the GCD.</strong></p>
-                $$\begin{aligned} 12 &amp;= 60 - 2(24) \\ &amp;= 60 - 2(84 - 60) \\ &amp;= 3(60) - 2(84) \end{aligned}$$
+                $$\begin{aligned} 12 &amp;= 60 - 2(\mathbf{24}) \\ &amp;= \textcolor{#A85A14}{60} - 2(\mathbf{84 - \textcolor{#A85A14}{60}}) \\ &amp;= \textcolor{#A85A14}{3(60)} - 2(84) \end{aligned}$$
+                <p class="note-sm" style="margin-top:0;">Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.</p>
                 <p>So <span class="nw">$84(-2) + 60(3) = 12$.</span></p>
                 <p><strong>3. Target <span class="nw">$36$.</span></strong> <span class="nw">$36 = 3 \cdot 12$.</span> Multiply the pair by <span class="nw">$3$:</span> $x = -6$ and <span class="nw">$y = 9$.</span></p>
                 <p><strong>4. Target <span class="nw">$40$.</span></strong> <span class="nw">$40 = 3(12) + 4$,</span> so <span class="nw">$12 \nmid 40$.</span> Every value of $84x + 60y$ is a multiple of <span class="nw">$12$,</span> and $40$ is not.</p>
@@ -1562,7 +1678,8 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 $$\begin{aligned} 12 &amp;= 1(7) + 5 \\ 7 &amp;= 1(5) + 2 \\ 5 &amp;= 2(2) + 1 \\ 2 &amp;= 2(1) + 0 \end{aligned}$$
                 <p>The GCD is <span class="nw">$1$,</span> and $1$ divides <span class="nw">$100$,</span> so integer solutions exist.</p>
                 <p><strong>2. A pair for the GCD.</strong></p>
-                $$\begin{aligned} 1 &amp;= 5 - 2(2) \\ &amp;= 5 - 2(7 - 5) \\ &amp;= 3(5) - 2(7) \\ &amp;= 3(12 - 7) - 2(7) \\ &amp;= 3(12) - 5(7) \end{aligned}$$
+                $$\begin{aligned} 1 &amp;= 5 - 2(\mathbf{2}) \\ &amp;= \textcolor{#A85A14}{5} - 2(\mathbf{7 - \textcolor{#A85A14}{5}}) \\ &amp;= \textcolor{#A85A14}{3(\mathbf{5})} - 2(7) \\ &amp;= 3(\mathbf{12 - \textcolor{#A85A14}{7}}) - \textcolor{#A85A14}{2(7)} \\ &amp;= 3(12) - \textcolor{#A85A14}{5(7)} \end{aligned}$$
+                <p class="note-sm" style="margin-top:0;">Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.</p>
                 <p>So <span class="nw">$12(3) + 7(-5) = 1$.</span></p>
                 <p><strong>3. One solution.</strong> Multiply by <span class="nw">$100$:</span> <span class="nw">$12(300) + 7(-500) = 100$.</span> So <span class="nw">$(X, Y) = (300, -500)$.</span></p>
                 <p><strong>4. All solutions.</strong> Here <span class="nw">$g = 1$,</span> so the steps are $7$ and <span class="nw">$12$:</span> $x = 300 + 7t$ and <span class="nw">$y = -500 - 12t$.</span></p>
@@ -1595,7 +1712,7 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
             <p>Let $n$ be any integer. Show that $\gcd(n, n + 1) = 1$ and that <span class="nw">$\gcd(2n + 1, 3n + 1) = 1$.</span></p>
             <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show solution</button>
             <div class="solution-body">
-                <div class="givens"><span class="gk">Given</span> <span class="nw">$n$:</span> any integer. Tool: the test for coprime from tab 4. If some combination of two numbers equals <span class="nw">$1$,</span> their GCD is <span class="nw">$1$.</span></div>
+                <div class="givens"><span class="gk">Given</span> <span class="nw">$n$:</span> any integer. Tool: the <a class="ref" href="#" data-ref="coprime">test for coprime</a> from tab 4. If some combination of two numbers equals <span class="nw">$1$,</span> their GCD is <span class="nw">$1$.</span></div>
                 <ol>
                     <li>For $n$ and <span class="nw">$n + 1$:</span> take the coefficients $-1$ and <span class="nw">$1$.</span> Then <span class="nw">$n(-1) + (n + 1)(1) = 1$.</span></li>
                     <li>So <span class="nw">$\gcd(n, n + 1) = 1$:</span> two consecutive integers are always coprime.</li>
@@ -1617,7 +1734,7 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
                 <ol>
                     <li>Since <span class="nw">$a \mid c$,</span> write $c = am$ for an integer <span class="nw">$m$.</span></li>
                     <li>Since <span class="nw">$b \mid c$,</span> the number $b$ divides the product <span class="nw">$am$.</span></li>
-                    <li>$b$ is coprime to <span class="nw">$a$.</span> By Euclid's lemma (Theorem 5), <span class="nw">$b \mid m$.</span> Write <span class="nw">$m = bn$.</span></li>
+                    <li>$b$ is coprime to <span class="nw">$a$.</span> By <a class="ref" href="#" data-ref="thm5">Euclid's lemma (Theorem 5)</a>, <span class="nw">$b \mid m$.</span> Write <span class="nw">$m = bn$.</span></li>
                     <li>Then <span class="nw">$c = am = abn$,</span> so <span class="nw">$ab \mid c$.</span></li>
                 </ol>
                 <div class="rule-ex">
@@ -1632,7 +1749,14 @@ table.rep.lad tr.cur td.same { background:#D9EEDC; }
             <p style="margin-bottom:0;"><strong>What these examples have in common.</strong> Decide first what the question is asking for: a yes or no about whether a target can be reached, one pair of coefficients, all solutions, or a proof. For a yes or no, compute the GCD and test whether it divides the target. For a pair, run Euclid's algorithm and then back-substitute or fill in the table. For all solutions, find one and add the steps $\frac{b}{g}$ and <span class="nw">$\frac{a}{g}$.</span> For a proof about coprime numbers, look for a combination that equals <span class="nw">$1$.</span> Finish by substituting your answer into the original equation.</p>
         </div>
     </div>
-
+    <div class="ref-store" hidden>
+        <div id="ref-s2t1" data-ref-title="Sheet 2, Theorem 1" data-ref-sheet="2"><p>For integers $a$ and <span class="nw">$b$,</span> not both zero:</p>$$\begin{aligned} (1)\quad &amp; \gcd(a, b) = \gcd(b, a) \\ (2)\quad &amp; \gcd(a, b) = \gcd(|a|, |b|) \\ (3)\quad &amp; \gcd(a, 0) = |a| \ \text{ if } a \ne 0 \\ (4)\quad &amp; \gcd(a, b) = b \ \text{ if } b &gt; 0,\ b \mid a \end{aligned}$$</div>
+        <div id="ref-s2t3" data-ref-title="Sheet 2, Theorem 3: Euclid's step" data-ref-sheet="2"><p>Here $a$ is any integer, $b$ is a positive integer, and $a = qb + r$ is the division line, so <span class="nw">$r = a \bmod b$.</span></p><p>The pairs $(a, b)$ and $(b, r)$ have exactly the same common divisors. So</p>$$\boxed{\gcd(a, b) = \gcd(b,\ a \bmod b)}$$</div>
+        <div id="ref-s2t4" data-ref-title="Sheet 2, Theorem 4" data-ref-sheet="2"><p>Here $a$ is an integer, $b$ is a positive integer, and $r_m$ is the last nonzero remainder.</p><p><strong>(A)</strong> The Euclidean algorithm stops after at most $b$ lines.<br><strong>(B)</strong> When it stops, the last nonzero remainder $r_m$ equals <span class="nw">$\gcd(a, b)$.</span></p></div>
+        <div id="ref-s2lame" data-ref-title="Sheet 2: Lam&eacute;'s theorem" data-ref-sheet="2"><p>For <span class="nw">$a \ge b &gt; 0$,</span> the number of division lines in the Euclidean algorithm is at most $5$ times the number of decimal digits of <span class="nw">$b$.</span></p></div>
+        <div id="ref-s1t2" data-ref-title="Sheet 1, Theorem 2: the division algorithm" data-ref-sheet="1"><p>For any integer $a$ and any positive integer <span class="nw">$n$,</span> there exist unique integers $q$ and $r$ such that</p>$$\boxed{a = qn + r, \qquad 0 \le r &lt; n}$$<p>Here $q$ is the quotient and $r$ is the remainder.</p></div>
+        <div id="ref-s1cong" data-ref-title="Sheet 1: congruence modulo n" data-ref-sheet="1"><p>Here $a$ and $b$ are any integers, and $n$ is a positive integer.</p>$$\boxed{a \equiv b \pmod n \iff n \mid (a - b)}$$<p>Two integers are congruent modulo $n$ when their difference is an integer multiple of <span class="nw">$n$.</span></p></div>
+    </div>
 
     <!-- ═══════════════ FLASHCARDS ═══════════════ -->
     <div id="tab-flash" class="tab-content">
@@ -1764,7 +1888,7 @@ bz ||| In Proof 2, why does $s$ divide $a$? ||| <strong>Divide: $a = qs + r$ wit
 ---
 bz ||| The smallest positive combination of $a$ and $b$ ||| <strong>It is $\gcd(a, b)$.</strong> Every positive combination is a multiple of the GCD, and the GCD is itself a combination.
 ---
-bz ||| Which proof gives a method for finding $x$ and $y$? ||| <strong>Proof 1, the induction.</strong> Unrolled, it is back-substitution. Proof 2 shows that a pair exists and gives no way to compute it.
+bz ||| Which proof gives a method for finding $x$ and $y$? ||| <strong>Proof 1, the induction.</strong> Written out as steps, it is back-substitution. Proof 2 shows that a pair exists and gives no way to compute it.
 ---
 ee ||| Back-substitution ||| <strong>Run Euclid's algorithm, solve each line for its remainder, then replace the remainders one at a time, from the bottom up,</strong> until only $a$ and $b$ are left.
 ---
@@ -2005,7 +2129,7 @@ var QUIZ = {
     "In row <span class=\"nw\">$1$,</span> the row that starts with the number $b$",
     "In the row that holds the largest quotient $q_k$"
    ],
-   "exp": "The last nonzero remainder is the GCD (Sheet 2), and its row carries the matching $x$ and <span class=\"nw\">$y$.</span> The row with remainder $0$ is a check: it holds $b / g$ and <span class=\"nw\">$a / g$,</span> apart from signs.",
+   "exp": "The last nonzero remainder is the GCD (Sheet 2), and its row holds the matching $x$ and <span class=\"nw\">$y$.</span> The row with remainder $0$ is a check: it holds $b / g$ and <span class=\"nw\">$a / g$,</span> apart from signs.",
    "ref": "tab 3"
   },
   {
@@ -2797,9 +2921,9 @@ function cbSolve(a, b, c){
 function cbSet(a, b){ byId('cb-a').value = a; byId('cb-b').value = b; var s = cbSolve(a, b, gcd(a, b)); byId('cb-x').value = s[0]; byId('cb-y').value = s[1]; cbDraw(); }
 function cbTarget(n){
     var a = readInt('cb-a', 1, 40, 6), b = readInt('cb-b', 1, 40, 15), g = gcd(a, b), s = cbSolve(a, b, n);
-    if (!s) cbMsg = '<span class="no">Target ' + nn(n) + ' cannot be reached.</span> gcd(' + a + ', ' + b + ') = ' + g + ', and ' + g + ' does not divide ' + nn(n) + '. Every combination of ' + a + ' and ' + b + ' is a multiple of ' + g + ' (Theorem 1).';
-    else if (Math.abs(s[0]) > 30 || Math.abs(s[1]) > 30) cbMsg = '<span class="ok">Target ' + nn(n) + ' can be reached:</span> ' + nw(prod(a, s[0]) + ' + ' + prod(b, s[1]) + ' = ' + nn(n)) + '. These coefficients are beyond the range of the sliders.';
-    else { byId('cb-x').value = s[0]; byId('cb-y').value = s[1]; cbMsg = '<span class="ok">Target ' + nn(n) + ' reached.</span> The sliders moved to x = ' + nn(s[0]) + ' and y = ' + nn(s[1]) + '.'; }
+    if (!s) cbMsg = '<span class="no">You cannot reach ' + nn(n) + '.</span> Every combination of ' + a + ' and ' + b + ' is a multiple of ' + g + ' (Theorem 1), and ' + nn(n) + ' is not.';
+    else if (Math.abs(s[0]) > 30 || Math.abs(s[1]) > 30) cbMsg = '<span class="ok">You can reach ' + nn(n) + ':</span> ' + nw(prod(a, s[0]) + ' + ' + prod(b, s[1]) + ' = ' + nn(n)) + '. These values of x and y are past the ends of the sliders, so the sliders have not moved.';
+    else { byId('cb-x').value = s[0]; byId('cb-y').value = s[1]; cbMsg = '<span class="ok">You can reach ' + nn(n) + '.</span> The sliders moved to x = ' + nn(s[0]) + ' and y = ' + nn(s[1]) + ', one pair that reaches it.'; }
     cbDraw(true);
 }
 function cbDraw(keep){
@@ -2810,10 +2934,10 @@ function cbDraw(keep){
     for (var n = CB_LO; n <= CB_HI; n++) html += '<button class="cb-cell' + (n % g === 0 ? ' reach' : '') + (n === v ? ' cur' : '') + '" onclick="cbTarget(' + n + ')" aria-label="Target ' + n + '">' + nn(n) + '</button>';
     byId('cb-grid').innerHTML = html;
     var out = '<span class="big">' + nw(prod(a, x) + ' + ' + prod(b, y) + ' = ' + nn(v)) + '</span><br>'
-        + 'The two products are ' + nn(a * x) + ' and ' + nn(b * y) + '.';
-    if (v === g) out += ' <span class="ok">This value is gcd(' + a + ', ' + b + ') itself,</span> the smallest positive number that can be reached.';
-    else if (v < CB_LO || v > CB_HI) out += ' The value ' + nn(v) + ' is outside the grid, which shows ' + nn(CB_LO) + ' to ' + CB_HI + '.';
-    out += '<br><span class="muted">gcd(' + a + ', ' + b + ') = ' + g + '. ' + (g === 1 ? 'The numbers are coprime, so every integer can be reached.' : 'The green numbers are the multiples of ' + g + '. No other number can be reached.') + '</span>';
+        + 'The two products are ' + nn(a * x) + ' and ' + nn(b * y) + ', and they add to ' + nn(v) + '.';
+    if (v === g) out += ' <span class="ok">You have reached the GCD of ' + a + ' and ' + b + '.</span> Of all the positive numbers you can reach, it is the smallest.';
+    else if (v < CB_LO || v > CB_HI) out += ' This value is outside the grid, which shows the numbers from ' + nn(CB_LO) + ' to ' + CB_HI + '.';
+    out += '<br><span class="muted">gcd(' + a + ', ' + b + ') = ' + g + ', so ' + (g === 1 ? a + ' and ' + b + ' are coprime: they share no factor larger than 1. Their combinations reach every integer.' : a + ' and ' + b + ' are both multiples of ' + g + '. Every combination of them is a multiple of ' + g + ' too, which is why only the multiples of ' + g + ' are green.') + '</span>';
     if (cbMsg) out += '<br>' + cbMsg;
     byId('cb-out').innerHTML = out;
 }
@@ -2828,6 +2952,11 @@ function ladReset(){
     for (var i = m - 2; i >= 0; i--) { var u = lad.co[i + 1][0], v = lad.co[i + 1][1]; lad.co[i] = [v, u - lad.L[i][2] * v]; }
     ladDraw();
 }
+/* parts of a step up: a sentence, then equations split at the equals sign so that the signs line up down the page */
+function ladSay(t){ return '<div class="ll">' + t + '</div>'; }
+function ladEq(lhs, rhs){ return '<span class="lh">' + lhs + '</span><span class="lf">' + rhs + '</span>'; }
+function ladBold(s){ return '<b class="hl">' + s + '</b>'; }      /* the number that is swapped out */
+function ladSoft(s){ return '<span class="hl">' + s + '</span>'; } /* what is swapped in */
 function ladNext(){ if (lad.step < 2 * lad.L.length) { lad.step++; ladDraw(); } }
 function ladAll(){ lad.step = 2 * lad.L.length; ladDraw(); }
 function ladDraw(){
@@ -2854,13 +2983,24 @@ function ladDraw(){
         if (i2 === m - 1) {
             out = '<span class="big">Base case: ' + nw(g + ' = ' + prod(P[0], 0) + ' + ' + prod(P[1], 1)) + '</span><br>The pair (' + P[0] + ', ' + P[1] + ') takes one line, so ' + P[1] + ' divides ' + P[0] + ' and the GCD is ' + P[1] + ' itself. The coefficients 0 and 1 work.';
         } else {
-            var u = lad.co[i2 + 1][0], v = lad.co[i2 + 1][1], q2 = P[2], r2 = P[3];
-            out = '<span class="big">Up to line ' + (i2 + 1) + ': ' + nw(g + ' = ' + prod(P[0], x) + ' + ' + prod(P[1], y)) + '</span><br>'
-                + 'The pair below gave ' + nw(g + ' = ' + prod(P[1], u) + ' + ' + prod(r2, v)) + '. Line ' + (i2 + 1) + ' says ' + nw(r2 + ' = ' + P[0] + ' − ' + q2 + ' · ' + P[1]) + '. Substitute for ' + r2 + ' and collect:<br>'
-                + 'coefficient of ' + P[0] + ': ' + nn(v) + '. Coefficient of ' + P[1] + ': ' + nw(nn(u) + ' − ' + q2 + ' · ' + (v < 0 ? '(' + nn(v) + ')' : v) + ' = ' + nn(y)) + '.';
+            /* the pair below is (B, r) with g = B*u + r*v; line i2 + 1 says r = A - q*B; so g = A*v + B*(u - q*v) */
+            var u = lad.co[i2 + 1][0], v = lad.co[i2 + 1][1], q2 = P[2], r2 = P[3], pv = (v < 0 ? '(' + nn(v) + ')' : v), w = q2 * v, sol = P[0] + ' − ' + q2 + ' · ' + P[1];
+            out = '<span class="big">Up to line ' + (i2 + 1) + ': ' + nw(g + ' = ' + prod(P[0], x) + ' + ' + prod(P[1], y)) + '</span>';
+            if (q2 === 0) out += '<br>Line ' + (i2 + 1) + ' only swapped the pair, so there is nothing to substitute. The pair below gave ' + nw(g + ' = ' + prod(P[1], u) + ' + ' + prod(r2, v)) + '. Write the same two terms in the other order.';
+            else out += '<div class="lad-sub">'
+                + ladSay('Start from the pair below, (' + P[1] + ', ' + r2 + '):')
+                + ladEq(g, nw('= ' + prod(P[1], u)) + ' ' + nw('+ ' + ladBold(r2) + '(' + nn(v) + ')'))
+                + ladSay('Solve line ' + (i2 + 1) + ' for its remainder:')
+                + ladEq(ladBold(r2), nw('= ' + sol))
+                + ladSay('Swap the bold ' + r2 + ' for ' + nw(sol) + ', then multiply out and collect the ' + P[1] + 's:')
+                + ladEq(g, nw('= ' + prod(P[1], u)) + ' ' + nw('+ ' + ladSoft('(' + sol + ')') + '(' + nn(v) + ')'))
+                + ladEq('', nw('= ' + prod(P[1], u)) + ' ' + nw('+ ' + prod(P[0], v)) + ' ' + nw('− ' + P[1] + '(' + q2 + ' · ' + pv + ')'))
+                + ladEq('', nw('= ' + prod(P[0], v)) + ' ' + nw('+ ' + P[1] + '(' + nn(u) + (w < 0 ? ' + ' + (-w) : ' − ' + w) + ')'))
+                + ladEq('', nw('= ' + prod(P[0], x)) + ' ' + nw('+ ' + prod(P[1], y)))
+                + '</div>';
         }
-        if (i2 === 0) out += '<br><span class="ok">' + nw(prod(lad.a, x) + ' + ' + prod(lad.b, y) + ' = ' + g) + '</span>. Check: ' + nw(sum2(lad.a * x, lad.b * y) + ' = ' + g) + '.'
-            + '<br><span class="muted">The induction in Proof 1 is this climb, written for any number of lines.</span>';
+        if (i2 === 0) out += '<div class="lad-done"><span class="ok">' + nw(prod(lad.a, x) + ' + ' + prod(lad.b, y) + ' = ' + g) + '</span>. Check: ' + nw(sum2(lad.a * x, lad.b * y) + ' = ' + g) + '.'
+            + '<br><span class="muted">The induction in Proof 1 is this climb, written for any number of lines.</span></div>';
     }
     byId('lad-out').innerHTML = out;
 }
@@ -2916,6 +3056,12 @@ function seState(){
     else { var n2 = a * a + b * b; S.cx = Math.round(a * c / n2); S.cy = Math.round(b * c / n2); }
     return S;
 }
+/* the slope of a*x + b*y = c as text: -a/b, and the same in lowest terms when that reads differently */
+function seSlope(S){
+    function fr(n, d){ return d === 1 ? String(n) : n + '/' + d; }
+    var raw = '−' + fr(S.a, S.b), low = '−' + fr(S.sy, S.sx);
+    return raw === low ? raw : raw + ' = ' + low;
+}
 function seFig(S){
     var svg = byId('se-svg'); clearEl(svg);
     var W = boxW(svg); W = W ? Math.max(280, Math.min(560, W)) : 560;
@@ -2937,13 +3083,24 @@ function seFig(S){
     function inside(xx, yy){ return xx >= x0 && xx <= x0 + 2 * SE_HX && yy >= y1 - 2 * SE_HY && yy <= y1; }
     var curIn = false;
     if (S.ok) {
+        /* where the gold dot's label goes: up and to the right of the dot, to the left when it would leave the picture, below the dot in the top rows */
+        var lab = '(' + nn(S.x) + ', ' + nn(S.y) + ')', lw = lab.length * 6.4 + 10, lx = px(S.x) + 10, ly = py(S.y) - 10, labLow = false;
+        if (lx + lw > ox + pw + u / 2) lx = px(S.x) - 10 - lw;
+        if (ly - 16 < oy - u / 2) { ly = py(S.y) + 26; labLow = true; }
+        /* one step from the gold dot to the next solution: a/g down, then b/g to the right. Drawn when both dots are in the picture and the labels have room. */
+        if (inside(S.x, S.y) && inside(S.x + S.sx, S.y - S.sy) && !labLow) {
+            var sL = px(S.x), sT = py(S.y), sB = py(S.y - S.sy), sR = px(S.x + S.sx), SC = '#A85A14';
+            var yRight = sL - 7 - (String(S.sy).length + 1) * 7 < ox - u / 2, xAbove = sB + 16 > oy + ph + u / 2;      /* no room on the left, no room underneath */
+            if (!(yRight && xAbove)) {
+                svg.appendChild(svgEl('path', { 'class': 'se-step', d: 'M' + sL.toFixed(1) + ' ' + sT.toFixed(1) + ' V' + sB.toFixed(1) + ' H' + sR.toFixed(1), fill: 'none', stroke: SC, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }));
+                svg.appendChild(svgEl('text', { 'class': 'se-step-y', x: (sL + (yRight ? 6 : -6)).toFixed(1), y: ((sT + sB) / 2 + 4).toFixed(1), 'font-size': 11.5, 'font-weight': 700, fill: SC, stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'text-anchor': yRight ? 'start' : 'end' }, '−' + S.sy));
+                svg.appendChild(svgEl('text', { 'class': 'se-step-x', x: ((sL + sR) / 2).toFixed(1), y: (sB + (xAbove ? -6 : 14)).toFixed(1), 'font-size': 11.5, 'font-weight': 700, fill: SC, stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'text-anchor': 'middle' }, '+' + S.sx));
+            }
+        }
         for (var t = -60; t <= 60; t++) { var sxp = S.X + S.sx * t, syp = S.Y - S.sy * t; if (inside(sxp, syp) && t !== S.t) svg.appendChild(svgEl('circle', { cx: px(sxp).toFixed(1), cy: py(syp).toFixed(1), r: 5, fill: '#39864E', stroke: 'white', 'stroke-width': 1.2 })); }
         if (inside(S.x, S.y)) {
             curIn = true;
             svg.appendChild(svgEl('circle', { cx: px(S.x).toFixed(1), cy: py(S.y).toFixed(1), r: 6.5, fill: '#DDA25E', stroke: '#42260D', 'stroke-width': 1.6 }));
-            var lab = '(' + nn(S.x) + ', ' + nn(S.y) + ')', lw = lab.length * 6.4 + 10, lx = px(S.x) + 10, ly = py(S.y) - 10;
-            if (lx + lw > ox + pw + u / 2) lx = px(S.x) - 10 - lw;
-            if (ly - 16 < oy - u / 2) ly = py(S.y) + 26;
             svg.appendChild(svgEl('rect', { x: lx.toFixed(1), y: (ly - 14).toFixed(1), width: lw.toFixed(1), height: 19, rx: 5, fill: '#FCEFD8', stroke: '#DDA25E', 'stroke-width': 1 }));
             svg.appendChild(svgEl('text', { x: (lx + lw / 2).toFixed(1), y: ly.toFixed(1), 'font-size': 12, 'font-weight': 700, fill: '#42260D', 'text-anchor': 'middle' }, lab));
         }
@@ -2959,11 +3116,13 @@ function seDraw(reset){
     byId('se-tv').textContent = nn(S.t);
     var curIn = seFig(S), eq = a + 'x + ' + b + 'y = ' + nn(c), out = '<span class="big">' + nw(eq) + '</span><br>';
     if (!S.ok) out += '<span class="no">No solution in integers.</span> gcd(' + a + ', ' + b + ') = ' + S.g + ', and ' + S.g + ' does not divide ' + nn(c) + '.'
-        + '<br><span class="muted">Every value of ' + a + 'x + ' + b + 'y is a multiple of ' + S.g + '. The line passes between the grid points and never through one.</span>';
+        + '<br><span class="muted">Every value of ' + a + 'x + ' + b + 'y is a multiple of ' + S.g + '. The line passes between the grid points and never through one.</span>'
+        + '<br><span class="muted">Slope of the line: ' + nw(seSlope(S)) + '. The line goes ' + S.sy + ' down for every ' + S.sx + ' to the right.</span>';
     else {
         function stepStr(v0, s, up){ return nn(v0) + (up ? ' + ' : ' − ') + (s === 1 ? '' : s) + 't'; }
         out += 'gcd(' + a + ', ' + b + ') = ' + S.g + ', and ' + S.g + ' divides ' + nn(c) + ', so there are integer solutions.'
             + '<br>All solutions: ' + nw('x = ' + stepStr(S.X, S.sx, true)) + ', ' + nw('y = ' + stepStr(S.Y, S.sy, false)) + ', for any integer t.'
+            + '<br>Slope of the line: ' + nw(seSlope(S)) + '. One step of t moves the gold dot ' + S.sx + ' to the right and ' + S.sy + ' down, to the next solution.'
             + '<br><span class="ok">t = ' + nn(S.t) + ': (x, y) = (' + nn(S.x) + ', ' + nn(S.y) + ')</span>. Check: ' + nw(prod(a, S.x) + ' + ' + prod(b, S.y)) + ' ' + nw('= ' + sum2(a * S.x, b * S.y) + ' = ' + nn(c)) + '.'
             + (curIn ? '' : ' <span class="muted">This solution is outside the picture.</span>');
         /* solutions with x >= 0 and y >= 0: t from ceil(-X/sx) to floor(Y/sy) */
@@ -3144,7 +3303,7 @@ window.addEventListener('DOMContentLoaded', function() {
 });
 
 /* verification hooks (used by the build check; harmless in the browser) */
-window.__nt3 = { gcd: gcd, euclidLines: euclidLines, extTable: extTable, bezout: bezout, cbSolve: cbSolve, seBase: seBase, seState: seState };
+window.__nt3 = { gcd: gcd, euclidLines: euclidLines, extTable: extTable, bezout: bezout, cbSolve: cbSolve, seBase: seBase, seState: seState, seSlope: seSlope };
 window.__verifyHooks = function(){ var r = {};
     cbSet(6, 15); r.cb1 = byId('cb-out').textContent; cbTarget(9); r.cb9 = byId('cb-out').textContent + ' | ' + byId('cb-x').value + ',' + byId('cb-y').value; cbTarget(4); r.cb4 = byId('cb-out').textContent;
     cbSet(6, 15);
@@ -3154,6 +3313,129 @@ window.__verifyHooks = function(){ var r = {};
     xtSet(240, 46);
     seSet(12, 7, 100); r.se1 = byId('se-out').textContent; seSet(6, 15, 4); r.se2 = byId('se-out').textContent; seSet(6, 15, 9);
     return r; };
+
+/* ---- citation links (a.ref): hover, or tap on a phone, to read the cited result; the link itself opens it ---- */
+var refPop = null, refShown = null, refShowT = 0, refHideT = 0, refPtr = '', refBack = null;
+function refTarget(a) { return document.getElementById('ref-' + a.getAttribute('data-ref')); }
+function refTitle(t) {
+    var s = t.getAttribute('data-ref-title'); if (s) return s;
+    var ft = t.querySelector('.fc-title'); if (!ft) return '';
+    var c = ft.cloneNode(true); c.querySelectorAll('.status-pill').forEach(function(e){ e.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+}
+function refFill(a) {
+    var t = refTarget(a); if (!t) return false;
+    if (!refPop) {
+        refPop = document.createElement('div'); refPop.className = 'ref-pop'; refPop.id = 'ref-pop'; refPop.setAttribute('role', 'tooltip'); refPop.hidden = true;
+        refPop.innerHTML = '<div class="rp-title"></div><div class="rp-body"></div><div class="rp-foot"></div>';
+        document.body.appendChild(refPop);
+        refPop.addEventListener('pointerenter', function(){ clearTimeout(refHideT); });
+        refPop.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') refHideSoon(); });
+    }
+    var title = refTitle(t), ext = a.getAttribute('target') === '_blank';
+    refPop.querySelector('.rp-title').textContent = title;
+    var body = refPop.querySelector('.rp-body'); body.innerHTML = '';
+    Array.prototype.forEach.call(t.childNodes, function(n){
+        if (n.nodeType === 1 && (n.classList.contains('fc-title') || n.hasAttribute('data-ref-skip'))) return;
+        body.appendChild(n.cloneNode(true));
+    });
+    body.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
+    body.querySelectorAll('a.ref').forEach(function(l){ var sp = document.createElement('span'); while (l.firstChild) sp.appendChild(l.firstChild); l.parentNode.replaceChild(sp, l); });
+    var foot = refPop.querySelector('.rp-foot'); foot.innerHTML = '';
+    var go = document.createElement(ext ? 'a' : 'button'); go.className = 'rp-go';
+    if (ext) { go.href = a.getAttribute('href'); go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Open Sheet ' + t.getAttribute('data-ref-sheet') + ' in a new tab'; }
+    else { go.type = 'button'; go.textContent = 'Go to ' + (t.getAttribute('data-ref-go') || title.split(':')[0]); go.addEventListener('click', function(){ refGo(a); }); }
+    foot.appendChild(go);
+    return true;
+}
+function refPlace(a) {
+    var r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, pw = refPop.offsetWidth, ph = refPop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - pw / 2, vw - pw - 8)), top = r.bottom + 8;
+    if (top + ph > vh - 8 && r.top - ph - 8 >= 8) top = r.top - ph - 8;       // no room below, and room above
+    refPop.style.left = Math.round(left + window.pageXOffset) + 'px'; refPop.style.top = Math.round(top + window.pageYOffset) + 'px';
+}
+function refShow(a) {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown === a) return;
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (!refFill(a)) return;
+    refShown = a; a.classList.add('on'); a.setAttribute('aria-describedby', 'ref-pop');
+    refPop.hidden = false; refPlace(a);
+    if (refPop.textContent.indexOf('$') >= 0 && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([refPop]).then(function(){ if (refShown === a) refPlace(a); }, function(){});
+}
+function refHide() {
+    clearTimeout(refShowT); clearTimeout(refHideT);
+    if (refShown) { refShown.classList.remove('on'); refShown.removeAttribute('aria-describedby'); refShown = null; }
+    if (refPop) refPop.hidden = true;
+}
+function refHideSoon() { clearTimeout(refHideT); refHideT = setTimeout(refHide, 220); }
+function refTopGap() { var bar = document.querySelector('.tab-buttons'); return (bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 14; }
+function refScrollTo(el, center) {
+    var r = el.getBoundingClientRect(), gap = refTopGap();
+    window.scrollTo({ top: Math.max(0, r.top + window.pageYOffset - (center ? Math.max(gap, (window.innerHeight - r.height) / 2) : gap)) });
+}
+function refFlash(el) { el.classList.remove('ref-flash'); void el.offsetWidth; el.classList.add('ref-flash'); setTimeout(function(){ el.classList.remove('ref-flash'); }, 2400); }
+function refGo(a) {
+    var t = refTarget(a); if (!t || t.closest('.ref-store')) return;
+    var cur = document.querySelector('.tab-content.active'), tab = t.closest('.tab-content');
+    refBack = { tab: cur ? cur.id.slice(4) : '', y: window.pageYOffset, link: a };
+    refHide();
+    if (tab && tab !== cur) goTab(tab.id.slice(4));
+    for (var p = t.parentElement; p && p !== tab; p = p.parentElement)
+        if (p.classList.contains('example-body') && !p.classList.contains('open') && p.previousElementSibling) toggleExample(p.previousElementSibling);
+    setTimeout(function(){ refScrollTo(t, false); refFlash(t); }, 30);
+    refBackShow();
+}
+function refBackShow() {
+    var b = document.getElementById('ref-back');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'ref-back'; b.className = 'ref-back';
+        b.innerHTML = '<button type="button" class="rb-go">&larr; Back to where you were</button><button type="button" class="rb-x" aria-label="Hide this button">&times;</button>';
+        document.body.appendChild(b);
+        b.querySelector('.rb-go').addEventListener('click', refReturn);
+        b.querySelector('.rb-x').addEventListener('click', function(){ b.hidden = true; refBack = null; });
+    }
+    b.hidden = false;
+}
+function refReturn() {
+    var b = document.getElementById('ref-back'), k = refBack; if (b) b.hidden = true; refBack = null; if (!k) return;
+    var cur = document.querySelector('.tab-content.active');
+    if (k.tab && (!cur || cur.id !== 'tab-' + k.tab)) goTab(k.tab);
+    setTimeout(function(){
+        if (k.link && k.link.getClientRects().length) { refScrollTo(k.link, true); refFlash(k.link); }
+        else window.scrollTo({ top: k.y });
+    }, 30);
+}
+function refLinkOf(e) { return e.target && e.target.closest ? e.target.closest('a.ref') : null; }
+document.addEventListener('pointerdown', function(e){ refPtr = e.pointerType || ''; }, true);
+document.addEventListener('pointerover', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a) return;
+    clearTimeout(refHideT); clearTimeout(refShowT);
+    refShowT = setTimeout(function(){ refShow(a); }, 140);
+});
+document.addEventListener('pointerout', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var a = refLinkOf(e); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(refShowT); refHideSoon();
+});
+document.addEventListener('focusin', function(e){ var a = refLinkOf(e), kb = false; if (!a) return; try { kb = a.matches(':focus-visible'); } catch (err) {} if (kb) refShow(a); });
+document.addEventListener('focusout', function(e){ if (refLinkOf(e)) refHideSoon(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && refShown) refHide(); });
+document.addEventListener('click', function(e){
+    var a = refLinkOf(e);
+    if (!a) { if (refShown && !(refPop && refPop.contains(e.target))) refHide(); return; }
+    var touch = e.detail !== 0 && (refPtr === 'touch' || refPtr === 'pen' || (!refPtr && window.matchMedia && window.matchMedia('(hover: none)').matches));
+    if (touch) {
+        e.preventDefault();
+        if (refShown === a) { refHide(); return; }
+        refShow(a);
+        if (refShown === a) { var over = refPop.getBoundingClientRect().bottom - window.innerHeight + 10, room = a.getBoundingClientRect().top - refTopGap(); if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room)); }
+        return;
+    }   // on a touch screen a tap shows the statement; the pop-up has the way on
+    if (a.getAttribute('target') === '_blank') { refHide(); return; }                             // an earlier sheet: the link opens it in a new tab
+    e.preventDefault(); refGo(a);
+});
 </script>
 </body>
 </html>

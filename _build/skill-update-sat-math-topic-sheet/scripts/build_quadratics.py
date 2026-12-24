@@ -5,6 +5,8 @@ All questions use original numbers."""
 import json, re, sys
 
 import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import series_links
 ROOT = os.path.dirname(os.path.abspath(__file__))
 while not os.path.exists(os.path.join(ROOT, 'catalog.js')):
     parent = os.path.dirname(ROOT)
@@ -450,7 +452,7 @@ def replace_once(src, old, new):
         sys.exit('expected exactly one occurrence (%d): %r' % (src.count(old), old[:100]))
     return src.replace(old, new)
 
-html = open(SRC, encoding='utf-8').read()
+html = series_links.strip(open(SRC, encoding='utf-8').read())          # the shell carries its own links between sheets; start from the bare shell
 html = re.sub(r'\s*<p style="font-size:14px; margin-top:10px;">Ready for the next topic\?.*?</p>', '', html, flags=re.S)
 
 # --- header / titles / footer
@@ -525,5 +527,6 @@ html = replace_once(html, "(i === 5 ? 'That was the last starred step. The next 
                     "(i === %d ? 'That was the last starred step. The next two are the extras.' : '')" % LAST_STARRED_STEP_INDEX)
 html = replace_once(html, "Step 1 of 9", "Step 1 of %d" % len(STEPS))
 
+html = series_links.apply(html, os.path.basename(OUT)[:-len('.html')])          # anchors, badges, links between sheets and question tags
 open(OUT, 'w', encoding='utf-8').write(html)
 print('wrote', OUT, len(html), 'bytes;', len(STEPS), 'steps,', sum(len(s['items']) for s in FLUENCY), 'fluency,', len(GAUNTLET), 'gauntlet,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit')

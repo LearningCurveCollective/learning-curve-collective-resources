@@ -183,6 +183,7 @@ def replace_once(src, old, new):
 
 
 import desmos_voice as voice
+import series_links
 
 
 # ------------------------------------------------------------------ Bluebook Tools tab (sheet 1)
@@ -310,7 +311,7 @@ def drills_mode(html):
 
 # ------------------------------------------------------------------ the build
 def build(c):
-    html = open(SRC, encoding='utf-8').read()
+    html = series_links.strip(open(SRC, encoding='utf-8').read())          # the shell carries its own links between sheets; start from the bare shell
     html = re.sub(r'\s*<p style="font-size:14px; margin-top:10px;">Ready for the next topic\?.*?</p>', '', html, flags=re.S)
 
     # --- header / titles / footer
@@ -426,6 +427,7 @@ def build(c):
         i = html.index('\u2014')
         sys.exit('em dash found: ' + html[max(0, i - 80):i + 40])
     os.makedirs(os.path.dirname(c['out']), exist_ok=True)
+    html = series_links.apply(html, os.path.basename(c['out'])[:-len('.html')])          # anchors on the move cards, so a badge on a topic sheet opens its move
     open(c['out'], 'w', encoding='utf-8').write(html)
     print('wrote', c['out'], len(html), 'bytes;', len(c['STEPS']), 'steps,',
           sum(len(s['items']) for s in c['FLUENCY']), 'fluency,', len(c['GAUNTLET']), 'practice,',

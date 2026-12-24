@@ -73,6 +73,12 @@ if not os.environ.get('NT3_SKIP_SYNC'):
           stem + '.html is not what build_parts.py makes from ' + stem + '.tpl.html (run assemble.py, and edit the template, not the generated file)')
 
 body_top, tabs_a, tabs_b, practice, fc = rd('body_top.html'), rd('tabs_a.html'), rd('tabs_b.html'), rd('practice.html'), rd('fc_data.txt')
+# Citation links (<a class="ref" ...>Theorem 1</a>) wrap words inside a sentence. The text checks below read each sentence
+# without the link tags; the checks on the links themselves use the raw copies.
+RAW_A, RAW_B = tabs_a, tabs_b
+def unref(t_):
+    return re.sub(r'<a class="ref"[^>]*>(.*?)</a>', r'\1', t_, flags=re.S)
+tabs_a, tabs_b = unref(tabs_a), unref(tabs_b)
 cdata = rd('content_data.py')
 NAMES = {id(body_top): 'body_top.html', id(tabs_a): 'tabs_a.html', id(tabs_b): 'tabs_b.html', id(practice): 'practice.html', id(fc): 'fc_data.txt', id(cdata): 'content_data.py'}
 
@@ -246,9 +252,17 @@ def split_top(s):
         else:
             cur += ch
     return out + [cur]
+def unmark(tex):
+    """The same TeX without the reader's marks: \\mathbf{...} (bold) and \\textcolor{...}{...} (color)."""
+    prev = None
+    while prev != tex:
+        prev = tex
+        tex = re.sub(r'\\(?:mathbf|boldsymbol)\{((?:[^{}]|\{[^{}]*\})*)\}', r'\1', tex)
+        tex = re.sub(r'\\textcolor\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}', r'\1', tex)
+    return tex
 def statements(seg):
     """The separate statements inside one $...$ or $$...$$."""
-    m = _html.unescape(seg).strip().replace('\\,', ' ').replace('\\;', ' ').replace('\\!', '')
+    m = unmark(_html.unescape(seg)).strip().replace('\\,', ' ').replace('\\;', ' ').replace('\\!', '')
     m = re.sub(r'\\boxed\{(.*)\}', r'\1', m, flags=re.S)
     m = re.sub(r'\\begin\{aligned\}|\\end\{aligned\}', ' ', m)
     rows, out = [r.strip() for r in m.split('\\\\')], []
@@ -525,7 +539,7 @@ def unit_checks(label, text, ab=None):
             if re.search(r'\\gcd$|\(X, Y\) = $', before):
                 continue
             solves(int(m.group(1)), int(m.group(2)), 'the pair', True)
-UNIT_SPLIT = r'(?=<h3|<h4|<div class="(?:rule-ex|idea-box|warning-box|cs-row|card|technique-section|step-example)|<button class="example-toggle")'
+UNIT_SPLIT = r'(?=<h3|<h4|<div class="(?:rule-ex|idea-box|warning-box|cs-row|card|technique-section|step-example|ref-store)|<button class="example-toggle")'
 def unit_label(src, u):
     return '%s [%s]' % (NAMES[id(src)], re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', u)).strip()[:60])
 for src in (body_top, tabs_a, tabs_b):
@@ -714,7 +728,7 @@ exp_fig = [
     [s_ for (k_, r_, x_, y_) in TM[:3] for s_ in (str(r_), mn(x_), mn(y_))] + ['q = %d' % q1m, '%d = %d − %d·%d' % (rc, ra, q1m, rb),
      '%s = %s − %d·%s,   %s = %s − %d·%s' % (mn(xc), mn(xa), q1m, mn(xb), mn(yc), mn(ya), q1m, mn(yb))],
     ['252(%s) + 105(%s)' % (mn(xm), mn(ym)), '= %s + %s' % (mn(252 * xm), mn(105 * ym)), '= %d ✓' % gm, 'at most 5 lines per digit'],
-    ['252x + 105y = 63', '63 = %d·%d and %d = gcd(252, 105)' % (63 // gm, gm, gm), pr(xm, ym), '× %d' % (63 // gm), pr(3 * xm, 3 * ym), '252(%s) + 105(%s) = 63' % (mn(3 * xm), mn(3 * ym))],
+    ['goal: 252x + 105y = 63', 'start: 252(%s) + 105(%s) = %d' % (mn(xm), mn(ym), gm), '63 = %d·%d, so multiply both sides by %d' % (63 // gm, gm, 63 // gm), pr(xm, ym), '× %d' % (63 // gm), pr(3 * xm, 3 * ym), '252(%s) + 105(%s) = 63' % (mn(3 * xm), mn(3 * ym)), 'target not a multiple of %d:' % gm],
     ['252x + 105y = %d' % gm] + [pr(xm + (105 // gm) * t_, ym - (252 // gm) * t_) for t_ in (-1, 0, 1, 2)]
         + ['each step: x + %d,  y − %d' % (105 // gm, 252 // gm), '%d = 105 ÷ %d and %d = 252 ÷ %d' % (105 // gm, gm, 252 // gm, gm), 'x = %s + %dt' % (mn(xm), 105 // gm), 'y = %d − %dt' % (ym, 252 // gm)],
     ['a | bc  and  gcd(a, b) = 1', '5 | 3·10 and gcd(5, 3) = 1', 'so 5 | 10', '6 | 4·9, but 6 ∤ 4 and 6 ∤ 9', 'gcd(6, 4) = 2, so the lemma'],
@@ -751,10 +765,250 @@ T240, E240 = table(240, 46), euclid(240, 46)
 tie('body_top.html [Every combination', [3], body_top, 'So $6x + 15y$ is always a multiple of $%d$, and $6x + 15y = 4$ has no integer solution' % g(6, 15), 4 % g(6, 15) != 0)
 # the ranges the widget notes quote are the ranges of the inputs
 tie('tabs_a.html [Combination explorer', [40], tabs_a, 'Whole numbers from $1$ to $40$ work for $a$ and $b$', rng('cb-a', 1, 40) and rng('cb-b', 1, 40) and "readInt('cb-a', 1, 40" in appjs and "readInt('cb-b', 1, 40" in appjs)
+# the closing note of the explorer: three of the preset pairs, the largest factor each pair shares, and the spacing word that goes with it
+ORD = {1: 'every', 3: 'only every third', 4: 'only every fourth'}
+for a_, b_ in ((12, 20), (6, 15)):
+    tie('tabs_a.html [Combination explorer', [a_, b_, g(a_, b_)], tabs_a, '$%d$ and $%d$: the largest factor they share is $%d$, and %s number is green' % (a_, b_, g(a_, b_), ORD.get(g(a_, b_), '?')), 'cbSet(%d,%d)' % (a_, b_) in tabs_a)
+tie('tabs_a.html [Combination explorer', [7, 12, 1], tabs_a, '$7$ and $12$: they share no factor larger than $%d$, and %s number in the grid is green' % (g(7, 12), ORD.get(g(7, 12), '?')), 'cbSet(7,12)' in tabs_a)
+tie('tabs_a.html [Combination explorer', [4], tabs_a, 'If $a$ and $b$ are both multiples of $%d$, then every number built from them is a multiple of $%d$ too' % (g(12, 20), g(12, 20)), all((12 * x_ + 20 * y_) % 4 == 0 for x_ in range(-30, 31) for y_ in range(-30, 31)))
+A(tabs_a.index('<ol class="cb-how">') < tabs_a.index('id="cb-grid"') < tabs_a.index('id="cb-out"') < tabs_a.index('<div class="cb-notice">') < tabs_a.index('<h3>The definition</h3>'), 'explorer: the how-to lines sit above the grid and the closing note sits under the result box')
+A('Green numbers can be reached by some choice' not in tabs_a, 'explorer: the old note under the result box is gone')
+# Theorem 1 is stated in a sentence above its boxed formula
+A(re.search(r'Whichever integers \$x\$ and \$y\$ you choose, the combination \$ax \+ by\$ is a multiple of \$g\$\. In symbols, \$g\$ divides \$ax \+ by\$:</p>\s*\$\$\\boxed\{g \\mid \(ax \+ by\)\}\$\$', tabs_a) is not None, 'Theorem 1: the sentence that states it sits right above the boxed formula')
+A('Now turn that around: if $g \\nmid c$, then no integers $x$ and $y$ can work.</p><p>The turned-around statement is called the <strong>contrapositive</strong>' in tabs_a
+  and '"if this, then that" and its contrapositive "if not that, then not this"' in tabs_a, 'Theorem 1, step 4: the turned-around statement is named the contrapositive, with the pattern in the right order')
+# the card after Theorem 1 is the bridge to Tab 2: it says what is settled and what is open, and its "five pairs" are the five rows of its table
+_i = tabs_a.index('<h3>The open question: can the GCD itself be reached?</h3>'); _card = tabs_a[_i:tabs_a.index('</div>\n\n', _i)]
+_rows = re.findall(r'<tr><td>\$(\d+)\$ and \$(\d+)\$</td><td>\$(\d+)\$</td><td>\$(\d+)\((-?\d+)\) \+ (\d+)\((-?\d+)\) = (\d+)\$</td></tr>', _card)
+A(len(_rows) == 5 and 'The table tries five pairs' in _card and 'Five examples are evidence, not a proof' in _card, 'open-question card: five rows to match "five pairs": %d' % len(_rows))
+A(all(int(r_[3]) == int(r_[0]) and int(r_[5]) == int(r_[1]) and int(r_[2]) == int(r_[7]) == g(int(r_[0]), int(r_[1])) == int(r_[0]) * int(r_[4]) + int(r_[1]) * int(r_[6]) for r_ in _rows), 'open-question card: every row reaches the GCD of its pair')
+A(tabs_a.index('Proof of Theorem 1') < _i < tabs_a.index('id="tab-t2"') and 'It says nothing about the multiples of $g$ themselves' in _card
+  and _card.rstrip().endswith('''<strong>Looking ahead.</strong> One question is still open: can the GCD of $a$ and $b$ always be written as a linear combination $ax + by$? <a href="#" onclick="goTab('t2'); return false;">Tab 2</a> answers it. The result is called B&eacute;zout's identity, and it completes the pattern from the explorer: the numbers you can reach are exactly the multiples of $g$.</p>'''),
+  'open-question card: sits after the proof of Theorem 1, says what is still open and ends on the question for Tab 2')
+# the stepper's step up: the page's rule (x, y) = (v, u - q*v) is the substitution the readout prints, checked here on every line of many pairs
+_bad = []
+for a_, b_ in [(252, 105), (240, 46), (60, 17), (105, 252), (987, 610), (999, 2)] + [(a_, b_) for a_ in range(1, 60) for b_ in range(1, 60)]:
+    L_ = euclid(a_, b_); u_, v_ = 0, 1
+    for A_, B_, q_, r_ in reversed(L_[:-1]):
+        gg_ = g(a_, b_)
+        if not (B_ * u_ + r_ * v_ == gg_ and r_ == A_ - q_ * B_ and B_ * u_ + A_ * v_ - B_ * (q_ * v_) == gg_ and A_ * v_ + B_ * (u_ - q_ * v_) == gg_): _bad.append((a_, b_, A_, B_))
+        u_, v_ = v_, u_ - q_ * v_
+    if (u_, v_) != ext(a_, b_)[1:]: _bad.append((a_, b_))
+A(not _bad, 'stepper, step up: substitute the remainder, multiply out, collect: %s' % _bad[:3])
+A(all(s_ in appjs for s_ in ("ladSay('Start from the pair below, ('", "ladSay('Solve line '", "ladSay('Swap the bold '", "', then multiply out and collect the '")) and appjs.count('ladEq(') == 7 and 'Substitute for' not in appjs,
+  'stepper, step up: the pair below, the line solved for its remainder, and the four-line chain are in app.js')
+A('Going up, each step is one substitution.' in tabs_a, 'stepper note: says what a step up does')
+# induction proofs: the hypothesis and the goal are written out in full, word for word the statement P was defined as
+_st = '''"For every pair $(a, b)$ with $b &gt; 0$ on which Euclid's algorithm takes exactly $%s$ lines, there are integers $x$ and $y$ with $ax + by = \\gcd(a, b)$."'''
+def _in_order(src_, *parts):   # every part is present, and they come in this order
+    pos = [src_.find(p_) for p_ in parts]
+    return all(i_ >= 0 for i_ in pos) and pos == sorted(pos)
+def _in_sequence(src_, *parts):   # each part is found after the one before it (a part may be listed twice when the page repeats it)
+    at = 0
+    for p_ in parts:
+        at = src_.find(p_, at)
+        if at < 0: return False
+        at += len(p_)
+    return True
+A(tabs_a.count(_st % 'm') == 2 and tabs_a.count(_st % 'm + 1') == 1
+  and _in_order(tabs_a, 'Let $P(m)$ be the statement:', _st % 'm', 'That is, assume:', 'This is the inductive hypothesis. The goal is to show $P(m + 1)$, that is:', _st % 'm + 1',
+                'So the inductive hypothesis applies to it, with $(b, r)$ as the pair', 'The pair $(a, b)$ was any pair on which the algorithm takes $m + 1$ lines. That is the statement of $P(m + 1)$, so $P(m + 1)$ is true.')
+  and tabs_a.find('That is, assume:') < tabs_a.rfind(_st % 'm'),
+  'Theorem 2, Proof 1: the hypothesis P(m) and the goal P(m + 1) are written out in the words of the definition of P(m), and the step ends on P(m + 1)')
+A(_in_order(unmark(tabs_b), '"Rows $k - 1$ and $k$ are both true equations."', 'That is, assume rows $k - 1$ and $k$ are both true equations:', 'a\\,x_{k-1} + b\\,y_{k-1} &amp;= r_{k-1}, \\\\ a\\,x_k + b\\,y_k &amp;= r_k.',
+            'This is the inductive hypothesis. Suppose the table has a row $k + 1$. The goal is to show $P(k + 1)$, that is, rows $k$ and $k + 1$ are both true equations.',
+            '$$a\\,x_{k+1} + b\\,y_{k+1} = r_{k+1}.$$', 'Rows $k$ and $k + 1$ are both true, which is the statement of $P(k + 1)$.'),
+  'Theorem 3: the hypothesis P(k) and the goal P(k + 1) are written out, and the step ends on P(k + 1)')
+# citation links: each names a result stated on this page (or kept in the hidden store, for an earlier sheet), and its words name that result
+S_FILE = {'s1': 'Number-Theory-1-Modular-Arithmetic.html', 's2': 'Number-Theory-2-GCD-and-the-Euclidean-Algorithm.html'}
+REF_WORDS = {'thm1': ('Theorem 1',), 'thm2': ('Theorem 2', "B&eacute;zout's identity"), 'thm3': ('Theorem 3',), 'thm4': ('Theorem 4',), 'thm5': ('Theorem 5', "Euclid's lemma"), 'thm6': ('Theorem 6',), 'thm7': ('Theorem 7',),
+             'wop': ('well-ordering principle',), 'combo': ('combination fact',), 'coprime': ('test for coprime',),
+             's2t1': ('Sheet 2 (Theorem 1, fact', 'Sheet 2, Theorem 1, fact'), 's2t3': ('Sheet 2, Theorem 3',), 's2t4': ('Sheet 2, Theorem 4', 'Sheet 2'), 's2lame': ("Lam&eacute;'s theorem from Sheet 2",),
+             's1t2': ('division algorithm (Sheet 1)',), 's1cong': ('congruence from Sheet 1',)}
+_raw = RAW_A + RAW_B
+_links = re.findall(r'<a class="ref" href="([^"]*)"((?: target="_blank" rel="noopener")?) data-ref="([^"]+)">(.*?)</a>', _raw)
+A(len(_links) == _raw.count('<a class="ref"') == 40 and 'class="ref"' not in body_top + practice, 'citation links: 40 in tabs 1 to 5, each written in the one agreed form: %d of %d' % (len(_links), _raw.count('<a class="ref"')))
+for href_, ext_, id_, words_ in _links:
+    A(id_ in REF_WORDS and any(w_ in words_ for w_ in REF_WORDS[id_]) and '<' not in words_, 'citation link "%s" opens the result it names (%s)' % (words_, id_))
+    A(_raw.count('id="ref-%s"' % id_) == 1, 'citation link "%s": the page has exactly one place marked ref-%s' % (words_, id_))
+    A((ext_ and href_ == S_FILE[id_[:2]]) if id_[:2] in S_FILE else (href_ == '#' and not ext_), 'citation link "%s": a result of an earlier sheet opens that sheet in a new tab, a result of this sheet stays on the page' % words_)
+for n_ in range(1, 8):
+    A(('<div class="formula-card thm" id="ref-thm%d"><div class="fc-title">Theorem %d: ' % (n_, n_)) in _raw, 'the mark ref-thm%d sits on the card of Theorem %d' % (n_, n_))
+A('id="ref-wop" data-ref-go="the well-ordering principle"><div class="fc-title">The well-ordering principle</div>' in _raw
+  and 'id="ref-coprime" data-ref-title="A test for coprime" data-ref-go="the test for coprime"><div class="fc-title">1. A test for coprime</div>' in _raw
+  and '<span id="ref-combo" data-ref-title="The combination fact, from Sheet 1" data-ref-go="where Tab 1 states it">if a positive integer $d$ divides both $a$ and $b$, then $d$ divides $ax + by$ for all integers $x$ and $y$</span>' in _raw,
+  'the well-ordering principle, the test for coprime and the combination fact are marked where they are stated')
+A(_raw.count('data-ref-skip') == 1 and re.search(r'with \$ax \+ by = 1\$\.</p>\s*<p class="fc-vars" data-ref-skip><strong>Why\.</strong>', _raw) is not None,
+  'the test for coprime: the pop-up shows the statement and leaves out the "Why" paragraph')
+# every "Theorem N" in the running text is a link, apart from titles, proof headings, buttons and the places listed here
+_run = re.sub(r'<a class="ref".*?</a>|<div class="fc-title">.*?</div>|<button.*?</button>|<h3>.*?</h3>|<h4>.*?</h4>|<div class="proof-head">.*?</div>|<span class="step-label">.*?</span>|<div class="ref-store" hidden>.*', ' ', _raw, flags=re.S)
+_left = sorted(set(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', m_.group(0))).strip() for m_ in re.finditer(r'[^.>]{0,40}Theorem \d[^.<]{0,30}', _run)))
+UNLINKED = ['Using Theorem 1 to show a number can be reach']      # the bold lead of a common mistake; the sentence after it carries the link
+A(_left == UNLINKED, 'every "Theorem N" in the running text of tabs 1 to 5 is a citation link, apart from the listed places: %s' % [x_ for x_ in _left if x_ not in UNLINKED])
+# the earlier sheets' results kept for the pop-ups: word for word, and compared with those sheets' sources when they sit beside this folder
+_store = re.search(r'<div class="ref-store" hidden>(.*?)\n    </div>', RAW_B, flags=re.S)
+STORE = {('sheet-2-src', 'tabs_a.html'): [r'(1)\quad &amp; \gcd(a, b) = \gcd(b, a) \\ (2)\quad &amp; \gcd(a, b) = \gcd(|a|, |b|) \\ (3)\quad &amp; \gcd(a, 0) = |a| \ \text{ if } a \ne 0 \\ (4)\quad &amp; \gcd(a, b) = b \ \text{ if } b &gt; 0,\ b \mid a'],
+         ('sheet-2-src', 'tabs_b.html'): ['The pairs $(a, b)$ and $(b, r)$ have exactly the same common divisors. So</p>', r'$$\boxed{\gcd(a, b) = \gcd(b,\ a \bmod b)}$$',
+                                          r'<strong>(A)</strong> The Euclidean algorithm stops after at most $b$ lines.<br><strong>(B)</strong> When it stops, the last nonzero remainder $r_m$ equals $\gcd(a, b)$.',
+                                          r'For $a \ge b &gt; 0$, the number of division lines in the Euclidean algorithm is at most $5$ times the number of decimal digits of $b$.'],
+         ('sheet-1-src', 'tabs_a.html'): ['For any integer $a$ and any positive integer $n$, there exist unique integers $q$ and $r$ such that</p>', r'$$\boxed{a = qn + r, \qquad 0 \le r &lt; n}$$',
+                                          r'$$\boxed{a \equiv b \pmod n \iff n \mid (a - b)}$$', 'Two integers are congruent modulo $n$ when their difference is an integer multiple of $n$.']}
+A(_store is not None and all(t_ in _store.group(1) for L_ in STORE.values() for t_ in L_) and len(re.findall(r'<div id="ref-s\d\w+" data-ref-title="Sheet \d[^"]*" data-ref-sheet="\d">', _store.group(1) if _store else '')) == 6,
+  "the six results of Sheets 1 and 2 kept for the pop-ups read as written on those sheets")
+for (d_, f_), L_ in STORE.items():
+    p_ = os.path.join(HERE, '..', d_, f_)
+    if os.path.isfile(p_):
+        src_ = open(p_, encoding='utf-8').read()
+        A(all(t_ in src_ for t_ in L_), 'the results quoted from %s/%s are still what that sheet says: %s' % (d_, f_, [t_[:50] for t_ in L_ if t_ not in src_]))
+tie('tabs_b.html [For integers $a$ and $b$, not both zero', [5], tabs_b, 'the number of division lines in the Euclidean algorithm is at most $5$ times the number of decimal digits of $b$')
+# back-substitution chains: bold marks the number being replaced and the expression that replaces it; color marks the like terms the next line collects
+def _num(tex):
+    v = py(unmark(tex)); return None if v is None else eval(v, {'__builtins__': {}, 'F': F})
+_chains = [c_ for c_ in re.findall(r'\$\$\\begin\{aligned\} (\d+ &amp;= .*?) \\end\{aligned\}\$\$', tabs_b, flags=re.S) if '\\mathbf' in c_]
+A(len(_chains) == 6, 'six back-substitution chains carry bold and color marks: %d' % len(_chains))
+_COLOR = r'\\textcolor\{#A85A14\}\{((?:[^{}]|\\mathbf\{[^{}]*\})*)\}'
+for c_ in _chains:
+    rows_ = [r_.split('&amp;=')[1].strip() for r_ in _html.unescape(c_).replace('&=', '&amp;=').split('\\\\')]
+    g_ = int(c_.split(' ')[0]); ok_ = len(rows_) % 2 == 1 and 'mathbf' not in rows_[-1]
+    for i_ in range(0, len(rows_) - 1, 2):
+        before, sub_, col_ = rows_[i_], rows_[i_ + 1], rows_[i_ + 2]
+        b1 = re.findall(r'\\mathbf\{(\d+)\}', before); b2 = re.findall(r'\(\\mathbf\{((?:[^{}]|\\textcolor\{[^{}]*\}\{[^{}]*\})*)\}\)', sub_)
+        ok_ = ok_ and len(b1) == 1 and len(b2) == 1 and _num(b2[0]) == int(b1[0])          # the bold expression equals the bold number it replaces
+        like_sub = [int(re.findall(r'\d+', unmark(t_))[-1]) for t_ in re.findall(_COLOR, sub_)]
+        like_col = [int(re.findall(r'\d+', unmark(t_))[-1]) for t_ in re.findall(_COLOR, col_)]
+        ok_ = ok_ and len(like_sub) == 2 and len(like_col) == 1 and len(set(like_sub + like_col)) == 1   # the colored terms are terms with one number
+        ok_ = ok_ and not re.search(_COLOR, before.replace(col_, '')) if i_ == 0 else ok_
+    A(ok_ and all(_num(r_) == g_ for r_ in rows_), 'back-substitution chain for %d: each bold expression equals the bold number above it, and the colored terms share one number: %s' % (g_, unmark(rows_[-1])))
+tie('tabs_b.html [Worked example Given $a = 252$ and $b = 105$', [42, 252, 2, 105, 5, 4], tabs_b,
+    'The second line replaced $\\mathbf{42}$ by $\\mathbf{252 - 2 \\cdot 105}$. Both are in bold. The third line collected the terms with $\\textcolor{#A85A14}{105}$, which are in color: there is one $\\textcolor{#A85A14}{105}$ at the front and $(-2)(-2) = %d$ more from the bracket, which makes $\\textcolor{#A85A14}{%d(105)}$.' % ((-2) * (-2), 1 + (-2) * (-2)),
+    252 - 2 * 105 == 42 and ext(252, 105)[2] == 1 + (-2) * (-2))
+A(tabs_b.count('Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.') == 4
+  and 'Bold marks the number being replaced and the expression that replaces it. Color marks the like terms that the next line collects.' in tabs_b, 'each back-substitution chain says what bold and color mean')
+# the converse card (tab 2) and the plain wording of the Method 2 lead
+A(_in_order(tabs_a, 'The converse is not always true</div>', 'The converse would say: if $ax + by = d$, then $d = \\gcd(a, b)$. That is not always true.', '$3(4) + 5(-2) = 2$, but $\\gcd(3, 5) = 1$, not $2$.',
+            'If $ax + by = d$, then $\\gcd(a, b)$ divides $d$.', 'If $ax + by = 1$, then $\\gcd(a, b) = 1$, because the only positive divisor of $1$ is $1$.')
+  and 3 * 4 + 5 * (-2) == 2 and g(3, 5) == 1 and 'The converse needs care' not in tabs_a, 'tab 2: the converse card states the converse, a counterexample, what is true, and the case d = 1')
+A('In every row, this equation is true: $a\\,x_k + b\\,y_k = r_k$.' in tabs_b and 'promise' not in tabs_b and 'bookkeeping' not in body_top + tabs_b, 'Method 2 lead: plain wording')
+# Theorem 3's induction: the two assumed rows have one color each, and in the chain each bracket and the remainder that replaces it carry the color of their row
+_cA = re.findall(r'\\textcolor\{#A85A14\}\{((?:[^{}]|\{[^{}]*\})*)\}', tabs_b[tabs_b.index('That is, assume rows $k - 1$ and $k$'):tabs_b.index('Rows $k$ and $k + 1$ are both true, which is')])
+_cB = re.findall(r'\\textcolor\{#1D5FA8\}\{((?:[^{}]|\{[^{}]*\})*)\}', tabs_b)
+A(_cA == [r'a\,x_{k-1} + b\,y_{k-1}', 'r_{k-1}', r'(a\,x_{k-1} + b\,y_{k-1})', 'r_{k-1}', 'r_{k-1}'] and _cB == [r'a\,x_k + b\,y_k', 'r_k', r'(a\,x_k + b\,y_k)', 'r_k', 'r_k'],
+  'Theorem 3, inductive step: row k - 1 and its remainder share one color, row k and its remainder the other: %s %s' % (_cA, _cB))
+A(re.findall(r'\\boldsymbol\{((?:[^{}]|\{[^{}]*\})*)\}', tabs_b[:tabs_b.index('Which method to use')]) == ['x_{k+1}', 'y_{k+1}', 'x_{k-1} - q_k x_k', 'y_{k-1} - q_k y_k', 'x_{k+1}', 'y_{k+1}']
+  and r'x_{k+1} &amp;= x_{k-1} - q_k\, x_k' in tabs_b and r'y_{k+1} &amp;= y_{k-1} - q_k\, y_k' in tabs_b
+  and 'The first equality is the row rule: the bold expressions replace' in tabs_b and 'each bracket in color is replaced by the remainder of the same color' in tabs_b,
+  'Theorem 3, inductive step: the bold expressions are the row rule for x and y')
+# ---- tab 3: the proof that the coefficients stay small (a drop-down, extra depth)
+# every claim of the proof, checked on every pair a > b > 0 up to 150: u_k = (-1)^k x_k and v_k = (-1)^(k+1) y_k are the sizes of x_k and y_k,
+# they follow the row rule with a plus sign, r_(k-1) u_k + r_k u_(k-1) = b and r_(k-1) v_k + r_k v_(k-1) = a for k = 1 .. m + 1,
+# r_(m-1) is a multiple of g and at least 2g, the last row holds b/g and a/g, and the bound itself
+_bound_ok, _tight = True, 0
+for _a in range(2, 151):
+    for _b in range(1, _a):
+        _T = table(_a, _b); _mm = len(_T) - 2; _gg = _T[_mm][1]
+        _R = [w_[1] for w_ in _T]; _U = [(-1) ** k_ * _T[k_][2] for k_ in range(len(_T))]; _V = [(-1) ** (k_ + 1) * _T[k_][3] for k_ in range(len(_T))]
+        _Q = [None] + [_R[k_ - 1] // _R[k_] for k_ in range(1, _mm + 1)]
+        if not (_gg == math.gcd(_a, _b) and _R[_mm + 1] == 0 and min(_U + _V) >= 0 and _U == [abs(w_[2]) for w_ in _T] and _V == [abs(w_[3]) for w_ in _T] and min(_Q[1:]) >= 0
+                and _U[:2] == [1, 0] and _V[:2] == [0, 1]
+                and all(_U[k_ + 1] == _U[k_ - 1] + _Q[k_] * _U[k_] and _V[k_ + 1] == _V[k_ - 1] + _Q[k_] * _V[k_] for k_ in range(1, _mm + 1))
+                and all(_R[k_ - 1] * _U[k_] + _R[k_] * _U[k_ - 1] == _b and _R[k_ - 1] * _V[k_] + _R[k_] * _V[k_ - 1] == _a for k_ in range(1, _mm + 2))
+                and _R[_mm - 1] % _gg == 0 and _R[_mm - 1] >= 2 * _gg and all(_R[k_] < _R[k_ - 1] for k_ in range(1, _mm + 2))
+                and _gg * _U[_mm + 1] == _b and _gg * _V[_mm + 1] == _a and 2 * _gg * _U[_mm] <= _b and 2 * _gg * _V[_mm] <= _a): _bound_ok = False
+        if 2 * _gg * _V[_mm] == _a: _tight += 1
+A(_bound_ok, 'the coefficient bound and each step of its proof hold for every pair a > b > 0 up to 150 (b dividing a and answer row 1 included)')
+A(_tight > 0 and table(6, 6)[-2][3] * 2 * 6 > 6, 'the bound needs a > b: for a = b the y coefficient is 1, which is more than a/(2g) = 1/2; and for a = 2b the bound for y is met exactly')
+_bp = tabs_b[tabs_b.index('The coefficients stay small <span'):tabs_b.index('So the numbers in the table never get much longer')]
+_PK = '<em>"$u_{k-1} \\ge 0$, $u_k \\ge 0$, and $r_{k-1}\\,u_k + r_k\\,u_{k-1} = b$."</em>'
+_PK1 = '<em>"$u_k \\ge 0$, $u_{k+1} \\ge 0$, and $r_k\\,u_{k+1} + r_{k+1}\\,u_k = b$."</em>'
+A(_in_sequence(unmark(_bp), 'The coefficients stay small <span class="status-pill proved">proved below</span></div>', '<dd>integers with $a &gt; b &gt; 0$</dd>',
+            'In the answer row of the table, $|x|$ is at most half of $b / g$, and $|y|$ is at most half of $a / g$. In symbols:', '$$|x| \\le \\frac{b}{2g} \\qquad\\text{and}\\qquad |y| \\le \\frac{a}{2g}$$',
+            '</div>\n            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof that the coefficients stay small (extra depth)</button>',
+            '<dt>$q_k$</dt><dd>the quotient in the row rule, $r_{k-1} = q_k\\, r_k + r_{k+1}$</dd><dt>$m$</dt><dd>the number of the answer row, so $r_m = g$ and $r_{m+1} = 0$</dd>',
+            '<dt>$u_k$</dt><dd>$(-1)^k x_k$, which is $x_k$ with its sign changed in the odd rows</dd><dt>$v_k$</dt><dd>$(-1)^{k+1} y_k$, which is $y_k$ with its sign changed in the even rows</dd>',
+            'The answer row holds $x = x_m$ and $y = y_m$.', '<strong>The plan.</strong>', '<strong>Remove the signs.</strong>', 'let $u_k = (-1)^k x_k$. The table starts with $x_0 = 1$ and $x_1 = 0$, so $u_0 = 1$ and $u_1 = 0$.',
+            '&amp;u_{k+1} \\\\ &amp;\\quad = (-1)^{k+1}\\, x_{k+1} \\\\ &amp;\\quad = (-1)^{k+1}\\,(x_{k-1} - q_k x_k) \\\\ &amp;\\quad = (-1)^{k-1} x_{k-1} + q_k\\,(-1)^k x_k \\\\ &amp;\\quad = u_{k-1} + q_k\\, u_k.',
+            'using $(-1)^{k+1} = (-1)^{k-1}$ and $-(-1)^{k+1} = (-1)^k$', '<strong>State what the induction proves.</strong> Let $P(k)$ be the statement:', _PK,
+            'The induction shows $P(k)$ for every $k$ from $1$ to $m + 1$.', 'no quotient $q_k$ is negative',
+            '<span class="step-label">Base case</span>', 'Show $P(1)$.', '$$r_0\\,u_1 + r_1\\,u_0 = a(0) + b(1) = b.$$', 'So $P(1)$ is true.',
+            '<span class="step-label">Inductive step</span>', 'Assume $P(k)$ is true for some integer $k$ with $1 \\le k \\le m$. That is, assume:', _PK,
+            'This is the inductive hypothesis. The goal is to show $P(k + 1)$, that is:', _PK1, 'The hypothesis says $u_k \\ge 0$. And $u_{k+1} = u_{k-1} + q_k\\, u_k$ is built from three numbers that are not negative, so $u_{k+1} \\ge 0$.',
+            '&amp;r_k\\,u_{k+1} + r_{k+1}\\,u_k \\\\ &amp;\\quad = r_k\\,(u_{k-1} + q_k u_k) \\\\ &amp;\\quad \\phantom{=}\\ + (r_{k-1} - q_k r_k)\\,u_k \\\\ &amp;\\quad = r_k\\,u_{k-1} + q_k\\,r_k\\,u_k \\\\ &amp;\\quad \\phantom{=}\\ + r_{k-1}\\,u_k - q_k\\,r_k\\,u_k \\\\ &amp;\\quad = r_k\\,u_{k-1} + r_{k-1}\\,u_k \\\\ &amp;\\quad = b.',
+            'The two terms in color cancel. The last equality is the inductive hypothesis. All three parts of $P(k + 1)$ are shown, so $P(k + 1)$ is true.',
+            '<span class="step-label">Conclusion</span>', 'By induction, $P(k)$ is true for every $k$ from $1$ to $m + 1$.', 'No $u_k$ is negative, so $u_k = |x_k|$.', '$$r_{k-1}\\,|x_k| + r_k\\,|x_{k-1}| = b.$$',
+            '<strong>Read the equation at the answer row.</strong> Take $k = m$:', '$$r_{m-1}\\,|x_m| + r_m\\,|x_{m-1}| = b.$$', 'so $r_{m-1}\\,|x_m| \\le b$',
+            'The row rule at $k = m$ is the last division, $r_{m-1} = q_m\\, r_m + 0$. Since $r_m = g$, this says $r_{m-1} = q_m\\, g$', 'And $r_1 = b$ is smaller than $r_0 = a$, which is given.',
+            'A multiple of $g$ that is larger than $g$ is at least $2g$', '$$r_{m-1} \\ge 2g.$$', 'This is the only step that uses $a &gt; b$.',
+            '2g\\,|x_m| &amp;\\le r_{m-1}\\,|x_m| \\\\ &amp;\\le b.', '$|x_m| \\le \\frac{b}{2g}$', 'Let $v_k = (-1)^{k+1} y_k$. The table starts with $y_0 = 0$ and $y_1 = 1$, so $v_0 = 0$ and $v_1 = 1$.',
+            'Steps 1 and 2 go through with $v$ in place of $u$ and $y$ in place of $x$, except that the equation now has $a$ on its right side. The base case shows why:',
+            '$$r_0\\,v_1 + r_1\\,v_0 = a(1) + b(0) = a.$$', 'So $r_{k-1}\\,|y_k| + r_k\\,|y_{k-1}| = a$ for every $k$ from $1$ to $m + 1$', 'and steps 3 to 5, with $a$ in place of $b$, give', '$|y_m| \\le \\frac{a}{2g}$', 'End of proof',
+            'Take $k = m + 1$ in the two equations. Since $r_m = g$ and $r_{m+1} = 0$, they read $g\\,|x_{m+1}| = b$ and $g\\,|y_{m+1}| = a$. So the last row holds $b / g$ and $a / g$, apart from signs.')
+  and unmark(_bp).count(_PK) == 2 and unmark(_bp).count(_PK1) == 1,
+  'tab 3, proof of the coefficient bound: the statement, the Key, the sign step, the induction with its hypothesis and goal written out, the answer row, r_(m-1) >= 2g, the y column, the last row')
+A(re.findall(r'\\boldsymbol\{((?:[^{}]|\{[^{}]*\})*)\}', _bp) == ['x_{k+1}', 'x_{k-1} - q_k x_k', 'x_{k+1}', 'u_{k+1}', 'r_{k+1}', 'u_{k-1} + q_k u_k', 'r_{k-1} - q_k r_k', 'u_{k+1}', 'r_{k+1}']
+  and re.findall(r'\\textcolor\{#A85A14\}\{((?:[^{}]|\{[^{}]*\})*)\}', _bp) == [r'q_k\,r_k\,u_k', r'q_k\,r_k\,u_k'] and '#1D5FA8' not in _bp
+  and 'The second line uses the row rule: the bold expression replaces' in _bp and 'The first step uses the two row rules: the bold expressions replace' in _bp,
+  'tab 3, proof of the coefficient bound: bold marks what the row rules replace, and color marks the two terms that cancel')
+A('stated, not proved here' not in tabs_b and 'This fact is stated here without proof' not in tabs_b
+  and 'If your last row does not, look for a slip above it. The proof that the coefficients stay small, later in this tab, shows why.</p>' in tabs_b
+  and 'quotes a bound' not in body_top and _in_order(body_top, 'Proved in this sheet', 'The coefficients in the answer row stay small: $|x| \\le \\frac{b}{2g}$ and $|y| \\le \\frac{a}{2g}$ when $a &gt; b &gt; 0$. The proof is extra depth. (tab 3)', 'Used or coming up'),
+  'the coefficient bound is listed as proved (cheat sheet roadmap, the card, the note on the last row)')
+# the numbers the proof quotes from the worked example (240 and 46)
+_UB, _UF = 'tabs_b.html [&#9654; Show the proof that the coefficients', 'tabs_b.html [Follow the equation down'
+_R, _X, _Y = [w_[1] for w_ in T240], [w_[2] for w_ in T240], [w_[3] for w_ in T240]
+_U = [(-1) ** k_ * _X[k_] for k_ in range(len(T240))]; _mm = len(T240) - 2; _gg = _R[_mm]
+def _lst(v_): return ', '.join(str(t_) for t_ in v_)
+tie(_UB, [abs(t_) for t_ in _X] + [2], tabs_b, 'In the worked example the $x$ column is $%s$. From row $2$ on, the signs alternate.' % _lst(_X), _X[1] == 0 and all(_X[k_] * _X[k_ + 1] < 0 for k_ in range(2, len(_X) - 1)))
+tie(_UB, _U, tabs_b, 'In the worked example the $u$ column is $%s$.' % _lst(_U), _U == [abs(t_) for t_ in _X])
+tie(_UF, _R + _U, tabs_b, 'In the table of the worked example, the $r$ column is $%s$ and the $u$ column is $%s$.' % (_lst(_R), _lst(_U)))
+tie(_UF, list(range(1, _mm + 2)), tabs_b, '<p class="fa-lines">' + '<br>'.join('$k = %d$: $%d(%d) + %d(%d) = %d$' % (k_, _R[k_ - 1], _U[k_], _R[k_], _U[k_ - 1], 46) for k_ in range(1, _mm + 2)) + '</p>',
+    all(_R[k_ - 1] * _U[k_] + _R[k_] * _U[k_ - 1] == 46 for k_ in range(1, _mm + 2)))
+tie(_UF, [46, _mm], tabs_b, 'Every line gives $46$, which is $b$. The answer row is row $%d$, so $m = %d$.' % (_mm, _mm), _R[_mm + 1] == 0 and _R[_mm] == g(240, 46))
+tie(_UB, [_R[_mm - 1], _U[_mm], _R[_mm - 1] * _U[_mm], 46], tabs_b, 'In the worked example, $%d(%d) = %d \\le %d$.' % (_R[_mm - 1], _U[_mm], _R[_mm - 1] * _U[_mm], 46), _R[_mm - 1] >= 2 * _gg and _R[_mm - 1] * _U[_mm] <= 46)
+tie(_UB, [_gg, _U[_mm + 1], abs(_Y[_mm + 1]), 46, 240], tabs_b, 'In the worked example, $%d(%d) = %d$ and $%d(%d) = %d$.' % (_gg, _U[_mm + 1], 46, _gg, abs(_Y[_mm + 1]), 240), _gg * _U[_mm + 1] == 46 and _gg * abs(_Y[_mm + 1]) == 240)
+# every Key in the study tabs is stacked, one symbol per line: the symbols each Key lists (page order), a meaning beside each, no Key left on one line
+KEY_SYMS = ['a, b | x, y', 'a, b | g | x, y | c', 'a_1, b_1', 'a, b | x, y', 'm | q, r | u, v | P(m)', 'g | S | s | u, v | q, r', 'a, b | g | c',
+            'a | b | k | r_k | q_k | x_k, y_k', 'a | b | r_k, x_k, y_k | r_m', 'a, b | g | x, y', 'r_k, x_k, y_k | q_k | m | u_k | v_k', 'a, b | g | c | x, y', 'k | u, v', 'a, b | g | x, y', 'a | b, c | p',
+            'a, b | g | c | (X, Y) | t', 'n', r'p_1, \ldots, p_j | q_1, \ldots, q_k', 'n | a | x, y']
+_both = tabs_a + tabs_b
+_keys = [(m_.group(1), m_.group(2), m_.end()) for m_ in re.finditer(r'<div class="givens keyv"><span class="gk">Key</span><dl class="kv">(.*?)</dl>(.*?)</div>', _both, flags=re.S)]
+A(len(_keys) == len(KEY_SYMS) == 19 and _both.count('class="gk">Key</span>') == 19, 'stacked Keys: 19 in tabs 1 to 4, found %d' % len(_keys))
+for _i, (_body, _tail, _end) in enumerate(_keys):
+    _cells = re.findall(r'<dt>(.*?)</dt><dd>(.*?)</dd>', _body, flags=re.S)
+    A(_cells and ''.join('<dt>%s</dt><dd>%s</dd>' % c_ for c_ in _cells) == _body and all(re.fullmatch(r'\$[^$]+\$(, \$[^$]+\$)*', c_[0]) and len(re.sub(r'<[^>]+>', '', c_[1]).strip()) > 5 and '<' not in c_[1] for c_ in _cells)
+      and re.fullmatch(r'(<p class="kv-note">[^<]+</p>)?(<p class="kv-warn"><strong>Careful\.</strong> [^<]+</p>)?', _tail) is not None, 'stacked Key %d: each line is a symbol cell and a meaning cell: %s' % (_i + 1, _body[:70]))
+    A(_i < len(KEY_SYMS) and ' | '.join(c_[0].replace('$', '') for c_ in _cells) == KEY_SYMS[_i], 'stacked Key %d lists the symbols %s' % (_i + 1, KEY_SYMS[_i] if _i < len(KEY_SYMS) else '?'))
+    for _sym, _mean in _cells:
+        if _sym == '$g$': A(_mean == r'$\gcd(a, b)$, the greatest common divisor of $a$ and $b$', 'stacked Key %d: the g line says g is gcd(a, b): %s' % (_i + 1, _mean[:60]))
+    # each symbol a Key lists is used in the math below it (up to the next Key)
+    _below = _both[_end:(_keys[_i + 1][2] if _i + 1 < len(_keys) else len(_both))]
+    _math = re.sub(r'\\[A-Za-z]+', ' ', ' '.join(x_ or y_ for x_, y_ in re.findall(r'\$\$(.+?)\$\$|\$([^$]+?)\$', _below, flags=re.S)))
+    for _sym, _mean in _cells:
+        for _id in re.findall(r'[A-Za-z](?:_\{?[A-Za-z0-9]+\}?)?', re.sub(r'\\[A-Za-z]+', ' ', _sym)):
+            A(_id in _math, 'stacked Key %d: the symbol %s is used in the math below the Key' % (_i + 1, _id))
 tie('tabs_a.html [Down the algorithm', [999], tabs_a, 'Whole numbers from $1$ to $999$ work here', rng('lad-a', 1, 999) and rng('lad-b', 1, 999) and "readInt('lad-a', 1, 999" in appjs and "readInt('lad-b', 1, 999" in appjs)
 tie('tabs_b.html [The extended Euclidean table', [9999], tabs_b, 'Whole numbers from $1$ to $9999$ work here', rng('xt-a', 1, 9999) and rng('xt-b', 1, 9999) and "readInt('xt-a', 1, 9999" in appjs and "readInt('xt-b', 1, 9999" in appjs)
 tie('tabs_b.html [Solution explorer', [300, 999], tabs_b, 'Whole numbers from $1$ to $300$ work for $a$ and $b$, and from $-999$ to $999$ for $c$',
     rng('se-a', 1, 300) and rng('se-b', 1, 300) and rng('se-c', -999, 999) and "readInt('se-a', 1, 300" in appjs and "readInt('se-c', -999, 999" in appjs)
+# tab 4, solution explorer: what the slope means. The slope of ax + by = c is -a/b; in lowest terms the step is b/g to the right and a/g down,
+# and no shorter move along the line changes both x and y by whole numbers (checked here for every pair up to 60).
+_slope_ok = True
+for _a in range(1, 61):
+    for _b in range(1, 61):
+        _g = math.gcd(_a, _b)
+        _first = min(_dx for _dx in range(1, _b + 1) if (_a * _dx) % _b == 0)          # the smallest run with a whole-number drop
+        if not (_first == _b // _g and _a * _first // _b == _a // _g and F(_a, _b) == F(_a // _g, _b // _g) and math.gcd(_a // _g, _b // _g) == 1): _slope_ok = False
+A(_slope_ok, 'solution explorer: the shortest whole-number move along ax + by = c is b/g to the right and a/g down (pairs up to 60)')
+A(_in_order(tabs_b, '<strong>What the slope means.</strong>', 'The slope of the line is $-a/b$.', 'In lowest terms that is $a/g$ down for every $b/g$ to the right, where $g = \\gcd(a, b)$.',
+            'No shorter move along the line changes both $x$ and $y$ by whole numbers, so this move takes each solution to the next.', 'It is one step of the $t$ slider.')
+  and tabs_b.count('What the slope means') == 1 and 'The dashed lines mark one step from the gold dot to the next solution, when there is room for it in the picture.' in tabs_b,
+  'solution explorer: the note on what the slope means reads slope -a/b, a/g down for every b/g to the right')
+A(all(s_ in appjs for s_ in ("var raw = '−' + fr(S.a, S.b), low = '−' + fr(S.sy, S.sx);", "sx: b / g, sy: a / g",
+                              "'. One step of t moves the gold dot ' + S.sx + ' to the right and ' + S.sy + ' down, to the next solution.'",
+                              "'. The line goes ' + S.sy + ' down for every ' + S.sx + ' to the right.</span>'",
+                              "if (inside(S.x, S.y) && inside(S.x + S.sx, S.y - S.sy) && !labLow) {", "var sL = px(S.x), sT = py(S.y), sB = py(S.y - S.sy), sR = px(S.x + S.sx)",
+                              "}, '−' + S.sy));", "}, '+' + S.sx));"))
+  and appjs.count('nw(seSlope(S))') == 2,
+  'solution explorer: the readout gives the slope as -a/b and the step as b/g to the right and a/g down (app.js)')
 tie('practice.html [Quick practice', [100], practice, 'Each question gives two numbers below $100$ and their GCD as the target', 'top = Math.floor(99 / g)' in appjs and 'qp.a = g * Math.max(m, n)' in appjs)
 # tab 4, common mistakes: the pair that steps of b and a skip has to be a solution, and one those steps do not reach
 _m = re.search(r'For \$252x \+ 105y = 21\$ they skip \$\((-?\d+), (-?\d+)\)\$', tabs_b)

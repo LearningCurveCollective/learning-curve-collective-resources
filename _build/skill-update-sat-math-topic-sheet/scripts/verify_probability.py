@@ -44,7 +44,7 @@ _stdout = sys.stdout
 sys.stdout = open(os.devnull, 'w')
 B.build(tmp)
 sys.stdout = _stdout
-PAGE = open(tmp, encoding='utf-8').read()
+PAGE = B.series_links.strip(open(tmp, encoding='utf-8').read())          # the page without the links between sheets (verify_series_links.py checks those)
 
 
 def js_array(name):

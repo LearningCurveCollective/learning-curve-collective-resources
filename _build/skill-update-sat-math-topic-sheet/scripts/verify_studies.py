@@ -432,7 +432,7 @@ tmp = os.path.join(tempfile.mkdtemp(), 'sheet.html')
 _stdout = sys.stdout; sys.stdout = open(os.devnull, 'w')
 try: B.build(tmp)
 finally: sys.stdout = _stdout
-page = open(tmp, encoding='utf-8').read()
+page = B.series_links.strip(open(tmp, encoding='utf-8').read())          # the page without the links between sheets (verify_series_links.py checks those)
 for name, data in (('STEPS', S), ('FLUENCY', B.FLUENCY), ('GAUNTLET', G), ('CHALLENGE', C), ('EXIT', X)):
     m = re.search(r'var ' + name + r' = (\[.*?\]);\n', page, flags=re.S)
     ok('the page carries the %s data' % name, m is not None and json.loads(m.group(1).replace('<\\/', '</')) == B._clean(B.nw_all(data)))

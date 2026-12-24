@@ -17,6 +17,9 @@ What this builder adds to the shell:
   - Skill Practice items can carry a figure, and the tutor report prints a multiple-choice answer as the sheet wrote it.
 """
 import json, re, sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'skill-update-sat-math-topic-sheet', 'scripts'))
+import series_links
 
 TITLE = 'ACT Math: Exponents, Radicals and Logarithms'
 KEY = 'act-exponents-radicals-logs-sheet:rule'
@@ -579,7 +582,7 @@ def js_data(obj):
 
 
 def build(shell):
-    html = shell
+    html = series_links.strip(shell)          # the Triangles page without its links between the SAT sheets
 
     def sub(pattern, repl, count=1, flags=re.S):
         nonlocal html
