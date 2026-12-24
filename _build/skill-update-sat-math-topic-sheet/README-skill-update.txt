@@ -63,6 +63,8 @@ scripts/   Builder files for the SAT Desmos series and the SAT Math topic sheets
            Its figure renderer adds shaded sectors, chord segments and thick arcs (sectors, csegs, carcs).
            build_radical_rational.py is the SAT Math 12 builder (2026-12-23: Radical and Rational Equations), with
            verify_radical_rational.py (1,162 checks in the library; needs sympy). Its Desmos badges link to SAT Desmos 1 and 2.
+           build_strategies.py is the SAT Math Strategies builder (2026-12-23: four strategies that work across topics), with
+           verify_strategies.py (2,239 checks; needs sympy). The sheet is not one of the 20 topics and has no number.
 
            2026-12-23, the work-through order: the 20 topic sheets were put in the order Torin approved, and the library now
            shows them as SAT Math 1 to 20 with no letter sheets. File names did not change, so the sheet numbers in the notes
@@ -74,6 +76,12 @@ scripts/   Builder files for the SAT Desmos series and the SAT Math topic sheets
            verify_series_order.py is new: 637 checks on the order, standard library only. The order is written down in
            SKILL.md and in ORDER in that script.
 
+           2026-12-23, the strategies sheet: SAT-Math-Strategies.html is new. It sits in the catalog in its own group,
+           "Strategies", between the Desmos sheets and SAT Math 1, and each of its four strategy cards has an anchor that other
+           sheets may link to (#pick-a-number, #match-the-pattern, #parameters-and-variables, #use-the-answer-choices).
+           verify_series_order.py now also checks that sheet and the labels of links to it (674 checks). No other sheet was
+           changed: the links from the topic sheets to the strategies are a separate pass.
+
 SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to the series table, notes that
            the older Desmos sheet is retired, points all wording at the lcc-style-guide skill, and adds a
            language step to verification. On 2026-11-18 it gained the SAT Math 4 row and a note on the geometry
@@ -82,7 +90,8 @@ SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to
            and the rule that new sheets carry no Khan Academy line. On 2026-12-22 it gained the SAT Math 9 row. On 2026-12-23 its
            series table was renumbered into the work-through order, and it gained the rules for that order (file names stay,
            the number shows only in the catalog title, links name the topic), the radians box of the arcs sheet, the catalog
-           rules for builds_on, and a note on running the scripts on a machine with no Python.
+           rules for builds_on, and a note on running the scripts on a machine with no Python. The same day it gained the
+           row and the rules for the strategies sheet (its anchors and how other sheets label a link to it).
 
 To move everything in, one Terminal line:
 

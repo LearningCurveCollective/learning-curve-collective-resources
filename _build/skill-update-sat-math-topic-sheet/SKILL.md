@@ -17,6 +17,7 @@ of auditing. Read this whole file before building; the conventions below are the
 | D1 | `SAT-Desmos-1-Core-Moves.html` | Desmos, part 1: what a graph shows (9 moves, plus a Bluebook Tools tab) | `scripts/build_desmos1.py` |
 | D2 | `SAT-Desmos-2-Next-Steps.html` | Desmos, part 2: the tilde (8 moves) | `scripts/build_desmos2.py` |
 | D3 | `SAT-Desmos-3-Mixed-Practice.html` | Desmos, part 3: drills only for the 17 moves (quick skill practice, practice by move, a timed set) | `scripts/build_desmos3.py` |
+| S | `SAT-Math-Strategies.html` | Strategies: four that work across topics (pick a number, match the pattern, run a point through to find a parameter, use the answer choices), each with three examples of different kinds. Not one of the 20 topics, so it has no number | `scripts/build_strategies.py` |
 | 1 | `SAT-Math-1-Linear-Equations.html` | Linear equations (this file is the SHELL SOURCE) | (hand-built; results kit injected) |
 | 2 | `SAT-Math-2-Quadratics.html` | Quadratics | `scripts/build_quadratics.py` |
 | 3 | `SAT-Math-3-Functions.html` | Functions: notation, domain, composition, identities, translations, range | `scripts/build_functions.py` |
@@ -60,7 +61,7 @@ Circle Equations). Most builders hold the neighbor in `NEXT_URL` and `NEXT_TITLE
 five oldest (Quadratics, Functions, Ratios, Percentages and Exponents) write the line in place, with the next sheet's URL
 variable and its topic typed as the label, so search a builder for "Ready for the next topic" to find it.
 To move a sheet: change those lines in the builders on both sides of the old place and the new place, change
-`ORDER`, renumber the catalog titles and orders, rebuild, and run `python3 scripts/verify_series_order.py` (637 checks;
+`ORDER`, renumber the catalog titles and orders, rebuild, and run `python3 scripts/verify_series_order.py` (674 checks;
 standard library only; `-v` prints the chain). It reads the built pages and the catalog and fails on a wrong neighbor, a
 link labelled with a number, a sheet number in visible text, or a catalog entry that builds on a later sheet. The ACT
 math builders in `_build/act-math/` use the built Triangles sheet as their shell and link to the series, so rebuild
@@ -74,6 +75,32 @@ new teaching: `drills=True` in its config drops the stepper tab, turns the chall
 Move (headings from each question's `grp` key, a By move / Shuffled switch) and the practice set into the
 Timed Practice Set, and relabels the results kit. It carries the practice questions and the timed set of
 sheet 0, the older calculator sheet the series replaces (snapshot: `scripts/desmos3_source.json`).
+
+**The strategies sheet (filed 2026-12-23).** `SAT-Math-Strategies.html` (page title "SAT Math Strategies") sits on the same
+shell and teaches four strategies that work across topics. It is not one of the 20 topics: it has no number, it is not a
+link in the next-topic chain, and its exit card ends "Ready for the first topic? Start the series with Linear Equations
+&#8594;". In the catalog it has its own group, "Strategies", between the Desmos sheets and sheet 1 (`order: 14.5`). It teaches
+"strategies", not "rules", and none is starred (`"ess"` is `False` wherever it appears). Every question carries a `"strat"` key (`pick`, `match`,
+`point`, `choices`), which puts the strategy's name on a chip once a question is checked and in a Strategy column of the
+tutor report. Each strategy has three examples of different kinds on tab 1 (Examples A to C) and three walkthrough steps,
+and Skill Practice section A asks which strategy fits. Each card on tab 1 has an anchor that other sheets may link to. The
+anchors are part of the page's address, so they never change, and the `STRATEGIES` table in the builder is where they are written:
+
+| Strategy | Anchor | Name a link uses |
+|---|---|---|
+| 1. Pick a number | `#pick-a-number` | Pick a number |
+| 2. Match the pattern (an equation that is true for every $x$; infinitely many or no solutions) | `#match-the-pattern` | Match the pattern |
+| 3. Parameters and variables: run a point through (one point for each unknown constant) | `#parameters-and-variables` | Run a point through |
+| 4. Use the answer choices | `#use-the-answer-choices` | Use the answer choices |
+
+A link to one strategy carries its anchor and names the strategy. A link to the whole sheet says "SAT Math Strategies" or
+"Strategies". Neither carries a number. `scripts/verify_series_order.py` checks those labels in every SAT, Desmos and ACT
+math sheet, along with the four anchors, the first-topic line and the catalog group. The page's `goToHash` script is what
+makes an anchor link work: it opens the tab that holds the card (a card on a hidden tab cannot be scrolled to) and stops
+just below the tab bar, which stays at the top of the window. Copy it to any sheet that gains anchors other sheets link to.
+The sheet does not reteach Desmos. Its Desmos badges open Move 5 and Move 6 of SAT Desmos 1 and Move 1 and Move 4 of SAT
+Desmos 2, and its notes name rules of the topic sheets. The checker reads those move and rule names from the built pages,
+so re-run it when one of them is renamed.
 
 Source material so far: Dr. Chung's "DSAT Math 63 Tips" (Quadratics from the quadratics
 tips; Functions from Tips 13, 14, 15, 16 and 43; Triangles from Tips 37 to 42; Ratios from Tips 19, 20, 25, 27 and 34; Percentages from Tips 26 and 29; Exponents from Tips 30, 31 and 33; Similar Figures from Tip 28; Circle Equations from Tip 24). Torin assigns the book itself as the second
@@ -388,7 +415,7 @@ the published value. For git, use the copy inside GitHub Desktop
   renderer. Copy it for a new topic; it is the source of truth for the Functions sheet (fix content
   there and rebuild, never hand-edit the generated HTML).
 - `scripts/build_quadratics.py` - the same for the Quadratics sheet.
-- `scripts/verify_series_order.py` - 637 checks on the work-through order (standard library only): the next-topic chain, the previous-sheet lines, topic-name link labels in the SAT, Desmos and ACT sheets, no sheet numbers in visible text, and the catalog titles, orders and `builds_on`. Its `ORDER` list is where the order is written down.
+- `scripts/verify_series_order.py` - 674 checks on the work-through order (standard library only): the next-topic chain, the previous-sheet lines, topic-name link labels in the SAT, Desmos and ACT sheets, no sheet numbers in visible text, the catalog titles, orders and `builds_on`, and the strategies sheet (its four anchors, its first-topic line, the labels of links to it, and its catalog group between the Desmos sheets and sheet 1). Its `ORDER` list is where the order is written down.
 - `scripts/build_triangles.py` - Triangles (source of truth; its built page is also the shell of the 12 ACT math builders in `_build/act-math/`), with the geometry figure renderer; `scripts/verify_triangles.py` - 90 answer-key recomputations for it (needs sympy).
 - `scripts/build_special_right_triangles.py` - Special Right Triangles (source of truth); `scripts/verify_special_right_triangles.py` - 350 checks for it: every answer recomputed, every angle mark against the angle drawn, and the to-scale Skill Practice figures against their answers (needs sympy).
 - `scripts/build_ratios.py`, `scripts/build_percentages.py`, `scripts/build_exponents.py` - Ratios, Percentages and Exponents (source of truth); `scripts/verify_ratios.py` (215 checks), `scripts/verify_percentages.py` (344) and `scripts/verify_exponents.py` (344) recompute their answer keys (need sympy; `verify_exponents.py` imports its builder, so keep the two together; since 2026-12-22 it also builds the page to a temporary file and compares the explanations of the added questions word for word).
@@ -397,6 +424,7 @@ the published value. For git, use the copy inside GitHub Desktop
 - `scripts/build_modeling.py` - Modeling and Scatterplots (source of truth). Its figures are Python dicts in `FIGS`, written to the page as data: `scatter()` and `mini()` build scatterplots with a grid, axis titles and a drawn line of best fit, and a `panels` figure puts small graphs in a row. Rules 1, 5, 6 and 7 carry the Desmos badge, and the four-model table stacks its rows on a phone (`STACK_CSS`). `scripts/verify_modeling.py` (2,079 checks; standard library only; imports its builder) types the givens again and recomputes every answer, accounts for every number printed in every piece of text (an exact list for each one, with counts for the worked solutions), tests every printed equation whose two sides can be evaluated, fits the data of each scatterplot by least squares and compares the result with the drawn line, reads the rule and move names it points to from the other sheets, and ends with fingerprints. After a reviewed change, paste the output of `python3 verify_modeling.py --fingerprints` between the `#@@FINGERPRINTS@@` and `#@@END@@` markers; `--audit` lists every problem and every equation it could not evaluate.
 - `scripts/build_inequalities.py` - Inequalities and Absolute Value (source of truth). Its figures are Python calls: `plane()` draws a coordinate graph from the inequalities themselves (lines, parabolas, a vertical boundary; solid or dashed; the overlap shaded once, or each half-plane so that the overlap is the darker part) and `numline()` draws a number line with open or closed endpoints, shaded parts and distance brackets; both write plain data into `FIGS`. Rules 3 to 7 carry the Desmos badge (`dbadge(sheet, move)`, the same badge as `build_modeling.py`), and Rule 4 has a Load into Desmos button. Inside math, `nw()` writes a less-than or greater-than sign as an entity, so the page text never opens a tag by accident. `scripts/verify_inequalities.py` (3,607 checks; needs sympy; imports its builder) works in three layers: it recomputes every answer from givens typed again; it reads every equation and inequality printed on the page (chains, absolute values, "or" unions, statements said to be false) and tests each against tables typed in the checker, with the general rules listed word for word; and it ends with fingerprints of every piece of text. It also follows the operation words ("add $7$ to get", "Divide by $-2$") from one printed statement to the next, compares every rule, example, step and move a text names with a table typed in the checker, and checks that each Given line restates only numbers printed in its question or figure. It checks each figure against the inequalities typed in the checker (a point inside the shading, a point outside it, the marked points, solid or dashed boundaries, the labels and the description) and each Desmos badge against the move names printed on the Desmos sheets. After a reviewed change, run `python3 verify_inequalities.py --fingerprints` and paste the table over `FINGERPRINTS = {...}`; `VERIFY_NO_FINGERPRINTS=1` runs the first two layers alone.
 - `scripts/build_radical_rational.py` - Radical and Rational Equations (source of truth). Its checker is `scripts/verify_radical_rational.py` (1,162 checks; needs sympy).
+- `scripts/build_strategies.py` - SAT Math Strategies (source of truth; not a numbered topic sheet). The `STRATEGIES` table holds the four names and anchors, `strategy()` writes a card with its anchor, `mtable()` writes the small tables that line up matching parts, `jump()` writes a link to a card, and `HASH_JS` is the script that opens an anchor link on the right tab. Quick checks and Skill Practice items may be multiple choice. Its checker is `scripts/verify_strategies.py` (2,239 checks; needs sympy): every answer is solved again from the question as printed, every printed equation is tested, every formula that is not an equation has to be read by name or agree with another formula of its question (`--ground` lists the ones that do not), each question is checked to carry the strategy its solution names, and the rule and move names it quotes are read from the other built pages.
 - `scripts/build_trigonometry.py` - Trigonometry (source of truth); `scripts/verify_trigonometry.py` (1,071 checks; needs sympy). Its Rule 5, "Degrees and radians", is the rule the radians box of the arcs sheet links to, and the arcs checker reads that rule's name from this builder.
 - `scripts/build_arcs_sectors.py` - Arcs, Sectors and Angles (source of truth), with the radians box described above; `scripts/verify_arcs_sectors.py` (937 checks; needs sympy) also recomputes the box's conversions and its two practice questions.
 - `scripts/build_probability.py` - Probability and Two-Way Tables (source of truth). Two-way tables come from the helper `tw()` (it adds the totals and can highlight a row, a column or a cell); a Skill Practice section can carry one shared table in `pre`; the Venn, rectangle and ring figures are plain SVG from `FIG_SPECS`; `prob(n, d)` writes the accepted typed answers. Rules 3 and 6 carry the Desmos badge. `scripts/verify_probability.py` (1,161 checks; needs sympy; imports its builder) reads the built page, checks that every table adds up, recomputes every answer from the numbers printed in its question, and compares the fingerprints. Run it after every build.

@@ -239,11 +239,15 @@ window.OPEN_LEARNING_CATALOG = {
     },
     {
      "name": "Math",
-     "blurb": "Get fluent with Desmos first, then work the topic sheets in order.",
+     "blurb": "Get fluent with Desmos first, learn the four strategies, then work the topic sheets in order.",
      "groups": [
       {
        "name": "Desmos",
        "blurb": "The built-in graphing calculator, in three sheets: core moves, the tilde, then mixed practice."
+      },
+      {
+       "name": "Strategies",
+       "blurb": "Four strategies that work across topics: pick a number, match the pattern, run a point through, and use the answer choices."
       },
       {
        "name": "Topic sheets",
@@ -3759,6 +3763,38 @@ window.OPEN_LEARNING_CATALOG = {
     "test-prep--sat--sat-desmos-1-core-moves",
     "test-prep--sat--sat-desmos-2-next-steps"
    ]
+  },
+  {
+   "id": "test-prep--sat--sat-math-strategies",
+   "path": "test-prep/sat/SAT-Math-Strategies.html",
+   "title": "SAT Math Strategies",
+   "description": "Teaches four strategies that work across SAT math topics: pick a number, match the pattern in an equation that is true for every x, run a point through an equation to find a parameter, and use the answer choices. Each strategy has three worked examples of different kinds, followed by skill practice, an SAT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Math",
+   "group": "Strategies",
+   "order": 14.5,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "SAT",
+    "math",
+    "strategies",
+    "pick a number",
+    "plugging in",
+    "answer choices",
+    "backsolving",
+    "parameters",
+    "identical equations",
+    "constants"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": []
   },
   {
    "id": "test-prep--sat--sat-math-1-linear-equations",
