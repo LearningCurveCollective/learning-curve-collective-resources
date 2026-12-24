@@ -108,14 +108,16 @@ not part of a sheet's own content, and puts them on the built pages as one layer
 
 - an anchor on every rule card (`id="rule-3"`; 133 of them) and on every Desmos move card (`id="move-3"`, and
   `id="move-8-percents"` for the side card of SAT Desmos 1; 18 of them), with the `goToHash` script;
-- 36 Desmos badges beside rule names (`DESMOS_RULES`), next to the 23 that the builders write themselves with `dbadge()`;
+- 34 Desmos badges beside rule names (`DESMOS_RULES`), next to the 23 that the builders write themselves with `dbadge()`.
+  A badge means Desmos gives a method for the rule. Where Desmos only does the arithmetic, the rule takes no badge: two
+  such badges (the Pythagorean theorem in Triangles, Find $x$ first in Special Right Triangles) came off on 2026-12-24;
 - 21 strategy badges beside rule names (`STRATEGY_RULES`): a copper pill that carries the strategy's name and opens its card;
 - 40 link lines at the end of a rule card (`LINKS`). A line reads "Builds on: Rule 6 of Linear Equations, midpoint and
   distance." when the target is earlier in the work-through order, and "More on this:" when it is later (22 and 18);
 - question tags (`QTAGS`: 92 Desmos tags and 64 strategy tags on 136 practice and challenge questions). `slTags(p)` draws
-  the line "Routes for this question:" with the badges under the solution, so a student sees it only after answering: in
-  the scored results of the practice set, and on a challenge question once it is checked. Every question with a Load into
-  Desmos button names its move;
+  the line "Methods to solve this question:" (Torin's wording, 2026-12-24) with the badges under the solution, so a
+  student sees it only after answering: in the scored results of the practice set, and on a challenge question once it
+  is checked. Every question with a Load into Desmos button names its move;
 - a key for each badge in the legend, one line on the exit card that points to SAT Math Strategies, and the anchor on
   sentences the pages already had ("Rule 3 of Linear Equations" now opens at `#rule-3`).
 
@@ -463,7 +465,7 @@ the published value. For git, use the copy inside GitHub Desktop
 - `scripts/build_quadratics.py` - the same for the Quadratics sheet.
 - `scripts/verify_series_order.py` - 897 checks on the work-through order (standard library only): the next-topic chain, the previous-sheet lines, topic-name link labels in the SAT, Desmos and ACT sheets, no sheet numbers in visible text, the catalog titles, orders and `builds_on`, and the strategies sheet (its four anchors, its first-topic line, the labels of links to it, and its catalog group between the Desmos sheets and sheet 1). Its `ORDER` list is where the order is written down.
 - `scripts/series_links.py` - the links between sheets, kept in one place: the tables (`DESMOS_RULES`, `STRATEGY_RULES`, `LINKS`, `QTAGS`, `TOTALS`), `apply()` and `strip()`, which every SAT builder calls, and the commands `linear` (put the layer on the hand-built Linear Equations page), `tables` (read the rule names, move names and question stems from the built pages again), `counts` and `strip IN OUT`. Standard library only.
-- `scripts/verify_series_links.py` - 2,682 checks on that layer (standard library only): the tables against the approved totals and against `verify_series_order.py`, every page against a fresh `apply()`, every anchor, every link to an anchor, the name on every badge against the card it opens, the direction of every link line, the tags of every question, and where the tag line is drawn. `--sat DIR` reads the sheets from another folder and `-v` prints what each sheet carries.
+- `scripts/verify_series_links.py` - 2,670 checks on that layer (standard library only): the tables against the approved totals and against `verify_series_order.py`, every page against a fresh `apply()`, every anchor, every link to an anchor, the name on every badge against the card it opens, the direction of every link line, the tags of every question, and where the tag line is drawn. `--sat DIR` reads the sheets from another folder and `-v` prints what each sheet carries.
 - `scripts/build_triangles.py` - Triangles (source of truth; its built page is also the shell of the 12 ACT math builders in `_build/act-math/`), with the geometry figure renderer; `scripts/verify_triangles.py` - 90 answer-key recomputations for it (needs sympy).
 - `scripts/build_special_right_triangles.py` - Special Right Triangles (source of truth); `scripts/verify_special_right_triangles.py` - 350 checks for it: every answer recomputed, every angle mark against the angle drawn, and the to-scale Skill Practice figures against their answers (needs sympy).
 - `scripts/build_ratios.py`, `scripts/build_percentages.py`, `scripts/build_exponents.py` - Ratios, Percentages and Exponents (source of truth); `scripts/verify_ratios.py` (215 checks), `scripts/verify_percentages.py` (344) and `scripts/verify_exponents.py` (344) recompute their answer keys (need sympy; `verify_exponents.py` imports its builder, so keep the two together; since 2026-12-22 it also builds the page to a temporary file and compares the explanations of the added questions word for word).

@@ -92,6 +92,15 @@ scripts/   Builder files for the SAT Desmos series and the SAT Math topic sheets
            checkers that read a built page strip the layer first. build_area_volume.py: the check of practice question 11
            now uses r = 2 (with r = 1 two of the choices gave the same value), and verify_area_volume.py runs 3,404 checks.
 
+           2026-12-24, two changes to the links between sheets, both in series_links.py. The line of question tags now
+           reads "Methods to solve this question:" (Torin's wording). Two Desmos badges came off rules where Desmos only
+           does the arithmetic (Rule 3 of Triangles and Rule 3 of Special Right Triangles), which leaves 34 from the layer,
+           and verify_series_links.py now runs 2,670 checks.
+           The same day, by hand on the Linear Equations page (it has no builder): the point-splitting formula came out
+           of Rule 6, because Torin finds it too niche for the SAT. Three pieces went: the formula row, Example C and one
+           sentence of the Rule 6 worked example. No question changed, and every builder that reads the page as its shell
+           still rebuilds its own page byte for byte.
+
 SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to the series table, notes that
            the older Desmos sheet is retired, points all wording at the lcc-style-guide skill, and adds a
            language step to verification. On 2026-11-18 it gained the SAT Math 4 row and a note on the geometry

@@ -89,6 +89,8 @@ STRATEGIES = {
 
 # Desmos badges this layer adds beside a rule name. (Seven builders print their own badges with dbadge();
 # those stay where they are.) The key is the rule number, or the tag of a side card.
+# A rule where Desmos only does the arithmetic takes no badge: on 2026-12-24 Torin asked why the Pythagorean theorem
+# carried one, and the badges on Rule 3 of Triangles and Rule 3 of Special Right Triangles (both d1.1) came off.
 DESMOS_RULES = {
     LIN: {'1': ['d1.2'], '2': ['d2.1'], '5': ['d1.4', 'd1.5'], '7': ['d1.3']},
     QUAD: {'1': ['d2.4'], '2': ['d1.2'], '3': ['d1.2'], '4': ['d1.4', 'd2.5'], '5': ['d1.3', 'd1.5'], '7': ['d1.6']},
@@ -98,8 +100,7 @@ DESMOS_RULES = {
     EXP: {'1': ['d1.6'], '4': ['d1.3'], '6': ['d2.1'], '8': ['d1.5']},
     POLY: {'1': ['d1.6'], '3': ['d2.4'], '5': ['d1.2'], '6': ['d1.6']},
     STAT: {'4': ['d2.7']},
-    TRI: {'3': ['d1.1']},
-    SRT: {'3': ['d1.1'], '7': ['d2.8']},
+    SRT: {'7': ['d2.8']},
     CIRC: {'2 with Desmos': ['d1.2', 'd2.6']},
 }
 
@@ -191,7 +192,7 @@ QTAGS = {
 
 # The totals of the plan Torin approved on 2026-12-23. verify_series_links.py compares the tables with them, so
 # a tag dropped by accident shows up. Change a number here when a tag is added or removed on purpose.
-TOTALS = {'desmos_rule_badges': 36, 'strategy_rule_badges': 21, 'links': 40, 'links_builds_on': 22,
+TOTALS = {'desmos_rule_badges': 34, 'strategy_rule_badges': 21, 'links': 40, 'links_builds_on': 22,
           'desmos_question_tags': 92, 'strategy_question_tags': 64}
 
 # >>> generated tables (written by `python3 series_links.py tables`: rule names, move names and question stems as the pages print them)
@@ -351,7 +352,7 @@ ST_LEGEND = ('<span><span class="st-badge" aria-hidden="true">' + ST_ICON['choic
              'The badge opens that strategy in ' + STRATEGY_TITLE + '.</span>')
 EXIT_LINE = ('<p style="font-size:14px; margin-top:10px;">For four strategies that work across topics, see <a href="' + SITE + STRATEGY_SHEET + '.html" ' + A_STYLE + '>' +
              STRATEGY_TITLE + ' &#8594;</a></p>')
-TAGS_LABEL = 'Routes for this question:'
+TAGS_LABEL = 'Methods to solve this question:'
 
 # The same function the strategies sheet carries (HASH_JS in build_strategies.py); verify_series_links.py compares the two.
 HASH_JS = r'''/* a link such as #match-the-pattern: show the tab that holds the card, then scroll to it once the math is typeset */
