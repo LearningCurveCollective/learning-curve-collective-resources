@@ -89,7 +89,7 @@ want = [solve(Eq(7*x-12,3*x+20),x)[0], solve(Eq(3*x/5-2,7),x)[0], solve(Eq(4*(x+
         R(9+3,8-2), solve(Eq(2*y,18),y)[0], -1/R(-2,5), solve([Eq(2*x+y,13),Eq(x-y,2)],[x,y])[y],
         max(solve(x**2-2*x-35,x)), sum(solve(x**2-9*x+14,x)), R(12,4), min(solve(Eq((x-6)**2,49),x)),
         5-3*(-4), (2*4-3)**2+1, R(16)**R(3,4), 50+11*(-4)]
-assert len(F) == len(want) == 16
+assert len(F) == 20 and len(want) == 16          # the last four (section E, systems of inequalities) are checked further down
 for i, (it, w) in enumerate(zip(F, want)):
     check('F%d' % (i+1), acc(it), w)
     for alt in it['accept']: check('F%d alt' % (i+1), sympify(alt, rational=True), w)
@@ -127,6 +127,83 @@ E = B.EXIT
 check('E1', solve(Eq(3*(x-4),2*x+5),x)[0], key(E[0]))
 assert E[1]['opts'][E[1]['correct']] == '$6x - 2y = 5$'; check('E2', solve(Eq(6*x-2*y,5),y)[0].coeff(x), 3)
 f = lambda v: v**2-2*v; check('E3', f(5)-f(-1), key(E[2]))
+
+# systems of linear inequalities (Rule 8, added 2026-12-24)
+# Each shaded figure is read back from its drawing: the boundary lines, which side of each holds the shaded polygon, and
+# whether the line is dashed. The polygon itself must be the window of the figure cut down to those half-planes.
+from fractions import Fraction as Fr
+def fig_system(f):
+    cx = sum(Fr(str(p[0])) for p in f['poly']) / len(f['poly']); cy = sum(Fr(str(p[1])) for p in f['poly']) / len(f['poly'])
+    out = []
+    for l in f['lines']:
+        assert l.get('cls') in (None, 'lnd'), l
+        m_, b_ = Fr(str(l['m'])), Fr(str(l['b']))
+        assert cy != m_ * cx + b_
+        out.append((m_, b_, cy > m_ * cx + b_, l.get('cls') == 'lnd'))       # slope, intercept, shaded side is above, dashed
+    return out
+def holds(sys_, px, py):
+    px, py = Fr(px), Fr(py)
+    return all((py > m_ * px + b_ if strict else py >= m_ * px + b_) if above else (py < m_ * px + b_ if strict else py <= m_ * px + b_) for m_, b_, above, strict in sys_)
+def clip(f, sys_):
+    pts = [(Fr(f['xmin']), Fr(f['ymin'])), (Fr(f['xmax']), Fr(f['ymin'])), (Fr(f['xmax']), Fr(f['ymax'])), (Fr(f['xmin']), Fr(f['ymax']))]
+    for m_, b_, above, strict in sys_:
+        side = lambda p: (p[1] - m_ * p[0] - b_) * (1 if above else -1)
+        new = []
+        for i in range(len(pts)):
+            p, q = pts[i], pts[(i + 1) % len(pts)]
+            sp_, sq_ = side(p), side(q)
+            if sp_ >= 0: new.append(p)
+            if sp_ * sq_ < 0:
+                t_ = sp_ / (sp_ - sq_)
+                new.append((p[0] + t_ * (q[0] - p[0]), p[1] + t_ * (q[1] - p[1])))
+        pts = new
+    return pts
+def on_line(l, px, py): return Fr(str(l['m'])) * px + Fr(str(l['b'])) == py
+def fig_checks(name, want_sys, on_lines, inside, outside):
+    global n
+    f = B.FIGS[name]; sys_ = fig_system(f)
+    assert sys_ == want_sys, (name, sys_); n += 1
+    got = clip(f, sys_); poly = [(Fr(str(p[0])), Fr(str(p[1]))) for p in f['poly']]
+    assert len(got) == len(set(got)) == len(poly) and set(got) == set(poly), (name, got, poly); n += 1          # the shading is the system, cut to the window
+    cross_x = (sys_[1][1] - sys_[0][1]) / (sys_[0][0] - sys_[1][0]); cross = (cross_x, sys_[0][0] * cross_x + sys_[0][1])
+    assert cross in poly and cross[0].denominator == cross[1].denominator == 1, (name, cross); n += 1            # the corner of the region is where the lines cross, at whole numbers
+    for k_, pts_ in enumerate(on_lines):
+        for px, py in pts_: assert on_line(f['lines'][k_], px, py), (name, k_, px, py); n += 1
+    for px, py in inside: assert holds(sys_, px, py), (name, px, py); n += 1
+    for px, py in outside: assert not holds(sys_, px, py), (name, px, py); n += 1
+    shown = [(p['x'], p['y']) for p in f['points']]
+    labels = [(t['x'], t['y'], t['text']) for t in f['labels']]
+    assert labels == [(px, py, ('(%d, %d)' % (px, py)).replace('-', '\u2212')) for px, py in shown], (name, labels); n += 1   # each marked point is labeled with its own coordinates
+    assert all(f[z] == int(f[z]) for z in ('xmin', 'xmax', 'ymin', 'ymax')) and abs((f['w'] - 44) / (f['xmax'] - f['xmin']) - (f['h'] - 44) / (f['ymax'] - f['ymin'])) < 0.06, name; n += 1   # same scale on both axes
+    assert f['w'] <= 392 and 'shaded' in f['alt'] and not any(ch in f['alt'] for ch in '"<>&'); n += 1
+    return sys_, shown
+SYS_R, pts_r = fig_checks('r_ineq', [(1, 2, False, False), (-2, 2, True, True)], [[(1, 3)], [(2, -2)]], [(3, 1), (1, 3)], [(0, 0), (2, -2)])
+assert pts_r == [(3, 1), (1, 3), (2, -2)]; n += 1
+SYS_S, pts_s = fig_checks('s8', [(-1, 4, False, False), (1, -2, True, False)], [[(0, 4), (4, 0)], [(0, -2), (2, 0)]], [(0, 0), (3, 1), (0, 4), (2, 0)], [(4, 0), (0, -2 - 1), (3, 3)])
+assert pts_s == [(0, 4), (4, 0), (0, -2), (2, 0)]; n += 1
+SYS_P, pts_p = fig_checks('p11', [(-R(1, 2), 4, False, False), (2, -1, True, True)], [[(0, 4), (2, 3)], [(0, -1), (2, 3)]], [(0, 0), (0, 4), (-3, 0)], [(2, 3), (0, -1), (3, 0), (0, 5)])
+assert pts_p == [(0, -1), (2, 3), (0, 4)]; n += 1
+assert B.STEPS[7]['fig'] == 's8' and G[10]['fig'] == 'p11' and 'data-fig="r_ineq"' in B.RULES and [q.get('fig') for q in G].count(None) == 9; n += 1
+# Rule 8 Example B and C: the points tested against the figure's system
+check('R8B', -2*3 + 2, -4); check('R8B', -2*0 + 2, 2); check('R8C', -2*2 + 2, -2)
+# Rule 8 Example D and common mistake 8: solving for y; the sign reverses only when the coefficient of y is negative
+check('R8D', solve(Eq(2*x + 3*y, 12), y)[0], -R(2, 3)*x + 4); check('R8D', solve(Eq(x - 2*y, 6), y)[0], x/2 - 3)
+assert (2*x + 3*y).coeff(y) > 0 and (x - 2*y).coeff(y) < 0 and 0 > R(1, 2)*0 - 3; n += 1                     # mistake 8: (0, 0) is above the line y = x/2 - 3
+# step 8: the two lines through the given points, and the quick check
+check('S8', R(0 - 4, 4 - 0), SYS_S[0][0]); check('S8', R(0 + 2, 2 - 0), SYS_S[1][0]); check('S8', SYS_S[0][1], 4); check('S8', SYS_S[1][1], -2)
+ks = [v for v in range(-20, 21) if holds(SYS_S, 1, v)]; check('S8m', max(ks), acc(S_[7]['micro'])); check('S8m', min(ks), -1)
+# Skill Practice E
+sysE1 = [(2, 1, False, True), (-1, 3, True, False)]
+check('F17', sum(holds(sysE1, px, py) for px, py in [(0, 0), (1, 2), (2, 5), (3, -1)]), acc(F[16]))
+assert [holds(sysE1, px, py) for px, py in [(0, 0), (1, 2), (2, 5), (3, -1)]] == [False, True, False, False] and not holds(sysE1[1:], 0, 0) and not holds(sysE1[1:], 3, -1) and holds(sysE1[:1], 0, 0) and 5 == 2*2 + 1; n += 1
+xc = solve(Eq(x + 5, 3*x - 1), x)[0]; check('F18', xc, acc(F[17])); check('F18', xc + 5, 8)
+check('F19', solve(Eq(4*3 - 2*k, 10), k)[0], acc(F[18])); check('F19', solve(Eq(4*x - 2*y, 10), y)[0], 2*x - 5)
+sysE4 = [(1, -1, True, True), (0, 6, False, True)]
+ks = [v for v in range(-20, 21) if holds(sysE4, 4, v)]; check('F20', len(ks), acc(F[19])); assert ks == [4, 5]; n += 1
+for it in F[16:]: assert len(it['accept']) == 1 and not it.get('mc'); n += 1
+# practice 11
+assert G[10]['options'][G[10]['correct']] == '$y > 2x - 1$ and $y \\le -\\dfrac{1}{2}x + 4$' and G[10]['correct'] == 0; n += 1
+check('G11', R(3 + 1, 2 - 0), SYS_P[1][0]); check('G11', R(3 - 4, 2 - 0), SYS_P[0][0])
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 # Part 2 (added 2026-12-22): every equality printed on the page, read from the page text itself. The checks above
@@ -757,6 +834,7 @@ KNOWN = {
     'skill A1': [env(x=8)], 'skill A2': [env(x=15)], 'skill A3': [env(x=7)], 'skill B2': [env(x=0, y=9)], 'skill B4': [env(x=5, y=3)],
     'skill C1': [env(x=7), env(x=-5)], 'skill C2': [env(x=2), env(x=7)], 'skill C3': [env(x=3, a=2, b=-12)],
     'skill C4': [env(x=13), env(x=-1)], 'skill D4': [env(d=-4)],
+    'skill E2': [env(x=3)], 'skill E3': [env(x=3, y=1, k=1)],                                  # the corner of the region; the point (3, k) on the boundary line
     'practice 1': [env(x=8)], 'practice 2': [env(x=4, y=3)], 'practice 4': [env(b=-2)], 'practice 5': [env(b=45, f=75)],
     'practice 6': [env(x=R(-5, 2), a=2, b=-3), env(x=4, a=2, b=-3)], 'practice 10': [env(d=7)],
     'challenge 1': [env(x=1, y=-1, k=-6), env(x=1, y=R(1, 3))],
@@ -798,6 +876,10 @@ NAMED_VALUES = {
     ('step 7 sol', 'a_4'): [23], ('step 7 sol', 'a_{10}'): [59], ('step 7 sol', 'a_1'): [5], ('step 7 sol', 'a_{25}'): [149],
     ('practice 10', 'a_3'): [17], ('practice 10', 'a_8'): [52],
     ('rule 5', 'f(a)'): [21], ('rule 5 ex C', 'f(a)'): [21],
+    # the boundary lines of the three shaded figures, from the drawings (part 1)
+    ('rule 8 ex A', 'y'): [sp.nsimplify(m_) * X + sp.nsimplify(b_) for m_, b_, up_, st_ in SYS_R],
+    ('step 8 sol', 'y'): [sp.nsimplify(m_) * X + sp.nsimplify(b_) for m_, b_, up_, st_ in SYS_S],
+    ('practice 11', 'y'): [sp.nsimplify(m_) * X + sp.nsimplify(b_) for m_, b_, up_, st_ in reversed(SYS_P)],
 }
 # each function as the question defines it; every value of it that the page prints is worked out from these
 DEFS = {
@@ -854,9 +936,45 @@ if '-list' in sys.argv:
     print('LEFT'); [print(repr(x_)) for x_ in left_]
     print('SKIPPED'); [print(repr(x_)) for x_ in SKIPPED]
 lt4, ge_5, gt4, le5 = sp.Interval.open(-sp.oo, -4), sp.Interval(-5, sp.oo), sp.Interval.open(4, sp.oo), sp.Interval(-sp.oo, 5)
-INEQ_SETS = {'rule 1': lt4, 'rule 1 ex C': lt4, 'mistake 2': ge_5, 'skill A4': gt4, 'practice 7': le5, 'practice 7 trap': le5}
+INEQ_SETS = {'rule 1': lt4, 'rule 1 ex C': lt4, 'mistake 2': ge_5, 'skill A4': gt4, 'practice 7': le5, 'practice 7 trap': le5,
+             # where a point (1, k) or (4, k) is put into a system, each inequality leaves a set of values for k
+             'step 8 quick check': [sp.Interval(-sp.oo, SYS_S[0][0] * 1 + SYS_S[0][1]), sp.Interval(SYS_S[1][0] * 1 + SYS_S[1][1], sp.oo)],
+             'skill E4': [sp.Interval.open(4 - 1, sp.oo), sp.Interval.open(-sp.oo, 6)]}
 INEQ_SHOWN_WRONG = [('practice 7 trap', 'x \\ge 5')]                 # the misreading that gives choice B
-INEQ_COUNT = 22
+INEQ_FALSE = [('rule 8 ex B', '0 > -2(0) + 2'), ('skill E1', '5 < 5')]  # tests that the sheet reports as false
+INEQ_COUNT = 63
+# Half-planes (inequalities in x and y). For a figure, the system is the one read back from the drawing in part 1.
+def plane(sys_):
+    return [(sp.Gt if strict else sp.Ge)(LETTERS['y'], sp.nsimplify(m_) * LETTERS['x'] + sp.nsimplify(b_)) if above else (sp.Lt if strict else sp.Le)(LETTERS['y'], sp.nsimplify(m_) * LETTERS['x'] + sp.nsimplify(b_))
+            for m_, b_, above, strict in sys_]
+GRID = [sp.Rational(v_, 2) for v_ in range(-18, 19)]
+def truth(rel_):
+    fn_ = sp.lambdify((LETTERS['x'], LETTERS['y']), rel_.lhs - rel_.rhs)
+    strict_ = isinstance(rel_, (sp.Gt, sp.Lt)); up_ = isinstance(rel_, (sp.Gt, sp.Ge))
+    out = []
+    for px in GRID:
+        for py in GRID:
+            d_ = fn_(px, py)
+            out.append((d_ > 0 if strict_ else d_ >= 0) if up_ else (d_ < 0 if strict_ else d_ <= 0))
+    return tuple(out)
+_TRUTH = {}
+def same_side(r1, r2):
+    """Two inequalities describe the same half-plane: they agree at every point of a grid of whole and half numbers."""
+    for r_ in (r1, r2):
+        if r_ not in _TRUTH: _TRUTH[r_] = truth(r_)
+    return _TRUTH[r1] == _TRUTH[r2]
+XL, YL = LETTERS['x'], LETTERS['y']
+INEQ_PLANE = {
+    'rule 8 ex A': plane(SYS_R), 'step 8 sol': plane(SYS_S), 'step 8 quick check': plane(SYS_S), 'practice 11': plane(SYS_P),
+    'rule 8 ex D': [sp.Lt(2 * XL + 3 * YL, 12), sp.Le(XL - 2 * YL, 6)], 'mistake 8': [sp.Le(XL - 2 * YL, 6)],
+    'skill E1': plane(sysE1), 'skill E2': [sp.Le(YL, XL + 5), sp.Ge(YL, 3 * XL - 1)], 'skill E3': [sp.Gt(4 * XL - 2 * YL, 10)], 'skill E4': plane(sysE4[:1]),
+}
+INEQ_PLANE_SEEN, INEQ_SIGNS = [], []
+EXPECTED_SIGNS = [('rule 8', '\\le'), ('rule 8', '\\ge'), ('rule 8', '&lt;'), ('rule 8', '&gt;'), ('rule 8', 'y >'), ('rule 8', 'y \\ge'), ('rule 8', 'y <'), ('rule 8', 'y \\le'),
+                  ('step 8 rule', '\\le'), ('step 8 rule', '\\ge'), ('step 8 rule', '&lt;'), ('step 8 rule', '&gt;'),
+                  ('practice 11 trap', '&lt;'), ('practice 11 trap', '&gt;'), ('practice 11 trap', '\\le'), ('practice 11 trap', '\\ge')]
+ok('the grid test tells half-planes apart', same_side(sp.Lt(2 * XL + 3 * YL, 12), sp.Lt(YL, -sp.Rational(2, 3) * XL + 4)) and not same_side(sp.Lt(YL, XL), sp.Le(YL, XL)) and not same_side(sp.Lt(YL, XL), sp.Gt(YL, XL))
+   and not same_side(sp.Le(YL, XL + 2), sp.Le(YL, XL + 3)) and not same_side(sp.Le(YL, XL / 2 - 3), sp.Le(YL, XL / 3 - 3)) and same_side(sp.Le(XL - 2 * YL, 6), sp.Ge(YL, XL / 2 - 3)))
 
 # ───────────────────────── 3. every inequality printed on the sheet ─────────────────────────
 # A line of working with x must have exactly the solution set found here; a line with numbers only must be true.
@@ -872,20 +990,33 @@ def check_inequalities(label, s):
             continue
         t_, op_ = hit[0]
         lhs, rhs = f_.split(t_)
+        if not lhs.strip() or not rhs.strip():                           # a sign named on its own, or the start of a pattern such as "y >"
+            INEQ_SIGNS.append((label, f_)); continue
         try:
-            a_, b_ = [to_obj(z_.strip()).subs(LETTERS['x'], XR) for z_ in (lhs, rhs)]
+            a_, b_ = [to_obj(z_.strip()) for z_ in (lhs, rhs)]
         except Skip:
             ok('%s: the inequality %s can be read' % (label, f_), False); continue
-        rel_ = op_(a_, b_)
         INEQ_SEEN.append((label, f_))
         if (label, f_) in INEQ_SHOWN_WRONG:
             continue
-        if not (a_ - b_).free_symbols:
-            ok('%s: %s is true' % (label, f_), bool(rel_), f_)
+        letters_ = (a_ - b_).free_symbols
+        if not letters_:
+            if (label, f_) in INEQ_FALSE:
+                ok('%s: %s is false, as the sheet says' % (label, f_), not bool(op_(a_, b_)), f_)
+            else:
+                ok('%s: %s is true' % (label, f_), bool(op_(a_, b_)), f_)
             continue
+        if letters_ == {LETTERS['x'], LETTERS['y']}:                      # a half-plane: it must be one of those worked out for this piece of text
+            INEQ_PLANE_SEEN.append((label, f_))
+            ok('%s: %s is a half-plane of the system worked out here' % (label, f_), any(same_side(op_(a_, b_), w_) for w_ in INEQ_PLANE.get(label, [])), f_)
+            continue
+        if len(letters_) != 1:
+            ok('%s: the inequality %s can be read' % (label, f_), False); continue
+        v_ = list(letters_)[0]
+        rel_ = op_(a_.subs(v_, XR), b_.subs(v_, XR))
         want = INEQ_SETS.get(label)
         got = sp.solve_univariate_inequality(rel_, XR, relational=False)
-        ok('%s: %s has the solution set %s' % (label, f_, want), want is not None and got == want, got)
+        ok('%s: %s has the solution set %s' % (label, f_, want), want is not None and got in (want if isinstance(want, list) else [want]), got)
 for label_, text_ in rule_segments():
     check_inequalities(label_, text_)
 for si_, sec_ in enumerate(FL):
@@ -903,6 +1034,58 @@ for k_, q_ in enumerate(C, 1):
 for k_, q_ in enumerate(E, 1):
     check_inequalities('exit %d' % k_, q_['q'] + ' ' + q_['exp'])
 ok('%d inequalities read, %d of them mistakes shown on purpose' % (INEQ_COUNT, len(INEQ_SHOWN_WRONG)), len(INEQ_SEEN) == INEQ_COUNT and all(w_ in INEQ_SEEN for w_ in INEQ_SHOWN_WRONG), len(INEQ_SEEN))
+ok('the two tests reported as false are still on the page', all(w_ in INEQ_SEEN for w_ in INEQ_FALSE))
+ok('the inequality signs named on their own are the %d listed' % len(EXPECTED_SIGNS), sorted(INEQ_SIGNS) == sorted(EXPECTED_SIGNS), sorted(set(INEQ_SIGNS) ^ set(EXPECTED_SIGNS)))
+# every half-plane worked out above is printed in its piece of text, so that each system on the page is complete
+for label_, wants_ in INEQ_PLANE.items():
+    seen_ = [f_ for l_, f_ in INEQ_PLANE_SEEN if l_ == label_]
+    def rel_of(f_):
+        t_, op_ = next((t_, op_) for t_, op_ in REL if t_ in f_)
+        return op_(*[to_obj(z_.strip()) for z_ in f_.split(t_)])
+    ok('%s: each inequality of its system is printed' % label_, all(any(same_side(rel_of(f_), w_) for f_ in seen_) for w_ in wants_), seen_)
+# the sentences that put a point into a system: the numbers are the point's own coordinates
+has('rule 8 ex B', RU, 'The point $(3, 1)$ is in the shaded region: $1 \\le 3 + 2$ is true, and $1 > -2(3) + 2$ is true, because the right side is $-4$',
+    'The origin is not in it: $0 > -2(0) + 2$ is false, because the right side is $2$')
+has('rule 8 ex C', RU, 'The point $(1, 3)$ is on the solid line, because $3 = 1 + 2$, and it is above the dashed line, so it is a solution',
+    'The point $(2, -2)$ is on the dashed line, because $-2(2) + 2 = -2$, so it is not a solution')
+has('rule 8 ex A', RU, 'The line $y = x + 2$ is solid, and the solutions are on it or below it. The line $y = -2x + 2$ is dashed, and the solutions are above it')
+has('rule 8 ex D', RU, 'The line is dashed, and the solutions are below it', 'then divide by $-2$ and reverse the sign', 'The line is solid, and the solutions are on it or above it')
+has('rule 8', RU, 'Draw the line solid for $\\le$ or $\\ge$, and dashed for $&lt;$ or $&gt;$', '$y >$ or $y \\ge$ means the side above the line, and $y <$ or $y \\le$ means the side below it',
+    'it is a solution only when that line is solid', 'the solutions are the points in the overlap of the shaded sides')
+has('mistake 8', RU, 'Solving for $y$ divides by $-2$, which reverses the sign', 'The solutions are on the line or above it', '$(0, 0)$ gives $0 \\le 6$, which is true, and $(0, 0)$ is above the line')
+has('step 8', S[7]['sol'], 'The origin is in the shaded region. For the first line, $0 \\le -0 + 4$ is true, so the inequality is $y \\le -x + 4$. For the second, $0 \\ge 0 - 2$ is true, so the inequality is $y \\ge x - 2$',
+    'Both lines are solid, so both signs include', 'the $y$-intercept is $4$', 'the $y$-intercept is $-2$')
+has('skill E1', FL[4]['items'][0]['exp'], 'Only $(1, 2)$ works: $2 < 3$ and $2 \\ge 2$ are both true', 'The points $(0, 0)$ and $(3, -1)$ fail the second inequality, and $(2, 5)$ is on the dashed line, because $5 < 5$ is false')
+has('skill E3', FL[4]['items'][2]['exp'], 'a dashed line, with the solutions below it')
+has('skill E4', FL[4]['items'][3]['exp'], 'The whole numbers between them are $4$ and $5$')
+has('practice 11', G[10]['sol'], '$0 > 2(0) - 1$ is true, and the line is dashed, so $y > 2x - 1$', '$0 \\le -\\dfrac{1}{2}(0) + 4$ is true, and the line is solid, so $y \\le -\\dfrac{1}{2}x + 4$',
+    'a shaded region that contains the origin', 'the $y$-intercept is $-1$', 'the $y$-intercept is $4$')
+has('step 8 quick check', S[7]['micro']['exp'], 'The greatest possible value is $%s$' % S[7]['micro']['accept'][0])
+# the points that each question and its solution name are the ones marked on its figure, and the alt text says the same
+pt_ = lambda p_: '(%d, %d)' % p_
+has('step 8', S[7]['prob'], 'One boundary line passes through $%s$ and $%s$. The other passes through $%s$ and $%s$. Both lines are solid' % tuple(pt_(p_) for p_ in pts_s))
+has('step 8', S[7]['sol'], 'a solid line through $%s$ and $%s$, a solid line through $%s$ and $%s$, and the shaded region between them' % tuple(pt_(p_) for p_ in pts_s))
+dash_, solid_ = (pts_p[0], pts_p[1]), (pts_p[2], pts_p[1])
+has('practice 11', G[10]['stem'], 'The dashed boundary line passes through $%s$ and $%s$. The solid boundary line passes through $%s$ and $%s$' % tuple(pt_(p_) for p_ in dash_ + solid_))
+has('practice 11', G[10]['sol'], 'a dashed line through $%s$ and $%s$, a solid line through $%s$ and $%s$' % tuple(pt_(p_) for p_ in dash_ + solid_))
+line_ = lambda m_, b_: 'y = %sx %s %d' % ({1: '', -1: '-'}.get(m_, str(m_)), '+' if b_ > 0 else '-', abs(b_))
+ok('r_ineq: the alt text names the two lines, the point where they cross and the point inside',
+   B.FIGS['r_ineq']['alt'] == 'the solid line %s and the dashed line %s, which cross at (0, 2). The region below the solid line and above the dashed line is shaded, and it contains the point %s'
+   % (line_(*SYS_R[0][:2]), line_(*SYS_R[1][:2]), pt_(pts_r[0])) and SYS_R[0][1] == SYS_R[1][1] == 2 and SYS_R[0][2:] == (False, False) and SYS_R[1][2:] == (True, True), B.FIGS['r_ineq']['alt'])
+ok('s8: the alt text names the four points, the point where the lines cross and the shaded side',
+   B.FIGS['s8']['alt'] == 'two solid lines, one through %s and %s and one through %s and %s, which cross at (3, 1). The region to the left of that point, between the two lines, is shaded, and it contains the origin'
+   % tuple(pt_(p_) for p_ in pts_s) and SYS_S[0][0] * 3 + SYS_S[0][1] == 1 == SYS_S[1][0] * 3 + SYS_S[1][1] and all(p_[0] <= 3 for p_ in B.FIGS['s8']['poly']), B.FIGS['s8']['alt'])
+ok('p11: the alt text names the points on each line and the shaded side',
+   B.FIGS['p11']['alt'] == 'a dashed line through %s and %s and a solid line through %s and %s. The region to the left of %s, above the dashed line and below the solid line, is shaded, and it contains the origin'
+   % tuple(pt_(p_) for p_ in dash_ + solid_ + (pts_p[1],)) and all(p_[0] <= pts_p[1][0] for p_ in B.FIGS['p11']['poly']) and SYS_P[1][2:] == (True, True) and SYS_P[0][2:] == (False, False), B.FIGS['p11']['alt'])
+# each worked step is named after its rule, and the unstarred rules come last
+names_ = re.findall(r'<span class="rtag">(?:<span class="star">&#9733;</span>)?Rule (\d+)</span><span class="rname">(.*?)</span>', RU)
+ok('8 rules, each with a worked step of the same name; rules 6 to 8 are the unstarred ones', [s_['name'] for s_ in S] == ['Rule %s: %s' % nm_ for nm_ in names_] and [nm_[0] for nm_ in names_] == [str(k_) for k_ in range(1, 9)]
+   and [s_['ess'] for s_ in S] == [True] * 5 + [False] * 3 and B.LAST_STARRED_STEP_INDEX == 4 and len(re.findall(r'<div class="ref-rule ess">', RU)) == 5 and len(re.findall(r'Common mistake \d+</span>', RU)) == 8, names_)
+ok('11 practice questions (key %s), 6 challenge questions, 3 exit questions, 5 Skill Practice sections of 4' % ''.join('ABCD'[q_['correct']] for q_ in G),
+   (len(G), len(C), len(E)) == (11, 6, 3) and [len(sec_['items']) for sec_ in FL] == [4] * 5 and ''.join('ABCD'[q_['correct']] for q_ in G) == 'DBCBCCADCBA'
+   and [sec_['sec'] for sec_ in FL][4] == 'E. Systems of inequalities' and [q_['diff'] for q_ in G][-3:] == ['Medium-hard'] * 3)
+has('practice 11 trap', G[10]['trap'], 'Choice B shades the side of the dashed line that does not contain the origin', 'Choice C switches which line is dashed', 'Choice D reverses both signs')
 
 # ───────────────────────── rounded values and the numbers after a formula written in words ─────────────────────────
 # In a chain such as  40\sin 49^\circ \approx 40(0.75) = 30 , neighbouring sides that are numbers must agree: exactly across
@@ -970,6 +1153,8 @@ EXTRA_NUMBERS = {
     'rule 7': E_((1, 'n - 1 in the formulas')),
     'rule 7 ex A': E_((7 + 4, 'second term of 7, 11, 15'), (7 + 8, 'third term'), (20, 'the term asked for: 7 + 19(4) = 83')),
     'rule 7 ex B': E_((3 * 2, 'second term of 3, 6, 12'), (3 * 4, 'third term'), (8, 'the term asked for: 3 * 2^7 = 384')),
+    'rule 8': E_((0, 'the test point (0, 0)')),
+    'rule 8 ex B': E_((-2 * 3 + 2, 'the right side of the second inequality at x = 3: -4')),
     'rule 7 ex C': E_((3, 'third term index'), (7, 'seventh term index'), (34 - 14, 'four steps add 20'), (34, 'the seventh term, given')),
     'mistake 1': E_((5, 'the constant in 5 - 2(x - 3)'), (2, 'the coefficient'), (3, 'the constant inside'), (6, '-2 * -3')),
     'mistake 3': E_((1, 'point (1, 2)'), (5, 'point (5, 10)'), (10, 'point (5, 10)')),
@@ -977,6 +1162,8 @@ EXTRA_NUMBERS = {
     'step 1': E_((sp.ilcm(3, 2), 'multiply both sides by the common denominator')),
     'step 7': E_((5 + 25 * 6, 'the 25th term with 25 steps, the trap: 155')),
     'skill A4': E_((5, 'the least integer greater than 4'), (2, 'the coefficient -2x')),
+    'skill E2': E_((3 + 5, 'the y-coordinate of the corner, x + 5 at x = 3')),
+    'skill E4': E_((5, 'the greater of the two whole numbers between 3 and 6')),
     'practice 7': E_((0, 'the test value x = 0')),
     'challenge 1': E_((2, 'the multiplier 3/2')),
     'exit 1': E_((sp.solve(sp.Eq(3 * LETTERS['x'] - 4, 2 * LETTERS['x'] + 5))[0], 'multiplying only the x by 3: 3x - 4 = 2x + 5 gives 9')),
@@ -1141,6 +1328,18 @@ p7_ = [iset(o_) for o_ in G[6]['options']]
 ok('practice 7: the keyed choice is the solution set of 7 - 3x >= 2x - 18, and no other is',
    [s_ == sp.solve_univariate_inequality(7 - 3 * XR >= 2 * XR - 18, XR, relational=False) for s_ in p7_] == [k_ == G[6]['correct'] for k_ in range(4)])
 ok('practice 7: choice B is 5 >= x read backwards', p7_[1] == sp.Interval(5, sp.oo))
+def two_planes(o_):
+    out_ = []
+    for f_ in formulas(o_):
+        t_, op_ = next((t_, op_) for t_, op_ in REL if t_ in f_)
+        out_.append(op_(*[to_obj(z_.strip()) for z_ in f_.split(t_)]))
+    return out_
+p11_ = [two_planes(o_) for o_ in G[10]['options']]; d11_, s11_ = plane(SYS_P)[1], plane(SYS_P)[0]         # the dashed half-plane, then the solid one
+match_ = lambda pair_, want_: len(pair_) == 2 and all(same_side(a_, b_) for a_, b_ in zip(pair_, want_))
+ok('practice 11: the keyed choice is the system read from the figure, and no other choice is', [match_(o_, (d11_, s11_)) for o_ in p11_] == [k_ == G[10]['correct'] for k_ in range(4)])
+ok('practice 11: choice B has the dashed inequality reversed', match_(p11_[1], (sp.Lt(d11_.lhs, d11_.rhs), s11_)))
+ok('practice 11: choice C makes the dashed line solid and the solid line dashed', match_(p11_[2], (sp.Ge(d11_.lhs, d11_.rhs), sp.Lt(s11_.lhs, s11_.rhs))))
+ok('practice 11: choice D reverses both signs', match_(p11_[3], (sp.Lt(d11_.lhs, d11_.rhs), sp.Ge(s11_.lhs, s11_.rhs))))
 def line_slope(o_):
     f_ = formulas(o_)[0]; l_, r_ = [to_obj(z_) for z_ in f_.split('=')]
     sol_ = sp.solve(sp.Eq(l_, r_), ys)

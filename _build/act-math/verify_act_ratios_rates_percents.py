@@ -29,7 +29,7 @@ import build_act_ratios_rates_percents as B
 LETTER_NAMES = 'abcdknprtxyzP'                              # letters that stand for numbers on this sheet
 NAME_SIDES = []                                             # no formula on this sheet names a quantity and gives it a number
 NOTATION = []
-PRE = [(r'\bad\b', 'a*d'), (r'\bbc\b', 'b*c'), (r'\brt\b', 'r*t'), (r'\bkx\b', 'k*x'), (r'\bxy\b', 'x*y')]   # two letters side by side are a product
+PRE = [(r'\bab\b', 'a*b'), (r'\bad\b', 'a*d'), (r'\bbc\b', 'b*c'), (r'\brt\b', 'r*t'), (r'\bkx\b', 'k*x'), (r'\bxy\b', 'x*y')]   # two letters side by side are a product
 
 
 FAIL = []
@@ -680,6 +680,23 @@ def clock(minutes):
     return '%d:%02d %s' % ((h_ - 1) % 12 + 1, m_, 'a.m.' if h_ < 12 else 'p.m.')
 
 
+def together(*times):
+    """The time for a job when workers who need the given times alone all work at once: their rates add."""
+    return 1 / sum(F(1) / F(t_) for t_ in times)
+
+
+def apart(both, one):
+    """The time the second worker needs alone, from the time for both and the time for the first: the rates subtract.
+    The same subtraction gives the time to fill a tank through a pipe (first number) while a drain (second number) is open."""
+    return 1 / (F(1) / F(both) - F(1) / F(one))
+
+
+def mix(*parts):
+    """Mixtures given as (amount, percent): the amount of the ingredient, the total amount, and the percent of the whole mixture."""
+    ing = sum(F(a_) * F(p_) / 100 for a_, p_ in parts); tot = sum(F(a_) for a_, _ in parts)
+    return ing, tot, ing / tot * 100
+
+
 def typed_percent(label, accept, value, bad_forms=()):
     """A percent answer: the key is the number of percent, and the same number with a percent sign is listed as well.
     The decimal form of the percent (0.25 for 25 percent) is not an answer to a question that asks for a percent."""
@@ -699,6 +716,10 @@ ok('tools: average speed is total distance over total time', avg_speed((120, 60)
 ok('tools: clock times', (clock(555), clock(735), clock(780), clock(0), clock(719), clock(720)) == ('9:15 a.m.', '12:15 p.m.', '1:00 p.m.', '12:00 a.m.', '11:59 a.m.', '12:00 p.m.'))
 ok('tools: readers', ratios_in(r'a $3 : 5$ b $a : b$ c $4 : 3 : 1$') == [[3, 5], [4, 3, 1]] and pcts(r'$37.5\%$ and $\dfrac{1}{4} = 25\%$ and $8\%$') == [F('37.5'), 8]
    and lets(r'$y = 18$ when $x = 6$, so $k = \dfrac{18}{6} = 3$') == [('y', 18), ('x', 6)])
+ok('tools: rates add for work done together, and amounts add for mixtures', together(6, 3) == 2 and together(20, 30) == 12 and together(10, 10) == 5 and apart(6, 10) == 15 and together(10, 15) == 6
+   and mix((10, 20), (30, 40)) == (14, 40, 35) and mix((8, 30), (4, 0)) == (F('2.4'), 12, 20))
+a_, b_ = sp.symbols('a b', positive=True)
+ok('tools: the shortcut ab/(a + b) is the same as adding the two rates', sp.simplify(1 / (1 / a_ + 1 / b_) - a_ * b_ / (a_ + b_)) == 0)
 
 
 # ───────────────────────── 3. the figures, read back from the drawings ─────────────────────────
@@ -1064,6 +1085,66 @@ t = mistake_text(8); p = pcts(t); mult = up(p[0]) ** 2
 says('mistake 8', t, r'Two increases of $10\%%$ in a row multiply to $1.1 \cdot 1.1 = %s$, an increase of $%s\%%$, not $%s\%%$' % (fmt(mult), fmt((mult - 1) * 100), fmt(2 * p[0])))
 ok('mistake 8: 21 percent, as in Rule 7 Example A', p == [10, 21, 20] and mult == F('1.21'))
 
+# Rule 9: working together
+t = rule_text(9); box = t[:t.index('Example A</span>')]
+says('rule 9', box, 'When two people or machines work on the same job at the same time, their rates add. Their times do not add',
+     r'a job that takes $a$ hours is done at a rate of $\dfrac{1}{a}$ of the job per hour', r'$\dfrac{1}{a} + \dfrac{1}{b} = \dfrac{1}{t}$, where $t$ is the time for the job when both work',
+     r'$t = \dfrac{ab}{a + b}$', 'a drain works against a pipe, so its rate is subtracted', 'the time together is shorter than the shorter of the two times')
+t = example(9, 'A'); n = nums(t); t_ = together(n[0], n[1])
+says('rule 9 ex A', t, 'One hose fills a pool in $6$ hours, and a second hose fills it in $3$ hours', r'$\dfrac{1}{6} + \dfrac{1}{3} = \dfrac{1}{%s}$ of the pool' % fmt(t_), 'together they fill the pool in $%s$ hours' % fmt(t_))
+ok('rule 9 ex A: 2 hours, less than each time alone', n == [6, 3, 2] and t_ == 2 < min(n[:2]))
+t = example(9, 'B'); n = nums(t); t_ = together(n[0], n[1])
+says('rule 9 ex B', t, 'One printer finishes a job in $20$ minutes, and another finishes it in $30$ minutes', r'$\dfrac{20 \cdot 30}{20 + 30} = \dfrac{%s}{%s} = %s$ minutes' % (fmt(n[0] * n[1]), fmt(n[0] + n[1]), fmt(t_)))
+ok('rule 9 ex B: 12 minutes by the shortcut and by adding the rates', n == [20, 30] and t_ == 12 == n[0] * n[1] / (n[0] + n[1]))
+t = example(9, 'C'); n = nums(t); o_ = apart(n[0], n[1])
+says('rule 9 ex C', t, 'Two painters working together paint a house in $6$ days. One of them, working alone, takes $10$ days', r'$\dfrac{1}{6} - \dfrac{1}{10} = \dfrac{1}{%s}$ of the house per day, so that painter takes $%s$ days alone' % (fmt(o_), fmt(o_)))
+ok('rule 9 ex C: 15 days alone, and painters who need 10 and 15 days need 6 together', n == [6, 10, 15] and o_ == 15 and together(n[1], o_) == n[0])
+t = example(9, 'D'); n = nums(t); o_ = apart(n[0], n[1])
+says('rule 9 ex D', t, 'A pipe fills a tank in $9$ hours, and an open drain empties the full tank in $18$ hours', r'the tank gains $\dfrac{1}{9} - \dfrac{1}{18} = \dfrac{1}{%s}$ of its volume each hour, so it fills in $%s$ hours' % (fmt(o_), fmt(o_)))
+ok('rule 9 ex D: 18 hours, longer than the pipe needs alone', n == [9, 18, 18] and o_ == 18 > n[0])
+t = example(9, 'E'); n = nums(t); r_ = n[0] + n[1]
+says('rule 9 ex E', t, 'One machine makes $40$ parts per hour, and another makes $60$ parts per hour', 'Together they make $40 + 60 = %s$ parts per hour' % fmt(r_), r'an order of $450$ parts takes $\dfrac{450}{%s} = %s$ hours' % (fmt(r_), fmt(n[2] / r_)))
+ok('rule 9 ex E: 4.5 hours', n == [40, 60, 450] and n[2] / r_ == F('4.5'))
+says('rule 9 note', rule_text(9), 'Example E gives the rates directly, so they are added as they are', 'When a question gives times, as in Examples A to D, turn each time into a rate first')
+ok('rule 9 note: Examples A to D give times and Example E gives rates', all('per hour' not in example(9, x_).split('.')[0] for x_ in 'ABCD') and 'parts per hour' in example(9, 'E').split(',')[0])
+
+# Rule 10: mixtures
+t = rule_text(10); box = t[:t.index('Example A</span>')]
+says('rule 10', box, 'When two mixtures are combined, the amounts of the ingredient add and the totals add. The percents do not add', 'the percent, written as a decimal, times the total amount of the mixture',
+     'add the amounts of the ingredient, add the totals, then divide', 'the amount of the ingredient stays the same, and the total goes up', 'call it $x$, and set the ingredient before mixing equal to the ingredient after mixing',
+     'the percent of the mixture is between the two starting percents')
+t = example(10, 'A'); n = nums(t); p = pcts(t); ing, tot, pc = mix((n[0], p[0]))
+says('rule 10 ex A', t, r'A batch of $40$ kilograms of a $15\%%$ salt solution contains $0.15 \cdot 40 = %s$ kilograms of salt' % fmt(ing))
+ok('rule 10 ex A: 6 kilograms', n == [40] and p == [15] and ing == 6)
+t = example(10, 'B'); n = nums(t); p = pcts(t); ing, tot, pc = mix((n[0], p[0]), (n[1], p[1]))
+says('rule 10 ex B', t, r'A chemist mixes $10$ liters of a $20\%$ acid solution with $30$ liters of a $40\%$ acid solution', r'The acid is $0.20 \cdot 10 + 0.40 \cdot 30 = %s$ liters, and the total is $10 + 30 = %s$ liters' % (fmt(ing), fmt(tot)),
+     r'The mixture is $\dfrac{%s}{%s} = %s\%%$ acid' % (fmt(ing), fmt(tot), fmt(pc)))
+ok('rule 10 ex B: 35 percent, between the two percents and closer to the percent of the larger amount', n == [10, 30] and p == [20, 40] and pc == 35 and p[0] < pc < p[1] and p[1] - pc < pc - p[0] and n[1] > n[0])
+mix_b = (n, p, ing, tot, pc)
+t = example(10, 'C'); n = nums(t); p = pcts(t); ing, tot, pc = mix((n[0], p[0]), (n[1], 0))
+says('rule 10 ex C', t, r'A pitcher holds $9$ liters of a drink that is $40\%$ juice, and $3$ liters of water are added', r'The juice is still $0.40 \cdot 9 = %s$ liters, and the total is now $9 + 3 = %s$ liters' % (fmt(ing), fmt(tot)),
+     r'The drink is $\dfrac{%s}{%s} = %s\%%$ juice' % (fmt(ing), fmt(tot), fmt(pc)))
+ok('rule 10 ex C: 30 percent, lower than before the water', n == [9, 3] and p == [40] and pc == 30 < p[0])
+t = example(10, 'D'); n = nums(t); p = pcts(t); x10 = n[0] * (p[2] - p[1]) / (p[0] - p[2])
+says('rule 10 ex D', t, r'How many liters of a $50\%$ acid solution should be added to $10$ liters of a $20\%$ acid solution to make a $30\%$ acid solution?', r'$0.20 \cdot 10 + 0.50x = 0.30(10 + x)$, which is $2 + 0.5x = 3 + 0.3x$',
+     'Then $0.2x = 1$, so $x = %s$ liters' % fmt(x10))
+ok('rule 10 ex D: 5 liters, and the mixture is then 30 percent acid', n == [10] and p == [50, 20, 30] and x10 == 5 and mix((n[0], p[1]), (x10, p[0]))[2] == p[2] and lets(t) == [('x', 5)])
+t = example(10, 'E'); n = nums(t); cost = n[0] * n[1] + n[2] * n[3]; lb = n[0] + n[2]
+says('rule 10 ex E', t, r'A store mixes $6$ pounds of peanuts that cost $\$3$ per pound with $4$ pounds of cashews that cost $\$8$ per pound',
+     r'The mixture costs $6 \cdot 3 + 4 \cdot 8 = %s$ dollars for $%s$ pounds, which is $\dfrac{%s}{%s} = %s$ dollars per pound' % (fmt(cost), fmt(lb), fmt(cost), fmt(lb), fmt(cost / lb)))
+ok('rule 10 ex E: 5 dollars per pound, between the two prices', n == [6, 3, 4, 8, 10] and lb == n[4] and cost / lb == 5 and n[1] < cost / lb < n[3])
+says('rule 10 note', rule_text(10), 'The percent of a mixture is a weighted average of the starting percents', 'It is closer to the percent of the larger amount, as in Example B')
+
+t = mistake_text(9); n = nums(t); t_ = together(n[0], n[1])
+says('mistake 9', t, 'Two hoses that fill a pool in $6$ hours and in $3$ hours fill it together in $%s$ hours, not in $6 + 3 = %s$ hours' % (fmt(t_), fmt(n[0] + n[1])), r'Add the rates: $\dfrac{1}{6} + \dfrac{1}{3} = \dfrac{1}{%s}$ of the pool per hour' % fmt(t_),
+     'Working together takes less time than either hose takes alone')
+ok('mistake 9: 2 hours, as in Rule 9 Example A', n == [6, 3, 2] == nums(example(9, 'A')) and t_ == 2)
+t = mistake_text(10); n = nums(t); p = pcts(t); ing, tot, pc = mix((n[0], p[0]), (n[1], p[1]))
+says('mistake 10', t, r'Mixing $10$ liters of a $20\%%$ acid solution with $30$ liters of a $40\%%$ acid solution gives a $%s\%%$ solution, not a $%s\%%$ solution' % (fmt(pc), fmt((p[0] + p[1]) / 2)),
+     'The acid is $%s + %s = %s$ liters out of $%s$ liters' % (fmt(of(p[0], n[0])), fmt(of(p[1], n[1])), fmt(ing), fmt(tot)), 'The two percents count equally only when the two amounts are equal')
+ok('mistake 10: 35 percent, as in Rule 10 Example B', (n[:2], p[:2], ing, tot, pc) == mix_b and n == [10, 30, 40] and p == [20, 40, 35, 30])
+says('rules intro', intro, 'Four less common skills complete the list: percent changes in a row, direct and inverse variation, working together, and mixtures')
+
 
 # ───────────────────────── 5. worked steps and quick checks ─────────────────────────
 s = S[0]; r_ = ratios_in(s['prob'])[0]; n = nums(s['prob']); one_, (juice, water) = split(n[0], r_)
@@ -1167,6 +1248,31 @@ typed('step 8 quick check', m_['accept'], y_, ['55.0'], ['43', '22.27', '8.8', '
 says('step 8 quick check', m_['q'] + m_['exp'], '$y$ varies directly as $x$, and $y = 35$ when $x = 14$. When $x = 22$, $y =$', r'$k = \dfrac{35}{14} = %s$, so $y = %s \cdot 22 = %s$' % (fmt(k_), fmt(k_), fmt(y_)))
 ok('step 8 quick check: k = 2.5 and y = 55', L == [('y', 35), ('x', 14), ('x', 22)] and (k_, y_) == (F('2.5'), 55))
 
+s = S[8]; n = nums(s['prob']); t_ = together(n[0], n[1]); avg_ = (n[0] + n[1]) / 2
+says('step 9', s['prob'], 'Maya can stock the shelves of a store in $12$ hours. Leo can stock them in $24$ hours', 'Working together at these rates, how many hours do they need to stock the shelves?')
+says('step 9', s['sol'], '$12$ hours for Maya alone and $24$ hours for Leo alone', r'Maya does $\dfrac{1}{12}$ of the job per hour, and Leo does $\dfrac{1}{24}$', r'$\dfrac{1}{12} + \dfrac{1}{24} = \dfrac{3}{24} = \dfrac{1}{%s}$ of the job per hour' % fmt(t_),
+     r'At $\dfrac{1}{%s}$ of the job per hour, the job takes $%s$ hours' % (fmt(t_), fmt(t_)), '$%s$ hours is less than the $12$ hours that Maya needs alone' % fmt(t_))
+says('step 9 trap', s['trap'], r'Averaging the two times: $\dfrac{12 + 24}{2} = %s$ hours' % fmt(avg_), 'That is longer than Maya needs alone', 'so the answer has to be less than $12$')
+says('step 9', s['rule'], r'$\dfrac{1}{a} + \dfrac{1}{b} = \dfrac{1}{t}$')
+ok('step 9: 8 hours; the average of the two times, 18, is longer than Maya alone', n == [12, 24] and t_ == 8 < n[0] < avg_ == 18)
+m_ = s['micro']; n = nums(m_['q']); t_ = together(n[0], n[1])
+typed('step 9 quick check', m_['accept'], t_, ['3.0'], ['16', '8', '4', '12', '0.33'])
+says('step 9 quick check', m_['q'] + m_['exp'], 'One pump fills a tank in $4$ hours, and another fills it in $12$ hours. The number of hours they need together is',
+     r'$\dfrac{1}{4} + \dfrac{1}{12} = \dfrac{4}{12} = \dfrac{1}{%s}$ of the tank per hour, so the tank fills in $%s$ hours' % (fmt(t_), fmt(t_)))
+ok('step 9 quick check: 3 hours', n == [4, 12] and t_ == 3)
+
+s = S[9]; n = nums(s['prob']); p = pcts(s['prob']); acid = of(p[0], n[0]); tot = acid / (p[1] / 100); water = tot - n[0]
+says('step 10', s['prob'], r'A lab has $8$ liters of a $30\%$ acid solution. How many liters of water should be added to make a $20\%$ acid solution?')
+says('step 10', s['sol'], r'$8$ liters of a $30\%$ acid solution, and a target of $20\%$', r'$0.30 \cdot 8 = %s$ liters. Adding water does not change this amount' % fmt(acid),
+     r'The $%s$ liters are $20\%%$ of the new total, so the new total is $\dfrac{%s}{0.20} = %s$ liters' % (fmt(acid), fmt(acid), fmt(tot)), '$%s - 8 = %s$ liters' % (fmt(tot), fmt(water)), r'$\dfrac{%s}{%s} = 20\%%$' % (fmt(acid), fmt(tot)))
+says('step 10 trap', s['trap'], 'Stopping at $%s$ liters. That is the total after the water is added' % fmt(tot), 'The question asks for the water, which is $%s - 8 = %s$ liters' % (fmt(tot), fmt(water)))
+ok('step 10: 2.4 liters of acid, a new total of 12 liters, 4 liters of water', n == [8] and p == [30, 20] and (acid, tot, water) == (F('2.4'), 12, 4) and mix((n[0], p[0]), (water, 0)) == (acid, tot, p[1]))
+m_ = s['micro']; n = nums(m_['q']); p = pcts(m_['q']); ing, tot, pc = mix((n[0], p[0]), (n[1], p[1]))
+typed_percent('step 10 quick check', m_['accept'], pc, ['37.5', '75', '4', '35'])
+says('step 10 quick check', m_['q'] + m_['exp'], r'A cook mixes $6$ liters of a $50\%$ juice drink with $4$ liters of a $25\%$ juice drink. The percent of juice in the mixture is',
+     r'The juice is $0.50 \cdot 6 + 0.25 \cdot 4 = %s$ liters out of $%s$ liters, and $\dfrac{%s}{%s} = %s\%%$' % (fmt(ing), fmt(tot), fmt(ing), fmt(tot), fmt(pc)))
+ok('step 10 quick check: 40 percent, not the average of the two percents', n == [6, 4] and p == [50, 25] and pc == 40 != (p[0] + p[1]) / 2)
+
 # the formulas on each step card are the ones in the rule's own formula box or its lead
 RULE_FORMULAS = formulas(joined(plain(RU)))
 for k, s in enumerate(S, 1):
@@ -1174,7 +1280,7 @@ for k, s in enumerate(S, 1):
         ok('step %d: the formula on the card is on the rules page, in Rule %d: %s' % (k, k, f_[:50]), f_ in formulas(joined(plain(rule_text(k)))), f_)
 
 # ───────────────────────── 6. Skill Practice ─────────────────────────
-ok('Skill Practice sections', [sec['sec'] for sec in FL] == ['A. Ratios and proportions', 'B. Unit rates and conversions', 'C. Percent of', 'D. Percent change and changes in a row', 'E. Rates and variation'])
+ok('Skill Practice sections', [sec['sec'] for sec in FL] == ['A. Ratios and proportions', 'B. Unit rates and conversions', 'C. Percent of', 'D. Percent change and changes in a row', 'E. Rates and variation', 'F. Working together', 'G. Mixtures'])
 item = lambda si, ii: FL[si]['items'][ii]
 
 it = item(0, 0); r_ = ratios_in(it['q'])[0]; n = nums(it['q']); one_, (red, white) = split(n[0], r_)
@@ -1266,6 +1372,46 @@ typed('skill E4', it['accept'], y_, ['180.0'], ['60', '360', '6.67', '2.22'])
 says('skill E4', it['q'] + it['exp'], '$y$ varies directly as the square of $x$, and $y = 20$ when $x = 2$. When $x = 6$, $y =$', r'$20 = k \cdot 2^2$, so $k = %s$. Then $y = %s \cdot 6^2 = %s$' % (fmt(k_), fmt(k_), fmt(y_)))
 ok('skill E4: k = 5 and y = 180', L == [('y', 20), ('x', 2), ('x', 6)] and (k_, y_) == (5, 180))
 
+it = item(5, 0); n = nums(it['q']); t_ = together(n[0], n[1])
+typed('skill F1', it['accept'], t_, ['4.0'], ['18', '9', '6', '2', '0.25'])
+says('skill F1', it['q'] + it['exp'], 'One worker can finish a job in $6$ hours, and another can finish it in $12$ hours. The number of hours they need together is',
+     r'$\dfrac{1}{6} + \dfrac{1}{12} = \dfrac{3}{12} = \dfrac{1}{%s}$ of the job per hour, so the job takes $%s$ hours' % (fmt(t_), fmt(t_)))
+ok('skill F1: 4 hours', n == [6, 12] and t_ == 4)
+it = item(5, 1); n = nums(it['q']); o_ = apart(n[0], n[1])
+typed('skill F2', it['accept'], o_, ['20.0'], ['9', '1', '4.5', '2.22', '0.05'])
+says('skill F2', it['q'] + it['exp'], 'Two machines working together finish a job in $4$ hours. One of them, working alone, takes $5$ hours. The number of hours the other needs alone is',
+     r'$\dfrac{1}{4} - \dfrac{1}{5} = \dfrac{1}{%s}$ of the job per hour, so the other machine takes $%s$ hours' % (fmt(o_), fmt(o_)))
+ok('skill F2: 20 hours, and machines that need 5 and 20 hours need 4 together', n == [4, 5] and o_ == 20 and together(n[1], o_) == n[0])
+it = item(5, 2); n = nums(it['q']); r_ = n[0] + n[1]
+typed('skill F3', it['accept'], n[2] / r_, ['8.0'], ['75', '20', '13.33', '16', '40'])
+says('skill F3', it['q'] + it['exp'], 'One machine labels $30$ bottles per minute, and another labels $45$ bottles per minute. The number of minutes they need together to label $600$ bottles is',
+     r'Together they label $30 + 45 = %s$ bottles per minute, and $\dfrac{600}{%s} = %s$ minutes' % (fmt(r_), fmt(r_), fmt(n[2] / r_)))
+ok('skill F3: 8 minutes', n == [30, 45, 600] and n[2] / r_ == 8)
+it = item(5, 3); n = nums(it['q']); o_ = apart(n[0], n[1])
+typed('skill F4', it['accept'], o_, ['24.0'], [fmt(together(n[0], n[1])), '20', '4', '10'])
+says('skill F4', it['q'] + it['exp'], 'A pipe fills a tank in $8$ hours, and an open drain empties the full tank in $12$ hours. With both open, the number of hours needed to fill the tank is',
+     r'$\dfrac{1}{8} - \dfrac{1}{12} = \dfrac{1}{%s}$ of the tank per hour, so the tank fills in $%s$ hours' % (fmt(o_), fmt(o_)))
+ok('skill F4: 24 hours; adding the two rates would give 4.8', n == [8, 12] and o_ == 24 and together(n[0], n[1]) == F('4.8'))
+it = item(6, 0); n = nums(it['q']); p = pcts(it['q']); ing = of(p[0], n[0])
+typed('skill G1', it['accept'], ing, ['3.0'], ['300', '0.3', '12', '2.08'])
+says('skill G1', it['q'] + it['exp'], r'The number of liters of acid in $25$ liters of a $12\%$ acid solution is', r'$0.12 \cdot 25 = %s$ liters' % fmt(ing))
+ok('skill G1: 3 liters', n == [25] and p == [12] and ing == 3)
+it = item(6, 1); n = nums(it['q']); p = pcts(it['q']); ing, tot, pc = mix((n[0], p[0]), (n[1], p[1]))
+typed_percent('skill G2', it['accept'], pc, [fmt((p[0] + p[1]) / 2), '45', '2.5'])
+says('skill G2', it['q'] + it['exp'], r'A chemist mixes $4$ liters of a $10\%$ acid solution with $6$ liters of a $35\%$ acid solution. The percent of acid in the mixture is',
+     r'The acid is $0.10 \cdot 4 + 0.35 \cdot 6 = %s$ liters out of $%s$ liters, and $\dfrac{%s}{%s} = %s\%%$' % (fmt(ing), fmt(tot), fmt(ing), fmt(tot), fmt(pc)))
+ok('skill G2: 25 percent; the average of the two percents is 22.5', n == [4, 6] and p == [10, 35] and pc == 25 and (p[0] + p[1]) / 2 == F('22.5'))
+it = item(6, 2); n = nums(it['q']); p = pcts(it['q']); ing, tot, pc = mix((n[0], p[0]), (n[1], 0))
+typed_percent('skill G3', it['accept'], pc, ['25', '21', '5', '4'])
+says('skill G3', it['q'] + it['exp'], r'A drink of $16$ ounces is $25\%$ juice. After $4$ ounces of water are added, the percent of juice in the drink is',
+     r'The juice is $0.25 \cdot 16 = %s$ ounces, and the new total is $16 + 4 = %s$ ounces. The drink is $\dfrac{%s}{%s} = %s\%%$ juice' % (fmt(ing), fmt(tot), fmt(ing), fmt(tot), fmt(pc)))
+ok('skill G3: 20 percent', n == [16, 4] and p == [25] and (ing, tot, pc) == (4, 20, 20))
+it = item(6, 3); n = nums(it['q']); cost = n[0] * n[1] + n[2] * n[3]; lb = n[0] + n[2]
+typed('skill G4', it['accept'], cost / lb, ['$4', '4.00', '4.0'], [fmt((n[1] + n[3]) / 2), '12', '32', '8'])
+says('skill G4', it['q'] + it['exp'], r'A store mixes $6$ pounds of raisins that cost $\$2$ per pound with $2$ pounds of almonds that cost $\$10$ per pound. The cost of the mixture, in dollars per pound, is',
+     r'The cost is $6 \cdot 2 + 2 \cdot 10 = %s$ dollars for $%s$ pounds, and $\dfrac{%s}{%s} = %s$ dollars per pound' % (fmt(cost), fmt(lb), fmt(cost), fmt(lb), fmt(cost / lb)))
+ok('skill G4: 4 dollars per pound; the average of the two prices is 6', n == [6, 2, 2, 10] and cost / lb == 4 and (n[1] + n[3]) / 2 == 6)
+
 
 # ───────────────────────── 7. practice ─────────────────────────
 q = G[0]; r_ = ratios_in(q['stem'])[0]; n = nums(q['stem']); one_ = n[0] / r_[0]; sugar = one_ * r_[1]
@@ -1345,6 +1491,25 @@ says('practice 10', q['stem'] + q['sol'], 'varies inversely as its length', 'A s
      r'$\dfrac{%s}{45} = %s$ hertz' % (fmt(k_), fmt(freq)))
 says('practice 10 trap', q['trap'], r'Choice A uses a direct proportion, $240 \cdot \dfrac{45}{60}$', 'Choice B subtracts $15$ from the frequency, and choice C adds $15$')
 ok('practice 10: 320 hertz, and the product of frequency and length is the same for both lengths', n == [60, 240, 45] and freq == 320 and freq * n[2] == n[1] * n[0] and freq > n[1] and n[0] - n[2] == 15)
+
+q = G[10]; n = nums(q['stem']); a_, b_, h_ = n; left = 1 - h_ / a_; rate = 1 / a_ + 1 / b_; more = left / rate
+mc('practice 11', q['options'], q['correct'], more, others={'B': together(a_, b_), 'C': left * b_, 'D': a_ - h_})
+says('practice 11', q['stem'] + q['sol'], 'Pump A can fill a tank in $12$ hours, and pump B can fill the same tank in $6$ hours. Pump A runs alone for $3$ hours, and then pump B is turned on as well',
+     'How many more hours do the two pumps need to finish filling the tank?', 'pump A fills the tank in $12$ hours, pump B fills it in $6$ hours, and pump A runs alone for the first $3$ hours',
+     r'$3 \cdot \dfrac{1}{12} = \dfrac{1}{4}$ of the tank, so $\dfrac{3}{4}$ of the tank is left', r'$\dfrac{1}{12} + \dfrac{1}{6} = \dfrac{3}{12} = \dfrac{1}{4}$ of the tank per hour', r'$\dfrac{3}{4} \div \dfrac{1}{4} = %s$ hours' % fmt(more))
+says('practice 11 trap', q['trap'], 'Choice B is the time the two pumps would need for the whole tank, $%s$ hours' % fmt(together(a_, b_)), 'A quarter of the tank is already full when pump B starts',
+     r'Choice C has pump B fill the rest alone: $\dfrac{3}{4} \cdot 6 = %s$' % fmt(left * b_), 'Choice D is the time pump A would still need alone, $12 - 3 = %s$' % fmt(a_ - h_))
+ok('practice 11: a quarter is full, three quarters are left, the pumps fill a quarter per hour, 3 more hours', n == [12, 6, 3] and (h_ / a_, left, rate, more) == (F(1, 4), F(3, 4), F(1, 4), 3)
+   and h_ / a_ + more * rate == 1)
+
+q = G[11]; n = nums(q['stem']); p = pcts(q['stem']); x12 = n[0] * (p[2] - p[1]) / (p[0] - p[2]); ing, tot, pc = mix((n[0], p[1]), (x12, p[0])); x12_trap = (of(p[2], n[0]) - of(p[1], n[0])) / (p[0] / 100)
+mc('practice 12', q['options'], q['correct'], x12, others={'A': x12_trap, 'B': of(p[0], x12), 'D': n[0] + x12})
+says('practice 12', q['stem'] + q['sol'], r'How many liters of a $60\%$ acid solution should be added to $20$ liters of a $15\%$ acid solution to make a solution that is $30\%$ acid?',
+     r'$20$ liters of a $15\%$ acid solution, a $60\%$ acid solution to add, and a target of $30\%$', r'$x$ liters of the $60\%$ solution are added', r'$0.15 \cdot 20 + 0.60x = 0.30(20 + x)$',
+     '$3 + 0.6x = 6 + 0.3x$, so $0.3x = 3$ and $x = %s$ liters' % fmt(x12), r'the acid is $%s + %s = %s$ liters out of $%s$ liters, and $\dfrac{%s}{%s} = 30\%%$' % (fmt(of(p[1], n[0])), fmt(of(p[0], x12)), fmt(ing), fmt(tot), fmt(ing), fmt(tot)))
+says('practice 12 trap', q['trap'], r'Choice A leaves $x$ out of the new total: $3 + 0.6x = 0.30 \cdot 20$ gives $x = %s$' % fmt(x12_trap), 'The total grows when the solution is added',
+     r'Choice B is the acid that is added, $0.60 \cdot 10 = %s$ liters, not the solution' % fmt(of(p[0], x12)), 'Choice D is the total after mixing, $20 + 10 = %s$ liters' % fmt(n[0] + x12))
+ok('practice 12: 10 liters, and the mixture is then 30 percent acid', n == [20] and p == [60, 15, 30] and x12 == 10 and pc == p[2] and (ing, tot) == (9, 30) and x12_trap == 5)
 
 # ───────────────────────── 8. challenge ─────────────────────────
 q = C[0]; rr = ratios_in(q['stem']); n = nums(q['stem'])
@@ -1432,6 +1597,8 @@ KNOWN = {
     'rule 8 ex C': [{'k': 16}],
     'rule 8 ex D': [{'k': 36}],
     'rule 8 ex E': [{'x': 4, 'y': 2, 'z': 10, 'k': 5}, {'x': 9, 'y': 15, 'z': 3, 'k': 5}],
+    'rule 9': [{'a': 6, 'b': 3, 't': 2}, {'a': 20, 'b': 30, 't': 12}],                 # the formula box of Rule 9 must hold for Examples A and B below it
+    'rule 10 ex D': [{'x': 5}],
     'mistake 2': [{'x': 35}, {'x': R(80, 7)}],                                        # the matching setup, then the mixed setup shown on purpose (about 11.43)
     'step 2 rule': [{'a': 3, 'b': 4, 'c': 6, 'd': 8}],
     'step 6 rule': [{'d': 120, 'r': 40, 't': 3}],
@@ -1439,10 +1606,13 @@ KNOWN = {
     'step 8 sol': [{'k': 1800}],
     'step 8 trap': [{'P': 225}],                                                     # the direct proportion shown on purpose
     'step 8 quick check': [{'x': 14, 'y': 35, 'k': half}, {'x': 22, 'y': 55, 'k': half}],
+    'step 9 rule': [{'a': 12, 'b': 24, 't': 8}],
     'skill A3': [{'x': 21}],
     'skill E3': [{'x': 5, 'y': 12, 'k': 60}, {'x': 20, 'y': 3, 'k': 60}],
     'skill E4': [{'x': 2, 'y': 20, 'k': 5}, {'x': 6, 'y': 180, 'k': 5}],
     'practice 10': [{'k': 14400}],
+    'practice 12': [{'x': 10}],
+    'practice 12 trap': [{'x': 5}],                                                  # the equation with x left out of the total, shown on purpose
     'challenge 5': [{'p': 20}],
     'challenge 6': [{'k': 360}],
 }
@@ -1460,9 +1630,10 @@ EXPECTED_SKIPPED = [
 settle_equations(KNOWN, EXPECTED_LEFT, EXPECTED_SKIPPED, {})
 # the values used above for the letters are the ones this script worked out on its own
 ok('the reported values for the letters match the recomputation', KNOWN['rule 8 ex A'][1]['y'] == 30 and KNOWN['step 8 trap'][0]['P'] == direct_p and KNOWN['practice 10'][0]['k'] == 240 * 60 and KNOWN['challenge 6'][0]['k'] == 90 * 2 ** 2
-   and KNOWN['mistake 2'][1]['x'] == R(8 * 20, 14))
+   and KNOWN['mistake 2'][1]['x'] == R(8 * 20, 14) and KNOWN['rule 10 ex D'][0]['x'] == x10 and KNOWN['practice 12'][0]['x'] == x12 and KNOWN['practice 12 trap'][0]['x'] == x12_trap
+   and all(together(e_['a'], e_['b']) == e_['t'] for e_ in KNOWN['rule 9'] + KNOWN['step 9 rule']) and (KNOWN['step 9 rule'][0]['a'], KNOWN['step 9 rule'][0]['b']) == tuple(nums(S[8]['prob'])))
 
-EXPECT = dict(rules=8, starred=6, mistakes=8, keys=('CADBBCBABD', 'BDACAA', 'CAB'), skill_typed=19, skill_mc=1)
+EXPECT = dict(rules=10, starred=6, mistakes=10, keys=('CADBBCBABDAC', 'BDACAA', 'CAB'), skill_typed=27, skill_mc=1)
 
 
 
@@ -1476,7 +1647,7 @@ ok('common mistakes are numbered in order', [int(k_) for k_ in re.findall(r'Comm
 ok('one worked step for each rule, named after it, starred the same way', len(S) == N_RULES and all(s['name'] == 'Rule %d: %s' % (k + 1, names_[k][1]) for k, s in enumerate(S))
    and [s['ess'] for s in S] == [True] * n_ess + [False] * (N_RULES - n_ess) and B.LAST_STARRED_STEP_INDEX == n_ess - 1,
    [(s['name'], names_[k][1]) for k, s in enumerate(S) if s['name'] != 'Rule %d: %s' % (k + 1, names_[k][1])])
-ok('10 practice questions, 6 challenge questions, 3 exit questions, 5 Skill Practice sections of 4', (len(G), len(C), len(E)) == (10, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 5)
+ok('12 practice questions, 6 challenge questions, 3 exit questions, 7 Skill Practice sections of 4', (len(G), len(C), len(E)) == (12, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 7)
 keys_ = (''.join('ABCD'[q['correct']] for q in G), ''.join('ABCD'[q['correct']] for q in C), ''.join('ABCD'[q['correct']] for q in E))
 ok('answer keys %s' % (EXPECT['keys'],), keys_ == tuple(EXPECT['keys']), keys_)
 for nm_, key_ in zip(('practice', 'challenge'), keys_[:2]):
@@ -1536,7 +1707,7 @@ setups = [('step %d' % (k + 1), x_['prob']) for k, x_ in enumerate(S)] + [('step
     + [('skill %s%d' % (SEC[si], ii + 1), it['q']) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items'])] \
     + [('practice %d' % (k + 1), q['stem']) for k, q in enumerate(G)] + [('challenge %d' % (k + 1), q['stem']) for k, q in enumerate(C)] \
     + [('exit %d' % (k + 1), q['q']) for k, q in enumerate(E)]
-ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 20 + 10 + 6 + 3, len(setups))
+ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 28 + 12 + 6 + 3, len(setups))
 seen_q = {}
 for label, s in setups:
     key = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()

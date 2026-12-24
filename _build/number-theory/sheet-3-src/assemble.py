@@ -6,7 +6,8 @@ cheat-sheet figures and with the Euclid lines, back-substitution chains and exte
 body_top.html, tabs_a.html and tabs_b.html. Edit the templates, never those three files.
 Parts (this folder): extra.css, the three templates, fc_data.txt, practice.html,
 content_data.py (quizzes, drill, proofs, checklist), app.js, nt3.py, build_parts.py.
-Shared shell parts (../shell, ../build or ../_build, whichever holds head.html): head.html, engine.js, fc_markup_example.html, logo-base64.txt.
+Shared shell parts (../shell, ../build or ../_build, whichever holds head.html): head.html, engine.js, fc_markup_example.html, logo-base64.txt,
+and the proof kit (proofkit.py, proofkit.css, proofkit.js: stacked Keys, citation links, the marks in chains and their switch).
 On the way into the page, a long inline chain of equalities is cut into formulas that sit side by side, so it can wrap
 on a phone (see split_chain below). Set NT_SHOW_SPLITS=1 to list the formulas that were cut."""
 import json, os, re, sys
@@ -14,7 +15,9 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHELL = next(p for p in (os.path.join(HERE, '..', n) for n in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
 sys.path.insert(0, HERE)
+sys.path.insert(1, SHELL)
 import content_data as C
+import proofkit
 import build_parts
 build_parts.main()
 
@@ -112,18 +115,14 @@ def static_part(name):
     text = stack_tables(rd(os.path.join(HERE, name)))
     bad = re.findall(r'<[^<>]*\$[^<>]*>', text)
     assert not bad, ('a $ inside an HTML tag in ' + name, bad[:3])
-    return keep_punct(text)
+    return proofkit.page_part(keep_punct(text))
 
 head = rd(os.path.join(SHELL, 'head.html')).replace('{{TITLE}}', TITLE)
 assert head.count('</style>') == 1
 head = head.replace('</style>', rd(os.path.join(HERE, 'extra.css')) + '</style>')
-# The back-substitution chains color their like terms (\textcolor), and the proof of Theorem 3 uses bold letters (\boldsymbol).
-# Load those two MathJax packages together with MathJax,
-# so that no formula has to fetch it later: a formula that waits for a package can collide with the typeset calls the tabs make.
-MJ_OLD = """window.MathJax = { tex: { inlineMath: [["$","$"]], displayMath: [["$$","$$"]] }, svg: { fontCache: 'global' } };"""
-MJ_NEW = """window.MathJax = { loader: { load: ["[tex]/color", "[tex]/boldsymbol"] }, tex: { inlineMath: [["$","$"]], displayMath: [["$$","$$"]], packages: { "[+]": ["color", "boldsymbol"] } }, svg: { fontCache: 'global' } };"""
-assert head.count(MJ_OLD) == 1, 'the MathJax settings in head.html changed: update MJ_OLD in assemble.py'
-head = head.replace(MJ_OLD, MJ_NEW)
+# The proof kit adds its styles after this sheet's own and loads the two MathJax packages the marks need
+# (color for \textcolor, boldsymbol for \boldsymbol).
+head = proofkit.head(head, SHELL)
 
 logo = rd(os.path.join(SHELL, 'logo-base64.txt')).strip()
 body_top = static_part('body_top.html').replace('{{LOGO}}', logo)
@@ -162,7 +161,7 @@ data_js = ('\n/* ───────── QUIZ DATA (opts[0] is correct; shuf
            + "var FC_DL = 'nt3_bezout_extended_euclid';\n\n")
 assert '</script' not in data_js.lower()
 
-script = '<script>\n' + data_js + rd(os.path.join(SHELL, 'engine.js')) + rd(os.path.join(HERE, 'app.js')) + '</script>\n'
+script = '<script>\n' + data_js + rd(os.path.join(SHELL, 'engine.js')) + rd(os.path.join(HERE, 'app.js')) + proofkit.js(SHELL) + '</script>\n'
 
 html = (head.rstrip() + '\n' + body_top + static_part('tabs_a.html') + static_part('tabs_b.html')
         + flash + static_part('practice.html') + '\n' + script + '</body>\n</html>\n')

@@ -113,6 +113,10 @@ BUDGET = dict(total=600, parts=[('Food', 35), ('Supplies', 30), ('Travel', 20), 
 STUDY = dict(m=4, b=56, pts=[(1, 61), (2, 66), (3, 65), (4, 69), (5, 79), (6, 78), (7, 87), (8, 87)])
 COURSE = dict(m=-3, b=75, pts=[(2, 68), (3, 69), (4, 60), (5, 62), (6, 56), (7, 52), (8, 54), (9, 47)])
 VALUE = dict(m=-2, b=24, pts=[(1, 23), (2, 21), (3, 16), (4, 15), (5, 16), (6, 10), (7, 9), (8, 10)])
+# box plots: five = (least, first quartile, median, third quartile, greatest); the number line runs from lo to hi
+BOX_SCORES = dict(five=(40, 55, 65, 80, 95), lo=40, hi=100, label=10, tick=5)                    # Rule 8: test scores
+BOX_HOURS = dict(five=(2, 6, 8, 14, 18), lo=0, hi=20, label=2, tick=2)                           # Skill Practice 23: hours volunteered
+BOX_EXAM = dict(five=(45, 60, 70, 85, 90), lo=40, hi=100, label=10, tick=5)                      # practice 11: exam scores of 80 students
 
 
 def freq_table(t, label='Frequency'):
@@ -130,11 +134,11 @@ def stem_table():
 RULES = (
     r'<p class="ref-intro">Statistics questions belong to the Statistics and Probability reporting category, which ACT lists at '
     r'$12$ to $15$ percent of the scored math questions. The description that ACT publishes for that category begins with the '
-    r'center and spread of distributions, and it also names relationships in bivariate data. Averages and medians appear again in '
+    r'center and spread of distributions, and it also names data collection methods and relationships in bivariate data. Averages and medians appear again in '
     r'ACT’s description of the Integrating Essential Skills category, which is $20$ percent of the scored questions. This sheet covers '
     r'five skills that these questions use most: the three measures of center, the total behind an average, weighted averages, the '
-    r'effect of a new value, and reading tables and graphs. Two less common skills complete the list: range and standard '
-    r'deviation, and scatterplots with a line of best fit. ACT states that knowledge of basic formulas is assumed, so the starred '
+    r'effect of a new value, and reading tables and graphs. Four less common skills complete the list: range and standard '
+    r'deviation, scatterplots with a line of best fit, quartiles and box plots, and samples and surveys. ACT states that knowledge of basic formulas is assumed, so the starred '
     r'rules are worth knowing from memory. As you practice, start by identifying the question type. Then decide whether you need '
     r'a total, a middle value or a reading from a graph, and check that your answer addresses what the question asks.</p>' '\n'
     '<div class="legend"><span><span class="star">&#9733;</span> <strong>Essential:</strong> the rules you will use most often. '
@@ -266,6 +270,38 @@ RULES = (
            + ex('E', r'For $x = 12$ hours the line gives $4(12) + 56 = 104$, which is more than a perfect score of $100$. The data stop at $8$ hours, and a prediction far outside the data may not make sense.')
            + note(r'A line of best fit describes a trend. It does not show that one quantity causes the other.'),
            star=False)
+    + rule(8, 'Quartiles and box plots',
+           r'The median splits an ordered data set into a lower half and an upper half. The quartiles are the medians of those two '
+           r'halves. A box plot draws the least value, the two quartiles, the median and the greatest value on one number line.',
+           '<div class="fbox">\n'
+           + frow('first quartile', r'$Q_1$ is the median of the lower half of the ordered data')
+           + frow('third quartile', r'$Q_3$ is the median of the upper half of the ordered data')
+           + frow('odd number of values', 'the middle value is the median, and it is left out of both halves')
+           + frow('interquartile range', r'$\text{IQR} = Q_3 - Q_1$, the spread of the middle half of the data')
+           + frow('box plot', r'the box runs from $Q_1$ to $Q_3$, with a line inside it at the median. The two whiskers reach out to the least value and the greatest value')
+           + frow('four parts', 'each whisker and each part of the box holds about a quarter of the values')
+           + '</div>\n'
+           + ex('A', r'The $11$ values $2$, $4$, $5$, $7$, $8$, $10$, $11$, $14$, $15$, $18$, $21$ are in order. The median is the $6$th value, $10$. The lower half is $2$, $4$, $5$, $7$, $8$, so $Q_1 = 5$. The upper half is $11$, $14$, $15$, $18$, $21$, so $Q_3 = 15$. The interquartile range is $15 - 5 = 10$.')
+           + ex('B', r'The $8$ values $12$, $15$, $16$, $20$, $22$, $25$, $29$, $31$ are in order. The median is $\dfrac{20 + 22}{2} = 21$. The lower half is $12$, $15$, $16$, $20$, so $Q_1 = \dfrac{15 + 16}{2} = 15.5$. The upper half is $22$, $25$, $29$, $31$, so $Q_3 = \dfrac{25 + 29}{2} = 27$. The interquartile range is $27 - 15.5 = 11.5$.')
+           + figslot('r_box')
+           + ex('C', r'In the box plot above, the least score is $40$, the first quartile is $55$, the median is $65$, the third quartile is $80$ and the greatest score is $95$. The interquartile range is $80 - 55 = 25$, and the range is $95 - 40 = 55$.')
+           + ex('D', r'In the same box plot, about half of the scores are between $55$ and $80$, and about a quarter of the scores are $80$ or greater.')
+           + note(r'A box plot shows five numbers, not the individual values. It does not show the mean or how many values there are.'),
+           star=False)
+    + rule(9, 'Samples and surveys',
+           r'A survey usually measures a sample, which is a part of the whole group. The whole group is called the population. '
+           r'What a sample can tell you about the population depends on how the sample was chosen.',
+           '<div class="fbox">\n'
+           + frow('population', 'the whole group that the question is about')
+           + frow('sample', 'the part of the population that is measured')
+           + frow('random sample', 'every member of the population has the same chance of being chosen. Results from a random sample can be applied to the population it was drawn from')
+           + frow('biased sample', 'some members are more likely to be chosen than others, as with volunteers or one convenient group. Its results may not match the population')
+           + frow('estimate', 'multiply the fraction found in a random sample by the size of the population')
+           + '</div>\n'
+           + ex('A', r'A county has $15{,}000$ households. In a random sample of $250$ households, $90$ have a vegetable garden. The fraction in the sample is $\dfrac{90}{250} = 0.36$, so about $0.36 \cdot 15{,}000 = 5{,}400$ households in the county are expected to have one.')
+           + ex('B', 'To learn which sport the students of a school like best, a reporter asks only the members of the soccer team. That sample is likely to favor soccer, so its results do not describe the whole school. Students chosen at random from a list of all the students would give a sample that can stand for the school.')
+           + note('A larger random sample usually gives a closer estimate. A larger sample does not repair a method that favors one part of the population.'),
+           star=False)
     + '\n<hr class="ref-divider"><div class="ref-h">Common mistakes and what to check</div>\n'
       '<p>These are common setup and reading mistakes. Review them so you know what to check when an answer seems off.</p>\n'
     + mistake(1, 'finding the middle before putting the values in order', r'The median of $12$, $3$, $15$, $8$, $7$ is $8$, not $15$. The value $15$ is in the middle of the list as written, but the ordered list is $3$, $7$, $8$, $12$, $15$.')
@@ -275,6 +311,7 @@ RULES = (
     + mistake(5, 'reading a bar without checking the scale', r'In the graph in Rule 5, the grid lines are $2$ cars apart. The bar for Tuesday ends halfway between $8$ and $10$, so it stands for $9$ cars, not $8.5$.')
     + mistake(6, 'treating a percent on a circle graph as a count', r'In the circle graph in Rule 5, the Walk sector is $20\%$. That is $0.20 \cdot 240 = 48$ students, not $20$ students.')
     + mistake(7, 'reading the line as the actual data', r'In the scatterplot in Rule 7, the line gives $76$ for $5$ hours of study. That is a prediction. The student who studied $5$ hours scored $79$.')
+    + mistake(8, 'reading a longer part of a box plot as more values', r'In the box plot in Rule 8, the left whisker runs from $40$ to $55$, and the left part of the box runs from $55$ to $65$. The whisker is longer, but each part holds about a quarter of the scores. A longer part means that those scores are more spread out.')
 )
 RULES = nw(RULES)
 assert not re.search(r'[\x00-\x08\x0b-\x1f]|\t', RULES), 'control character in the rules (a string is missing its r prefix)'
@@ -340,6 +377,22 @@ STEPS = [
          trap=r'Dropping the negative sign and computing $3(7) + 75 = 96$. The points fall from left to right, so more practice goes with a shorter time. A prediction of $96$ seconds would be far above every point on the graph.',
          micro=dict(q=r'A line of best fit is $y = 1.5x + 20$. The predicted value of $y$ when $x = 12$ is', accept=['38'],
                     exp=r'$1.5(12) + 20 = 18 + 20 = 38$.')),
+    dict(ess=False, name='Rule 8: Quartiles and box plots',
+         rule=r'$\text{IQR} = Q_3 - Q_1$ &nbsp;·&nbsp; box: from $Q_1$ to $Q_3$, with a line at the median &nbsp;·&nbsp; whiskers: out to the least and greatest values',
+         say='Put the values in order and find the median. Then find the median of each half. A box plot shows five numbers: the least value, the first quartile, the median, the third quartile and the greatest value.',
+         prob=r'The numbers of points that a team scored in its $10$ games are $31$, $18$, $24$, $40$, $27$, $22$, $36$, $29$, $25$ and $33$. Find the median, the first quartile, the third quartile and the interquartile range. Then describe the box plot of these data.',
+         sol=r'<strong>Given:</strong> $10$ values, not in order.<br><strong>Step 1: put the values in order.</strong> $18$, $22$, $24$, $25$, $27$, $29$, $31$, $33$, $36$, $40$.<br><strong>Step 2: find the median.</strong> With $10$ values, it is the mean of the $5$th and $6$th: $\dfrac{27 + 29}{2} = 28$.<br><strong>Step 3: find the quartiles.</strong> The lower half is $18$, $22$, $24$, $25$, $27$, so $Q_1 = 24$. The upper half is $29$, $31$, $33$, $36$, $40$, so $Q_3 = 33$.<br><strong>Step 4: subtract.</strong> The interquartile range is $33 - 24 = 9$.<br><strong>Step 5: describe the box plot.</strong> The box runs from $24$ to $33$, with a line at $28$. The whiskers run from $18$ to $24$ and from $33$ to $40$.',
+         trap=r'Giving the range in place of the interquartile range. The range is $40 - 18 = 22$, the spread of all the values. The interquartile range, $9$, is the spread of the middle half.',
+         micro=dict(q=r'The first quartile of $5$, $8$, $10$, $15$, $19$, $23$ and $30$ is', accept=['8'],
+                    exp=r'The median is the $4$th value, $15$. The lower half is $5$, $8$, $10$, and its middle value is $8$.')),
+    dict(ess=False, name='Rule 9: Samples and surveys',
+         rule='random sample: every member has the same chance of being chosen &nbsp;·&nbsp; estimate: the fraction in the sample times the size of the population',
+         say='Ask two questions. How was the sample chosen? If it was chosen at random, what fraction of the sample has the property?',
+         prob=r'A factory makes $6{,}000$ batteries in a day. An inspector tests a random sample of $120$ of them and finds that $9$ are defective. About how many of the batteries made that day would be expected to be defective? A second inspector tests only the last $120$ batteries made that day. Why might that sample give a different result?',
+         sol=r'<strong>Given:</strong> a population of $6{,}000$ batteries, and a random sample of $120$ with $9$ defective.<br><strong>Step 1: find the fraction in the sample.</strong> $\dfrac{9}{120} = 0.075$.<br><strong>Step 2: apply it to the population.</strong> $0.075 \cdot 6{,}000 = 450$ batteries.<br><strong>Step 3: look at the second sample.</strong> The last $120$ batteries come from one part of the day. If the machines run differently late in the day, those batteries would not match the rest. That sample is not random, so its result may not describe all $6{,}000$ batteries.',
+         trap=r'Reporting the $9$ as the answer. The $9$ describes the sample of $120$. The estimate for all $6{,}000$ batteries uses the fraction $\dfrac{9}{120}$.',
+         micro=dict(q=r'In a random sample of $40$ of the $1{,}000$ customers of a store, $14$ paid with cash. Based on the sample, the expected number of the $1{,}000$ customers who paid with cash is', accept=['350'],
+                    exp=r'The fraction in the sample is $\dfrac{14}{40} = 0.35$, and $0.35 \cdot 1{,}000 = 350$.')),
 ]
 LAST_STARRED_STEP_INDEX = 4
 
@@ -398,6 +451,23 @@ FLUENCY = [
         dict(q=r'A line of best fit is $y = 0.5x + 3$, and one of the data points is $(10, 11)$. The actual value of $y$ at that point is how much greater than the predicted value?', accept=['3'],
              exp=r'The predicted value is $0.5(10) + 3 = 8$. The actual value, $11$, is $11 - 8 = 3$ greater.'),
     ]),
+    dict(sec='F. Quartiles and box plots', items=[
+        dict(q=r'The first quartile of $4$, $7$, $9$, $12$, $13$, $17$ and $22$ is', accept=['7'],
+             exp=r'The median is the $4$th value, $12$. The lower half is $4$, $7$, $9$, and its middle value is $7$.'),
+        dict(q=r'The interquartile range of $3$, $6$, $11$, $14$, $19$, $24$, $26$, $30$ and $35$ is', accept=['19.5', '39/2'],
+             exp=r'The median is the $5$th value, $19$. The lower half is $3$, $6$, $11$, $14$, so $Q_1 = \dfrac{6 + 11}{2} = 8.5$. The upper half is $24$, $26$, $30$, $35$, so $Q_3 = \dfrac{26 + 30}{2} = 28$. Then $28 - 8.5 = 19.5$.'),
+        dict(q=r'The box plot shows the numbers of hours that the members of a club volunteered last month. The interquartile range, in hours, is', fig='f_box', accept=['8'],
+             exp=r'The box runs from $Q_1 = 6$ to $Q_3 = 14$, and $14 - 6 = 8$.'),
+        dict(q=r'Use the box plot in question 23. About what percent of the members volunteered $14$ hours or more? Enter the number without the percent sign.', accept=['25', '25%'],
+             exp=r'The third quartile is $14$. About a quarter of the values are at or above the third quartile, and a quarter is $25$ percent.'),
+    ]),
+    dict(sec='G. Samples and surveys', items=[
+        dict(mc=True, q=r'A principal wants to estimate the fraction of the $900$ students in a school who eat breakfast. Which sample is most likely to represent the school?',
+             opts=[r'the first $45$ students who arrive in the morning', r'$45$ students chosen at random from a list of all the students', r'the $45$ members of the cooking club', r'$45$ students who volunteer to answer'], correct=1,
+             exp=r'In a random sample, each of the $900$ students has the same chance of being chosen. Each of the other samples comes from one part of the school, so it may not match the whole school.'),
+        dict(q=r'In a random sample of $50$ of the $2{,}000$ trees in an orchard, $3$ have a leaf disease. Based on the sample, the expected number of trees in the orchard with the disease is', accept=['120'],
+             exp=r'The fraction in the sample is $\dfrac{3}{50} = 0.06$, and $0.06 \cdot 2{,}000 = 120$.'),
+    ]),
 ]
 
 # ───────────────────────── Tab 4: ACT-Style Practice ─────────────────────────
@@ -452,6 +522,16 @@ GAUNTLET = [
          options=[r'$\$1{,}000$', r'$\$2{,}000$', r'$\$14{,}000$', r'$\$16{,}000$'], correct=1,
          sol=r'<strong>Given:</strong> the line $y = -2x + 24$, with $y$ in thousands of dollars, and the point $(5, 16)$ for the car that is $5$ years old.<br><br><strong>Find the predicted value:</strong> $-2(5) + 24 = 14$, which is $\$14{,}000$.<br><strong>Read the actual value:</strong> the point is at $y = 16$, which is $\$16{,}000$.<br><strong>Subtract:</strong> $16 - 14 = 2$ thousand dollars.',
          trap=r'Choice C is the predicted value and choice D is the actual value. The question asks for the difference between them. Choice A is the gap for a different car.'),
+    dict(ess=False, type='mc', diff='Medium-hard', fig='p11',
+         stem=r'The box plot above summarizes the exam scores of the $80$ students in a course. About how many of the students scored $85$ or higher?',
+         options=['$20$', '$25$', '$40$', '$60$'], correct=0,
+         sol=r'<strong>Given:</strong> a box plot of $80$ scores. The right end of the box is at $85$, so the third quartile is $85$.<br><br><strong>Use the four parts:</strong> about a quarter of the values are at or above the third quartile.<br><strong>Count:</strong> $\dfrac{1}{4} \cdot 80 = 20$ students.',
+         trap=r'Choice B reads $25$ percent as $25$ students. A quarter of $80$ students is $20$. Choice C is half of the students, the number at or above the median. Choice D is the number of students below $85$. The right whisker is the shortest part of this plot, and it still holds about a quarter of the scores.'),
+    dict(ess=False, type='mc', diff='Medium-hard',
+         stem=r'A town has $8{,}400$ registered voters. In a random sample of $150$ of them, $54$ said that they do not support a plan for a new park, and the rest said that they support it. Based on the sample, about how many of the town’s registered voters would be expected to support the plan?',
+         options=[r'$2{,}352$', r'$3{,}024$', r'$5{,}280$', r'$5{,}376$'], correct=3,
+         sol=r'<strong>Given:</strong> a random sample of $150$ voters, with $54$ who do not support the plan, from a population of $8{,}400$.<br><br><strong>Step 1: count the supporters in the sample.</strong> $150 - 54 = 96$.<br><strong>Step 2: find the fraction.</strong> $\dfrac{96}{150} = 0.64$.<br><strong>Step 3: apply it to the population.</strong> $0.64 \cdot 8{,}400 = 5{,}376$ voters.',
+         trap=r'Choice B uses the $54$ voters who do not support the plan: $\dfrac{54}{150} = 0.36$ and $0.36 \cdot 8{,}400 = 3{,}024$. Choice A is the difference between the two groups, $5{,}376 - 3{,}024 = 2{,}352$. Choice C takes the sample out of the population first: $0.64 \cdot 8{,}250 = 5{,}280$. The fraction applies to all $8{,}400$ voters.'),
 ]
 
 # ───────────────────────── Tab 5: Challenge ─────────────────────────
@@ -565,6 +645,28 @@ def dot_plot(rows, lo, hi, w=300, note=None, step=1):
     return f
 
 
+def box_plot(data, w=320, note=None):
+    """A box plot above a number line. data: five = (least, Q1, median, Q3, greatest), lo and hi for the number line,
+    a tick every `tick` and a number every `label`."""
+    f = frame(w, 32 + 76 + (22 if note else 0), note)
+    W = f['box'][2]
+    lo, hi = data['lo'], data['hi']
+    X = lambda v: R1(14 + (W - 28) * (v - lo) / (hi - lo))
+    y0, yb, yt = 22, 38, 62                                              # the number line, the bottom and the top of the box
+    ym = (yb + yt) / 2
+    f['segs'].append(dict(a=[X(lo) - 8, y0], b=[X(hi) + 8, y0], cls='ax'))
+    for v in range(lo, hi + 1, data['tick']):
+        f['segs'].append(dict(a=[X(v), y0 - 3], b=[X(v), y0 + 3], cls='thin'))
+        if (v - lo) % data['label'] == 0:
+            f['texts'].append(dict(at=[X(v), y0 - 15], t=str(v), cls='up'))
+    mn, q1, md, q3, mx = data['five']
+    f['polys'].append(dict(pts=[[X(q1), yb], [X(q3), yb], [X(q3), yt], [X(q1), yt]], cls='bar'))
+    f['segs'] += [dict(a=[X(md), yb], b=[X(md), yt], cls='ln'),
+                  dict(a=[X(mn), ym], b=[X(q1), ym], cls='ln'), dict(a=[X(q3), ym], b=[X(mx), ym], cls='ln'),
+                  dict(a=[X(mn), ym - 6], b=[X(mn), ym + 6], cls='ln'), dict(a=[X(mx), ym - 6], b=[X(mx), ym + 6], cls='ln')]
+    return f
+
+
 def circle_graph(data, w=236, h=236):
     """A circle graph: sectors clockwise from the top, each labeled with its name and its percent."""
     f = frame(w, h)
@@ -640,6 +742,14 @@ FIGS['p8']['alt'] = 'a dot plot of the number of siblings of 15 students: 3 dots
 FIGS['p10'] = scatter(VALUE, (1, 8, 1), (5, 25, 5), 'Age (years)', 'Value (thousands of dollars)')
 FIGS['p10']['alt'] = ('a scatterplot of value in thousands of dollars against age in years for 8 used cars, with points at (1, 23), (2, 21), (3, 16), (4, 15), (5, 16), (6, 10), (7, 9) and (8, 10), '
                       'and a line of best fit that falls from left to right')
+def box_alt(data):
+    return ('a box plot above a number line from %d to %d. The left whisker starts at %d, the box runs from %d to %d with a line at %d, '
+            'and the right whisker ends at %d') % (data['lo'], data['hi'], data['five'][0], data['five'][1], data['five'][3], data['five'][2], data['five'][4])
+
+
+for name_, data_, w_, note_ in (('r_box', BOX_SCORES, 320, 'Test score'), ('f_box', BOX_HOURS, 300, 'Hours volunteered'), ('p11', BOX_EXAM, 320, 'Exam score')):
+    FIGS[name_] = box_plot(data_, w=w_, note=note_)
+    FIGS[name_]['alt'] = box_alt(data_)
 FIGS['c4'] = dot_plot([(None, TEN)], 2, 12, w=300)
 FIGS['c4']['alt'] = 'a dot plot of 10 values on a number line from 2 to 12: 1 dot at 2, 2 dots at 3, 3 dots at 4, 1 dot at 5, 1 dot at 6, 1 dot at 7 and 1 dot at 12'
 
@@ -699,8 +809,11 @@ def js_data(obj):
     return json.dumps(walk(obj), ensure_ascii=False).replace('</', '<\\/')
 
 
+NUMBER_WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen'}
+
+
 def count_words(n, one, many):
-    return '%s %s' % ({1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six'}[n], one if n == 1 else many)
+    return '%s %s' % (NUMBER_WORDS[n], one if n == 1 else many)
 
 
 def build(shell):
@@ -789,9 +902,8 @@ def build(shell):
     n_figs = sum(1 for q in GAUNTLET if q.get('fig'))
     n_tabs = sum(1 for q in GAUNTLET if '<table' in q['stem'])
     parts = ([count_words(n_figs, 'includes a figure', 'include a figure')] if n_figs else []) + ([count_words(n_tabs, 'includes a table', 'include a table')] if n_tabs else [])
-    assert len(GAUNTLET) == 10 and len(CHALLENGE) == 6
     sub(r'<p>Ten SAT-style questions in the two digital-test formats:.*?</p>',
-        nw('<p>Ten ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
+        nw('<p>' + NUMBER_WORDS[len(GAUNTLET)].capitalize() + ' ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
            + (', and ' + ' and '.join(parts) if parts else '') + '. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. '
            + PAGE['ask'] + ' '
            'A calculator is permitted on the ACT Math test, so the Desmos button is available here. ' + PAGE['calc'] + ' '
@@ -802,7 +914,7 @@ def build(shell):
 
     # tab 5
     sub(r'<p>These eight questions build on the practice set,.*?</p>',
-        nw('<p>These six questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
+        nw('<p>These ' + NUMBER_WORDS[len(CHALLENGE)] + ' questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
            'Each is a rule you already have, paired with a second idea (' + PAGE['second_ideas'] + '). Work each one, then check it right away. '
            'Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; '
            'the ones marked <em>extra</em> lean on the unstarred rules or on a note.</p>'))

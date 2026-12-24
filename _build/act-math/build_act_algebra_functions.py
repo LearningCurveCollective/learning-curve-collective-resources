@@ -54,8 +54,8 @@ def mistake(n, name, body):
 RULES = (
     '<p class="ref-intro">Algebra and functions are two of the content areas on the ACT Math test. Most of those questions '
     'draw on a short list of skills: solving linear equations and inequalities, working with slope and the equation of a line, '
-    'solving a system, solving a quadratic, and reading function notation. Two less common skills complete the list: the '
-    'exponent rules, and arithmetic and geometric sequences. As you practice, start by identifying the question type. Then '
+    'solving a system, solving a quadratic, and reading function notation. Three less common skills complete the list: the '
+    'exponent rules, arithmetic and geometric sequences, and systems of linear inequalities. As you practice, start by identifying the question type. Then '
     'decide whether a calculator or algebra makes more sense, and check that your answer addresses what the question asks.</p>\n'
     '<div class="legend"><span><span class="star">&#9733;</span> <strong>Essential:</strong> the rules you will use most often. '
     'Start here.</span><span><strong>Unstarred:</strong> comes up less often. Come back to these after you feel comfortable '
@@ -160,6 +160,23 @@ RULES = (
            + ex('C', 'An arithmetic sequence has a $3$rd term of $14$ and a $7$th term of $34$. Four steps add $20$, so $d = 5$, and the first term is $14 - 2(5) = 4$.')
            + '<div class="ref-note">The first term has had no steps applied, which is why the formulas use $n - 1$ and not $n$.</div>\n',
            star=False)
+    + rule(8, 'Systems of linear inequalities',
+           'The graph of a linear inequality in $x$ and $y$ is a half-plane: all the points on one side of a boundary line. '
+           'A system of inequalities is solved by the points that satisfy all of its inequalities at once, so its graph is the region where the shaded sides overlap.',
+           '<div class="fig-slot" data-fig="r_ineq"></div>\n'
+           '<div class="fbox">\n'
+           + frow('boundary line', 'graph the inequality as if it were an equation. Draw the line solid for $\\le$ or $\\ge$, and dashed for $&lt;$ or $&gt;$')
+           + frow('which side', 'with $y$ alone on the left, $y >$ or $y \\ge$ means the side above the line, and $y <$ or $y \\le$ means the side below it')
+           + frow('test a point', 'put a point that is not on the line, such as $(0, 0)$, into the inequality. If the result is true, that point is on the shaded side')
+           + frow('a system', 'the solutions are the points in the overlap of the shaded sides')
+           + frow('a point on a boundary', 'it is a solution only when that line is solid')
+           + '</div>\n'
+           + ex('A', 'The figure shows the system $y \\le x + 2$ and $y > -2x + 2$. The line $y = x + 2$ is solid, and the solutions are on it or below it. The line $y = -2x + 2$ is dashed, and the solutions are above it. The shaded region is where the two sides overlap.')
+           + ex('B', 'The point $(3, 1)$ is in the shaded region: $1 \\le 3 + 2$ is true, and $1 > -2(3) + 2$ is true, because the right side is $-4$. The origin is not in it: $0 > -2(0) + 2$ is false, because the right side is $2$.')
+           + ex('C', 'The point $(1, 3)$ is on the solid line, because $3 = 1 + 2$, and it is above the dashed line, so it is a solution. The point $(2, -2)$ is on the dashed line, because $-2(2) + 2 = -2$, so it is not a solution.')
+           + ex('D', 'To graph $2x + 3y < 12$, solve for $y$: $3y < -2x + 12$, so $y < -\\dfrac{2}{3}x + 4$. The line is dashed, and the solutions are below it. For $x - 2y \\le 6$, subtract $x$ to get $-2y \\le -x + 6$, then divide by $-2$ and reverse the sign: $y \\ge \\dfrac{1}{2}x - 3$. The line is solid, and the solutions are on it or above it.')
+           + '<div class="ref-note">To write the system for a shaded graph, find the equation of each boundary line first. Then use a point inside the shaded region to choose each inequality sign.</div>\n',
+           star=False)
     + '\n<hr class="ref-divider"><div class="ref-h">Common mistakes and what to check</div>\n'
       '<p>These are common setup and interpretation mistakes. Review them so you know what to check when an answer seems off.</p>\n'
     + mistake(1, 'distributing a negative to only the first term', '$5 - 2(x - 3)$ equals $5 - 2x + 6$, not $5 - 2x - 3$ or $5 - 2x - 6$. The $-2$ multiplies both terms inside the parentheses.')
@@ -169,6 +186,7 @@ RULES = (
     + mistake(5, 'stopping at $x$ when the question asks for something else', 'After solving a system, reread the question. It may ask for $y$, for $x + y$, or for the number of one kind of item in a word problem.')
     + mistake(6, 'squaring a sum term by term', '$(x + 3)^2 = x^2 + 6x + 9$, not $x^2 + 9$. Write the square as $(x + 3)(x + 3)$ and multiply.')
     + mistake(7, 'reversing the order of a composition', '$f(g(x))$ puts $g$ inside $f$: evaluate $g$ first. It is usually different from $g(f(x))$, and it is not the product $f(x) \\cdot g(x)$.')
+    + mistake(8, 'choosing the side from the sign before solving for $y$', 'In $x - 2y \\le 6$, the sign does not mean that the solutions are below the line. Solving for $y$ divides by $-2$, which reverses the sign: $y \\ge \\dfrac{1}{2}x - 3$. The solutions are on the line or above it. A test point confirms this: $(0, 0)$ gives $0 \\le 6$, which is true, and $(0, 0)$ is above the line.')
 )
 RULES = nw(RULES)
 
@@ -231,6 +249,15 @@ STEPS = [
          trap='Using $25$ steps in Step 3, which gives $155$. The $25$th term is $24$ steps past the first term.',
          micro=dict(q='The $6$th term of the geometric sequence $5, 15, 45, \\ldots$ is', accept=['1215'],
                     exp='The common ratio is $3$, so the $6$th term is $5 \\cdot 3^5 = 5 \\cdot 243 = 1215$.')),
+    dict(ess=False, name='Rule 8: Systems of linear inequalities',
+         rule='solid line for $\\le$ or $\\ge$, dashed for $&lt;$ or $&gt;$ &nbsp;·&nbsp; test a point to choose the side',
+         say='When a question shows a shaded graph, write the equation of each boundary line first. Then test one point from inside the shaded region to choose each sign.',
+         fig='s8',
+         prob='The shaded region in the figure is the graph of a system of two inequalities. One boundary line passes through $(0, 4)$ and $(4, 0)$. The other passes through $(0, -2)$ and $(2, 0)$. Both lines are solid. Which system does the graph show?',
+         sol='<strong>Given:</strong> a solid line through $(0, 4)$ and $(4, 0)$, a solid line through $(0, -2)$ and $(2, 0)$, and the shaded region between them.<br><strong>Step 1: write the first line.</strong> The slope is $\\dfrac{0 - 4}{4 - 0} = -1$ and the $y$-intercept is $4$, so the line is $y = -x + 4$.<br><strong>Step 2: write the second line.</strong> The slope is $\\dfrac{0 - (-2)}{2 - 0} = 1$ and the $y$-intercept is $-2$, so the line is $y = x - 2$.<br><strong>Step 3: test a point.</strong> The origin is in the shaded region. For the first line, $0 \\le -0 + 4$ is true, so the inequality is $y \\le -x + 4$. For the second, $0 \\ge 0 - 2$ is true, so the inequality is $y \\ge x - 2$.<br><strong>Step 4: state the system.</strong> $y \\le -x + 4$ and $y \\ge x - 2$. Both lines are solid, so both signs include “or equal to.”',
+         trap='Choosing the signs from which line looks higher on the page. Test a point that is clearly inside the shaded region, such as the origin, in each inequality.',
+         micro=dict(q='The point $(1, k)$ is a solution of the system $y \\le -x + 4$ and $y \\ge x - 2$. The greatest possible value of $k$ is', accept=['3'],
+                    exp='At $(1, k)$, the first inequality gives $k \\le 3$ and the second gives $k \\ge -1$. The greatest possible value is $3$.')),
 ]
 LAST_STARRED_STEP_INDEX = 4
 
@@ -259,6 +286,16 @@ FLUENCY = [
         dict(q='If $f(x) = x^2 + 1$ and $g(x) = 2x - 3$, then $f(g(4)) =$', accept=['26'], exp='$g(4) = 5$, and $f(5) = 25 + 1 = 26$.'),
         dict(q='$16^{3/4} =$', accept=['8'], exp='The fourth root of $16$ is $2$, and $2^3 = 8$.'),
         dict(q='The $12$th term of the arithmetic sequence $50, 46, 42, \\ldots$ is', accept=['6'], exp='$d = -4$, so the $12$th term is $50 + 11(-4) = 6$.'),
+    ]),
+    dict(sec='E. Systems of inequalities', items=[
+        dict(q='Of the points $(0, 0)$, $(1, 2)$, $(2, 5)$ and $(3, -1)$, the number that are solutions of the system $y < 2x + 1$ and $y \\ge -x + 3$ is', accept=['1'],
+             exp='Only $(1, 2)$ works: $2 < 3$ and $2 \\ge 2$ are both true. The points $(0, 0)$ and $(3, -1)$ fail the second inequality, and $(2, 5)$ is on the dashed line, because $5 < 5$ is false.'),
+        dict(q='The boundary lines of $y \\le x + 5$ and $y \\ge 3x - 1$ cross at the point where $x =$', accept=['3'],
+             exp='Set $x + 5 = 3x - 1$. Then $6 = 2x$, so $x = 3$. The corner of the shaded region is $(3, 8)$.'),
+        dict(q='The point $(3, k)$ is on the boundary line of $4x - 2y > 10$. Then $k =$', accept=['1'],
+             exp='On the boundary line, $4x - 2y = 10$. At $(3, k)$ that is $4(3) - 2k = 10$, so $2k = 2$ and $k = 1$. Solving the inequality for $y$ gives $y < 2x - 5$: a dashed line, with the solutions below it.'),
+        dict(q='The point $(4, k)$ is a solution of $y > x - 1$ and $y < 6$, and $k$ is a whole number. The number of possible values of $k$ is', accept=['2'],
+             exp='At $(4, k)$, the first inequality gives $k > 3$ and the second gives $k < 6$. The whole numbers between them are $4$ and $5$.'),
     ]),
 ]
 
@@ -316,6 +353,11 @@ GAUNTLET = [
          options=['$129$', '$136$', '$140$', '$143$'], correct=1,
          sol='<strong>Given:</strong> $a_3 = 17$ and $a_8 = 52$.<br><br>Five steps add $52 - 17 = 35$, so $d = 7$. The first term is $17 - 2(7) = 3$. The $20$th term is $3 + 19(7) = 136$.<br>Another path: the $20$th term is $12$ steps past the $8$th, and $52 + 12(7) = 136$.',
          trap='Choice D uses $20$ steps from the first term. The $20$th term is $19$ steps past the first.'),
+    dict(ess=False, type='mc', diff='Medium-hard', fig='p11',
+         stem='The shaded region in the standard $(x, y)$ coordinate plane above is the graph of a system of two inequalities. The dashed boundary line passes through $(0, -1)$ and $(2, 3)$. The solid boundary line passes through $(0, 4)$ and $(2, 3)$. Which system does the graph show?',
+         options=['$y > 2x - 1$ and $y \\le -\\dfrac{1}{2}x + 4$', '$y < 2x - 1$ and $y \\le -\\dfrac{1}{2}x + 4$', '$y \\ge 2x - 1$ and $y < -\\dfrac{1}{2}x + 4$', '$y < 2x - 1$ and $y \\ge -\\dfrac{1}{2}x + 4$'], correct=0,
+         sol='<strong>Given:</strong> a dashed line through $(0, -1)$ and $(2, 3)$, a solid line through $(0, 4)$ and $(2, 3)$, and a shaded region that contains the origin.<br><br><strong>Write the dashed line:</strong> the slope is $\\dfrac{3 - (-1)}{2 - 0} = 2$ and the $y$-intercept is $-1$, so the line is $y = 2x - 1$.<br><strong>Write the solid line:</strong> the slope is $\\dfrac{3 - 4}{2 - 0} = -\\dfrac{1}{2}$ and the $y$-intercept is $4$, so the line is $y = -\\dfrac{1}{2}x + 4$.<br><strong>Test the origin:</strong> $0 > 2(0) - 1$ is true, and the line is dashed, so $y > 2x - 1$. Also, $0 \\le -\\dfrac{1}{2}(0) + 4$ is true, and the line is solid, so $y \\le -\\dfrac{1}{2}x + 4$.',
+         trap='Choice B shades the side of the dashed line that does not contain the origin. Choice C switches which line is dashed: a dashed line goes with $&lt;$ or $&gt;$, and a solid line goes with $\\le$ or $\\ge$. Choice D reverses both signs, which gives the region on the far side of both lines.'),
 ]
 
 # ───────────────────────── Tab 5: Challenge ─────────────────────────
@@ -394,6 +436,28 @@ FIGS = {
                lines=[dict(m=0.75, b=-2)],
                points=[dict(x=0, y=-2), dict(x=4, y=1)],
                labels=[dict(x=0, y=-2, text='(0, −2)', cls='up', dx=8, dy=14), dict(x=4, y=1, text='(4, 1)', cls='up', dx=-42, dy=-8)]),
+    # shaded regions: `poly` is the part of the window that satisfies the system, a line with cls='lnd' is a dashed boundary
+    'r_ineq': dict(xmin=-3, xmax=6, ymin=-3, ymax=6, w=300, h=300,
+                   alt='the solid line y = x + 2 and the dashed line y = -2x + 2, which cross at (0, 2). The region below the solid line and above the dashed line is shaded, and it contains the point (3, 1)',
+                   poly=[[0, 2], [4, 6], [6, 6], [6, -3], [2.5, -3]],
+                   lines=[dict(m=1, b=2), dict(m=-2, b=2, cls='lnd')],
+                   points=[dict(x=3, y=1), dict(x=1, y=3), dict(x=2, y=-2)],
+                   labels=[dict(x=3, y=1, text='(3, 1)', cls='up', dx=8, dy=5), dict(x=1, y=3, text='(1, 3)', cls='up', dx=10, dy=17),
+                           dict(x=2, y=-2, text='(2, −2)', cls='up', dx=-50, dy=6)]),
+    's8': dict(xmin=-3, xmax=6, ymin=-3, ymax=5, w=300, h=272,
+               alt='two solid lines, one through (0, 4) and (4, 0) and one through (0, -2) and (2, 0), which cross at (3, 1). The region to the left of that point, between the two lines, is shaded, and it contains the origin',
+               poly=[[3, 1], [-1, 5], [-3, 5], [-3, -3], [-1, -3]],
+               lines=[dict(m=-1, b=4), dict(m=1, b=-2)],
+               points=[dict(x=0, y=4), dict(x=4, y=0), dict(x=0, y=-2), dict(x=2, y=0)],
+               labels=[dict(x=0, y=4, text='(0, 4)', cls='up', dx=8, dy=-4), dict(x=4, y=0, text='(4, 0)', cls='up', dx=2, dy=-9),
+                       dict(x=0, y=-2, text='(0, −2)', cls='up', dx=8, dy=14), dict(x=2, y=0, text='(2, 0)', cls='up', dx=9, dy=17)]),
+    'p11': dict(xmin=-4, xmax=5, ymin=-3, ymax=6, w=300, h=300,
+                alt='a dashed line through (0, -1) and (2, 3) and a solid line through (0, 4) and (2, 3). The region to the left of (2, 3), above the dashed line and below the solid line, is shaded, and it contains the origin',
+                poly=[[2, 3], [-4, 6], [-4, -3], [-1, -3]],
+                lines=[dict(m=-0.5, b=4), dict(m=2, b=-1, cls='lnd')],
+                points=[dict(x=0, y=-1), dict(x=2, y=3), dict(x=0, y=4)],
+                labels=[dict(x=0, y=-1, text='(0, −1)', cls='up', dx=8, dy=12), dict(x=2, y=3, text='(2, 3)', cls='up', dx=17, dy=-7),
+                        dict(x=0, y=4, text='(0, 4)', cls='up', dx=8, dy=-6)]),
 }
 
 # parabola support for the shell's coordinate-figure renderer (the triangles shell has none)
@@ -443,6 +507,10 @@ def build(shell):
     swap("    (o.segs || []).forEach(function(g) {\n        s += '<line class=\"' + (g.cls || 'dash') + '\" x1=\"' + X(g.x1)",
          CURVES_JS + "    (o.segs || []).forEach(function(g) {\n        s += '<line class=\"' + (g.cls || 'dash') + '\" x1=\"' + X(g.x1)")
 
+    # a dashed boundary line for a strict inequality (the shell's own dashed style is the thin one for helper segments)
+    swap('.fig .ln2 { stroke: #BC6C26; stroke-width: 2; fill: none; }',
+         '.fig .ln2 { stroke: #BC6C26; stroke-width: 2; fill: none; }\n.fig .lnd { stroke: #21442B; stroke-width: 2; stroke-dasharray: 7 5; fill: none; }')
+
     # keeps two stacked fractions on neighbouring lines from touching, in the page and in the tutor report
     # (a margin below a formula would lift it off the line of text)
     swap('.nw { white-space: nowrap; }', '.nw { white-space: nowrap; }\nmjx-container[jax="SVG"] > svg { margin-top: 4px; }')
@@ -476,7 +544,7 @@ def build(shell):
            'asks you to set one side to $0$ and factor. Function notation asks you to substitute. Each question asks you to notice '
            'which of these you have been given, then use it.</p>'))
     swap("(i === 5 ? 'That was the last starred step. The next three cover rules that come up less often.' : '')",
-         "(i === %d ? 'That was the last starred step. The next two cover rules that come up less often.' : '')" % LAST_STARRED_STEP_INDEX)
+         "(i === %d ? 'That was the last starred step. The next %s cover rules that come up less often.' : '')" % (LAST_STARRED_STEP_INDEX, {2: 'two', 3: 'three'}[len(STEPS) - 1 - LAST_STARRED_STEP_INDEX]))
     swap('Step 1 of 9', 'Step 1 of %d' % len(STEPS))
 
     # tab 3 note
@@ -486,8 +554,8 @@ def build(shell):
     # tab 4
     swap('<h2>SAT-Style Practice: Choose Your Approach</h2>', '<h2>ACT-Style Practice: Choose Your Approach</h2>')
     sub(r'<p>Ten SAT-style questions in the two digital-test formats:.*?</p>',
-        '<p>Ten ACT-style questions, each with four answer choices. They move from easier questions through medium to medium-hard at the end, '
-        'and one includes a figure. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. '
+        '<p>Eleven ACT-style questions, each with four answer choices. They move from easier questions through medium to medium-hard at the end, '
+        'and two include a figure. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. '
         'Before you compute, identify the question type and note what the question asks for. A calculator is permitted on the ACT Math test, '
         'so one is available here: the button in the corner opens Desmos. Use it when it helps; for many of these questions, algebra on paper may be quicker. '
         'Once you feel comfortable, turn on the timer and aim for a steady pace of about one minute per question.</p>')
@@ -497,7 +565,8 @@ def build(shell):
 
     # the tutor report's own stylesheet has no axis style, so a coordinate figure would lose its axes there
     swap('.fig .circ{fill:none;stroke:#21442B;stroke-width:2}',
-         '.fig .circ{fill:none;stroke:#21442B;stroke-width:2}.fig .ax{stroke:#2D2D2D;stroke-width:1.4}.fig .ln2{stroke:#BC6C26;stroke-width:2;fill:none}')
+         '.fig .circ{fill:none;stroke:#21442B;stroke-width:2}.fig .ax{stroke:#2D2D2D;stroke-width:1.4}.fig .ln2{stroke:#BC6C26;stroke-width:2;fill:none}'
+         '.fig .lnd{stroke:#21442B;stroke-width:2;stroke-dasharray:7 5;fill:none}')
 
     # tab 5
     sub(r'<p>These eight questions build on the practice set,.*?</p>',

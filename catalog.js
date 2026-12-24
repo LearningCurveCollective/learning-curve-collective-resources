@@ -3499,6 +3499,73 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-grammar-6-apostrophes",
+   "path": "test-prep/sat/SAT-Grammar-6-Apostrophes.html",
+   "title": "SAT Grammar 6: Apostrophes",
+   "description": "Teaches when a noun takes an apostrophe on the SAT and where the apostrophe goes, using a two-question decision tree: one owner or more than one, then whether the owner word ends in s. Covers plural or possessive, two nouns in a row, and its, their and whose against it's, they're and who's, with walk-the-tree and find-the-extra-apostrophe skill practice, a 20-question practice section, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 7.25,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "grammar",
+    "apostrophes",
+    "punctuation",
+    "possessive nouns",
+    "plural or possessive",
+    "its vs it's",
+    "their they're there",
+    "whose vs who's",
+    "decision tree",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-grammar-5-commas-3-every-comma-needs-a-job"
+   ]
+  },
+  {
+   "id": "test-prep--sat--sat-grammar-7-transitions-and-punctuation-mixed-review",
+   "path": "test-prep/sat/SAT-Grammar-7-Transitions-and-Punctuation-Mixed-Review.html",
+   "title": "SAT Grammar 7: Transitions and Punctuation, Mixed Review",
+   "description": "A cumulative review of SAT Grammar 1 to 6: transitions, sentence boundaries, commas and apostrophes mixed together as they are on the test. Practices reading the answer choices to name the question type, with a one-page table of the main check from each sheet, quick-choice skill practice, a 22-question practice section scored by sheet, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 7.3,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "grammar",
+    "mixed review",
+    "cumulative review",
+    "transitions",
+    "punctuation",
+    "sentence boundaries",
+    "commas",
+    "apostrophes",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "practice",
+   "builds_on": [
+    "test-prep--sat--sat-grammar-6-apostrophes"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-words-in-context-strategy",
    "path": "test-prep/sat/SAT-Words-in-Context-Strategy.html",
    "title": "SAT Words in Context: Strategy",
@@ -5145,13 +5212,50 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": []
   },
   {
+   "id": "test-prep--act--act-math-number-properties",
+   "path": "test-prep/act/ACT-Math-Number-Properties.html",
+   "title": "ACT Math: Number Properties",
+   "description": "Reviews factors and multiples, prime factorization, the greatest common factor and the least common multiple, even and odd integers, rational and irrational numbers, consecutive integers, operations defined by a new symbol, and remainders in repeating patterns on the ACT, with worked examples, skill practice, an ACT-style practice set, challenge questions, and an exit ticket.",
+   "subject": "act",
+   "topic": "Math",
+   "order": 17,
+   "levels": [
+    "High School"
+   ],
+   "format": "Practice set",
+   "tags": [
+    "ACT",
+    "math",
+    "number properties",
+    "factors",
+    "multiples",
+    "prime numbers",
+    "prime factorization",
+    "GCF",
+    "LCM",
+    "even and odd",
+    "rational numbers",
+    "irrational numbers",
+    "consecutive integers",
+    "defined operations",
+    "remainders",
+    "Desmos"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "ACT"
+   ],
+   "content": "practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--act--act-reading-one-passage-three-strategies",
    "path": "test-prep/act/ACT-Reading-One-Passage-Three-Strategies.html",
    "title": "ACT Reading: One Passage, Three Strategies",
    "description": "One original ACT-style passage and its nine questions, worked three ways: passage first, questions first, and paragraph by paragraph. For each question you tap the sentences that prove the answer, compare them with a model, and see why each other choice does not work. A Compare tab sets your time, score, and rating for each strategy side by side so you can choose an order of work.",
    "subject": "act",
    "topic": "Reading",
-   "order": 17,
+   "order": 18,
    "levels": [
     "High School"
    ],
@@ -5180,7 +5284,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches the CHART method for reading ACT Science passages, graphs, and tables, with a game plan, strategy tips, a timed practice section, and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 18,
+   "order": 19,
    "levels": [
     "High School"
    ],
@@ -5207,7 +5311,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Covers harder ACT Science question types with the IMPACT method, including missing data, inference, counting, plugging in, and averages, plus timed practice and scoring.",
    "subject": "act",
    "topic": "Science",
-   "order": 19,
+   "order": 20,
    "levels": [
     "High School"
    ],

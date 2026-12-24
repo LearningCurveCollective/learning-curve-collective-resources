@@ -18,7 +18,10 @@ import html as _html, itertools, math, os, re, sys
 from fractions import Fraction as F
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+SHELL = next(p for p in (os.path.join(HERE, '..', n) for n in ('shell', 'build', '_build')) if os.path.isfile(os.path.join(p, 'head.html')))
+sys.path.insert(1, SHELL)
 import content_data as C
+import proofkit
 
 fails, checks = [], 0
 def check(cond, label):
@@ -795,7 +798,7 @@ for a_, b_ in [(252, 105), (240, 46), (60, 17), (105, 252), (987, 610), (999, 2)
         u_, v_ = v_, u_ - q_ * v_
     if (u_, v_) != ext(a_, b_)[1:]: _bad.append((a_, b_))
 A(not _bad, 'stepper, step up: substitute the remainder, multiply out, collect: %s' % _bad[:3])
-A(all(s_ in appjs for s_ in ("ladSay('Start from the pair below, ('", "ladSay('Solve line '", "ladSay('Swap the bold '", "', then multiply out and collect the '")) and appjs.count('ladEq(') == 7 and 'Substitute for' not in appjs,
+A(all(s_ in appjs for s_ in ("ladSay('Start from the pair below, ('", "ladSay('Solve line '", "ladSay('Swap <span class=\"mk-on\">the bold </span>' + r2 + ' for '", "', then multiply out and collect the '")) and appjs.count('ladEq(') == 7 and 'Substitute for' not in appjs,
   'stepper, step up: the pair below, the line solved for its remainder, and the four-line chain are in app.js')
 A('Going up, each step is one substitution.' in tabs_a, 'stepper note: says what a step up does')
 # induction proofs: the hypothesis and the goal are written out in full, word for word the statement P was defined as
@@ -880,10 +883,10 @@ for c_ in _chains:
         ok_ = ok_ and not re.search(_COLOR, before.replace(col_, '')) if i_ == 0 else ok_
     A(ok_ and all(_num(r_) == g_ for r_ in rows_), 'back-substitution chain for %d: each bold expression equals the bold number above it, and the colored terms share one number: %s' % (g_, unmark(rows_[-1])))
 tie('tabs_b.html [Worked example Given $a = 252$ and $b = 105$', [42, 252, 2, 105, 5, 4], tabs_b,
-    'The second line replaced $\\mathbf{42}$ by $\\mathbf{252 - 2 \\cdot 105}$. Both are in bold. The third line collected the terms with $\\textcolor{#A85A14}{105}$, which are in color: there is one $\\textcolor{#A85A14}{105}$ at the front and $(-2)(-2) = %d$ more from the bracket, which makes $\\textcolor{#A85A14}{%d(105)}$.' % ((-2) * (-2), 1 + (-2) * (-2)),
+    'The second line replaced $\\mathbf{42}$ by $\\mathbf{252 - 2 \\cdot 105}$.<span class="mk-on"> Both are in bold.</span> The third line collected the terms with $\\textcolor{#A85A14}{105}$.<span class="mk-on"> They are in color.</span> There is one $\\textcolor{#A85A14}{105}$ at the front and $(-2)(-2) = %d$ more from the bracket, which makes $\\textcolor{#A85A14}{%d(105)}$.' % ((-2) * (-2), 1 + (-2) * (-2)),
     252 - 2 * 105 == 42 and ext(252, 105)[2] == 1 + (-2) * (-2))
-A(tabs_b.count('Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.') == 4
-  and 'Bold marks the number being replaced and the expression that replaces it. Color marks the like terms that the next line collects.' in tabs_b, 'each back-substitution chain says what bold and color mean')
+A(tabs_b.count('<p class="note-sm mk-on" style="margin-top:0;">Bold: the number being replaced, and the expression that replaces it. Color: the like terms that the next line collects.</p>') == 4
+  and '<span class="mk-on"> Bold marks the number being replaced and the expression that replaces it. Color marks the like terms that the next line collects.</span>' in tabs_b, 'each back-substitution chain says what bold and color mean')
 # the converse card (tab 2) and the plain wording of the Method 2 lead
 A(_in_order(tabs_a, 'The converse is not always true</div>', 'The converse would say: if $ax + by = d$, then $d = \\gcd(a, b)$. That is not always true.', '$3(4) + 5(-2) = 2$, but $\\gcd(3, 5) = 1$, not $2$.',
             'If $ax + by = d$, then $\\gcd(a, b)$ divides $d$.', 'If $ax + by = 1$, then $\\gcd(a, b) = 1$, because the only positive divisor of $1$ is $1$.')
@@ -896,7 +899,8 @@ A(_cA == [r'a\,x_{k-1} + b\,y_{k-1}', 'r_{k-1}', r'(a\,x_{k-1} + b\,y_{k-1})', '
   'Theorem 3, inductive step: row k - 1 and its remainder share one color, row k and its remainder the other: %s %s' % (_cA, _cB))
 A(re.findall(r'\\boldsymbol\{((?:[^{}]|\{[^{}]*\})*)\}', tabs_b[:tabs_b.index('Which method to use')]) == ['x_{k+1}', 'y_{k+1}', 'x_{k-1} - q_k x_k', 'y_{k-1} - q_k y_k', 'x_{k+1}', 'y_{k+1}']
   and r'x_{k+1} &amp;= x_{k-1} - q_k\, x_k' in tabs_b and r'y_{k+1} &amp;= y_{k-1} - q_k\, y_k' in tabs_b
-  and 'The first equality is the row rule: the bold expressions replace' in tabs_b and 'each bracket in color is replaced by the remainder of the same color' in tabs_b,
+  and 'The first equality uses the row rule to replace $\\boldsymbol{x_{k+1}}$ and $\\boldsymbol{y_{k+1}}$.<span class="mk-on"> They are in bold, and so are the expressions that replace them.</span>' in tabs_b
+  and 'the first bracket is the left side of row $k - 1$, so it equals $\\textcolor{#A85A14}{r_{k-1}}$, and the second bracket is the left side of row $k$, so it equals $\\textcolor{#1D5FA8}{r_k}$.<span class="mk-on"> Each bracket has the color of its remainder.</span>' in tabs_b,
   'Theorem 3, inductive step: the bold expressions are the row rule for x and y')
 # ---- tab 3: the proof that the coefficients stay small (a drop-down, extra depth)
 # every claim of the proof, checked on every pair a > b > 0 up to 150: u_k = (-1)^k x_k and v_k = (-1)^(k+1) y_k are the sizes of x_k and y_k,
@@ -933,7 +937,7 @@ A(_in_sequence(unmark(_bp), 'The coefficients stay small <span class="status-pil
             '<span class="step-label">Inductive step</span>', 'Assume $P(k)$ is true for some integer $k$ with $1 \\le k \\le m$. That is, assume:', _PK,
             'This is the inductive hypothesis. The goal is to show $P(k + 1)$, that is:', _PK1, 'The hypothesis says $u_k \\ge 0$. And $u_{k+1} = u_{k-1} + q_k\\, u_k$ is built from three numbers that are not negative, so $u_{k+1} \\ge 0$.',
             '&amp;r_k\\,u_{k+1} + r_{k+1}\\,u_k \\\\ &amp;\\quad = r_k\\,(u_{k-1} + q_k u_k) \\\\ &amp;\\quad \\phantom{=}\\ + (r_{k-1} - q_k r_k)\\,u_k \\\\ &amp;\\quad = r_k\\,u_{k-1} + q_k\\,r_k\\,u_k \\\\ &amp;\\quad \\phantom{=}\\ + r_{k-1}\\,u_k - q_k\\,r_k\\,u_k \\\\ &amp;\\quad = r_k\\,u_{k-1} + r_{k-1}\\,u_k \\\\ &amp;\\quad = b.',
-            'The two terms in color cancel. The last equality is the inductive hypothesis. All three parts of $P(k + 1)$ are shown, so $P(k + 1)$ is true.',
+            'The term $q_k\\,r_k\\,u_k$ then appears once with a plus sign and once with a minus sign, so it cancels.<span class="mk-on"> It is in color.</span> The last equality is the inductive hypothesis. All three parts of $P(k + 1)$ are shown, so $P(k + 1)$ is true.',
             '<span class="step-label">Conclusion</span>', 'By induction, $P(k)$ is true for every $k$ from $1$ to $m + 1$.', 'No $u_k$ is negative, so $u_k = |x_k|$.', '$$r_{k-1}\\,|x_k| + r_k\\,|x_{k-1}| = b.$$',
             '<strong>Read the equation at the answer row.</strong> Take $k = m$:', '$$r_{m-1}\\,|x_m| + r_m\\,|x_{m-1}| = b.$$', 'so $r_{m-1}\\,|x_m| \\le b$',
             'The row rule at $k = m$ is the last division, $r_{m-1} = q_m\\, r_m + 0$. Since $r_m = g$, this says $r_{m-1} = q_m\\, g$', 'And $r_1 = b$ is smaller than $r_0 = a$, which is given.',
@@ -946,7 +950,8 @@ A(_in_sequence(unmark(_bp), 'The coefficients stay small <span class="status-pil
   'tab 3, proof of the coefficient bound: the statement, the Key, the sign step, the induction with its hypothesis and goal written out, the answer row, r_(m-1) >= 2g, the y column, the last row')
 A(re.findall(r'\\boldsymbol\{((?:[^{}]|\{[^{}]*\})*)\}', _bp) == ['x_{k+1}', 'x_{k-1} - q_k x_k', 'x_{k+1}', 'u_{k+1}', 'r_{k+1}', 'u_{k-1} + q_k u_k', 'r_{k-1} - q_k r_k', 'u_{k+1}', 'r_{k+1}']
   and re.findall(r'\\textcolor\{#A85A14\}\{((?:[^{}]|\{[^{}]*\})*)\}', _bp) == [r'q_k\,r_k\,u_k', r'q_k\,r_k\,u_k'] and '#1D5FA8' not in _bp
-  and 'The second line uses the row rule: the bold expression replaces' in _bp and 'The first step uses the two row rules: the bold expressions replace' in _bp,
+  and 'The second line uses the row rule to replace $\\boldsymbol{x_{k+1}}$.<span class="mk-on"> It is in bold, and so is the expression that replaces it.</span>' in _bp
+  and 'The first step uses the two row rules to replace $\\boldsymbol{u_{k+1}}$ and $\\boldsymbol{r_{k+1}}$.<span class="mk-on"> They are in bold, and so are the expressions that replace them.</span>' in _bp,
   'tab 3, proof of the coefficient bound: bold marks what the row rules replace, and color marks the two terms that cancel')
 A('stated, not proved here' not in tabs_b and 'This fact is stated here without proof' not in tabs_b
   and 'If your last row does not, look for a slip above it. The proof that the coefficients stay small, later in this tab, shows why.</p>' in tabs_b
@@ -1122,6 +1127,27 @@ A([n_ for n_, _ in thm if True][:0] == [] and sorted(set(n_ for n_, _ in thm)) =
 # every plain-text number, in reviewed_numbers.txt. If a unit's fingerprint changes, the check fails and names the unit:
 # reread it, then run "python3 -B verify.py --pin" to record the new state. NT3_NO_PINS=1 skips this section
 # (the planted-error tests use that to measure what sections 1 to 10 catch on their own).
+# ── the proof kit: stacked Keys, citation links, marks and their switch (checks shared by every sheet that uses the kit) ──
+_kit_parts = {'body_top.html': body_top, 'tabs_a.html': tabs_a, 'tabs_b.html': tabs_b, 'practice.html': practice}
+for _p in proofkit.check_sources(_kit_parts):
+    A(False, 'proof kit: ' + _p)
+A(True, 'proof kit: Keys, links and marks are well formed')
+_marked = [f for f in proofkit._MATH.findall(tabs_b) if proofkit.has_marks(f)]
+_doubled = proofkit.page_part(tabs_b)
+A(len(_marked) == 22 and all(proofkit.unmark(f) == unmark(f) and not proofkit.has_marks(proofkit.unmark(f)) for f in _marked)
+  and _doubled.count('<span class="mk-on') - tabs_b.count('<span class="mk-on') == len(_marked) and _doubled.count('<span class="mk-off') == len(_marked)
+  and all(('<span class="mk-off%s">%s</span>' % (' mk-d' if f.startswith('$$') else '', unmark(f))) in _doubled for f in _marked),
+  'marks switch: each of the %d marked formulas goes on the page twice, with and without its marks' % len(_marked))
+A(tabs_a.count(proofkit.TOGGLE_MARK) == 1 and tabs_b.count(proofkit.TOGGLE_MARK) == 8 and _doubled.count('class="mk-toggle"') == 8
+  and [m_.group(1) for m_ in re.finditer(r'<!--marks-toggle-->\n[ ]*\$\$\\begin\{aligned\} (\d+) &amp;= ', tabs_b)] == ['21', '2', '3', '1', '12', '1']
+  and '<!--marks-toggle-->\n            <div class="readout" id="lad-out" data-mk="1"></div>' in tabs_a
+  and 'html.mk-hide .lad-sub .hl, html.mk-hide .lad-sub b.hl { background:none; box-shadow:none; padding:0; font-weight:inherit; }' in rd('extra.css'),
+  'marks switch: one above each back-substitution chain, in Theorem 3\'s inductive step, in the proof of the bound, and at the stepper')
+_kjs, _kcss = rd(os.path.join(SHELL, 'proofkit.js')), rd(os.path.join(SHELL, 'proofkit.css'))
+A("var MK_KEY = 'lcc-proof-marks';" in _kjs and "document.documentElement.classList.toggle('mk-hide', !on);" in _kjs and "'Color and bold: ' + (on ? 'on' : 'off')" in _kjs
+  and 'html.mk-hide .mk-on, html.mk-hide .mk-on.mk-d { display:none; }' in _kcss and '.mk-off { display:none; }' in _kcss and 'html.mk-hide .mk-off.mk-d { display:block; }' in _kcss
+  and 'function refShow(a)' in _kjs and 'a.ref {' in _kcss and '.kv {' in _kcss and 'function refShow' not in appjs,
+  'proof kit: the switch, the link code and the Key styles are in the shared kit files')
 import hashlib
 def unit_tokens(text):
     text = nosvg(text)

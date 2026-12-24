@@ -1,0 +1,71 @@
+/* Apostrophes (Grammar 6): the possession tree, walk-the-tree items, and word buttons for find-the-extra-apostrophe */
+.ptree { margin: 14px 0 4px; }
+.ptree ul { display: flex; justify-content: center; list-style: none; margin: 0; padding: 18px 0 0; position: relative; }
+.ptree > ul { padding-top: 0; }
+.ptree li { flex: 1 1 0; min-width: 0; position: relative; padding: 18px 4px 0; text-align: center; margin: 0; }
+.ptree > ul > li { padding-top: 0; }
+.ptree li::before, .ptree li::after { content: ''; position: absolute; top: 0; right: 50%; width: 50%; height: 18px; border-top: 2px solid var(--green-light); }
+.ptree li::after { right: auto; left: 50%; border-left: 2px solid var(--green-light); }
+.ptree li:first-child::before, .ptree li:last-child::after { border: 0 none; }
+.ptree li:last-child::before { border-right: 2px solid var(--green-light); border-radius: 0 6px 0 0; }
+.ptree li:first-child::after { border-radius: 6px 0 0 0; }
+.ptree > ul > li::before, .ptree > ul > li::after { display: none; }
+.ptree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; height: 18px; border-left: 2px solid var(--green-light); }
+.pt-node { display: inline-block; max-width: 100%; background: white; border: 2px solid var(--green-light); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; line-height: 1.4; color: var(--text-dark); transition: background 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.pt-root, .pt-branch { background: #F3F6F1; }
+.pt-k { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-medium); margin-top: 2px; }
+.pt-b { display: block; font-family: 'Switzer', 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15.5px; color: var(--green-dark); }
+.pt-sub { display: block; font-size: 12px; color: var(--text-medium); margin-bottom: 4px; }
+.pt-leaf { border-color: var(--gold); min-width: 70px; padding: 7px 6px; }
+.pt-cond { display: block; font-size: 12px; font-weight: 700; color: var(--text-medium); }
+.pt-mark { display: block; font-size: 15px; font-weight: 800; color: var(--copper); white-space: nowrap; }
+.pt-ex { display: block; font-size: 13px; font-style: italic; white-space: nowrap; }
+.pt-node.on { background: var(--gold-pale); border-color: var(--copper); box-shadow: 0 0 0 3px rgba(221,162,94,0.35); }
+.pt-hint { font-size: 14px; margin: 14px 0 0; }
+.pt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+.pt-chip { font: inherit; font-size: 14px; font-weight: 600; color: var(--brown-dark); background: white; border: 2px solid #E0D5C0; border-radius: 18px; padding: 6px 13px; cursor: pointer; }
+.pt-chip:hover { border-color: var(--gold); background: rgba(221,162,94,0.12); }
+.pt-chip.on { border-color: var(--copper); background: var(--gold-pale); }
+.pt-out { font-size: 14.5px; line-height: 1.6; padding: 9px 13px; border-radius: 8px; background: rgba(33,68,43,0.06); min-height: 2.6em; }
+
+.tree-line { font-size: 16px; line-height: 1.9; color: var(--text-dark); }
+.tree-eq { color: var(--text-medium); margin: 0 3px; }
+.tree-frame { white-space: nowrap; }
+.tree-slot { display: inline-block; min-width: 70px; border-bottom: 2px solid var(--brown-dark); text-align: center; font-weight: 700; color: var(--green-dark); padding: 0 4px; line-height: 1.3; }
+.tree-slot:empty::before { content: '\00a0'; }
+.tree-step { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; transition: opacity 0.2s; }
+.tree-step.off { opacity: 0.45; }
+.tree-q { font-size: 14px; font-weight: 600; color: var(--brown-dark); flex: 0 0 250px; }
+.tree-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.tree-opt { background: white; border: 2px solid #E0D5C0; color: var(--brown-dark); font-size: 14px; font-weight: 600; padding: 8px 14px; }
+.tree-opt:hover:not(:disabled) { border-color: var(--gold); background: rgba(221,162,94,0.12); }
+.tree-opt:disabled { cursor: default; opacity: 0.75; }
+.tree-opt.on { border-color: var(--copper); background: var(--gold-pale); }
+.tree-opt.right { background: #E8F5E9; border-color: var(--green-light); opacity: 1; }
+.tree-opt.wrong { background: #FFEBEE; border-color: #E57373; opacity: 1; }
+
+.spot-c.wsp { font-size: inherit; font-weight: 600; line-height: inherit; padding: 1px 7px 2px; margin: 0 1px; min-width: 0; color: var(--brown-dark); }
+.wordq .spot-line { line-height: 2.3; }
+.forms-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 4px; }
+.forms-table td.fm { font-weight: 700; color: var(--green-dark); }
+.forms-table .sub { display: block; font-weight: 400; font-size: 11.5px; color: var(--text-medium); }
+@media (max-width: 600px) {
+  .ptree li { padding-left: 2px; padding-right: 2px; }
+  .pt-node { font-size: 12px; padding: 6px 6px; }
+  .pt-b { font-size: 13.5px; }
+  .ptree ul ul ul > li { flex: 1 1 auto; }   /* leaves share their half by content, so the longest label gets the room */
+  .pt-leaf { min-width: 0; padding: 6px 3px; }
+  .pt-mark { font-size: 13px; white-space: normal; line-height: 1.25; }
+  .pt-ex { font-size: 12px; }
+  .tree-line { font-size: 15px; }
+  .tree-q { flex: 1 1 100%; }
+  .forms-table th, .forms-table td { padding: 6px 7px; }
+}
+@media (max-width: 380px) {
+  .ptree li { padding-left: 1px; padding-right: 1px; }
+  .pt-node { padding: 5px 4px; }
+  .pt-leaf { padding: 5px 1px; border-width: 1.5px; }
+  .pt-mark { font-size: 12px; }
+  .pt-ex { font-size: 11px; }
+  .pt-cond { font-size: 11px; }
+}

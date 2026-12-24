@@ -16,6 +16,7 @@ EXTRA_JS = ['engine_choose.js', 'engine_spot.js']
 EXTRA_CSS = ['extra_choose.css', 'extra_spot.css']
 C1 = SITE + 'test-prep/sat/SAT-Grammar-3-Commas-1-Extra-Information.html'
 C2 = SITE + 'test-prep/sat/SAT-Grammar-4-Commas-2-Essential-or-Extra.html'
+G6 = SITE + 'test-prep/sat/SAT-Grammar-6-Apostrophes.html'
 
 TABS = [
     ('Learn', [('gameplan', 'Game Plan', 'core'), ('lists', 'Lists and Pairs', 'techniques'), ('describe', 'Describing Words', 'techniques'),
@@ -630,6 +631,7 @@ def tab_exit():
         card('<h3 style="%s">Where to go next</h3>' % h3
              + p('This is the last sheet in the comma series. To review a job, go back to ' + ext(C1, 'SAT Grammar 3: Commas 1') + ' or ' + ext(C2, 'SAT Grammar 4: Commas 2'), 'font-size:14px;')
              + p('For the stops between two sentences, review ' + ext(G2, 'SAT Grammar 2: Sentence Boundaries'), 'font-size:14px;')
+             + p('The grammar series continues with ' + ext(G6, 'SAT Grammar 6: Apostrophes'), 'font-size:14px;')
              + p('<strong>Bluebook</strong> uses the same interface you will see on test day and offers official full-length practice tests. This sheet builds the strategies; Bluebook is where you meet the real questions. ' + ext('https://satsuite.collegeboard.org/digital/digital-practice-preparation', 'Open Bluebook practice'), 'font-size:14px; margin-bottom:0;'), style='border-left-color:#8B5E3C;'),
     ])
 

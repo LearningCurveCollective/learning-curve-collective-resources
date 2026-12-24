@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_act_statistics_data as B
 
 LETTER_NAMES = 'abcknxy'                                    # letters that stand for numbers on this sheet
-NAME_SIDES = []                                             # no formula on this sheet names a quantity and gives it a number
+NAME_SIDES = [r'Q_1', r'Q_3']                               # the two quartiles are named and given a number; each is recomputed below
 NOTATION = []
 PRE = []
 
@@ -796,6 +796,52 @@ def read_scatter(name, f, data, xname, yname):
     return [(round(a_), round(b_)) for a_, b_ in pts]
 
 
+def quartiles(v):
+    """(Q1, median, Q3): each quartile is the median of one half of the ordered data, and with an odd number of values
+    the middle value belongs to neither half. This is the method Rule 8 states."""
+    s_ = sorted(F(str(x_)) for x_ in v); h_ = len(s_) // 2
+    return median(s_[:h_]), median(s_), median(s_[len(s_) - h_:])
+
+
+def read_box(name, f, data):
+    """The five numbers of a box plot, read back from the drawing against the numbers printed under the number line."""
+    labels = sorted((t_['at'][0], int(t_['t'])) for t_ in f['texts'] if t_.get('cls') == 'up')
+    lo, hi = data['lo'], data['hi']
+    ok('%s: the number line is labeled %d to %d by %d' % (name, lo, hi, data['label']), [v for _, v in labels] == list(range(lo, hi + 1, data['label'])), labels)
+    x_lo, x_hi = labels[0][0], labels[-1][0]
+    val = lambda x_: lo + (x_ - x_lo) * (hi - lo) / (x_hi - x_lo)
+    ok('%s: the numbers are evenly spaced' % name, all(abs(val(x_) - v) < 0.05 * data['label'] for x_, v in labels))
+    axis = [g for g in f['segs'] if g['cls'] == 'ax']
+    ok('%s: one number line, under the box' % name, len(axis) == 1 and axis[0]['a'][1] == axis[0]['b'][1])
+    ay = axis[0]['a'][1]
+    ticks = sorted(g['a'][0] for g in f['segs'] if g['cls'] == 'thin' and g['a'][0] == g['b'][0] and g['a'][1] < ay < g['b'][1])
+    want_ticks = list(range(lo, hi + 1, data['tick']))
+    ok('%s: a tick every %d' % (name, data['tick']), len(ticks) == len(want_ticks) and all(abs(val(x_) - v) < 0.05 * data['tick'] for x_, v in zip(ticks, want_ticks)), ticks)
+    boxes = [g for g in f['polys'] if g['cls'] == 'bar']
+    ok('%s: one box' % name, len(boxes) == 1 and len(boxes[0]['pts']) == 4)
+    bx = sorted({p_[0] for p_ in boxes[0]['pts']}); by = sorted({p_[1] for p_ in boxes[0]['pts']})
+    ok('%s: the box is a rectangle above the number line' % name, len(bx) == 2 and len(by) == 2 and by[0] > ay + 8, (bx, by))
+    lines = [g for g in f['segs'] if g['cls'] == 'ln']
+    vert = [g for g in lines if g['a'][0] == g['b'][0]]; horiz = [g for g in lines if g['a'][1] == g['b'][1]]
+    med = [g for g in vert if sorted([g['a'][1], g['b'][1]]) == by]
+    caps = [g for g in vert if g not in med]
+    ok('%s: one median line across the box, two whiskers and two end marks' % name, len(med) == 1 and len(horiz) == 2 and len(caps) == 2 and len(lines) == 5, len(lines))
+    horiz.sort(key=lambda g: min(g['a'][0], g['b'][0]))
+    left, right = [sorted([g['a'][0], g['b'][0]]) for g in horiz]
+    ok('%s: each whisker starts at the box, at the middle of its height' % name, abs(left[1] - bx[0]) < 0.11 and abs(right[0] - bx[1]) < 0.11
+       and all(abs(g['a'][1] - (by[0] + by[1]) / 2) < 0.11 for g in horiz))
+    ok('%s: an end mark at the tip of each whisker' % name, sorted(g['a'][0] for g in caps) == [left[0], right[1]])
+    got = [val(left[0]), val(bx[0]), val(med[0]['a'][0]), val(bx[1]), val(right[1])]
+    ok('%s: the plot shows least %s, first quartile %s, median %s, third quartile %s, greatest %s' % ((name,) + tuple(data['five'])),
+       all(abs(g_ - w_) < 0.02 * (hi - lo) / 10 for g_, w_ in zip(got, data['five'])) and list(data['five']) == sorted(data['five']), got)
+    ok('%s: every one of the five numbers is at a tick' % name, all((v - lo) % data['tick'] == 0 for v in data['five']))
+    mn_, q1_, md_, q3_, mx_ = data['five']
+    ok('%s: the alt text gives the number line and the five numbers' % name, all(p_ in f['alt'] for p_ in ('a number line from %d to %d.' % (lo, hi), 'The left whisker starts at %d,' % mn_,
+       'the box runs from %d to %d with a line at %d,' % (q1_, q3_, md_), 'the right whisker ends at %d' % mx_)), f['alt'])
+    check_geo_figure(name, f); check_lines_clear_of_text(name, f)
+    return tuple(F(v) for v in data['five'])
+
+
 def position(n_):
     """Where the median sits in an ordered list of n values: one position, or two."""
     return [(n_ + 1) // 2] if n_ % 2 else [n_ // 2, n_ // 2 + 1]
@@ -979,6 +1025,49 @@ says('mistake 6', t, 'the Walk sector is $%d\\%%$' % school['Walk'], r'That is $
 t = mistake_text(7)
 says('mistake 7', t, 'the line gives $%s$ for $5$ hours of study' % fmt(line(5)), 'The student who studied $5$ hours scored $79$')
 
+# Rule 8: quartiles and box plots
+ok('quartiles: the method of Rule 8 on small lists', quartiles([1, 2, 3, 4, 5, 6, 7]) == (2, 4, 6) and quartiles([1, 2, 3, 4, 5, 6, 7, 8]) == (F(5, 2), F(9, 2), F(13, 2))
+   and quartiles([1, 2, 3, 4, 5, 6]) == (2, F(7, 2), 5) and quartiles([7, 1, 5, 3, 9]) == (2, 5, 8))
+t = rule_text(8)
+says('rule 8', t, r'$Q_1$ is the median of the lower half of the ordered data', r'$Q_3$ is the median of the upper half of the ordered data', 'the middle value is the median, and it is left out of both halves',
+     r'$\text{IQR} = Q_3 - Q_1$, the spread of the middle half of the data', r'the box runs from $Q_1$ to $Q_3$, with a line inside it at the median', 'The two whiskers reach out to the least value and the greatest value',
+     'each whisker and each part of the box holds about a quarter of the values')
+t = example(8, 'A'); n = nums(t); d = n[1:12]; q1, md, q3 = quartiles(d)
+ok('rule 8 ex A: 11 values in order, median 10 at the 6th place, quartiles 5 and 15', n[0] == len(d) == 11 and d == sorted(d) and len(set(d)) == 11 and (q1, md, q3) == (5, 10, 15) and d[5] == md, (q1, md, q3))
+says('rule 8 ex A', t, 'The $11$ values %s are in order' % listing(d), 'The median is the $6$th value, $%s$' % fmt(md), 'The lower half is %s, so $Q_1 = %s$' % (listing(d[:5]), fmt(q1)),
+     'The upper half is %s, so $Q_3 = %s$' % (listing(d[6:]), fmt(q3)), 'The interquartile range is $%s - %s = %s$' % (fmt(q3), fmt(q1), fmt(q3 - q1)))
+t = example(8, 'B'); n = nums(t); d = n[1:9]; q1, md, q3 = quartiles(d)
+ok('rule 8 ex B: 8 values in order, median 21, quartiles 15.5 and 27', n[0] == len(d) == 8 and d == sorted(d) and len(set(d)) == 8 and (q1, md, q3) == (F(31, 2), 21, 27), (q1, md, q3))
+says('rule 8 ex B', t, 'The $8$ values %s are in order' % listing(d), r'The median is $\dfrac{%s + %s}{2} = %s$' % (fmt(d[3]), fmt(d[4]), fmt(md)),
+     r'The lower half is %s, so $Q_1 = \dfrac{%s + %s}{2} = %s$' % (listing(d[:4]), fmt(d[1]), fmt(d[2]), fmt(q1)), r'The upper half is %s, so $Q_3 = \dfrac{%s + %s}{2} = %s$' % (listing(d[4:]), fmt(d[5]), fmt(d[6]), fmt(q3)),
+     'The interquartile range is $%s - %s = %s$' % (fmt(q3), fmt(q1), fmt(q3 - q1)))
+f = FG['r_box']; BS = read_box('r_box', f, B.BOX_SCORES); mn, q1, md, q3, mx = BS
+ok('r_box: caption Test score', f['note'] == 'Test score')
+t = example(8, 'C')
+says('rule 8 ex C', t, 'In the box plot above, the least score is $%s$, the first quartile is $%s$, the median is $%s$, the third quartile is $%s$ and the greatest score is $%s$' % tuple(fmt(v) for v in BS),
+     'The interquartile range is $%s - %s = %s$, and the range is $%s - %s = %s$' % (fmt(q3), fmt(q1), fmt(q3 - q1), fmt(mx), fmt(mn), fmt(mx - mn)))
+says('rule 8 ex D', example(8, 'D'), 'about half of the scores are between $%s$ and $%s$' % (fmt(q1), fmt(q3)), 'about a quarter of the scores are $%s$ or greater' % fmt(q3))
+says('rule 8 ex D', example(8, 'D'), 'A box plot shows five numbers, not the individual values', 'It does not show the mean or how many values there are')
+t = mistake_text(8)
+says('mistake 8', t, 'In the box plot in Rule 8, the left whisker runs from $%s$ to $%s$, and the left part of the box runs from $%s$ to $%s$' % (fmt(mn), fmt(q1), fmt(q1), fmt(md)),
+     'The whisker is longer, but each part holds about a quarter of the scores', 'A longer part means that those scores are more spread out')
+ok('mistake 8: in the Rule 8 box plot the left whisker is longer than the left part of the box', q1 - mn > md - q1 > 0)
+
+# Rule 9: samples and surveys
+t = rule_text(9)
+says('rule 9', t, 'A survey usually measures a sample, which is a part of the whole group', 'The whole group is called the population', 'every member of the population has the same chance of being chosen',
+     'Results from a random sample can be applied to the population it was drawn from', 'some members are more likely to be chosen than others', 'multiply the fraction found in a random sample by the size of the population')
+t = example(9, 'A'); n = nums(t); pop, size, hit = n[0], n[1], n[2]
+ok('rule 9 ex A: 90 of 250 is 0.36, and 0.36 of 15,000 is 5,400', (pop, size, hit) == (15000, 250, 90) and F(hit, size) == F(36, 100) and F(hit, size) * pop == 5400 and size < pop)
+says('rule 9 ex A', t, 'A county has $%s$ households. In a random sample of $%s$ households, $%s$ have a vegetable garden' % (fmt(pop), fmt(size), fmt(hit)),
+     r'The fraction in the sample is $\dfrac{%s}{%s} = %s$' % (fmt(hit), fmt(size), fmt(F(hit, size))), r'about $%s \cdot %s = %s$ households' % (fmt(F(hit, size)), fmt(pop), fmt(F(hit, size) * pop)))
+t = example(9, 'B')
+says('rule 9 ex B', t, 'a reporter asks only the members of the soccer team', 'That sample is likely to favor soccer', 'Students chosen at random from a list of all the students',
+     'A larger random sample usually gives a closer estimate', 'A larger sample does not repair a method that favors one part of the population')
+ok('rule 9 ex B has no numbers', nums(t) == [])
+says('rules intro', RU[:RU.index('Rule 1</span>')], 'it also names data collection methods and relationships in bivariate data',
+     'Four less common skills complete the list: range and standard deviation, scatterplots with a line of best fit, quartiles and box plots, and samples and surveys')
+
 # ───────────────────────── 5. worked steps and quick checks ─────────────────────────
 s = S[0]; n = nums(s['prob']); d = n[1:]; so = sorted(d)
 says('step 1', s['prob'], 'of $%d$ packages are %s' % (len(d), listing(d, ' and ')))
@@ -1067,6 +1156,32 @@ m_ = s['micro']; lm, lb = line_of(m_['q']); xq = F(re.search(r'\$x = (\d+)\$', m
 typed('step 7 quick check', m_['accept'], lm * xq + lb, ['38.0'], ['32', '18', '380', '33.5'])
 says('step 7 quick check', m_['exp'], '$1.5(12) + 20 = %s + 20 = %s$' % (fmt(lm * xq), fmt(lm * xq + lb)))
 
+s = S[7]; n = nums(s['prob']); d = n[1:]; so = sorted(d); q1, md, q3 = quartiles(d)
+ok('step 8: 10 different values, not in order; median 28, quartiles 24 and 33', n[0] == len(d) == 10 and len(set(d)) == 10 and d != so and (q1, md, q3) == (24, 28, 33), (q1, md, q3))
+says('step 8', s['prob'], 'The numbers of points that a team scored in its $10$ games are %s' % listing(d, ' and '), 'Find the median, the first quartile, the third quartile and the interquartile range')
+says('step 8', s['sol'], '$%d$ values, not in order' % len(d), 'With $%d$ values, it is the mean of the $5$th and $6$th' % len(d), '%s.' % listing(so), r'it is the mean of the $5$th and $6$th: $\dfrac{%s + %s}{2} = %s$' % (fmt(so[4]), fmt(so[5]), fmt(md)), 'The lower half is %s, so $Q_1 = %s$' % (listing(so[:5]), fmt(q1)),
+     'The upper half is %s, so $Q_3 = %s$' % (listing(so[5:]), fmt(q3)), 'The interquartile range is $%s - %s = %s$' % (fmt(q3), fmt(q1), fmt(q3 - q1)),
+     'The box runs from $%s$ to $%s$, with a line at $%s$' % (fmt(q1), fmt(q3), fmt(md)), 'The whiskers run from $%s$ to $%s$ and from $%s$ to $%s$' % (fmt(so[0]), fmt(q1), fmt(q3), fmt(so[-1])))
+says('step 8 trap', s['trap'], 'The range is $%s - %s = %s$, the spread of all the values' % (fmt(so[-1]), fmt(so[0]), fmt(so[-1] - so[0])), 'The interquartile range, $%s$, is the spread of the middle half' % fmt(q3 - q1))
+ok('step 8 trap: the range and the interquartile range are different numbers', so[-1] - so[0] == 22 != q3 - q1 == 9)
+says('step 8', s['rule'], r'$\text{IQR} = Q_3 - Q_1$')
+m_ = s['micro']; d = nums(m_['q']); q1, md, q3 = quartiles(d)
+typed('step 8 quick check', m_['accept'], q1, ['8.0'], ['10', '15', '9', '23', '6.5'])
+ok('step 8 quick check: 7 values in order, median 15 at the 4th place', len(d) == 7 and d == sorted(d) and md == 15 == d[3] and len(set(d)) == 7)
+says('step 8 quick check', m_['q'] + m_['exp'], 'The first quartile of %s is' % listing(d, ' and '), 'The median is the $4$th value, $%s$' % fmt(md), 'The lower half is %s, and its middle value is $%s$' % (listing(d[:3]), fmt(q1)))
+
+s = S[8]; n = nums(s['prob']); pop, size, hit = n[0], n[1], n[2]; est = F(hit, size) * pop
+ok('step 9: 9 of 120 is 0.075, and 0.075 of 6,000 is 450; the second sample has the same size', (pop, size, hit) == (6000, 120, 9) and F(hit, size) == F(75, 1000) and est == 450 and n[3] == size and size < pop)
+says('step 9', s['prob'], 'A factory makes $%s$ batteries in a day' % fmt(pop), 'tests a random sample of $%s$ of them and finds that $%s$ are defective' % (fmt(size), fmt(hit)), 'A second inspector tests only the last $%s$ batteries made that day' % fmt(size))
+says('step 9', s['sol'], 'a population of $%s$ batteries, and a random sample of $%s$ with $%s$ defective' % (fmt(pop), fmt(size), fmt(hit)), r'$\dfrac{%s}{%s} = %s$' % (fmt(hit), fmt(size), fmt(F(hit, size))),
+     r'$%s \cdot %s = %s$ batteries' % (fmt(F(hit, size)), fmt(pop), fmt(est)), 'The last $%s$ batteries come from one part of the day' % fmt(size), 'That sample is not random, so its result may not describe all $%s$ batteries' % fmt(pop))
+says('step 9 trap', s['trap'], 'Reporting the $%s$ as the answer' % fmt(hit), 'The $%s$ describes the sample of $%s$' % (fmt(hit), fmt(size)), r'The estimate for all $%s$ batteries uses the fraction $\dfrac{%s}{%s}$' % (fmt(pop), fmt(hit), fmt(size)))
+m_ = s['micro']; n = nums(m_['q']); size, pop, hit = n[0], n[1], n[2]; est = F(hit, size) * pop
+typed('step 9 quick check', m_['accept'], est, ['350.0'], ['14', '35', '560', '0.35', '400'])
+ok('step 9 quick check: 14 of 40 is 0.35, and the population is named twice', (size, pop, hit) == (40, 1000, 14) and n[3] == pop)
+says('step 9 quick check', m_['q'] + m_['exp'], 'In a random sample of $%s$ of the $%s$ customers of a store, $%s$ paid with cash' % (fmt(size), fmt(pop), fmt(hit)),
+     r'The fraction in the sample is $\dfrac{%s}{%s} = %s$, and $%s \cdot %s = %s$' % (fmt(hit), fmt(size), fmt(F(hit, size)), fmt(F(hit, size)), fmt(pop), fmt(est)))
+
 # ───────────────────────── 6. Skill Practice ─────────────────────────
 def item(a, b):
     return FL[a]['items'][b]
@@ -1132,6 +1247,35 @@ it = item(4, 2); lm, lb = line_of(it['q']); xq = F(re.search(r'\$x = (\d+)\$', i
 typed('skill E3', it['accept'], lm * xq + lb, ['30.0'], ['20', '28', '45', '20.5']); says('skill E3', it['exp'], '$2.5(8) + 10 = %s + 10 = %s$' % (fmt(lm * xq), fmt(lm * xq + lb)))
 it = item(4, 3); lm, lb = line_of(it['q']); px, py = [F(v) for v in re.search(r'\$\((\d+), (\d+)\)\$', it['q']).groups()]
 typed('skill E4', it['accept'], py - (lm * px + lb), ['3.0'], ['8', '11', '-3', '6']); says('skill E4', it['q'] + it['exp'], 'A line of best fit is $y = 0.5x + 3$, and one of the data points is $(10, 11)$', 'The predicted value is $0.5(10) + 3 = %s$' % fmt(lm * px + lb), 'The actual value, $11$, is $11 - %s = %s$ greater' % (fmt(lm * px + lb), fmt(py - (lm * px + lb))))
+it = item(5, 0); d = nums(it['q']); q1, md, q3 = quartiles(d)
+typed('skill F1', it['accept'], q1, ['7.0'], ['9', '12', '8', '5.5', '17'])
+ok('skill F1: 7 values in order, median 12 at the 4th place', len(d) == 7 and d == sorted(d) and len(set(d)) == 7 and md == 12 == d[3])
+says('skill F1', it['q'] + it['exp'], 'The first quartile of %s is' % listing(d, ' and '), 'The median is the $4$th value, $%s$' % fmt(md), 'The lower half is %s, and its middle value is $%s$' % (listing(d[:3]), fmt(q1)))
+it = item(5, 1); d = nums(it['q']); q1, md, q3 = quartiles(d)
+typed('skill F2', it['accept'], q3 - q1, ['19.50', '39/2', '78/4'], ['19', '20', '32', '15', '8.5', '28'])
+ok('skill F2: 9 values in order, median 19 at the 5th place, quartiles 8.5 and 28', len(d) == 9 and d == sorted(d) and len(set(d)) == 9 and md == 19 == d[4] and (q1, q3) == (F(17, 2), 28))
+says('skill F2', it['q'] + it['exp'], 'The interquartile range of %s is' % listing(d, ' and '), 'The median is the $5$th value, $%s$' % fmt(md), r'The lower half is %s, so $Q_1 = \dfrac{%s + %s}{2} = %s$' % (listing(d[:4]), fmt(d[1]), fmt(d[2]), fmt(q1)),
+     r'The upper half is %s, so $Q_3 = \dfrac{%s + %s}{2} = %s$' % (listing(d[5:]), fmt(d[6]), fmt(d[7]), fmt(q3)), 'Then $%s - %s = %s$' % (fmt(q3), fmt(q1), fmt(q3 - q1)))
+it = item(5, 2); f = FG['f_box']; BH = read_box('f_box', f, B.BOX_HOURS); mn, q1, md, q3, mx = BH
+typed('skill F3', it['accept'], q3 - q1, ['8.0'], ['16', '6', '14', '12', '2'])
+says('skill F3', it['q'] + it['exp'], 'The box plot shows the numbers of hours that the members of a club volunteered last month', 'The interquartile range, in hours, is', 'The box runs from $Q_1 = %s$ to $Q_3 = %s$, and $%s - %s = %s$' % (fmt(q1), fmt(q3), fmt(q3), fmt(q1), fmt(q3 - q1)))
+ok('skill F3: figure attached, caption Hours volunteered; the range, 16, is a different number', it['fig'] == 'f_box' and f['note'] == 'Hours volunteered' and mx - mn == 16 != q3 - q1)
+it = item(5, 3); n = nums(it['q'])
+typed('skill F4', it['accept'][:1], 25, ['25.0'], ['75', '50', '14', '0.25', '20'])
+ok('skill F4: the answer typed with a percent sign, 25%, is accepted too, and 75% is not', it['accept'] == ['25', '25%'] and answer_matches('25%', it['accept']) and not answer_matches('75%', it['accept']))
+says('skill F4', it['q'] + it['exp'], 'Use the box plot in question 23', 'volunteered $%s$ hours or more' % fmt(q3), 'The third quartile is $%s$' % fmt(q3), 'About a quarter of the values are at or above the third quartile, and a quarter is $25$ percent')
+ok('skill F4: question 23 is the box plot question, and 14 is its third quartile', sum(len(sec['items']) for sec in FL[:5]) + 3 == 23 and FL[5]['items'][2].get('fig') == 'f_box' and n == [q3] and F(1, 4) * 100 == 25)
+it = item(6, 0); n = nums(it['q'] + ' '.join(it['opts']))
+mc('skill G1', it['opts'], it['correct'], None)
+ok('skill G1: the keyed sample is the random one, and the four samples have the same size', it['correct'] == 1 and 'chosen at random from a list of all the students' in it['opts'][1] and n == [900, 45, 45, 45, 45]
+   and sum('random' in o for o in it['opts']) == 1)
+says('skill G1', it['q'] + it['exp'], 'estimate the fraction of the $900$ students in a school who eat breakfast', 'Which sample is most likely to represent the school?', 'each of the $900$ students has the same chance of being chosen',
+     'Each of the other samples comes from one part of the school')
+it = item(6, 1); n = nums(it['q']); size, pop, hit = n[0], n[1], n[2]; est = F(hit, size) * pop
+typed('skill G2', it['accept'], est, ['120.0'], ['3', '6', '150', '0.06', '1200'])
+ok('skill G2: 3 of 50 is 0.06', (size, pop, hit) == (50, 2000, 3) and F(hit, size) == F(6, 100))
+says('skill G2', it['q'] + it['exp'], 'In a random sample of $%s$ of the $%s$ trees in an orchard, $%s$ have a leaf disease' % (fmt(size), fmt(pop), fmt(hit)),
+     r'The fraction in the sample is $\dfrac{%s}{%s} = %s$, and $%s \cdot %s = %s$' % (fmt(hit), fmt(size), fmt(F(hit, size)), fmt(F(hit, size)), fmt(pop), fmt(est)))
 
 # ───────────────────────── 7. practice ─────────────────────────
 q = G[0]; n = nums(q['stem']); d = n[1:]
@@ -1191,6 +1335,22 @@ says('practice 10', q['stem'] + q['sol'], 'the age, $x$ years, and the value, $y
      r'$-2(5) + 24 = %s$, which is $\$14{,}000$' % fmt(line(5)), r'the point is at $y = %d$, which is $\$16{,}000$' % act, '$%d - %s = %s$ thousand dollars' % (act, fmt(line(5)), fmt(act - line(5))))
 says('practice 10 trap', q['trap'], 'Choice C is the predicted value and choice D is the actual value', 'Choice A is the gap for a different car')
 ok('practice 10: one car is 5 years old, at 16; the line predicts 14; another car is 1 above its prediction', [p for p in cars_ if p[0] == 5] == [(5, 16)] and line(5) == 14 and any(p[1] - line(p[0]) == 1 for p in cars_ if p[0] != 5) and line_of(q['stem']) == (-2, 24))
+q = G[10]; f = FG['p11']; BE = read_box('p11', f, B.BOX_EXAM); mn, q1, md, q3, mx = BE; n = nums(q['stem'])
+mc('practice 11', q['options'], q['correct'], F(1, 4) * n[0], others={'B': 25, 'C': F(1, 2) * n[0], 'D': F(3, 4) * n[0]})
+ok('practice 11: 80 students, the question asks about the third quartile, 85, and the right whisker is the shortest part', n == [80, q3] and q3 == 85 and f['note'] == 'Exam score'
+   and mx - q3 < min(q1 - mn, md - q1, q3 - md))
+says('practice 11', q['stem'] + q['sol'], 'The box plot above summarizes the exam scores of the $80$ students in a course', 'About how many of the students scored $%s$ or higher?' % fmt(q3),
+     'a box plot of $%s$ scores' % fmt(n[0]), 'The right end of the box is at $%s$, so the third quartile is $%s$' % (fmt(q3), fmt(q3)), 'about a quarter of the values are at or above the third quartile', r'$\dfrac{1}{4} \cdot 80 = %s$ students' % fmt(F(1, 4) * n[0]))
+says('practice 11 trap', q['trap'], 'Choice B reads $25$ percent as $25$ students', 'A quarter of $80$ students is $20$', 'Choice C is half of the students, the number at or above the median', 'Choice D is the number of students below $%s$' % fmt(q3),
+     'The right whisker is the shortest part of this plot, and it still holds about a quarter of the scores')
+q = G[11]; n = nums(q['stem']); pop, size, no = n[0], n[1], n[2]; yes = size - no; est = F(yes, size) * pop; est_no = F(no, size) * pop
+mc('practice 12', q['options'], q['correct'], est, others={'B': est_no, 'A': est - est_no, 'C': F(yes, size) * (pop - size)})
+ok('practice 12: 96 of 150 is 0.64 and 54 of 150 is 0.36', (pop, size, no, yes) == (8400, 150, 54, 96) and F(yes, size) == F(64, 100) and F(no, size) == F(36, 100) and est == 5376 and est + est_no == pop)
+says('practice 12', q['stem'] + q['sol'], 'A town has $%s$ registered voters. In a random sample of $%s$ of them, $%s$ said that they do not support a plan for a new park' % (fmt(pop), fmt(size), fmt(no)),
+     'a random sample of $%s$ voters, with $%s$ who do not support the plan, from a population of $%s$' % (fmt(size), fmt(no), fmt(pop)),
+     '$%s - %s = %s$' % (fmt(size), fmt(no), fmt(yes)), r'$\dfrac{%s}{%s} = %s$' % (fmt(yes), fmt(size), fmt(F(yes, size))), r'$%s \cdot %s = %s$ voters' % (fmt(F(yes, size)), fmt(pop), fmt(est)))
+says('practice 12 trap', q['trap'], 'Choice B uses the $%s$ voters who do not support the plan' % fmt(no), r'$\dfrac{%s}{%s} = %s$ and $%s \cdot %s = %s$' % (fmt(no), fmt(size), fmt(F(no, size)), fmt(F(no, size)), fmt(pop), fmt(est_no)), '$%s - %s = %s$' % (fmt(est), fmt(est_no), fmt(est - est_no)),
+     r'$%s \cdot %s = %s$' % (fmt(F(yes, size)), fmt(pop - size), fmt(F(yes, size) * (pop - size))), 'The fraction applies to all $%s$ voters' % fmt(pop))
 
 # ───────────────────────── 8. challenge ─────────────────────────
 q = C[0]; n = nums(q['stem']); c_val = 3 * n[1] - 2 * n[0]
@@ -1275,8 +1435,17 @@ EXPECTED_SKIPPED = [
     ('step 3 rule', r'\text{mean} = \dfrac{\text{sum of the group totals}}{\text{total number of values}}'),
     ('step 4 rule', r'\text{new mean} = \dfrac{\text{old total} + \text{new value}}{\text{old count} + 1}'),
     ('step 6 rule', r'\text{range} = \text{greatest value} - \text{least value}'),
+    ('rule 8', r'\text{IQR} = Q_3 - Q_1'),
+    ('step 8 rule', r'\text{IQR} = Q_3 - Q_1'),
 ]
-settle_equations(KNOWN, EXPECTED_LEFT, EXPECTED_SKIPPED, {})
+# the quartiles that the sheet names, each worked out again here from the data of its own example or question
+def q13(text, a, b):
+    q_ = quartiles(nums(text)[a:b]); return q_[0], q_[2]
+NAMED_VALUES = {}
+for label_, text_, a_, b_ in (('rule 8 ex A', example(8, 'A'), 1, 12), ('rule 8 ex B', example(8, 'B'), 1, 9), ('step 8 sol', S[7]['prob'], 1, 11), ('skill F2', FL[5]['items'][1]['q'], 0, 9)):
+    NAMED_VALUES[(label_, 'Q_1')], NAMED_VALUES[(label_, 'Q_3')] = [[v_] for v_ in q13(text_, a_, b_)]
+NAMED_VALUES[('skill F3', 'Q_1')], NAMED_VALUES[('skill F3', 'Q_3')] = [B.BOX_HOURS['five'][1]], [B.BOX_HOURS['five'][3]]
+settle_equations(KNOWN, EXPECTED_LEFT, EXPECTED_SKIPPED, NAMED_VALUES)
 # the formulas on each step card are the ones in the rule's own formula box
 RULE_FORMULAS = formulas(joined(re.sub(r'</?span[^>]*>', '', RU)))
 for k, s in enumerate(S, 1):
@@ -1284,7 +1453,7 @@ for k, s in enumerate(S, 1):
         if '=' in f_:
             ok('step %d: the formula on the card is on the rules page: %s' % (k, f_[:50]), f_ in RULE_FORMULAS and ('step %d rule' % k, f_) in EXPECTED_SKIPPED)
 
-EXPECT = dict(rules=7, starred=5, mistakes=7, keys=('BCADBCCBDB', 'CACBDB', 'BAC'), skill_typed=18, skill_mc=2, micro_typed=6)
+EXPECT = dict(rules=9, starred=5, mistakes=8, keys=('BCADBCCBDBAD', 'CACBDB', 'BAC'), skill_typed=23, skill_mc=3, micro_typed=8)
 
 
 # ───────────────────────── structure, figures in use, repeated data, wording ─────────────────────────
@@ -1297,7 +1466,7 @@ ok('common mistakes are numbered in order', [int(k_) for k_ in re.findall(r'Comm
 ok('one worked step for each rule, named after it, starred the same way', len(S) == N_RULES and all(s['name'] == 'Rule %d: %s' % (k + 1, names_[k][1]) for k, s in enumerate(S))
    and [s['ess'] for s in S] == [True] * n_ess + [False] * (N_RULES - n_ess) and B.LAST_STARRED_STEP_INDEX == n_ess - 1,
    [(s['name'], names_[k][1]) for k, s in enumerate(S) if s['name'] != 'Rule %d: %s' % (k + 1, names_[k][1])])
-ok('10 practice questions, 6 challenge questions, 3 exit questions, 5 Skill Practice sections of 4', (len(G), len(C), len(E)) == (10, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 5)
+ok('12 practice questions, 6 challenge questions, 3 exit questions, 6 Skill Practice sections of 4 and one of 2', (len(G), len(C), len(E)) == (12, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 6 + [2])
 keys_ = (''.join('ABCD'[q['correct']] for q in G), ''.join('ABCD'[q['correct']] for q in C), ''.join('ABCD'[q['correct']] for q in E))
 ok('answer keys %s' % (EXPECT['keys'],), keys_ == tuple(EXPECT['keys']), keys_)
 for nm_, key_ in zip(('practice', 'challenge'), keys_[:2]):
@@ -1357,7 +1526,7 @@ setups = [('step %d' % (k + 1), x_['prob']) for k, x_ in enumerate(S)] + [('step
     + [('skill %s%d' % (SEC[si], ii + 1), it['q']) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items'])] \
     + [('practice %d' % (k + 1), q['stem']) for k, q in enumerate(G)] + [('challenge %d' % (k + 1), q['stem']) for k, q in enumerate(C)] \
     + [('exit %d' % (k + 1), q['q']) for k, q in enumerate(E)]
-ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 20 + 10 + 6 + 3, len(setups))
+ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 26 + 12 + 6 + 3, len(setups))
 seen_q = {}
 for label, s in setups:
     key = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()

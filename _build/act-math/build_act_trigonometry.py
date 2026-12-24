@@ -89,10 +89,12 @@ RULES = (
                                 '<strong>C</strong>osine is <strong>A</strong>djacent over <strong>H</strong>ypotenuse, '
                                 '<strong>T</strong>angent is <strong>O</strong>pposite over <strong>A</strong>djacent')
            + frow('the other acute angle', r'if $A$ and $B$ are the two acute angles of a right triangle, $\sin A = \cos B$ and $\cos A = \sin B$')
+           + frow('complementary angles', r'two angles that add to $90^\circ$ are complements. The sine of an angle equals the cosine of its complement: $\sin x^\circ = \cos(90 - x)^\circ$ and $\cos x^\circ = \sin(90 - x)^\circ$')
            + '</div>\n'
            + ex('A', r'A right triangle has sides $3$, $4$ and $5$. For the angle $\theta$ across from the side of length $3$: $\sin\theta = \dfrac{3}{5}$, $\cos\theta = \dfrac{4}{5}$ and $\tan\theta = \dfrac{3}{4}$.')
            + ex('B', r'For the other acute angle of the same triangle, the side of length $4$ is the opposite side. Its sine is $\dfrac{4}{5}$, its cosine is $\dfrac{3}{5}$ and its tangent is $\dfrac{4}{3}$.')
            + ex('C', r'When only two sides are given, find the third side first. A right triangle with legs $11$ and $60$ has a hypotenuse of $\sqrt{121 + 3{,}600} = \sqrt{3{,}721} = 61$. For the angle across from the side of length $11$, the cosine is $\dfrac{60}{61}$.')
+           + ex('D', r'The angles $32^\circ$ and $58^\circ$ add to $90^\circ$, so $\sin 32^\circ = \cos 58^\circ$. In the same way, if $\cos 23^\circ = \sin k^\circ$ and $k^\circ$ is an acute angle, then $k = 90 - 23 = 67$.')
            + note(r'A ratio depends on the angle, not on the size of the triangle. Triangles with sides $3$, $4$, $5$ and $30$, $40$, $50$ have the same angles, so they have the same sine, cosine and tangent values.'))
     + rule(2, 'Finding a side or an angle',
            r'When a right triangle gives you one acute angle and one side, a ratio gives you another side. Choose the ratio that '
@@ -334,6 +336,16 @@ FLUENCY = [
         dict(q=r'Two sides of a triangle are $5$ and $16$, and the angle between them is $120^\circ$. The third side is', accept=['19'],
              exp=r'$c^2 = 25 + 256 - 2(5)(16)\cos 120^\circ$. Since $\cos 120^\circ = -\dfrac{1}{2}$, this is $c^2 = 281 + 80 = 361$, so $c = 19$.'),
     ]),
+    dict(sec='F. Complementary angles', items=[
+        dict(q=r'For an acute angle of $x$ degrees, $\sin 26^\circ = \cos x^\circ$. The value of $x$ is', accept=['64'],
+             exp=r'The sine of an angle equals the cosine of its complement, and $90 - 26 = 64$.'),
+        dict(q=r'For an acute angle of $x$ degrees, $\cos 71^\circ = \sin x^\circ$. The value of $x$ is', accept=['19'],
+             exp=r'The two angles add to $90^\circ$, so $x = 90 - 71 = 19$.'),
+        dict(q=r'In a right triangle, $A$ and $B$ are the two acute angles, and $\sin A = 0.36$. The value of $\cos B$ is', accept=['0.36', '.36', '9/25'],
+             exp=r'The side opposite $A$ is the side adjacent to $B$, and the hypotenuse is shared, so $\cos B = \sin A = 0.36$.'),
+        dict(q=r'For acute angles, $\sin(x + 14)^\circ = \cos x^\circ$. The value of $x$ is', accept=['38'],
+             exp=r'The two angles add to $90^\circ$: $(x + 14) + x = 90$, so $2x = 76$ and $x = 38$.'),
+    ]),
 ]
 
 # ───────────────────────── Tab 4: ACT-Style Practice ─────────────────────────
@@ -390,6 +402,11 @@ GAUNTLET = [
          options=[r'$2\sqrt{7}$', '$6$', '$10$', r'$6\sqrt{3}$'], correct=2,
          sol=r'<strong>Given:</strong> right triangle $ABD$ with a $30^\circ$ angle at $A$ and hypotenuse $AB = 12$, and right triangle $BDC$ with $DC = 8$.<br><br><strong>Step 1: find the shared side.</strong> $\overline{BD}$ is opposite the $30^\circ$ angle: $BD = 12\sin 30^\circ = 6$.<br><strong>Step 2: use the second triangle.</strong> $\overline{BC}$ is its hypotenuse: $BC = \sqrt{BD^2 + DC^2}$ $= \sqrt{36 + 64} = 10$.',
          trap=r'Choice B is $BD$, which is one step short of the answer. Choice D is $AD$, the side adjacent to the $30^\circ$ angle. The two right triangles share only $\overline{BD}$, so find $BD$ first and carry it into the second triangle.'),
+    dict(ess=True, type='mc', diff='Medium-hard',
+         stem=r'The angles with measures $(3x - 2)^\circ$ and $(2x + 17)^\circ$ are both acute, and $\sin(3x - 2)^\circ = \cos(2x + 17)^\circ$. What is the value of $x$?',
+         options=[r'$15$', r'$18$', r'$19$', r'$33$'], correct=0,
+         sol=r'<strong>Given:</strong> the sine of one acute angle equals the cosine of another.<br><br><strong>Step 1: use the complement.</strong> For acute angles, a sine equals a cosine when the two angles add to $90^\circ$.<br><strong>Step 2: write the equation.</strong> $(3x - 2) + (2x + 17) = 90$, so $5x + 15 = 90$.<br><strong>Step 3: solve.</strong> $5x = 75$, so $x = 15$.<br>Check: at $x = 15$, $(3x - 2)^\circ$ is $43^\circ$ and $(2x + 17)^\circ$ is $47^\circ$, and $43 + 47 = 90$.',
+         trap=r'Choice C sets the two angles equal to each other: $3x - 2 = 2x + 17$ gives $x = 19$. A sine and a cosine match when the angles are complements, not when the angles are equal. Choice D makes the angles add to $180^\circ$, and choice B leaves out the $-2$ and the $17$.'),
 ]
 
 # ───────────────────────── Tab 5: Challenge ─────────────────────────
@@ -780,7 +797,7 @@ def build(shell):
     swap('<h2>SAT-Style Practice: Choose Your Approach</h2>', '<h2>ACT-Style Practice: Choose Your Approach</h2>')
     n_figs = sum(1 for q in GAUNTLET if q.get('fig'))
     sub(r'<p>Ten SAT-style questions in the two digital-test formats:.*?</p>',
-        nw('<p>Ten ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end, '
+        nw('<p>Eleven ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end, '
            'and %s include a figure. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. '
            'Before you compute, note what the question asks for: a ratio, a side, an angle or an expression. '
            'A calculator is permitted on the ACT Math test, so the Desmos button is available here. For an angle in degrees, open Graph Settings (the wrench icon) in Desmos and choose Degrees first. '

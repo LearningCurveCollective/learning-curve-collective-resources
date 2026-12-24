@@ -116,8 +116,8 @@ RULES = (
     r'<p class="ref-intro">Ratios, rates and percents appear across the ACT Math test, and most often in the Integrating Essential Skills '
     r'reporting category, which ACT lists at $20$ percent of the scored math questions. The description that ACT publishes for that category '
     r'names rates and percentages and proportional relationships. This sheet covers six skills that these questions use most: ratios, '
-    r'proportions and unit rates, unit conversion, percent of a number, percent change, and distance, rate and time. Two less common skills '
-    r'complete the list: percent changes in a row, and direct and inverse variation. ACT states that knowledge of basic formulas is assumed, '
+    r'proportions and unit rates, unit conversion, percent of a number, percent change, and distance, rate and time. Four less common skills '
+    r'complete the list: percent changes in a row, direct and inverse variation, working together, and mixtures. ACT states that knowledge of basic formulas is assumed, '
     r'so the starred rules are worth knowing from memory. As you practice, start by identifying the question type. Then decide which two '
     r'quantities are being compared, and check that your answer addresses what the question asks.</p>' '\n'
     '<div class="legend"><span><span class="star">&#9733;</span> <strong>Essential:</strong> the rules you will use most often. '
@@ -258,6 +258,40 @@ RULES = (
            + note(r'A table shows which kind of variation it is. In the table below, the quotient $\dfrac{y}{x}$ is $2.5$ in every row for the direct variation, and the product $xy$ is $24$ in every row for the inverse variation.')
            + var_table(),
            star=False)
+    + rule(9, 'Working together',
+           r'When two people or machines work on the same job at the same time, their rates add. Their times do not add. '
+           r'Write each rate as the part of the job that is finished in one unit of time.',
+           '<div class="fbox">\n'
+           + frow('one worker', r'a job that takes $a$ hours is done at a rate of $\dfrac{1}{a}$ of the job per hour')
+           + frow('working together', r'$\dfrac{1}{a} + \dfrac{1}{b} = \dfrac{1}{t}$, where $t$ is the time for the job when both work')
+           + frow('shortcut for two', r'$t = \dfrac{ab}{a + b}$')
+           + frow('filling and draining', 'a drain works against a pipe, so its rate is subtracted')
+           + frow('a check', 'the time together is shorter than the shorter of the two times')
+           + '</div>\n'
+           + ex('A', r'One hose fills a pool in $6$ hours, and a second hose fills it in $3$ hours. In one hour they fill $\dfrac{1}{6} + \dfrac{1}{3} = \dfrac{1}{2}$ of the pool, so together they fill the pool in $2$ hours.')
+           + ex('B', r'One printer finishes a job in $20$ minutes, and another finishes it in $30$ minutes. With the shortcut, the time together is $\dfrac{20 \cdot 30}{20 + 30} = \dfrac{600}{50} = 12$ minutes.')
+           + ex('C', r'Two painters working together paint a house in $6$ days. One of them, working alone, takes $10$ days. The rate of the other is $\dfrac{1}{6} - \dfrac{1}{10} = \dfrac{1}{15}$ of the house per day, so that painter takes $15$ days alone.')
+           + ex('D', r'A pipe fills a tank in $9$ hours, and an open drain empties the full tank in $18$ hours. With both open, the tank gains $\dfrac{1}{9} - \dfrac{1}{18} = \dfrac{1}{18}$ of its volume each hour, so it fills in $18$ hours.')
+           + ex('E', r'One machine makes $40$ parts per hour, and another makes $60$ parts per hour. Together they make $40 + 60 = 100$ parts per hour, so an order of $450$ parts takes $\dfrac{450}{100} = 4.5$ hours.')
+           + note('Example E gives the rates directly, so they are added as they are. When a question gives times, as in Examples A to D, turn each time into a rate first.'),
+           star=False)
+    + rule(10, 'Mixtures',
+           r'A mixture question tracks two amounts: the total, and the part of it that is the ingredient the question asks about, such as salt, acid or juice. '
+           r'When two mixtures are combined, the amounts of the ingredient add and the totals add. The percents do not add.',
+           '<div class="fbox">\n'
+           + frow('amount of the ingredient', 'the percent, written as a decimal, times the total amount of the mixture')
+           + frow('combining two mixtures', 'add the amounts of the ingredient, add the totals, then divide')
+           + frow('adding water', 'the amount of the ingredient stays the same, and the total goes up')
+           + frow('an unknown amount', r'call it $x$, and set the ingredient before mixing equal to the ingredient after mixing')
+           + frow('a check', 'the percent of the mixture is between the two starting percents')
+           + '</div>\n'
+           + ex('A', r'A batch of $40$ kilograms of a $15\%$ salt solution contains $0.15 \cdot 40 = 6$ kilograms of salt.')
+           + ex('B', r'A chemist mixes $10$ liters of a $20\%$ acid solution with $30$ liters of a $40\%$ acid solution. The acid is $0.20 \cdot 10 + 0.40 \cdot 30 = 14$ liters, and the total is $10 + 30 = 40$ liters. The mixture is $\dfrac{14}{40} = 35\%$ acid.')
+           + ex('C', r'A pitcher holds $9$ liters of a drink that is $40\%$ juice, and $3$ liters of water are added. The juice is still $0.40 \cdot 9 = 3.6$ liters, and the total is now $9 + 3 = 12$ liters. The drink is $\dfrac{3.6}{12} = 30\%$ juice.')
+           + ex('D', r'How many liters of a $50\%$ acid solution should be added to $10$ liters of a $20\%$ acid solution to make a $30\%$ acid solution? Call the amount $x$. The acid gives $0.20 \cdot 10 + 0.50x = 0.30(10 + x)$, which is $2 + 0.5x = 3 + 0.3x$. Then $0.2x = 1$, so $x = 5$ liters.')
+           + ex('E', r'A store mixes $6$ pounds of peanuts that cost $\$3$ per pound with $4$ pounds of cashews that cost $\$8$ per pound. The mixture costs $6 \cdot 3 + 4 \cdot 8 = 50$ dollars for $10$ pounds, which is $\dfrac{50}{10} = 5$ dollars per pound.')
+           + note('The percent of a mixture is a weighted average of the starting percents. It is closer to the percent of the larger amount, as in Example B.'),
+           star=False)
     + '\n<hr class="ref-divider"><div class="ref-h">Common mistakes and what to check</div>\n'
       '<p>These are common setup mistakes. Review them so you know what to check when an answer seems off.</p>\n'
     + mistake(1, 'using a part-to-part ratio as a fraction of the whole', r'With gold beads and green beads in the ratio $3 : 5$, the gold beads are $\dfrac{3}{8}$ of the jar, not $\dfrac{3}{5}$. The denominator is the total number of parts, $3 + 5$.')
@@ -268,6 +302,8 @@ RULES = (
     + mistake(6, 'undoing a percent increase by subtracting the same percent', r'A club has $450$ members after a $25\%$ increase. The earlier number is $\dfrac{450}{1.25} = 360$, not $450 - 0.25 \cdot 450 = 337.5$. The $25\%$ was a percent of the earlier number, not of $450$.')
     + mistake(7, 'averaging two speeds', r'Driving $120$ miles at $60$ miles per hour and $120$ miles at $40$ miles per hour gives an average speed of $\dfrac{240}{5} = 48$ miles per hour, not $50$. Use the total distance and the total time.')
     + mistake(8, 'adding the percents of two changes', r'Two increases of $10\%$ in a row multiply to $1.1 \cdot 1.1 = 1.21$, an increase of $21\%$, not $20\%$. The second increase is taken on the larger amount.')
+    + mistake(9, 'adding the times of two workers', r'Two hoses that fill a pool in $6$ hours and in $3$ hours fill it together in $2$ hours, not in $6 + 3 = 9$ hours. Add the rates: $\dfrac{1}{6} + \dfrac{1}{3} = \dfrac{1}{2}$ of the pool per hour. Working together takes less time than either hose takes alone.')
+    + mistake(10, 'averaging the percents of two mixtures', r'Mixing $10$ liters of a $20\%$ acid solution with $30$ liters of a $40\%$ acid solution gives a $35\%$ solution, not a $30\%$ solution. The acid is $2 + 12 = 14$ liters out of $40$ liters. The two percents count equally only when the two amounts are equal.')
 )
 RULES = nw(RULES)
 assert not re.search(r'[\x00-\x08\x0b-\x1f]|\t', RULES), 'control character in the rules (a string is missing its r prefix)'
@@ -339,6 +375,22 @@ STEPS = [
          trap=r'Setting up a direct proportion, $\dfrac{150}{12} = \dfrac{P}{18}$, which gives $P = 225$. That would mean the pressure rises as the gas gets more room. In an inverse variation the product stays the same, not the quotient.',
          micro=dict(q=r'$y$ varies directly as $x$, and $y = 35$ when $x = 14$. When $x = 22$, $y =$', accept=['55'],
                     exp=r'$k = \dfrac{35}{14} = 2.5$, so $y = 2.5 \cdot 22 = 55$.')),
+    dict(ess=False, name='Rule 9: Working together',
+         rule=r'rates add: $\dfrac{1}{a} + \dfrac{1}{b} = \dfrac{1}{t}$ &nbsp;·&nbsp; the time together is less than each time alone',
+         say='Turn each time into a rate, the part of the job done in one hour. Add the rates, then turn the total back into a time.',
+         prob=r'Maya can stock the shelves of a store in $12$ hours. Leo can stock them in $24$ hours. Working together at these rates, how many hours do they need to stock the shelves?',
+         sol=r'<strong>Given:</strong> $12$ hours for Maya alone and $24$ hours for Leo alone.<br><strong>Step 1: write each rate.</strong> Maya does $\dfrac{1}{12}$ of the job per hour, and Leo does $\dfrac{1}{24}$.<br><strong>Step 2: add the rates.</strong> $\dfrac{1}{12} + \dfrac{1}{24} = \dfrac{3}{24} = \dfrac{1}{8}$ of the job per hour.<br><strong>Step 3: turn the rate into a time.</strong> At $\dfrac{1}{8}$ of the job per hour, the job takes $8$ hours.<br><strong>Check:</strong> $8$ hours is less than the $12$ hours that Maya needs alone. ✓',
+         trap=r'Averaging the two times: $\dfrac{12 + 24}{2} = 18$ hours. That is longer than Maya needs alone. Two people working together finish sooner than either one alone, so the answer has to be less than $12$.',
+         micro=dict(q=r'One pump fills a tank in $4$ hours, and another fills it in $12$ hours. The number of hours they need together is', accept=['3'],
+                    exp=r'$\dfrac{1}{4} + \dfrac{1}{12} = \dfrac{4}{12} = \dfrac{1}{3}$ of the tank per hour, so the tank fills in $3$ hours.')),
+    dict(ess=False, name='Rule 10: Mixtures',
+         rule=r'amount of the ingredient: percent times total &nbsp;·&nbsp; amounts add, totals add, percents do not',
+         say='Find how much of the ingredient there is before anything is added. Water changes the total, not the amount of acid.',
+         prob=r'A lab has $8$ liters of a $30\%$ acid solution. How many liters of water should be added to make a $20\%$ acid solution?',
+         sol=r'<strong>Given:</strong> $8$ liters of a $30\%$ acid solution, and a target of $20\%$.<br><strong>Step 1: find the acid.</strong> $0.30 \cdot 8 = 2.4$ liters. Adding water does not change this amount.<br><strong>Step 2: find the new total.</strong> The $2.4$ liters are $20\%$ of the new total, so the new total is $\dfrac{2.4}{0.20} = 12$ liters.<br><strong>Step 3: find the water added.</strong> $12 - 8 = 4$ liters.<br><strong>Check:</strong> $\dfrac{2.4}{12} = 20\%$. ✓',
+         trap=r'Stopping at $12$ liters. That is the total after the water is added. The question asks for the water, which is $12 - 8 = 4$ liters.',
+         micro=dict(q=r'A cook mixes $6$ liters of a $50\%$ juice drink with $4$ liters of a $25\%$ juice drink. The percent of juice in the mixture is', accept=['40', '40%'],
+                    exp=r'The juice is $0.50 \cdot 6 + 0.25 \cdot 4 = 4$ liters out of $10$ liters, and $\dfrac{4}{10} = 40\%$.')),
 ]
 LAST_STARRED_STEP_INDEX = 5
 
@@ -395,6 +447,26 @@ FLUENCY = [
         dict(q=r'$y$ varies directly as the square of $x$, and $y = 20$ when $x = 2$. When $x = 6$, $y =$', accept=['180'],
              exp=r'$20 = k \cdot 2^2$, so $k = 5$. Then $y = 5 \cdot 6^2 = 180$.'),
     ]),
+    dict(sec='F. Working together', items=[
+        dict(q=r'One worker can finish a job in $6$ hours, and another can finish it in $12$ hours. The number of hours they need together is', accept=['4'],
+             exp=r'$\dfrac{1}{6} + \dfrac{1}{12} = \dfrac{3}{12} = \dfrac{1}{4}$ of the job per hour, so the job takes $4$ hours.'),
+        dict(q=r'Two machines working together finish a job in $4$ hours. One of them, working alone, takes $5$ hours. The number of hours the other needs alone is', accept=['20'],
+             exp=r'$\dfrac{1}{4} - \dfrac{1}{5} = \dfrac{1}{20}$ of the job per hour, so the other machine takes $20$ hours.'),
+        dict(q=r'One machine labels $30$ bottles per minute, and another labels $45$ bottles per minute. The number of minutes they need together to label $600$ bottles is', accept=['8'],
+             exp=r'Together they label $30 + 45 = 75$ bottles per minute, and $\dfrac{600}{75} = 8$ minutes.'),
+        dict(q=r'A pipe fills a tank in $8$ hours, and an open drain empties the full tank in $12$ hours. With both open, the number of hours needed to fill the tank is', accept=['24'],
+             exp=r'$\dfrac{1}{8} - \dfrac{1}{12} = \dfrac{1}{24}$ of the tank per hour, so the tank fills in $24$ hours.'),
+    ]),
+    dict(sec='G. Mixtures', items=[
+        dict(q=r'The number of liters of acid in $25$ liters of a $12\%$ acid solution is', accept=['3'],
+             exp=r'$0.12 \cdot 25 = 3$ liters.'),
+        dict(q=r'A chemist mixes $4$ liters of a $10\%$ acid solution with $6$ liters of a $35\%$ acid solution. The percent of acid in the mixture is', accept=['25', '25%'],
+             exp=r'The acid is $0.10 \cdot 4 + 0.35 \cdot 6 = 2.5$ liters out of $10$ liters, and $\dfrac{2.5}{10} = 25\%$.'),
+        dict(q=r'A drink of $16$ ounces is $25\%$ juice. After $4$ ounces of water are added, the percent of juice in the drink is', accept=['20', '20%'],
+             exp=r'The juice is $0.25 \cdot 16 = 4$ ounces, and the new total is $16 + 4 = 20$ ounces. The drink is $\dfrac{4}{20} = 20\%$ juice.'),
+        dict(q=r'A store mixes $6$ pounds of raisins that cost $\$2$ per pound with $2$ pounds of almonds that cost $\$10$ per pound. The cost of the mixture, in dollars per pound, is', accept=['4'],
+             exp=r'The cost is $6 \cdot 2 + 2 \cdot 10 = 32$ dollars for $8$ pounds, and $\dfrac{32}{8} = 4$ dollars per pound.'),
+    ]),
 ]
 
 # ───────────────────────── Tab 4: ACT-Style Practice ─────────────────────────
@@ -450,6 +522,16 @@ GAUNTLET = [
          options=['$180$', '$225$', '$255$', '$320$'], correct=3,
          sol=r'<strong>Given:</strong> frequency times length is constant, and one pair is $240$ hertz at $60$ centimeters.<br><br><strong>Find the constant:</strong> $k = 240 \cdot 60 = 14{,}400$.<br><strong>Divide by the new length:</strong> $\dfrac{14{,}400}{45} = 320$ hertz.<br><strong>Check:</strong> a shorter string gives a higher frequency. ✓',
          trap=r'Choice A uses a direct proportion, $240 \cdot \dfrac{45}{60}$, which makes the frequency fall as the string gets shorter. Choice B subtracts $15$ from the frequency, and choice C adds $15$. In an inverse variation the product of the two quantities stays the same.'),
+    dict(ess=False, type='mc', diff='Medium-hard',
+         stem=r'Pump A can fill a tank in $12$ hours, and pump B can fill the same tank in $6$ hours. Pump A runs alone for $3$ hours, and then pump B is turned on as well. How many more hours do the two pumps need to finish filling the tank?',
+         options=['$3$', '$4$', '$4.5$', '$9$'], correct=0,
+         sol=r'<strong>Given:</strong> pump A fills the tank in $12$ hours, pump B fills it in $6$ hours, and pump A runs alone for the first $3$ hours.<br><br><strong>Find the part that pump A fills alone:</strong> $3 \cdot \dfrac{1}{12} = \dfrac{1}{4}$ of the tank, so $\dfrac{3}{4}$ of the tank is left.<br><strong>Add the rates:</strong> $\dfrac{1}{12} + \dfrac{1}{6} = \dfrac{3}{12} = \dfrac{1}{4}$ of the tank per hour.<br><strong>Divide the part that is left by the rate:</strong> $\dfrac{3}{4} \div \dfrac{1}{4} = 3$ hours.',
+         trap=r'Choice B is the time the two pumps would need for the whole tank, $4$ hours. A quarter of the tank is already full when pump B starts. Choice C has pump B fill the rest alone: $\dfrac{3}{4} \cdot 6 = 4.5$. Choice D is the time pump A would still need alone, $12 - 3 = 9$.'),
+    dict(ess=False, type='mc', diff='Medium-hard',
+         stem=r'How many liters of a $60\%$ acid solution should be added to $20$ liters of a $15\%$ acid solution to make a solution that is $30\%$ acid?',
+         options=['$5$', '$6$', '$10$', '$30$'], correct=2,
+         sol=r'<strong>Given:</strong> $20$ liters of a $15\%$ acid solution, a $60\%$ acid solution to add, and a target of $30\%$.<br><br><strong>Name the unknown:</strong> $x$ liters of the $60\%$ solution are added.<br><strong>Write the acid before and after:</strong> $0.15 \cdot 20 + 0.60x = 0.30(20 + x)$.<br><strong>Simplify:</strong> $3 + 0.6x = 6 + 0.3x$, so $0.3x = 3$ and $x = 10$ liters.<br><strong>Check:</strong> the acid is $3 + 6 = 9$ liters out of $30$ liters, and $\dfrac{9}{30} = 30\%$. ✓',
+         trap=r'Choice A leaves $x$ out of the new total: $3 + 0.6x = 0.30 \cdot 20$ gives $x = 5$. The total grows when the solution is added. Choice B is the acid that is added, $0.60 \cdot 10 = 6$ liters, not the solution. Choice D is the total after mixing, $20 + 10 = 30$ liters.'),
 ]
 
 # ───────────────────────── Tab 5: Challenge ─────────────────────────
@@ -663,8 +745,11 @@ def js_data(obj):
     return json.dumps(walk(obj), ensure_ascii=False).replace('</', '<\\/')
 
 
+NUMBER_WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen'}
+
+
 def count_words(n, one, many):
-    return '%s %s' % ({1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six'}[n], one if n == 1 else many)
+    return '%s %s' % (NUMBER_WORDS[n], one if n == 1 else many)
 
 
 def build(shell):
@@ -753,9 +838,8 @@ def build(shell):
     n_figs = sum(1 for q in GAUNTLET if q.get('fig'))
     n_tabs = sum(1 for q in GAUNTLET if '<table' in q['stem'])
     parts = ([count_words(n_figs, 'includes a figure', 'include a figure')] if n_figs else []) + ([count_words(n_tabs, 'includes a table', 'include a table')] if n_tabs else [])
-    assert len(GAUNTLET) == 10 and len(CHALLENGE) == 6
     sub(r'<p>Ten SAT-style questions in the two digital-test formats:.*?</p>',
-        nw('<p>Ten ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
+        nw('<p>' + NUMBER_WORDS[len(GAUNTLET)].capitalize() + ' ACT-style questions, each with four answer choices. They move from easier questions to medium-hard at the end'
            + (', and ' + ' and '.join(parts) if parts else '') + '. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. '
            + PAGE['ask'] + ' '
            'A calculator is permitted on the ACT Math test, so the Desmos button is available here. ' + PAGE['calc'] + ' '
@@ -766,7 +850,7 @@ def build(shell):
 
     # tab 5
     sub(r'<p>These eight questions build on the practice set,.*?</p>',
-        nw('<p>These six questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
+        nw('<p>These ' + NUMBER_WORDS[len(CHALLENGE)] + ' questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter in the later part of the ACT Math test. '
            'Each is a rule you already have, paired with a second idea (' + PAGE['second_ideas'] + '). Work each one, then check it right away. '
            'Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; '
            'the ones marked <em>extra</em> lean on the unstarred rules or on a note.</p>'))

@@ -168,7 +168,9 @@ def expand(text, name):
         indent, kind, a, b = mm.group(1), mm.group(2), int(mm.group(3)), int(mm.group(4))
         if kind == 'XTABLE':
             return xtable_html(a, b, indent)
-        return indent + {'EUCLID': euclid_tex, 'SOLVED': solved_tex, 'BACKSUB': backsub_tex}[kind](a, b)
+        if kind == 'BACKSUB':        # the chain carries bold and color marks: the reader's switch for them sits above it
+            return indent + '<!--marks-toggle-->\n' + indent + backsub_tex(a, b)
+        return indent + {'EUCLID': euclid_tex, 'SOLVED': solved_tex}[kind](a, b)
     text = re.sub(r'^([ \t]*)\[\[(EUCLID|SOLVED|BACKSUB|XTABLE):(\d+),(\d+)\]\][ \t]*$', block, text, flags=re.M)
     assert '[[' not in text, ('unknown marker in ' + name, re.findall(r'\[\[[^\]]*\]\]', text)[:3])
     return text, figs, count[0]

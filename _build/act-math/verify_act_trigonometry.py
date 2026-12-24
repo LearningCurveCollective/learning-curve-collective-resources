@@ -20,7 +20,7 @@ Exit status is 1 if any check fails.
 """
 import math, re, sys
 from sympy import (symbols, sin, cos, tan, sec, atan, sqrt, pi, Rational as R, simplify, sympify, N, rad, deg,
-                   solveset, Interval, S, Abs, trigsimp, nsimplify)
+                   solveset, Interval, S, Abs, trigsimp, nsimplify, solve, Eq)
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application
 import build_act_trigonometry as B
 
@@ -114,6 +114,9 @@ check('R1A', R(3, 5)**2 + R(4, 5)**2, 1); check('R1A', R(3, 5) / R(4, 5), R(3, 4
 check('R1C', sqrt(11**2 + 60**2), 61); check('R1C', 121 + 3600, 3721)
 check('R1 note', R(30, 50), R(3, 5)); check('R1 note', 30**2 + 40**2, 50**2)
 A_ = atan(R(3, 4)); check('R1 cofunction', sin(A_), cos(pi / 2 - A_))
+check('R1 complements', simplify(sin(x) - cos(pi / 2 - x)), 0); check('R1 complements', simplify(cos(x) - sin(pi / 2 - x)), 0)
+check('R1D', sin(D(32)), cos(D(58))); check('R1D', 32 + 58, 90); check('R1D', cos(D(23)), sin(D(67))); check('R1D', 90 - 23, 67)
+ok('R1D text', r'$\sin 32^\circ = \cos 58^\circ$' in RU and r'$\cos 23^\circ = \sin k^\circ$' in RU and r'$k = 90 - 23 = 67$' in RU)
 # Rule 2
 about('R2A', 20 * sin(D(40)), '12.9', 1, RU); about('R2B', 18 * tan(D(35)), '12.6', 1, RU)
 about('R2C', 9 / sin(D(25)), '21.3', 1, RU); about('R2D', deg(atan(R(7, 10))), '35', 0, RU)
@@ -230,13 +233,15 @@ accepted('S7 micro', S_[6]['micro'], 20 * R(7, 10) / R(4, 10))
 
 # ═════════ Tab 3: Skill Practice ═════════
 F = [it for sec_ in B.FLUENCY for it in sec_['items']]
-ok('20 skill practice items in 5 sections', len(F) == 20 and [len(s['items']) for s in B.FLUENCY] == [4] * 5)
-t1 = atan(R(33, 56)); t2 = atan(R(10, 24))
+ok('24 skill practice items in 6 sections', len(F) == 24 and [len(s['items']) for s in B.FLUENCY] == [4] * 6)
+t1 = atan(R(33, 56)); t2 = atan(R(10, 24)); X_ = symbols('X_')
 want = [sin(t1), tan(t1), cos(t2), sin(pi / 2 - t2),
         40 * R(75, 100), 80 * R(47, 100), 25 * R(16, 10), 28 / R(80, 100),
         tan(sympify('acos(48/73)', rational=True)), 1 - R(19, 100), 1 / R(1, 4), 5,
         sin(D(120)), deg(7 * pi / 6), tan(D(135)), sin(11 * pi / 6),
-        Abs(-6), pi / (2 * pi / 8), -7 + 3, sqrt(25 + 256 - 2 * 5 * 16 * cos(D(120)))]
+        Abs(-6), pi / (2 * pi / 8), -7 + 3, sqrt(25 + 256 - 2 * 5 * 16 * cos(D(120))),
+        90 - 26, 90 - 71, R(36, 100), solve(Eq((X_ + 14) + X_, 90), X_)[0]]
+ok('one expected value for each skill practice item', len(want) == len(F))
 for i, (it, w) in enumerate(zip(F, want)):
     if it.get('mc'):
         distinct('F%d' % (i + 1), it); others_differ('F%d' % (i + 1), it, w)
@@ -246,6 +251,11 @@ check('F1 triple', 33**2 + 56**2, 65**2); check('F3 hypotenuse', sqrt(10**2 + 24
 check('F20', 25 + 256 + 80, 361); check('F20', sqrt(361), 19); check('F18', 2 * pi / 8, pi / 4)
 about('F5 given value', sin(D(49)), '0.75', 2, F[4]['q']); about('F6 given value', cos(D(62)), '0.47', 2, F[5]['q'])
 about('F7 given value', tan(D(58)), '1.6', 1, F[6]['q']); about('F8 given value', cos(D(37)), '0.80', 2, F[7]['q'])
+# F21 to F24: the sine of an angle is the cosine of its complement
+check('F21', sin(D(26)), cos(D(64))); check('F22', cos(D(71)), sin(D(19))); check('F24', sin(D(38 + 14)), cos(D(38))); check('F24', 2 * 38, 76)
+ok('F21 and F22 name the angles they use', r'\sin 26^\circ = \cos x^\circ' in F[20]['q'] and r'\cos 71^\circ = \sin x^\circ' in F[21]['q'])
+ok('F23 and F24 name what they use', r'\sin A = 0.36' in F[22]['q'] and r'\sin(x + 14)^\circ = \cos x^\circ' in F[23]['q'])
+ok('F24 angles are acute', 0 < 38 < 90 and 0 < 38 + 14 < 90)
 f = B.FIGS['fa1']; near('fa1 56', side_len('fa1', '56'), 56); near('fa1 33', side_len('fa1', '33'), 33); near('fa1 65', side_len('fa1', '65'), 65)
 th = f['arcs'][0]; s7 = [g for g in f['sides'] if g['t'] == '33'][0]
 ok('fa1: the side of length 33 is across from theta', th['at'] not in (s7['a'], s7['b'])); near('fa1 theta', angle(th['at'], th['a'], th['b']), math.degrees(float(t1)), 0.01)
@@ -260,7 +270,7 @@ G = B.GAUNTLET
 for i, q in enumerate(G): distinct('G%d' % (i + 1), q)
 for i, q in enumerate(B.CHALLENGE): distinct('C%d' % (i + 1), q)
 for i, q in enumerate(B.EXIT): distinct('E%d' % (i + 1), q)
-ok('all multiple choice', all(q['type'] == 'mc' for q in G + B.CHALLENGE) and len(G) == 10 and len(B.CHALLENGE) == 6 and len(B.EXIT) == 3)
+ok('all multiple choice', all(q['type'] == 'mc' for q in G + B.CHALLENGE) and len(G) == 11 and len(B.CHALLENGE) == 6 and len(B.EXIT) == 3)
 # G1
 check('G1 triple', 28**2 + 45**2, 53**2); t = atan(R(28, 45)); others_differ('G1', G[0], tan(t))
 check('G1 A is sine', tex(G[0]['options'][0]), sin(t)); check('G1 C is cosine', tex(G[0]['options'][2]), cos(t)); check('G1 D', tex(G[0]['options'][3]), 1 / tan(t))
@@ -303,6 +313,13 @@ f = B.FIGS['p10']; pts = {p['t']: p['p'] for p in f['pts']}
 near('p10 AB', dist(pts['A'], pts['B']), 12); near('p10 DC', dist(pts['D'], pts['C']), 8); near('p10 BC', dist(pts['B'], pts['C']), 10)
 near('p10 angle A', angle(pts['A'], pts['D'], pts['B']), 30); near('p10 BD perpendicular', angle(pts['D'], pts['C'], pts['B']), 90)
 near('p10 D on AC', angle(pts['D'], pts['A'], pts['C']), 180); near('p10 label 12', side_len('p10', '12'), 12); near('p10 label 8', side_len('p10', '8'), 8)
+# G11
+x11 = solve(Eq((3 * X_ - 2) + (2 * X_ + 17), 90), X_)[0]; others_differ('G11', G[10], x11); check('G11', x11, 15)
+ok('G11 stem', r'\sin(3x - 2)^\circ = \cos(2x + 17)^\circ' in G[10]['stem'] and r'$(3x - 2)^\circ$ and $(2x + 17)^\circ$' in G[10]['stem'])
+check('G11 angles', 3 * x11 - 2, 43); check('G11 angles', 2 * x11 + 17, 47); check('G11 complements', sin(D(43)), cos(D(47))); ok('G11 acute', 0 < 43 < 90 and 0 < 47 < 90)
+check('G11 C sets the angles equal', solve(Eq(3 * X_ - 2, 2 * X_ + 17), X_)[0], tex(G[10]['options'][2]))
+check('G11 D adds to 180', solve(Eq((3 * X_ - 2) + (2 * X_ + 17), 180), X_)[0], tex(G[10]['options'][3]))
+check('G11 B leaves out the constants', solve(Eq(3 * X_ + 2 * X_, 90), X_)[0], tex(G[10]['options'][1]))
 ok('four practice figures', sum(1 for q in G if q.get('fig')) == 4)
 
 # ═════════ Tab 5: challenge ═════════
@@ -383,7 +400,9 @@ LETTER_NAMES = 'xyabcdhk'
 NAME_SIDES = [r'[A-Z]{1,2}', r'\\(sin|cos|tan|sec|csc|cot)\s*[A-Z]', r'QR\^2']
 NOTATION = []
 EXTRA_LOCALS = dict(atan=sp.atan, sin=sp.sin, cos=sp.cos, tan=sp.tan, sec=sp.sec, csc=sp.csc, cot=sp.cot, theta=sp.Symbol('theta'))
-PRE = [(r'\\tan\^\{-1\}', ' atan '), (r'(\d+(?:\.\d+)?)\s*\^\\circ', r' (\1*pi/180) '), (r'\\theta\s*\^\\circ', r' (theta*pi/180) '), (r'\^\\circ', ' '),
+PRE = [(r'\\tan\^\{-1\}', ' atan '), (r'(\d+(?:\.\d+)?)\s*\^\\circ', r' (\1*pi/180) '), (r'\\theta\s*\^\\circ', r' (theta*pi/180) '),
+       (r'\b([xk])\s*\^\\circ', r' (\1*pi/180) '), (r'\(([^()$]*)\)\s*\^\\circ', r' ((\1)*pi/180) '),      # x degrees, (90 - x) degrees
+       (r'\^\\circ', ' '),
        (r'\\(sin|cos|tan|sec|csc|cot)\b', r' \1 '), (r'\\theta', ' theta ')]
 SHOWN_WRONG = ['step 4 trap: \\sin 60^\\circ = \\dfrac{1}{2}', 'step 7 trap: \\cos 120^\\circ = \\dfrac{1}{2}']   # mistakes the trap notes print on purpose
 
@@ -983,6 +1002,7 @@ def env(**kw):
     return dict(kw)
 KNOWN = {
     'rule 1 ex A': [env(theta=sp.atan(R(3, 4)))],
+    'rule 1 ex D': [env(k=67)],                                               # cos 23 = sin k: the complement of 23 degrees
     'rule 2': [env(x=20 * sp.sin(Dg(40))), env(x=9 / sp.sin(Dg(25))), env(theta=sp.atan(R(7, 10)))],
     'rule 2 ex B': [env(x=18 * sp.tan(Dg(35)))], 'rule 2 ex C': [env(x=9 / sp.sin(Dg(25)))], 'mistake 3': [env(x=9 / sp.sin(Dg(25)))],
     'rule 3': [env(theta=sp.asin(R(9, 41)))], 'rule 3 ex A': [env(theta=sp.atan(R(9, 40)))], 'rule 3 ex B': [env(theta=sp.atan(R(2, 3)))],
@@ -1003,9 +1023,12 @@ KNOWN = {
     'skill C1': [env(theta=sp.acos(R(48, 73)))], 'skill C2': [env(theta=sp.asin(sp.sqrt(R(19, 100))))], 'skill C3': [env(theta=sp.acos(R(1, 4)))],
     'skill E1': [env(y=-6 * sp.cos(2 * XX) + 1, a=-6)], 'skill E2': [env(y=sp.sin(8 * XX), k=4)],
     'skill E3': [env(y=3 * sp.sin(5 * XX) - 7), env(y=-7)], 'skill E4': [env(c=19)],
+    'skill F1': [env(x=90 - 26)], 'skill F2': [env(x=90 - 71)], 'skill F4': [env(x=R(90 - 14, 2))],      # complements add to 90 degrees
     'practice 1': [env(theta=sp.atan(R(28, 45)))], 'practice 2': [env(d=15 * sp.cos(Dg(68)))], 'practice 4': [env(h=200 * sp.tan(Dg(42)))],
     'practice 5': [env(theta=sp.asin(R(2, 3)))], 'practice 6': [env(theta=sp.pi + sp.atan(R(15, 8)))],
     'practice 7': [env(y=2 * sp.cos(5 * XX) + 3, a=2, b=5, d=3), env(y=3)],
+    'practice 11': [env(x=R(90 + 2 - 17, 3 + 2))],                           # (3x - 2) + (2x + 17) = 90
+    'practice 11 trap': [env(x=R(17 + 2, 3 - 2))],                           # choice C: the two angles set equal, 3x - 2 = 2x + 17
     'challenge 1': [env(d=120 / sp.tan(Dg(18)))], 'challenge 2 trap': [env(x=Dg(30))],
     'challenge 3': [env(theta=Dg(240))], 'challenge 3 trap': [env(theta=Dg(240)), env(theta=Dg(210))],
     'challenge 4': [env(x=0), env(x=2 * sp.pi / 3), env(a=3, b=3, d=2, y=3 * sp.sin(3 * XX) + 2)],
@@ -1024,6 +1047,7 @@ EXPECTED_LEFT = [
 Dg30, Dg45 = Dg(30), Dg(45)
 NAMED_VALUES = {                                                     # sides and angles named by capital letters
     ('rule 7 ex A', 'A'): [Dg(30)], ('rule 7 ex A', 'B'): [Dg(45)], ('rule 7 ex C', 'C'): [Dg(90)], ('rule 7 ex C', '\\cos C'): [0],
+    ('skill F3', '\\sin A'): [R(36, 100)], ('skill F3', '\\cos B'): [R(36, 100)],
     ('step 1 prob', 'AC'): [21], ('step 1 prob', 'BC'): [20],
     ('step 1 sol', 'AC'): [21, 21], ('step 1 sol', 'BC'): [20, 20], ('step 1 sol', 'AB'): [29],
     ('step 1 sol', '\\sin A'): [R(20, 29)], ('step 1 sol', '\\cos A'): [R(21, 29)], ('step 1 sol', '\\tan A'): [R(20, 21)],
@@ -1143,7 +1167,9 @@ deg = lambda v_: sp.N(v_ * 180 / sp.pi, 30)
 EXTRA_NUMBERS = {
     'rules intro': E_((30, 'special angle'), (45, 'special angle'), (60, 'special angle')),
     'rule 1 ex B': E_((4, 'the side opposite the other angle'), (3, 'adjacent'), (5, 'hypotenuse')),
-    'rule 1 ex C': E_((11, 'given leg'), (60, 'given leg'), (3, 'sides 3, 4, 5'), (4, ''), (5, ''), (30, 'sides 30, 40, 50: ten times 3, 4, 5'), (40, ''), (50, '')),
+    'rule 1 ex C': E_((11, 'given leg'), (60, 'given leg')),
+    'rule 1 ex D': E_((32, 'given angle'), (58, '90 - 32'), (90, 'complements add to 90 degrees'), (23, 'given angle'),
+                      (3, 'the note after the examples: sides 3, 4, 5'), (4, ''), (5, ''), (30, 'sides 30, 40, 50: ten times 3, 4, 5'), (40, ''), (50, '')),
     'rule 2': E_((18, 'the sample expression 18 tan 35'), (35, '')),
     'rule 2 ex A': E_((20, 'given hypotenuse'), (40, 'given angle'), (rd(20 * sp.sin(Dg(40))), '20 sin 40 degrees')),
     'rule 2 ex B': E_((rd(18 * sp.tan(Dg(35))), '18 tan 35 degrees')),
@@ -1173,6 +1199,7 @@ EXTRA_NUMBERS = {
     'practice 2': E_((rd(15 * sp.cos(Dg(68))), '15 cos 68 degrees')),
     'practice 3': E_((2, 'pi / 2'), (90, ''), (360, 'choice B uses 360')),
     'practice 9': E_((rd(sp.sqrt(9**2 + 14**2 - 2 * 9 * 14 * sp.cos(Dg(50)))), 'QR')),
+    'practice 11': E_((3 * 15 - 2, 'the first angle at x = 15'), (2 * 15 + 17, 'the second angle at x = 15'), (180, 'choice D makes the angles add to 180')),
     'challenge 1': E_((rd(120 / sp.tan(Dg(18)), 0), '120 / tan 18 degrees'), (rd(120 * sp.tan(Dg(18)), 0), 'choice B: 120 tan 18 degrees')),
     'challenge 3': E_((30, 'the reference angle choice D uses')),
     'challenge 6': E_((2, 'the square in a^2 + b^2')),

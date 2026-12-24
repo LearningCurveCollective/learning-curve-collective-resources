@@ -1,5 +1,5 @@
-"""Browser checks for any comma-series sheet. Usage: python3 test_any.py <file.html> <items.json>
-Counts come from the page and the items file, so the same script covers Commas 1, 2 and 3."""
+"""Browser checks for any sheet built with this kit. Usage: python3 test_any.py <file.html> <items.json>
+Counts come from the page and the items file, so the same script covers Commas 1, 2 and 3 and Grammar 6: Apostrophes."""
 import sys, json, asyncio, os, tempfile
 from playwright.async_api import async_playwright
 PATH, ITEMS = sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8'))
@@ -36,7 +36,7 @@ async def main():
             ok(await pg.evaluate("i => document.querySelectorAll('.liftdemo')[i].querySelector('.lift-left').classList.contains('show')", i), 'demo %d lifts' % i)
 
         sk = await pg.evaluate("""() => Array.from(document.querySelectorAll('.sk')).map(b => ({id: b.id, tab: b.closest('.tab-content').id.slice(4),
-            type: b.classList.contains('lift') ? 'lift' : b.classList.contains('place') ? 'place' : b.classList.contains('pairq') ? 'pair' : b.classList.contains('chooseq') ? 'choose' : b.classList.contains('spotq') ? 'spot' : 'jump',
+            type: b.classList.contains('lift') ? 'lift' : b.classList.contains('place') ? 'place' : b.classList.contains('pairq') ? 'pair' : b.classList.contains('chooseq') ? 'choose' : b.classList.contains('spotq') ? 'spot' : b.classList.contains('treeq') ? 'tree' : 'jump',
             extra: +b.dataset.extra, n: b.querySelectorAll('.lift-seg, .jump-opt, .spot-c').length, need: b.dataset.need ? b.dataset.need.split(',').map(Number) : [],
             gaps: Array.from(b.querySelectorAll('.gap')).map(g => +g.dataset.k), pair: b.dataset.pair, ans: +b.dataset.ans, scored: b.closest('#tab-skill') !== null}))""")
         ok(len({s['id'] for s in sk}) == len(sk) and all(s['id'] for s in sk), 'skill item ids unique')
@@ -74,6 +74,16 @@ async def main():
                 await pg.click('#%s .spot-c >> nth=%d' % (i, S['ans']))
                 r = await st(i, "[b.dataset.done, b.dataset.first, b.querySelector('.sk-fb').textContent]")
                 ok(r[0] == '1' and r[1] == ('0' if miss else '1') and r[2].startswith('Correct.'), i + ' spot ' + str(r[:2]))
+            elif S['type'] == 'tree':                               # Grammar 6: two questions, then the tree writes the word
+                a1, a2 = S['ans'] >> 1, S['ans'] & 1
+                opt = lambda q, v: '#%s .tree-opt[data-s="%d"][data-v="%d"]' % (i, q, v)
+                ok(await st(i, "b.querySelector('.tree-opt[data-s=\"2\"]').disabled"), i + ' question 2 waits for question 1')
+                if miss:
+                    await pg.click(opt(1, 1 - a1)); await pg.click(opt(2, a2))
+                    ok((await st(i, "b.querySelector('.sk-fb').textContent")).startswith('Not quite.'), i + ' wrong walk')
+                await pg.click(opt(1, a1)); await pg.click(opt(2, a2))
+                r = await st(i, "[b.dataset.done, b.dataset.first, b.querySelector('.sk-fb').textContent, b.querySelector('.tree-slot').textContent]")
+                ok(r[0] == '1' and r[1] == ('0' if miss else '1') and r[2].startswith('Correct.') and len(r[3]) > 2, i + ' tree ' + str(r[:2]))
             else:
                 pick = (S['ans'] + 1) % S['n'] if miss else S['ans']
                 await pg.click('#%s .jump-opt >> nth=%d' % (i, pick))
@@ -88,7 +98,7 @@ async def main():
         ok(len(sets) >= 3 and all('correct on the first try' in s for s in sets), 'set counters ' + str(sets))
 
         lqs = await pg.evaluate("() => Array.from(document.querySelectorAll('.lq:not(.exitq)')).map((q, i) => ({i: i, ans: +q.dataset.ans, tab: q.closest('.tab-content').id.slice(4)}))")
-        inline = [x for x in ITEMS['items'] if not x['where'].startswith(('practice', 'exit', 'choose', 'jump', 'spot'))]
+        inline = [x for x in ITEMS['items'] if not x['where'].startswith(('practice', 'exit', 'choose', 'jump', 'spot', 'tree', 'explorer'))]
         ok(len(lqs) == len(inline) and [q['ans'] for q in lqs] == [x['ans'] for x in inline], 'inline questions match content: %d' % len(lqs))
         for q in lqs:
             await go(q['tab'])
