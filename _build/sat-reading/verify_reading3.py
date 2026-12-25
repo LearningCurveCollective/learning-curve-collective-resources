@@ -130,6 +130,22 @@ def check_question(q, key, skill, out):
             bad('reuses a subject from an earlier sheet: %s' % u)
 
 
+def shown(c):
+    """A choice as a student sees it, for measuring its length."""
+    return H.unescape(re.sub(r'<[^>]+>', '', c))
+
+
+def length_rank(q):
+    """1 when no other choice is longer than the answer, up to 4 (or the number of choices) when all are."""
+    a = len(shown(q['choices'][q['ans']]))
+    return 1 + sum(1 for i, c in enumerate(q['choices']) if i != q['ans'] and len(shown(c)) > a)
+
+
+def strictly_longest(q):
+    a = len(shown(q['choices'][q['ans']]))
+    return all(len(shown(c)) < a for i, c in enumerate(q['choices']) if i != q['ans'])
+
+
 def check_items(items):
     out = []
     rq = items['rq']
@@ -155,10 +171,22 @@ def check_items(items):
         k = sum(1 for q in P if 'ABCD'[q['ans']] == L)
         if not 3 <= k <= 5:
             out.append('practice: the answer is %s in %d of %d questions' % (L, k, len(P)))
+    # answer length must not give the answer away: by chance the answer is the longest of four choices in about a
+    # quarter of the questions, so more than about a third is a pattern a student can learn to use
     for g, G in groups.items():
-        longest = sum(1 for q in G if len(q['choices'][q['ans']]) > max(len(c) for i, c in enumerate(q['choices']) if i != q['ans']))
-        if longest > len(G) // 2:
+        ranks = [length_rank(q) for q in G]
+        longest = sum(1 for q in G if strictly_longest(q))
+        if longest * 3 > len(G) + 1:
             out.append('%s: the answer is the longest choice in %d of %d questions' % (g, longest, len(G)))
+        upper = sum(1 for r in ranks if r <= 2)
+        if upper * 8 > len(G) * 5:
+            out.append('%s: the answer is one of the two longest choices in %d of %d questions' % (g, upper, len(G)))
+    if sum(1 for q in P if length_rank(q) == 4) < 3:
+        out.append('practice: the answer is the shortest choice in fewer than 3 of %d questions' % len(P))
+    worded = [q for q in items['quick'] if q['item'] == 'choose' and q['kind'] != 'How does it fit?']
+    longest = sum(1 for q in worded if strictly_longest(q))
+    if longest * 3 > len(worded) + 2:
+        out.append('quick choices: the answer is the longest choice in %d of %d items' % (longest, len(worded)))
     run = max(len(m.group(0)) for m in re.finditer(r'(.)\1*', ''.join('ABCD'[q['ans']] for q in P)))
     if run > 2:
         out.append('practice: the same answer letter %d times in a row' % run)
@@ -388,6 +416,29 @@ def planted(page, items):
                 try_items('%s: strong word removed from %s' % (w, 'ABCD'[j]), lambda it, qi=qi, j=j: it['rq'][qi]['choices'].__setitem__(j, STRONG.sub('some', it['rq'][qi]['choices'][j])))
         if q['src']:
             try_items(w + ': source line removed', lambda it, qi=qi: it['rq'][qi].__setitem__('intro', ''))
+    def pad_answers(it, group):
+        for x in it['rq']:
+            if x['group'] == group:
+                x['choices'][x['ans']] += ' and that is the point the text goes on to make'
+    for g in ('lesson', 'practice', 'exit'):
+        try_items(g + ': every answer made the longest choice', lambda it, g=g: pad_answers(it, g))
+
+    def pad_quick(it):
+        for x in it['quick']:
+            if x['item'] == 'choose' and x['kind'] != 'How does it fit?':
+                x['choices'][x['ans']] += ' and that is the point the line goes on to make'
+    try_items('quick choices: every answer made the longest choice', pad_quick)
+
+    def trim_wrong(it):
+        # the other way to make the pattern: cut the choices that are not the answer in most practice questions
+        n = 0
+        for x in it['rq']:
+            if x['group'] == 'practice' and n < 10:
+                n += 1
+                for j in range(4):
+                    if j != x['ans']:
+                        x['choices'][j] = x['choices'][j][:max(12, len(x['choices'][x['ans']]) - 6 - j)]
+    try_items('practice: wrong choices cut shorter than the answer', trim_wrong)
     for qi, q in enumerate(items['quick']):
         w = q['where']
         try_items(w + ': answer moved', lambda it, qi=qi: it['quick'][qi].__setitem__('ans', (it['quick'][qi]['ans'] + 1) % len(it['quick'][qi]['choices'])))
@@ -410,10 +461,10 @@ def planted(page, items):
         try_page('page exit: answer changed', m.group(0), m.group(0)[:-2] + '%d"' % ((int(m.group(1)) + 1) % 4))
     for m in list(re.finditer(r'class="sk (?:tapq|jumpq chooseq)" id="\w+" data-ans="(\d)"', page)):
         try_page('page quick item: answer changed', m.group(0), m.group(0)[:-2] + '%d"' % ((int(m.group(1)) + 1) % 3))
-    try_page('page: em dash in copy', 'Read the whole text', 'Read the whole text \u2014 all of it')
-    try_page('page: the word trap', 'Read the whole text', 'Read the whole text and avoid the trap')
-    try_page('page: the word wrong', 'Read the whole text', 'Read the whole text and skip the wrong choices')
-    try_page('page: exclamation point', 'Read the whole text', 'Read the whole text!')
+    try_page('page: em dash in copy', 'Say it in your own words', 'Say it in your own words \u2014 all of it')
+    try_page('page: the word trap', 'Say it in your own words', 'Say it in your own words and avoid the trap')
+    try_page('page: the word wrong', 'Say it in your own words', 'Say it in your own words and skip the wrong choices')
+    try_page('page: exclamation point', 'Say it in your own words', 'Say it in your own words!')
     try_page('page: stray link', 'href="https://learningcurvecollective.com"', 'href="https://example.com/x"')
     try_page('page: footer line restored', 'Literary passages are quoted from works in the public domain.', '')
     try_page('page: results box removed', 'id="missRows"', 'id="missRowz"')

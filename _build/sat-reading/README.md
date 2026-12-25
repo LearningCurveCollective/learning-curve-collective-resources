@@ -73,8 +73,15 @@ with its key, tags, reasons and the words each reason points to; git ignores it)
 - The comma kit's `test_any.py` does not apply here (it expects comma-kit item types). Use `test_reading3.py`.
 - The wording check lists about 50 lines to reread. They are quoted literature, choices that are "too strong" on
   purpose, and the Venus flytrap text, where "trap" is the plant's own part. The one em dash is in a quoted poem.
-- The answer checker also balances the questions: three to five of each answer letter in the practice section, no
-  letter three times in a row, and the answer is the longest choice in at most half of the questions of a group.
+- The answer checker also balances the questions: three to five of each answer letter in the practice section and no
+  letter three times in a row. Answer length must not give the answer away (Torin, 2026-12-25): in each group the
+  answer may be the longest choice in at most about a third of the questions and one of the two longest in at most
+  five eighths, the practice section needs the answer to be the shortest choice at least three times, and the worded
+  quick choices follow the same one-third rule. Reading 3 has the answer as the longest choice in 3 of 16 practice
+  questions, with the four length ranks used four times each.
+- Main idea method (Torin, 2026-12-25): read the first and last sentences, say the idea in your own words, read the
+  middle to confirm, then match. Informational main-idea texts are written so that the last sentence carries the
+  point; a text with a turn starts with the view it goes on to correct.
 - A wrong choice tagged "same words, different claim" must share a word with the text, one tagged "not in the text"
   must not repeat a five-word run from the text, and one tagged "too strong" must contain a strong word. A reason
   that quotes the text in italics must quote it exactly.

@@ -100,14 +100,14 @@ def tab_gameplan():
     ])
     water = 'Many gardeners water their plants at midday, when the sun is strongest. Much of that water evaporates before it reaches the roots. Watering early in the morning gives the soil time to soak the water up, so more of it reaches the plant.'
     demo = pick('tiG1', '<span class="pv">%s</span>Which sentence states the main idea?' % water,
-                ['Plants need water to grow.', 'Watering early in the morning gets more water to the roots than watering at midday does.', 'Water evaporates quickly in strong sun.'],
-                'Watering early in the morning gets more water to the roots than watering at midday does.',
-                'This sentence covers all three sentences of the text: the problem with midday watering, and the reason morning watering works better.', 'Main idea', OWN,
-                {'Plants need water to grow.': ('broad', 'This is true of every plant, and the text is about something more specific: the best time of day to water.'),
-                 'Water evaporates quickly in strong sun.': ('narrow', 'The text says this in its second sentence, but it is one step in the explanation, not the point of the whole text.')},
+                ['Plants of every kind need a steady supply of water in order to grow.', 'Morning watering gets more water to the roots than midday watering does.', 'In strong midday sun, much of the water evaporates before it reaches the roots.'],
+                'Morning watering gets more water to the roots than midday watering does.',
+                'This sentence joins the first sentence (watering at midday) to the last (morning watering gets more water to the plant). The middle sentence explains why.', 'Main idea', OWN,
+                {'Plants of every kind need a steady supply of water in order to grow.': ('broad', 'This is true of every plant, and the text is about something more specific: the best time of day to water.'),
+                 'In strong midday sun, much of the water evaporates before it reaches the roots.': ('narrow', 'The text says this in its middle sentence. It is one step in the explanation, not the point of the whole text.')},
                 qtext=water + ' Which sentence states the main idea?')
     labels = table(('Label', 'What the choice does', 'What to check'), [
-        (mtag('narrow'), 'It is true, but it covers one detail or one sentence.', 'Does the choice account for the whole text, including the last sentence?'),
+        (mtag('narrow'), 'It is true, but it covers one detail, often from a middle sentence.', 'Does the choice account for the whole text, including the last sentence?'),
         (mtag('broad'), 'It makes a bigger claim than the text does: all plants, all cities, a whole century.', 'Does the text talk about a group that large?'),
         (mtag('notin'), 'It sounds reasonable and it is on the topic, but the text does not say it.', 'Can you point to the words in the text that say it?'),
         (mtag('opp'), 'It reverses what the text says.', 'Who did what? Which way did the change go?'),
@@ -121,18 +121,18 @@ def tab_gameplan():
         card(p('On the SAT Reading and Writing section, each question comes with its own short text of 25 to 150 words. This sheet is about the questions that ask what a text <em>says</em>. College Board groups them under the name Central Ideas and Details, and they come in two kinds.')
              + kinds
              + p('The texts can be about science, history, social science or the arts. Some are taken from stories and poems, many of them more than a hundred years old. The method is the same for all of them, and the Stories and Poems tab shows how to apply it to literature.', 'margin:12px 0 0;')),
-        sec(2, 'The Method: Say It First'),
-        card(p('The answer choices are written to sound right. A choice can use the words of the text and still say something the text does not. So the most useful habit is to decide what the text says before you read the choices.')
-             + steps3([('Read the whole text', 'The texts are short. Read each sentence, including the last one, before you look at the choices.'),
-                       ('Say it in your own words', 'For a main idea, finish this sentence: <em>This text is about ___, and it says that ___.</em> For a detail, find the line that answers the question.'),
+        sec(2, 'The Method: First and Last, Then Say It'),
+        card(p('The answer choices are written to sound right. A choice can use the words of the text and still say something the text does not. So the most useful habit is to decide what the text says before you read the choices. For a main idea, the first and last sentences are the place to start.')
+             + steps3([('Read the first and last sentences', 'The main idea is usually in one of them, or in the two together. The middle sentences mostly back it up or add specifics.'),
+                       ('Say it in your own words', 'Finish this sentence: <em>This text is about ___, and it says that ___.</em> Then read the middle to confirm that it backs your sentence up. For a detail question, find the line that answers the question.'),
                        ('Match, then check', 'Choose the answer closest to your sentence. Then check that the text supports each part of it.')])
-             + p('Try it on a short text. Read it, say the point to yourself, then choose.', 'margin:14px 0 0;') + demo
+             + p('Try it on a short text. Read its first and last sentences, say the point to yourself, then choose.', 'margin:14px 0 0;') + demo
              + hbox(p('<strong>A topic is not a main idea.</strong> The topic of that text is <em>watering plants</em>. The main idea is a full sentence that says something about the topic: <em>morning watering gets more water to the roots.</em>', 'margin:0;'))),
         sec(3, 'How a Choice Can Miss'),
         card(p('A choice that is not the answer usually misses in one of a few ways. Naming the way makes that choice easier to rule out, and it shows you which kind you tend to pick. On this sheet, each choice that misses carries one of these labels, and the My Answers tab counts the labels on the choices you picked.')
              + labels
              + p('One more label appears now and then: ' + mtag('outside') + ' The choice may be true in the world, but this text does not say it.', 'margin:12px 0 0;font-size:14px;'), green=True),
-        idea('<strong>How to use this sheet.</strong> Work through the three lesson tabs, warm up on the Skill Practice tab, then try the Practice Section with or without the timer. As you practice, start by identifying the question type. Then say the answer in your own words, and check that the choice you pick is supported by the text.'),
+        idea('<strong>How to use this sheet.</strong> Work through the three lesson tabs, warm up on the Skill Practice tab, then try the Practice Section with or without the timer. As you practice, start by identifying the question type. For a main idea, read the first and last sentences and say the point in your own words. Then check that the choice you pick is supported by the text.'),
     ])
 
 
@@ -140,7 +140,7 @@ def tab_gameplan():
 def tab_mainidea():
     turtles = prose('Sea turtle hatchlings leave the nest at night and crawl toward the brightest part of the horizon. On a dark beach, that is the ocean, where the water reflects the light of the moon and stars. On a beach lined with streetlights and hotels, many hatchlings crawl inland instead. Some coastal towns now require beachfront lights to be switched off or shielded during nesting season.')
     fits = table(('A statement about the text', 'How it fits'), [
-        ('Sea turtle hatchlings leave the nest at night.', mtag('narrow') + ' True, but it is one detail from the first sentence.'),
+        ('On a dark beach, the ocean is the brightest part of the horizon.', mtag('narrow') + ' True, but it is a detail from the middle of the text.'),
         ('People are harming the animals that live along the coast.', mtag('broad') + ' The text is about one animal and one cause.'),
         ('Beach lighting can draw sea turtle hatchlings away from the ocean, so some towns limit it during nesting season.', '<span class="mtag mtag-ok">Main idea</span> It covers the text from its first sentence to its last.'),
     ], minw=520)
@@ -167,29 +167,33 @@ def tab_mainidea():
         ('Lehmann explained puzzling earthquake records by proposing that the core has a separate inner part.', OK, 'The point comes after the turn: faint waves appeared where none were expected, and Lehmann explained them with a separate inner core.', 'If the core had a separate inner part'),
     ], TURN, SCI, 'If the core had a separate inner part')
     return ''.join([
-        sec(1, 'Topic, Then Point'),
+        sec(1, 'First and Last: Topic, Then Point'),
         card(label('Concept')
-             + p('A main idea has two parts: the <strong>topic</strong> (what the text is about) and the <strong>point</strong> (what the text says about it). Naming the topic is the easy half. The answer has to carry the point as well, and it has to fit the whole text.')
+             + p('A main idea has two parts: the <strong>topic</strong> (what the text is about) and the <strong>point</strong> (what the text says about it). In most informational texts you can find both by reading the first sentence and the last sentence. The sentences in the middle usually support the idea with examples, steps and specifics.')
              + text_html(turtles)
-             + notes([('Topic', 'Sea turtle hatchlings and light.'), ('Point', 'Lights on a beach can send hatchlings inland, so some towns limit them.')])
+             + notes([('First sentence', 'The topic: hatchlings crawl toward the brightest part of the horizon.'),
+                      ('Last sentence', 'Where the text lands: some towns now limit beachfront lights.'),
+                      ('Middle', 'The specifics that connect the two: a dark beach, then a lit one.'),
+                      ('Main idea', 'Lights on a beach can send hatchlings inland, so some towns limit them.')])
              + p('Here are three statements about that text. Each one is on the topic. Only one fits the whole text.', 'margin:12px 0 0;') + fits
-             + hbox(p('<strong>Check the last sentence.</strong> A main idea has to account for where the text ends, and many choices that miss cover only where it begins.', 'margin:0;'))
+             + hbox(p('<strong>Why a choice from the middle misses.</strong> A middle sentence usually gives an example or a step. A choice built from one is true, and it is too narrow. The answer has to account for where the text begins and where it ends.', 'margin:0;'))
              + label('Worked Example') + rlesson(slime, 'Main Idea, worked example')
-             + walk(small('<strong>Say it first.</strong> <em>This text is about</em> a slime mold experiment, <em>and it says that</em> the mold built a web about as good as the rail system around Tokyo.')
+             + walk(small('<strong>First and last.</strong> The first sentence introduces a slime mold with no brain. The last says its web looked much like the rail system around Tokyo and was about as efficient.')
+                    + small('<strong>Say it.</strong> <em>This text is about</em> a slime mold experiment, <em>and it says that</em> the mold built a web about as good as a real rail system. The middle sentences describe the experiment, which backs that up.')
                     + small('<strong>Match.</strong> Choice B is the closest. It says <em>brainless</em> where the text says <em>no brain and no nerves</em>, and <em>compares well</em> where the text says <em>about as efficient</em>. A correct answer often restates the text in new words.')
-                    + small('<strong>Check.</strong> Choice A is true but stops at the third sentence. Choice C is not in the text. Choice D turns the comparison around.'))),
+                    + small('<strong>Check.</strong> Choice A is true but comes from the middle of the text. Choice C is not in the text. Choice D turns the comparison around.'))),
         sec(2, 'When a Text Turns'),
         card(label('Concept')
-             + p('Some texts begin with what people used to think, or with what you might expect, and then turn. Words such as <em>but</em>, <em>however</em>, <em>yet</em>, <em>instead</em> and <em>in fact</em> mark the turn. The main idea usually comes after it.')
+             + p('Sometimes the first and last sentences pull in different directions. The text begins with what people used to think, or with what you might expect, and then turns. Words such as <em>but</em>, <em>however</em>, <em>yet</em>, <em>instead</em> and <em>in fact</em> mark the turn. When that happens, the main idea is on the far side of the turn, usually in the last sentence.')
              + ulcer
-             + notes([('Before the turn', 'What doctors used to think.'), ('After the turn', "The text's point: a bacterium causes many ulcers.")])
-             + p('A tempting choice often states the older view, because the text does mention it. Mentioning a view is not the same as holding it.', 'margin:10px 0 0;')
+             + notes([('First sentence', 'What doctors used to think.'), ('After the turn', "The text's point: a bacterium causes many ulcers.")])
+             + p('A tempting choice often states the view from the first sentence, because the text does mention it. Mentioning a view is not the same as holding it.', 'margin:10px 0 0;')
              + label('Try It')
-             + p('Type the main idea in your own words, then press <em>Show the choices</em>. Your sentence is not graded. It gives you something to match the choices against.', 'font-size:14px;color:var(--text-medium);')
+             + p('Read the first and last sentences, type the main idea in your own words, then press <em>Show the choices</em>. Your sentence is not graded. It gives you something to match the choices against.', 'font-size:14px;color:var(--text-medium);')
              + rlesson(gobekli, 'Main Idea, Try It 1', first=True)
-             + own_words('This text is about very old stone pillars in Turkey, and it says that people with simple tools must have worked together in large numbers to raise them.')
+             + own_words('This text is about very old stone pillars in Turkey, and it says that people with simple tools must have worked together in large numbers to raise them. The last sentence carries the point, and the third tells you who the builders were.')
              + label('Try It') + rlesson(lehmann, 'Main Idea, Try It 2', first=True)
-             + own_words("This text is about the Earth's core, and it says that Lehmann explained some unexpected waves by proposing a separate inner core. The turn comes at <em>Yet</em>."), green=True),
+             + own_words("This text is about the Earth's core, and it says that Lehmann explained some unexpected waves by proposing a separate inner core. The first sentence gives the older view, and the turn comes at <em>Yet</em>."), green=True),
     ])
 
 
@@ -225,7 +229,7 @@ def tab_stories():
         sec(1, 'Reading a Story Excerpt'),
         card(label('Concept')
              + p('A text taken from a novel or a story has a line above it that names the author and the year, and sometimes the situation. Read that line first. It often tells you who the characters are.')
-             + p('In a story, the point is usually about a character: what the character does, feels or comes to see. This frame helps: <em>In this text, ___ (who) ___ (does or feels what), and it shows that ___.</em>')
+             + p('In a story, the point is usually about a character: what the character does, feels or comes to see. This frame helps: <em>In this text, ___ (who) ___ (does or feels what), and it shows that ___.</em> First and last still works: the first sentence usually sets the scene, and the last usually shows where the character ends up.')
              + p('<strong>Older language.</strong> Many of these texts were written more than a hundred years ago, and the sentences can run long. Three habits help.', 'margin:14px 0 0;')
              + tells([('Read by the sentence', 'Follow the punctuation to the period. In a poem, the end of a line is not always the end of a thought.'),
                       ('Put it in plain words', 'Restate a long sentence the way you would say it to a friend.'),
@@ -234,13 +238,14 @@ def tab_stories():
              + notes([('In plain words', 'Nobody who saw Catherine as a small child would have guessed that she would be the heroine of a story.')])
              + note('That sentence opens Jane Austen\'s novel <em>Northanger Abbey</em>, published in 1817.')
              + label('Worked Example') + rlesson(mole, 'Stories and Poems, worked example')
-             + walk(small('<strong>Say it first.</strong> <em>In this text,</em> the Mole is worn out from cleaning, <em>and it shows that</em> spring pulls him away from his work.')
+             + walk(small('<strong>First and last.</strong> The text opens with the Mole hard at work on his spring-cleaning. It ends with him flinging down his brush and bolting out of the house.')
+                    + small('<strong>Say it.</strong> <em>In this text,</em> the Mole is worn out from cleaning, <em>and it shows that</em> spring pulls him away from his work.')
                     + small('<strong>Match.</strong> Choice C is the closest: the pull of spring, and the Mole dropping his cleaning to rush outside.')
                     + small('<strong>Check.</strong> Choice D is true but covers only the cleaning. Choice A gets his feelings backward. Choice B borrows <em>dark and lowly</em>, yet the text does not say he wants a new house.'))),
         sec(2, 'Reading a Poem'),
         card(label('Concept')
              + p('Read a poem twice. The first time, read for the sentences: who is speaking, and what happens? The second time, read for the feeling: what does the speaker want, decide or come to see? The main idea of a poem puts the two together.')
-             + p('A poem often says one thing by describing another. When you meet a comparison, ask what it is there to show.', 'margin-bottom:0;')
+             + p('A poem often says one thing by describing another. When you meet a comparison, ask what it is there to show. Give the last lines extra attention: they often carry what the speaker decides or comes to see.', 'margin-bottom:0;')
              + label('Try It') + rlesson(frost, 'Stories and Poems, Try It 1', first=True)
              + own_words('In this poem, a farmer stops hoeing when a friend rides by, and it shows that he thinks a talk with a friend is worth leaving his work for.'), green=True),
         sec(3, 'Questions About a Character'),
@@ -373,10 +378,10 @@ def tab_skill():
         quoted('skC1', 'dunbar', 'Paul Laurence Dunbar, "Dawn"',
                'An angel, robed in spotless white,<br>Bent down and kissed the sleeping Night.<br>Night woke to blush; the sprite was gone.<br>Men saw the blush and called it Dawn.',
                'What does the poem do?',
-               ["It explains the dawn as the blush of Night after an angel's kiss.", 'It describes an angel who stays to watch the sun rise.', 'It says that people saw the angel and named it Dawn.'],
+               ["It explains the dawn as the blush of Night after an angel's kiss.", 'It describes an angel who stays beside Night to watch the sun rise.', 'It says that people saw the angel and named it Dawn.'],
                "It explains the dawn as the blush of Night after an angel's kiss.",
                'The poem tells a small story: an angel kisses Night, Night blushes, and people call the blush Dawn.', POEM,
-               {'It describes an angel who stays to watch the sun rise.': ('opp', 'The poem says <em>the sprite was gone</em> by the time Night woke.'),
+               {'It describes an angel who stays beside Night to watch the sun rise.': ('opp', 'The poem says <em>the sprite was gone</em> by the time Night woke.'),
                 'It says that people saw the angel and named it Dawn.': ('words', 'People saw <em>the blush</em>, not the angel, and the blush is what they called Dawn.')}),
         quoted('skC2', 'dickinson', 'Emily Dickinson, "A Word"',
                'A word is dead<br>When it is said,<br>Some say.<br>I say it just<br>Begins to live<br>That day.',
@@ -389,11 +394,11 @@ def tab_skill():
         quoted('skC3', 'tagore', 'Rabindranath Tagore, <em>Stray Birds</em> (1916)',
                'If you shed tears when you miss the sun, you also miss the stars.',
                'Which choice best states the point of this line?',
-               ['The stars are harder to see than the sun.', 'Grieving over what is gone can keep you from seeing what is still there.', 'A person should never feel sad about a loss.'],
-               'Grieving over what is gone can keep you from seeing what is still there.',
+               ['The stars are harder to see in the sky than the sun is.', 'Grief over one loss can hide what you still have.', 'A person should never let a loss make them feel sad.'],
+               'Grief over one loss can hide what you still have.',
                'The sun stands for something lost, and the stars for what remains. Tears over the first can hide the second.', POEM,
-               {'The stars are harder to see than the sun.': ('words', 'The line uses the sun and the stars to say something about sorrow. It is not comparing how bright they are.'),
-                'A person should never feel sad about a loss.': ('strong', 'The line warns about what tears can hide. It does not say that sadness is never right.')}),
+               {'The stars are harder to see in the sky than the sun is.': ('words', 'The line uses the sun and the stars to say something about sorrow. It is not comparing how bright they are.'),
+                'A person should never let a loss make them feel sad.': ('strong', 'The line warns about what tears can hide. It does not say that sadness is never right.')}),
         quoted('skC4', 'zitkala', 'Zitkala-&Scaron;a, <em>American Indian Stories</em> (1921)',
                'I was a wild little girl of seven. Loosely clad in a slip of brown buckskin, and light-footed with a pair of soft moccasins on my feet, I was as free as the wind that blew my hair, and no less spirited than a bounding deer.',
                'According to the text, what was the narrator like as a child?',
@@ -413,10 +418,10 @@ def tab_skill():
         quoted('skC6', 'austen', 'Jane Austen, <em>Northanger Abbey</em> (1817), on Catherine Morland',
                'No one who had ever seen Catherine Morland in her infancy would have supposed her born to be an heroine. Her situation in life, the character of her father and mother, her own person and disposition, were all equally against her.',
                'Which choice says the second sentence in plain words?',
-               ["Catherine's circumstances, her parents, and her own looks and nature all made her an unlikely heroine.", "Catherine's parents disapproved of her looks and her personality.", 'Catherine and her parents were equally unhappy with their lives.'],
-               "Catherine's circumstances, her parents, and her own looks and nature all made her an unlikely heroine.",
+               ["Nothing in Catherine's life, family, looks or nature suggested a heroine.", "Catherine's mother and father both disapproved of her looks and her personality.", 'Catherine and her parents were equally unhappy with their lives.'],
+               "Nothing in Catherine's life, family, looks or nature suggested a heroine.",
                '<em>Against her</em> picks up the first sentence: against her being a heroine. Her <em>situation in life</em> is her circumstances, her <em>person</em> is her appearance, and her <em>disposition</em> is her nature.', OLD,
-               {"Catherine's parents disapproved of her looks and her personality.": ('words', 'The sentence lists her parents and her own looks and nature as separate things. They were against the idea of her as a heroine, not against her.'),
+               {"Catherine's mother and father both disapproved of her looks and her personality.": ('words', 'The sentence lists her parents and her own looks and nature as separate things. They were against the idea of her as a heroine, not against her.'),
                 'Catherine and her parents were equally unhappy with their lives.': ('words', '<em>Equally</em> describes how each item on the list counted against her. No one in the sentence is unhappy.')}),
     ])
     D = ''.join([
@@ -433,11 +438,11 @@ def tab_skill():
                  'This sentence names the second trial and the change: each group went under the same kind of lamp.',
                  {0: 'That sentence tells you what Maya tested. Look for the second trial.', 1: 'That sentence is about the first trial.', 3: 'That sentence gives the result. The change is one sentence earlier.'}),
         same('skD4', 'The bridge was closed for repairs for most of 2019.',
-             ['For much of that year, the bridge could not be used.', 'The bridge needed no repairs in 2019.', 'The bridge has been closed since 2019.'],
+             ['For much of that year, the bridge could not be used.', 'The bridge needed no repairs at any point during 2019.', 'The bridge has been closed to traffic ever since 2019.'],
              'For much of that year, the bridge could not be used.',
              '<em>Most of 2019</em> becomes <em>much of that year</em>, and <em>closed</em> becomes <em>could not be used</em>.',
-             {'The bridge needed no repairs in 2019.': ('opp', 'The sentence says the bridge was closed <em>for repairs</em>.'),
-              'The bridge has been closed since 2019.': ('words', 'The sentence says <em>most of 2019</em>. It does not say the bridge is still closed.')}),
+             {'The bridge needed no repairs at any point during 2019.': ('opp', 'The sentence says the bridge was closed <em>for repairs</em>.'),
+              'The bridge has been closed to traffic ever since 2019.': ('words', 'The sentence says <em>most of 2019</em>. It does not say the bridge is still closed.')}),
         same('skD5', 'Few of the seeds sprouted, although the soil was kept moist.',
              ['The seeds failed because the soil was too wet.', 'A few seeds sprouted, so the soil must have been dry.', 'Most of the seeds did not grow, even with enough water.'],
              'Most of the seeds did not grow, even with enough water.',
@@ -480,7 +485,7 @@ def practice_questions():
         rq(prose('Greenland sharks live in the cold, deep waters of the North Atlantic and grow less than a centimeter a year. Because the sharks have no hard tissues with growth rings, their ages were long a mystery. In 2016, a research team estimated the ages of 28 female sharks by radiocarbon dating proteins at the center of each eye lens, a part that forms before birth and does not change afterward. The largest shark, the team concluded, was probably about 400 years old, which would make Greenland sharks the longest-lived vertebrates known.'),
            "According to the text, what did the researchers examine in order to estimate the sharks' ages?", [
             ("Proteins in the lenses of the sharks' eyes", OK, 'The third sentence says the team estimated the ages by dating proteins at the center of each eye lens.', 'radiocarbon dating proteins at the center of each eye lens'),
-            ("Growth rings in the sharks' hard tissues", 'opp', 'The text says these sharks have no hard tissues with growth rings, which is why their ages were a mystery.', 'have no hard tissues with growth rings'),
+            ("Growth rings found in the sharks' hard tissues", 'opp', 'The text says these sharks have no hard tissues with growth rings, which is why their ages were a mystery.', 'have no hard tissues with growth rings'),
             ('The amount that each shark grew in a year', 'words', 'The first sentence gives a growth rate, but the text does not say the team used it to estimate ages.', 'grow less than a centimeter a year'),
             ('The temperature of the water where the sharks lived', 'notin', 'The text mentions cold water. It does not say the researchers measured it.'),
            ], FIND, SCI, 'radiocarbon dating proteins at the center of each eye lens'),
@@ -490,17 +495,17 @@ def practice_questions():
                 intro='The following text is Claude McKay\'s poem "The Tropics in New York," from his 1922 collection <em>Harlem Shadows</em>.', src='mckay'),
            MAIN, [
             ('The speaker admires the variety of tropical fruit set out in the window of a shop.', 'narrow', 'That is the first stanza. The poem goes on to what the fruit makes the speaker remember and feel.', 'Bananas ripe and green, and ginger-root'),
-            ('The sight of fruit from home fills the speaker with a painful longing for a faraway place.', OK, 'The fruit in the window brings back memories, and the poem ends with <em>a wave of longing</em> and tears.', 'A wave of longing through my body swept'),
+            ('The sight of fruit from home fills the speaker with longing for a faraway place.', OK, 'The fruit in the window brings back memories, and the poem ends with <em>a wave of longing</em> and tears.', 'A wave of longing through my body swept'),
             ('The speaker decides to go back to the place where the fruit in the window was grown.', 'notin', 'The poem ends with the speaker in tears. It does not say what the speaker decides to do.'),
             ('The speaker can no longer remember the hills and skies of the place where the fruit grew.', 'opp', 'The fruit brings <em>memories</em> of fruit-trees, dawns and hills. The speaker remembers them well.', 'bringing memories'),
            ], POEM, POE, 'A wave of longing through my body swept'),
-        rq(prose('The Pony Express began carrying mail between Missouri and California in April 1860. Riders changed horses at stations spaced along the route and could move a letter nearly 2,000 miles in about ten days, less than half the time a stagecoach needed. The service became famous, but it did not cover its costs. In October 1861, within days of a telegraph line linking the two coasts, the Pony Express shut down. It had lasted only about eighteen months.'),
+        rq(prose('The Pony Express began carrying mail between Missouri and California in April 1860. Riders changed horses at stations spaced along the route and could move a letter nearly 2,000 miles in about ten days, less than half the time a stagecoach needed. The service became famous, but it did not cover its costs. It shut down in October 1861, within days of a telegraph line linking the two coasts, after only about eighteen months.'),
            MAIN, [
             ('The Pony Express could carry a letter in less than half the time a stagecoach needed.', 'narrow', 'True, but it is one fact from the second sentence. The text is also about how quickly the service ended.', 'less than half the time a stagecoach needed'),
             ('The Pony Express shut down after eighteen months because its riders proved too slow.', 'opp', 'The text says the riders were fast: nearly 2,000 miles in about ten days. The service ended when the telegraph arrived.', 'in about ten days'),
             ('New inventions changed the ways in which Americans sent messages during the 1800s.', 'broad', 'The text is about one mail service over eighteen months, not about a century of inventions.'),
-            ('The Pony Express was fast and famous, but it lost money and closed when the telegraph arrived.', OK, 'This covers both halves of the text: the speed and the fame, then the losses and the sudden end.', 'within days of a telegraph line linking the two coasts, the Pony Express shut down'),
-           ], INFO, HIS, 'within days of a telegraph line linking the two coasts, the Pony Express shut down'),
+            ('The Pony Express was fast and famous, but it lost money and closed when the telegraph arrived.', OK, 'This covers both halves of the text: the speed and the fame, then the losses and the sudden end.', 'It shut down in October 1861, within days of a telegraph line linking the two coasts'),
+           ], INFO, HIS, 'It shut down in October 1861, within days of a telegraph line linking the two coasts'),
         rq(prose('The artist Ruth Asawa is known for hanging sculptures made of looped wire. She learned the looping technique in 1947 in Toluca, Mexico, where craftspeople used it to make wire baskets for carrying eggs. Asawa turned the method to a different end. Because a looped-wire surface is open, a viewer can look through one form and see another nested inside it. Hung in a lit room, the sculptures also cast shadows on the walls around them.'),
            "According to the text, why can a viewer see one form inside another in Asawa's sculptures?", [
             ('The sculptures cast shadows on the walls of the rooms in which they are hung.', 'noans', 'The last sentence says this, but shadows are not what lets a viewer see inside a form.', 'cast shadows on the walls'),
@@ -513,7 +518,7 @@ def practice_questions():
            MAIN, [
             ('The narrator notices small red bugs with black spots moving slowly around him in the garden.', 'narrow', 'True, but it is one detail from the second and third sentences. Most of the text is about how he feels.', 'Queer little red bugs'),
             ('The narrator grows restless in the garden as he waits for something interesting to happen.', 'opp', 'He says he <em>did not expect anything to happen</em> and <em>did not want to be anything more</em>. He is at peace, not restless.', 'I did not expect anything to happen'),
-            ('Sitting still in the garden, the narrator feels deeply content to be part of something larger.', OK, 'He says <em>I was entirely happy</em>, then defines that happiness: <em>to be dissolved into something complete and great</em>.', ['I was entirely happy', 'to be dissolved into something complete and great']),
+            ('Sitting still in the garden, the narrator feels content to be part of something larger.', OK, 'He says <em>I was entirely happy</em>, then defines that happiness: <em>to be dissolved into something complete and great</em>.', ['I was entirely happy', 'to be dissolved into something complete and great']),
             ('The narrator is troubled, as he sits in the garden, by the thought that he will die one day.', 'words', 'Dying is mentioned, but calmly, as a comparison for the happiness he feels. Nothing in the text shows that the thought troubles him.', 'Perhaps we feel like that when we die'),
            ], STORY, FIC, ['I was entirely happy', 'to be dissolved into something complete and great']),
         rq(prose('In 1993, a small study reported that college students scored higher on a test of spatial reasoning after listening to a Mozart sonata for ten minutes. News reports turned the result into a slogan: Mozart makes you smarter. Some parents bought recordings for their babies. But the study had tested only 36 adults, and the gain it measured faded within about fifteen minutes. Later researchers who repeated the experiment often found little or no effect. The evidence for a lasting "Mozart effect" turned out to be thin.'),
@@ -571,15 +576,15 @@ def practice_questions():
                 intro='The following text is a poem by Emily Dickinson, printed in an 1896 collection of her work. A frigate is a sailing ship, and coursers are fast horses.', src='dickinson'),
            'According to the text, what is true of the journey that a book offers?', [
             ('It carries a reader to the same lands that a frigate visits.', 'words', 'The frigate is there for comparison. The poem says a book carries us away better than any ship can, not that the two go to the same places.', 'There is no frigate like a book To take us lands away'),
-            ('It is one that only a few people are able to take.', 'opp', 'The poem says the <em>poorest</em> may take it. It is open to anyone.', 'This traverse may the poorest take'),
-            ('It asks a reader to give up the comforts of home.', 'notin', 'The poem says nothing about what a reader gives up. It stresses how little the journey costs.'),
+            ('It is one that only a small number of people are able to take.', 'opp', 'The poem says the <em>poorest</em> may take it. It is open to anyone.', 'This traverse may the poorest take'),
+            ('It asks a reader to give up the comforts of a settled home.', 'notin', 'The poem says nothing about what a reader gives up. It stresses how little the journey costs.'),
             ('It is open even to people who have no money to spend.', OK, 'In plain words, lines five and six say that the poorest person can make this crossing without paying a fee.', 'This traverse may the poorest take Without oppress of toll'),
            ], OLD, POE, 'This traverse may the poorest take Without oppress of toll'),
-        rq(prose('In 1968, the ecologist Garrett Hardin argued that people who share a resource, such as a pasture, will ruin it, because each user gains by taking a little more. Many economists concluded that a shared resource had to be either privately owned or run by a government. The political scientist Elinor Ostrom doubted this. Studying mountain villages in Switzerland and Japan and irrigation systems in Spain and the Philippines, she found communities that had managed shared resources well for centuries by making and enforcing their own rules. In 2009, the work won her a Nobel Prize in economics.'),
+        rq(prose('In 1968, the ecologist Garrett Hardin argued that people who share a resource, such as a pasture, will ruin it, because each user gains by taking a little more. Many economists concluded that a shared resource had to be either privately owned or run by a government. The political scientist Elinor Ostrom doubted this. In work that later won her a Nobel Prize in economics, she studied mountain villages in Switzerland and Japan and irrigation systems in Spain and the Philippines, and she found communities that had managed shared resources well for centuries by making and enforcing their own rules.'),
            MAIN, [
             ('Against a common view, Ostrom showed that communities can manage shared resources themselves.', OK, 'The text sets up the common view, turns at <em>Elinor Ostrom doubted this</em>, and then gives what she found.', 'she found communities that had managed shared resources well for centuries by making and enforcing their own rules'),
             ('People who share a resource such as a pasture will ruin it unless an owner or a government takes control.', 'opp', 'This is the view the text starts with. It turns at <em>Elinor Ostrom doubted this</em>.', 'Elinor Ostrom doubted this'),
-            ('Ostrom studied mountain villages in Switzerland and Japan and irrigation systems in Spain.', 'narrow', 'True, but it names where she looked, not what she found there.', 'Studying mountain villages in Switzerland and Japan'),
+            ('Ostrom studied mountain villages in Switzerland and Japan and irrigation systems in Spain.', 'narrow', 'True, but it names where she looked, not what she found there.', 'she studied mountain villages in Switzerland and Japan'),
             ('Ostrom proved that shared resources are always managed best without any government.', 'strong', 'The text says she found communities that managed well on their own. It does not say this is always the best way.'),
            ], TURN, SOC, 'she found communities that had managed shared resources well for centuries by making and enforcing their own rules'),
         rq(poem([['Loveliest of trees, the cherry now', 'Is hung with bloom along the bough,', 'And stands about the woodland ride', 'Wearing white for Eastertide.'],
@@ -612,7 +617,7 @@ def tab_practice(Q):
            '<div class="tool-hint">No tool selected. Pick <strong>Highlight</strong>, then select text in a passage or choice. Pick <strong>Cross out</strong>, then click a choice to eliminate it or click a word to strike it.</div></div>' % (clock(TIME), n))
     return ''.join([
         sec(1, 'Practice Section: %d Questions' % n),
-        card(p('<strong>How to use this.</strong> Work each question with the method: read the whole text, say the answer in your own words, then match and check. Use <strong>Highlight</strong> to mark the line that supports your answer and <strong>Cross out</strong> to remove the choices the text does not support. Click an answer to select it, and flag anything you want to revisit. When you finish, press <em>Submit &amp; Score</em>. Your score, a breakdown by skill, and the reason for each choice appear on the My Answers tab and under each question.')
+        card(p('<strong>How to use this.</strong> Work each question with the method: for a main idea, read the first and last sentences, say the point in your own words, then match and check. For a detail, find the line. Use <strong>Highlight</strong> to mark the line that supports your answer and <strong>Cross out</strong> to remove the choices the text does not support. Click an answer to select it, and flag anything you want to revisit. When you finish, press <em>Submit &amp; Score</em>. Your score, a breakdown by skill, and the reason for each choice appear on the My Answers tab and under each question.')
              + p('The timer is optional, and it starts only when you press <em>Start timer</em>. On the SAT, the Reading and Writing section gives you 64 minutes for 54 questions, a little over a minute each. Reading questions tend to take longer than grammar questions, so %d minutes for these %d is a reasonable target once the method feels comfortable.' % (TIME // 60, n), 'margin-bottom:0;')),
         bar, '<div class="qgrid rgrid">', qs, '</div>',
         '<div class="submit-row"><button class="btn btn-gold" style="font-size:15px;padding:12px 26px;" onclick="submitAll()">Submit &amp; Score</button></div>',
@@ -653,11 +658,11 @@ def tab_tips():
         sec(1, 'Strategy Tips: The Whole Guide in One Page'),
         tech('Before You Read the Choices',
              tip('Read the question first', 'Knowing whether it asks for the main idea or for a detail tells you how to read the text.')
-             + tip('Read the whole text', 'The last sentence often carries the point, especially when the text turns at a word such as <em>but</em> or <em>yet</em>.')
+             + tip('Start with the first and last sentences', 'For a main idea, the first sentence usually gives the topic and the last usually gives the point. Read the middle to confirm: it usually supplies the examples and specifics.')
              + tip('Say it first', 'For a main idea: <em>This text is about ___, and it says that ___.</em> For a detail, find the line. A sentence of your own gives you something to match the choices against.'), 0),
         tech('When Two Choices Both Seem Right',
              tip('Check each part', 'A correct answer is supported from its first word to its last. One part the text does not support is enough to rule a choice out.')
-             + tip('Ask what it leaves out', 'For a main idea, a choice that covers only the beginning of the text, or only one detail, is too narrow.')
+             + tip('Ask what it leaves out', 'For a main idea, a choice built from one middle sentence, or from the first sentence alone, is too narrow.')
              + tip('Stay as careful as the text', 'When one choice says <em>can</em> or <em>some</em> and another says <em>proves</em> or <em>all</em>, check which one matches the wording of the text.')
              + tip('Match the meaning, not the words', 'A correct answer often uses new words for the same idea. A choice that repeats the words of the text may still say something different.'), 1),
         tech('Stories and Poems',
@@ -669,7 +674,7 @@ def tab_tips():
         card(p('These are common reading mistakes. Review them so you know what to check when an answer seems off.')
              + tells([('Common mistake 1: choosing by familiar words', 'A choice can borrow a phrase from the text and still change what it says. <strong>Check:</strong> does the choice mean the same thing as the line it borrows from?'),
                       ('Common mistake 2: stopping at a true statement', 'A true detail is not a main idea, and a true statement may answer a different question. <strong>Check:</strong> does it cover the whole text, or answer the question that was asked?'),
-                      ('Common mistake 3: choosing the view before the turn', 'A text may describe an older view in order to move past it. <strong>Check:</strong> which side of the turn is the choice on?'),
+                      ('Common mistake 3: choosing the view before the turn', 'A text may describe an older view in order to move past it. When the first and last sentences disagree, the last one usually carries the point. <strong>Check:</strong> which side of the turn is the choice on?'),
                       ('Common mistake 4: adding what you already know', 'A choice can be true in the world and still be missing from the text. <strong>Check:</strong> can you point to the line that says it?')])),
         idea('<strong>One habit to keep.</strong> Before you select an answer, put your finger on the words in the text that support it. If you cannot find them, look at the choices again.'),
     ])
@@ -678,13 +683,13 @@ def tab_tips():
 # ====================================================================== EXIT TICKET
 def exit_questions():
     return [
-        rq(prose('Before the late 1970s, most deaf children in Nicaragua grew up apart from one another and communicated with their families through simple gestures. When the country opened its first large schools for deaf students, in Managua, teachers tried to teach lip-reading and Spanish, with little success. On the playgrounds and buses, however, the children began combining their home gestures. Within a few years, and without any adult designing it, a new sign language had emerged. Younger children who learned it from older ones went on to give it a richer and more regular grammar.'),
+        rq(prose('Before the late 1970s, most deaf children in Nicaragua grew up apart from one another and communicated with their families through simple gestures. When the country opened its first large schools for deaf students, in Managua, teachers tried to teach lip-reading and Spanish, with little success. On the playgrounds and buses, however, the children began combining their home gestures. Younger children who learned the mix from older ones made it richer and more regular. Within about a decade, and without any adult designing it, a full sign language had emerged.'),
            MAIN, [
             ('Teachers at the new schools in Managua designed a sign language for their deaf students to use.', 'opp', 'The text says the language took shape <em>without any adult designing it</em>. The teachers were teaching lip-reading and Spanish.', 'without any adult designing it'),
-            ('Once they were brought together, deaf children in Nicaragua created a language of their own.', OK, 'The text moves from children who were apart, to children combining their gestures at school, to a new language that no adult designed.', 'without any adult designing it, a new sign language had emerged'),
+            ('Once they were brought together, deaf children in Nicaragua created a language of their own.', OK, 'The text moves from children who were apart, to children combining their gestures at school, to a new language that no adult designed.', 'without any adult designing it, a full sign language had emerged'),
             ('Lessons in lip-reading and Spanish had little success in the new schools for deaf students.', 'narrow', 'True, but it is one fact from the second sentence. The text is about what the children did on their own.', 'with little success'),
             ("Children, not adults, are the inventors of the world's languages.", 'broad', 'The text is about one language in one country. It makes no claim about languages in general.'),
-           ], INFO, SOC, 'without any adult designing it, a new sign language had emerged'),
+           ], INFO, SOC, 'without any adult designing it, a full sign language had emerged'),
         rq(poem([['Sometimes the mist overhangs my path,', 'And blackening clouds about me cling;', 'But, oh, I have a magic way', 'To turn the gloom to cheerful day{--}', 'I softly sing.'],
                  ['And if the way grows darker still,', "Shadowed by Sorrow's somber wing,", 'With glad defiance in my throat,', 'I pierce the darkness with a note,', 'And sing, and sing.'],
                  ['I brood not over the broken past,', 'Nor dread whatever time may bring;', 'No nights are dark, no days are long,', 'While in my heart there swells a song,', 'And I can sing.']],
