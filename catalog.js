@@ -3936,6 +3936,36 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-reading-3-main-idea-and-details",
+   "path": "test-prep/sat/SAT-Reading-3-Main-Idea-and-Details.html",
+   "title": "SAT Reading 3: Main Idea and Details",
+   "description": "Teaches SAT Central Ideas and Details questions on short texts: say the main idea in your own words before you read the choices, find the line that answers a detail question, and read stories, poems and older language. Each choice that misses carries a label (too narrow, too broad, not in the text and others) with a one-line reason. Includes tap-the-claim and quick-choice skill practice, a 16-question practice section scored by skill and by type of text, and an exit ticket. The stories and poems are public-domain excerpts.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 10.6,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "reading",
+    "main idea",
+    "central ideas and details",
+    "details",
+    "literary texts",
+    "poetry",
+    "reading comprehension",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": []
+  },
+  {
    "id": "test-prep--sat--sat-desmos-strategies",
    "path": "test-prep/sat/SAT-Desmos-Strategies.html",
    "title": "SAT Math: Desmos Strategies",
