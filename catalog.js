@@ -75,6 +75,39 @@ window.OPEN_LEARNING_CATALOG = {
  ],
  "subjects": [
   {
+   "key": "algebra-foundations",
+   "name": "Algebra Foundations",
+   "area": "math",
+   "blurb": "The procedures of Algebra 1 and early Algebra 2, one sheet per topic: worked steps, common mistakes to check, and practice that checks your answers. Sheets are added as they are finished.",
+   "tag": "AlgF",
+   "steps": [
+    {
+     "name": "Numbers Algebra Runs On",
+     "blurb": "Signed numbers, order of operations, and fraction operations."
+    },
+    {
+     "name": "Expressions and Equations",
+     "blurb": "Simplifying expressions, then solving equations and inequalities one move at a time."
+    },
+    {
+     "name": "Lines and Systems",
+     "blurb": "Slope, graphing and writing equations of lines, and systems of two equations."
+    },
+    {
+     "name": "Exponents, Polynomials and Factoring",
+     "blurb": "Exponent rules, polynomial operations, and factoring with the X method and the box method."
+    },
+    {
+     "name": "Radicals, Quadratics and Functions",
+     "blurb": "Radicals, completing the square, the quadratic formula, and function notation."
+    },
+    {
+     "name": "Rational Expressions and Final Review",
+     "blurb": "Rational expressions, radical and rational equations, and a final skills check."
+    }
+   ]
+  },
+  {
    "key": "algebra",
    "name": "Algebra",
    "area": "math",
@@ -5936,6 +5969,43 @@ window.OPEN_LEARNING_CATALOG = {
     "gre--gre-triangles-sheet",
     "gre--gre-interest-sheet"
    ]
+  },
+  {
+   "id": "algebra-foundations--algebra-foundations-5-multi-step-equations",
+   "path": "algebra-foundations/Algebra-Foundations-5-Multi-Step-Equations.html",
+   "title": "Algebra Foundations 5: Multi-Step Equations",
+   "description": "Solve linear equations that take several moves: variables on both sides, parentheses, fractions and decimals, proportions, and the special cases with no solution or all real numbers. Each skill has a worked solution with one move per line, then 25 practice problems that check your answers, a mixed set, Find the Mistake, and an Exit Ticket.",
+   "subject": "algebra-foundations",
+   "topic": "Expressions and Equations",
+   "order": 5,
+   "levels": [
+    "Foundations",
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "algebra foundations",
+    "algebra 1",
+    "multi-step equations",
+    "linear equations",
+    "solving equations",
+    "variables on both sides",
+    "distributive property",
+    "negative in front of parentheses",
+    "clearing fractions",
+    "least common denominator",
+    "decimals",
+    "proportions",
+    "cross-multiplication",
+    "no solution",
+    "all real numbers",
+    "infinitely many solutions",
+    "identity",
+    "balance scale",
+    "find the mistake"
+   ],
+   "content": "theory+practice",
+   "builds_on": []
   }
  ],
  "content_types": [
