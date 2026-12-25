@@ -23,8 +23,9 @@ fails if a choice here is an answer choice in the sets, or if a choice is used t
   the results kit from the SAT math skill folder.
 - `verify_wic.py`: answer, clue and word-overlap checker (see the docstring for the full list of checks).
 - `planted_errors.py`: plants 38 mistakes, one at a time, and expects `verify_wic.py` to catch each one.
-- `test_wic.py`: browser checks (needs Python Playwright and Chrome; pass the Chrome path as a third argument if it is
-  not `/usr/bin/google-chrome`). `planted_browser.py` breaks 12 behaviors and expects `test_wic.py` to catch each one.
+- `test_wic.py`: browser checks, including My Answers at 390, 360 and 320px once the practice section is scored (needs
+  Python Playwright and Chrome; pass the Chrome path as a third argument if it is not `/usr/bin/google-chrome`).
+  `planted_browser.py` breaks 13 behaviors and expects `test_wic.py` to catch each one.
 
 ## Rebuild
 From this folder:
@@ -38,11 +39,14 @@ with its key, clue and plain word; git ignores it). Then check it:
     python3 planted_errors.py wic_strategy_items.json ../../test-prep/sat/SAT-Words-in-Context-Strategy.html ../../test-prep/sat
     python3 ../grammar-commas/wording_check.py ../../test-prep/sat/SAT-Words-in-Context-Strategy.html
     python3 test_wic.py ../../test-prep/sat/SAT-Words-in-Context-Strategy.html wic_strategy_items.json
+    python3 planted_browser.py ../../test-prep/sat/SAT-Words-in-Context-Strategy.html wic_strategy_items.json
     python3 ../add_library_links.py --check
 
 ## Notes
 - The shell, the shared script and the shared styles are read from the comma kit and the live Grammar 2 file each
   time, so a change there carries into the next build of this sheet. Rebuild and run the checks after such a change.
+- The phone rule for the By skill and By pattern rows of My Answers comes from the Grammar 2 stylesheet (one copy, right
+  after the 220px label rule). Without it a row runs 29px past a 320px screen once the practice section is scored.
 - A quick choice (and the choices of a type-your-word item) takes the first pick: a miss shows the note for that
   choice, marks the answer and locks the item.
 - Lines marked REVIEW in the checker's output are for a person to read. They list everyday words that begin like a

@@ -623,7 +623,7 @@ def tab_exit():
         card(p('Three questions to check the main ideas. Each one takes your first answer, then shows the explanation.', 'margin-bottom:0;')),
         e1, e2, e3,
         card('<h3 style="%s">Your Key Takeaway</h3>' % h3
-             + p('Write one sentence you can use the next time the choices differ only in their commas. Make it an if-then. (Shape: <span style="white-space:nowrap;">"If I cannot name a comma&rsquo;s job, I ___."</span>)', 'font-size:14px; color:var(--text-medium); margin-bottom:10px;')
+             + p('Write one sentence you can use the next time the choices differ only in their commas. Make it an if-then. (Shape: &ldquo;If I cannot name a comma&rsquo;s job, <span style="white-space:nowrap;">I ___.&rdquo;</span>)', 'font-size:14px; color:var(--text-medium); margin-bottom:10px;')
              + '<textarea class="rule-write" id="ruleBox" placeholder="My takeaway:" oninput="saveRule()"></textarea>'
                '<div style="margin-top:10px; display:flex; gap:10px; align-items:center;"><button class="btn btn-gold" onclick="copyRule()">Copy takeaway</button>'
                '<span id="ruleStatus" style="font-size:12.5px; color:var(--green-light); font-weight:600; opacity:0; transition:opacity 0.3s;">saved &#10003;</span></div>'),

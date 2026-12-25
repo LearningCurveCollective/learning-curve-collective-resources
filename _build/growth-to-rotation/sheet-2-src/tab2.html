@@ -1,0 +1,231 @@
+
+    <!-- ═══════════════ TAB 2: THE CYCLE OF FOUR ═══════════════ -->
+    <div id="tab-t2" class="tab-content">
+        <div class="section-header"><div class="section-number">2</div><h2>The Cycle of Four</h2></div>
+        <div class="q-banner">
+            <span class="qb-k">The question</span>
+            <p>Why do the powers of $i$ repeat every four steps?</p>
+            <p class="qb-sub">Each power of $i$ is the one before it times $i$. This tab computes the first few powers, finds the pattern and proves it. Why the pattern has length four is a question about geometry, and tab 4 answers it.</p>
+        </div>
+        <div class="givens"><span class="gk">Key</span> $i^n$: the product of $n$ factors $i$, for a whole number $n \ge 1$. $i^0 = 1$. $q$: a quotient, a whole number. $r$: a remainder, one of $0$, $1$, $2$, $3$. $n = 4q + r$: the division of $n$ by $4$.</div>
+
+        <!-- explore -->
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>Step through the powers of $i$</h3>
+            <p><strong>How to use the figure.</strong> The figure starts at $i^0 = 1$. Each press of "Multiply by $i$" raises the exponent $n$ by one, and the slider jumps to any exponent up to $40$. The four values that appear are placed around a ring, and the current power is marked. For now the ring only shows the order in which the values come. Tabs 3 and 4 explain why they are drawn in these four positions.</p>
+            <div class="predict" id="pr-t2a">
+                <p><strong>Predict first.</strong> You know $i^1 = i$ and $i^2 = -1$. What is $i^{10}$?</p>
+                <div class="pr-opts">
+                    <button class="chip-btn" onclick="predictPick(this)">$i$</button>
+                    <button class="chip-btn" onclick="predictPick(this)">$-1$</button>
+                    <button class="chip-btn" onclick="predictPick(this)">$-10$</button>
+                </div>
+                <p class="pr-fb">Keep your choice in mind. Step the figure up to $n = 10$ and check it.</p>
+            </div>
+            <div class="ctl-row">
+                <span class="step-btns">
+                    <button class="chip-btn" onclick="pwStep(1)">Multiply by i</button>
+                    <button class="chip-btn" onclick="pwStep(-1)">Back one step</button>
+                    <button class="chip-btn" onclick="pwStep(0)">Start again</button>
+                </span>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="pw-n">Exponent n</label><input type="range" id="pw-n" min="0" max="40" step="1" value="0" aria-label="The exponent n" oninput="pwDraw()"><span class="val" id="pw-n-out">0</span></span>
+            </div>
+            <svg id="pw-svg" class="fig-svg" role="img" aria-label="A ring with the four values 1, i, negative 1 and negative i, with the current power of i marked"></svg>
+            <div class="readout" id="pw-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Things to try. Find three different exponents that give $-1$. Then find what $n = 37$, $n = 38$, $n = 39$ and $n = 40$ give, and compare with $n = 1$, $2$, $3$ and $4$.</p>
+        </div>
+
+        <!-- your turn -->
+        <div class="card turn">
+            <span class="stage-tag turn">Your turn</span>
+            <h3>Work out the first powers by hand</h3>
+            <p>Each power is the one before it times $i$. Start from $i^2 = -1$.</p>
+            <div class="ask" data-ans="-1" data-tol="0.0005">
+                <span class="ask-q">$i^3 = i^2 \cdot i$ is a number of the form $ki$. Enter $k$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The coefficient k in i cubed equals k i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$i^3 = i^2 \cdot i = (-1) \cdot i = -i$, so $k = -1$.</span><span class="ask-no">Replace $i^2$ by $-1$ in $i^2 \cdot i$.</span></div>
+            </div>
+            <div class="ask" data-ans="1" data-tol="0.0005">
+                <span class="ask-q">Enter $i^4$. It is a real number.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="i to the fourth power" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$i^4 = i^2 \cdot i^2 = (-1) \cdot (-1) = 1$.</span><span class="ask-no">Write $i^4$ as $i^2 \cdot i^2$.</span></div>
+            </div>
+            <div class="ask" data-ans="1" data-tol="0.0005">
+                <span class="ask-q">$i^5 = i^4 \cdot i$ is again of the form $ki$. Enter $k$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The coefficient k in i to the fifth equals k i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$i^5 = i^4 \cdot i = 1 \cdot i = i$, so $k = 1$. The list has started over.</span><span class="ask-no">Use $i^4 = 1$.</span></div>
+            </div>
+            <div class="ask" data-ans="4" data-tol="0.0005">
+                <span class="ask-q">What is the smallest exponent $n \ge 1$ with $i^n = 1$?</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The smallest positive exponent with i to the n equal to 1" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">It is $4$. The powers $i^1$, $i^2$ and $i^3$ are $i$, $-1$ and $-i$, and none of them is $1$.</span><span class="ask-no">Look at $i^1$, $i^2$, $i^3$ and $i^4$ in turn.</span></div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show what the numbers say</button>
+            <div class="example-body">
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>$n$</th><th>$i^n$</th><th>How it follows</th></tr>
+                    <tr><td>$0$</td><td>$1$</td><td>by definition</td></tr>
+                    <tr><td>$1$</td><td>$i$</td><td>$1 \cdot i$</td></tr>
+                    <tr><td>$2$</td><td>$-1$</td><td>$i \cdot i$</td></tr>
+                    <tr><td>$3$</td><td>$-i$</td><td>$(-1) \cdot i$</td></tr>
+                    <tr><td>$4$</td><td>$1$</td><td>$(-i) \cdot i = -i^2$</td></tr>
+                    <tr><td>$5$</td><td>$i$</td><td>$1 \cdot i$</td></tr>
+                    <tr><td>$6$</td><td>$-1$</td><td>$i \cdot i$</td></tr>
+                    <tr><td>$7$</td><td>$-i$</td><td>$(-1) \cdot i$</td></tr>
+                    <tr><td>$8$</td><td>$1$</td><td>$(-i) \cdot i = -i^2$</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">The powers of $i$ take four values, $1$, $i$, $-1$ and $-i$, in that order, and then start over. The reason is the line for $n = 4$: four factors $i$ multiply to $1$, and multiplying by $1$ changes nothing. So every further block of four factors can be left out.</p>
+            </div>
+        </div>
+
+        <!-- derive it -->
+        <div class="card derive">
+            <span class="stage-tag derive">Derive it</span>
+            <h3>Why the remainder decides</h3>
+            <p>To find a high power such as $i^{23}$, take out as many blocks of four factors as possible. Each block is $i^4 = 1$.</p>
+            <div class="ask" data-ans="5" data-tol="0.0005">
+                <span class="ask-q">$23 = 4q + 3$. Enter the number of blocks $q$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The quotient q" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$23 = 4 \cdot 5 + 3$, so $q = 5$. Five blocks of four factors, and three factors left over.</span><span class="ask-no">Subtract $3$ from $23$ and divide by $4$.</span></div>
+            </div>
+            <div class="ask" data-ans="-1" data-tol="0.0005">
+                <span class="ask-q">So $i^{23} = (i^4)^5 \cdot i^3 = i^3$, a number of the form $ki$. Enter $k$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The coefficient k in i to the 23 equals k i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$i^{23} = 1^5 \cdot i^3 = -i$, so $k = -1$.</span><span class="ask-no">The five blocks multiply to $1$. What is left is $i^3$.</span></div>
+            </div>
+            <div class="ask" data-ans="2" data-tol="0.0005">
+                <span class="ask-q">Enter the remainder when $2026$ is divided by $4$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The remainder of 2026 divided by 4" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$2026 = 4 \cdot 506 + 2$, so the remainder is $2$ and $i^{2026} = i^2 = -1$.</span><span class="ask-no">Only the last two digits matter, because $100$ is a multiple of $4$. Divide $26$ by $4$.</span></div>
+            </div>
+            <p style="margin-bottom:0;">Now do the same with letters. Write $n = 4q + r$, split $i^n$ into $q$ blocks of four factors and $r$ factors left over, and compare with the proof below.</p>
+        </div>
+
+        <!-- the result -->
+        <div class="card result">
+            <span class="stage-tag result">The result</span>
+            <div class="formula-card thm">
+                <div class="fc-title">Theorem 2: the powers of $i$ repeat with period four <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $n$: a whole number, $n \ge 0$. $q$: the quotient when $n$ is divided by $4$. $r$: the remainder, one of $0$, $1$, $2$, $3$. So $n = 4q + r$.</div>
+                <p>The power $i^n$ depends only on the remainder of $n$ on division by $4$:</p>
+                <p>$$\boxed{i^{n} = i^{r} \quad \text{where } n = 4q + r}$$</p>
+                <p style="margin-bottom:0;">The four possible values are $i^0 = 1$, $i^1 = i$, $i^2 = -1$ and $i^3 = -i$. They are four different numbers. So two powers $i^m$ and $i^n$ are equal exactly when $m$ and $n$ leave the same remainder on division by $4$.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 2</button>
+            <div class="example-body">
+                <div class="proof">
+                    <div class="proof-head">Proof of Theorem 2</div>
+                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show that four factors $i$ multiply to $1$. Then split the $n$ factors of $i^n$ into blocks of four and a few factors left over.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Four factors give $1$.</strong> Group the four factors in pairs:</p><p>$$\begin{aligned} i^4 &amp;= i^2 \cdot i^2 \\ &amp;= (-1) \cdot (-1) \\ &amp;= 1. \end{aligned}$$</p></div></div>
+                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Divide the exponent by $4$.</strong> Division with a remainder gives whole numbers $q \ge 0$ and $r$ with $n = 4q + r$, where $r$ is $0$, $1$, $2$ or $3$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Split the factors.</strong> The $n$ factors form $q$ blocks of four factors, and $r$ factors are left over. By step 1 each block equals $1$:</p><p>$$\begin{aligned} i^{n} &amp;= i^{4q + r} \\ &amp;= (i^4)^q \cdot i^r \\ &amp;= 1^q \cdot i^r \\ &amp;= i^r. \end{aligned}$$</p></div></div>
+                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>The four values.</strong> For $r = 0$, $1$, $2$, $3$ the power $i^r$ is $1$, $i$, $-1$ and $-i$. In the form $a + bi$ these are $1 + 0i$, $0 + 1i$, $-1 + 0i$ and $0 - 1i$. No two of them have the same real part and the same imaginary part, so they are four different numbers.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Equal powers.</strong> By step 3, $i^m$ and $i^n$ are each one of the four values, picked by the remainder. By step 4, different remainders pick different values. So $i^m = i^n$ exactly when the remainders of $m$ and $n$ are equal.</p></div></div>
+                    <p class="qed">This proves Theorem 2. &#9632;</p>
+                </div>
+            </div>
+            <div class="idea-box">
+                <p><strong>The same idea as clock arithmetic.</strong> Two whole numbers that leave the same remainder on division by $4$ are called congruent modulo $4$. In that language Theorem 2 says: $i^m = i^n$ exactly when $m$ and $n$ are congruent modulo $4$. The exponent of $i$ behaves like the hand of a clock with four hours.</p>
+                <p style="margin-bottom:0;"><a href="../number-theory/Number-Theory-1-Modular-Arithmetic.html">Number Theory 1: Modular Arithmetic</a> develops this way of counting. This sheet uses only the remainder.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Negative exponents <span class="beyond-badge">extra depth</span></button>
+            <div class="example-body">
+                <p>A negative exponent means a reciprocal: $i^{-1} = \dfrac{1}{i}$. In tab 1 you found $\dfrac{1}{i} = -i$, and $-i = i^3$. So one step backward in the ring lands on the same value as three steps forward.</p>
+                <p style="margin-bottom:0;">The pattern therefore runs in both directions. For example $i^{-2} = \dfrac{1}{i^2} = \dfrac{1}{-1} = -1$, the same value as $i^2$, and $-2 = 4 \cdot (-1) + 2$ has the remainder $2$. So Theorem 2 also holds when $n$ is a negative integer, as long as the remainder is taken between $0$ and $3$.</p>
+            </div>
+        </div>
+
+        <!-- practice -->
+        <div class="card practice">
+            <span class="stage-tag practice">Practice</span>
+            <h3>Reduce the exponent first</h3>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example 1: a high power</button>
+            <div class="example-body">
+                <p class="we-head">Find $i^{75}$.</p>
+                <div class="givens"><span class="gk">Given</span> the exponent $n = 75$. <span class="gk" style="margin-left:10px;">Wanted</span> $i^{75}$ as one of $1$, $i$, $-1$, $-i$.</div>
+                <ol class="steps-3">
+                    <li><strong>Divide by $4$.</strong> $75 = 4 \cdot 18 + 3$, so the remainder is $r = 3$.</li>
+                    <li><strong>Use Theorem 2.</strong> $i^{75} = i^{3}$.</li>
+                    <li><strong>Read off the value.</strong> $i^3 = -i$, so $i^{75} = -i$.</li>
+                </ol>
+                <p style="margin-bottom:0;">A quick way to find the remainder: only the last two digits of $n$ matter, because $100$ is a multiple of $4$. Here $75 = 72 + 3$ and $72 = 4 \cdot 18$.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example 2: four powers in a row</button>
+            <div class="example-body">
+                <p class="we-head">Find the sum $i^{12} + i^{13} + i^{14} + i^{15}$.</p>
+                <div class="givens"><span class="gk">Given</span> four exponents in a row, starting at $12$. <span class="gk" style="margin-left:10px;">Wanted</span> the sum of the four powers.</div>
+                <ol class="steps-3">
+                    <li><strong>Remainders.</strong> $12 = 4 \cdot 3 + 0$, so the four exponents leave the remainders $0$, $1$, $2$ and $3$.</li>
+                    <li><strong>Values.</strong> By Theorem 2 the four powers are $1$, $i$, $-1$ and $-i$.</li>
+                    <li><strong>Add.</strong> $1 + i + (-1) + (-i) = 0$.</li>
+                </ol>
+                <p style="margin-bottom:0;">Four exponents in a row leave four different remainders, so the four powers are $1$, $i$, $-1$ and $-i$ in some order. Their sum is $0$ wherever the run starts.</p>
+            </div>
+            <div class="ask" data-ans="1" data-tol="0.0005">
+                <span class="ask-q">Enter $i^{40}$. It is a real number.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="i to the 40" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$40 = 4 \cdot 10 + 0$, so $i^{40} = i^0 = 1$.</span><span class="ask-no">Find the remainder of $40$ on division by $4$.</span></div>
+            </div>
+            <div class="ask" data-ans="-1" data-tol="0.0005">
+                <span class="ask-q">Enter $i^{50}$. It is a real number.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="i to the 50" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$50 = 4 \cdot 12 + 2$, so $i^{50} = i^2 = -1$.</span><span class="ask-no">$48$ is a multiple of $4$. What is left over?</span></div>
+            </div>
+            <div class="ask" data-ans="-1" data-tol="0.0005">
+                <span class="ask-q">$i^{99}$ is a number of the form $ki$. Enter $k$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The coefficient k in i to the 99 equals k i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$99 = 4 \cdot 24 + 3$, so $i^{99} = i^3 = -i$ and $k = -1$.</span><span class="ask-no">$96$ is a multiple of $4$, so the remainder is $3$.</span></div>
+            </div>
+            <div class="ask" data-ans="16" data-tol="0.0005">
+                <span class="ask-q">Enter $(2i)^4$. It is a real number.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="2 i to the fourth power" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$(2i)^4 = 2^4 \cdot i^4 = 16 \cdot 1 = 16$.</span><span class="ask-no">Raise $2$ and $i$ to the fourth power separately, then multiply.</span></div>
+            </div>
+            <div class="ask" data-ans="-1" data-tol="0.0005">
+                <span class="ask-q">Enter the sum $i^2 + i^4 + i^6$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The sum of i squared, i to the fourth and i to the sixth" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The three powers are $-1$, $1$ and $-1$, and $-1 + 1 - 1 = -1$.</span><span class="ask-no">Even powers of $i$ are real: they alternate between $-1$ and $1$.</span></div>
+            </div>
+        </div>
+
+        <!-- think about it -->
+        <div class="card think">
+            <span class="stage-tag think">Think about it</span>
+            <h3>Other cycles</h3>
+            <p><strong>A cycle of two.</strong> The powers of $-1$ also repeat: $(-1)^1 = -1$, $(-1)^2 = 1$, $(-1)^3 = -1$ and so on.</p>
+            <div class="ask" data-ans="-1" data-tol="0.0005">
+                <span class="ask-q">Enter $(-1)^{57}$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Negative 1 to the 57" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$57$ is odd, so $(-1)^{57} = -1$. Here only the remainder on division by $2$ matters.</span><span class="ask-no">An even number of factors $-1$ multiplies to $1$. Is $57$ even or odd?</span></div>
+            </div>
+            <p><strong>Other lengths.</strong> The number $1$ has a cycle of length one, $-1$ has a cycle of length two, and $i$ has a cycle of length four. Is there a number whose powers repeat with a cycle of length three, or eight?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show the answer</button>
+            <div class="solution-body">
+                <p>There is, for every length, and none of them is a real number except $1$ and $-1$. This tab cannot find them yet, because so far a complex number is only an expression $a + bi$ and nothing says where to look.</p>
+                <p style="margin-bottom:0;">The search becomes easy once multiplication has a picture. <a href="#" onclick="goTab('t5'); return false;">Tab 5</a> gives you the tool: a number whose powers come back after three steps is a third of a full turn. Sheet 4 studies these numbers, which are called roots of unity.</p>
+            </div>
+        </div>
+
+        <!-- next question -->
+        <div class="card next">
+            <span class="stage-tag next">Next question</span>
+            <h3>Where are $i$ and $-i$?</h3>
+            <p style="margin-bottom:0;">The powers of $i$ visit four numbers: $1$, $i$, $-1$ and $-i$. Two of them, $1$ and $-1$, sit on the number line. The other two do not: tab 1 showed that $i$ is neither positive nor negative. So where are they? <a href="#" onclick="goTab('t3'); return false;">Tab 3</a> finds a place for every complex number.</p>
+        </div>
+    </div>

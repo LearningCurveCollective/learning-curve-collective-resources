@@ -1,0 +1,248 @@
+
+    <!-- ═══════════════ TAB 3: NUMBERS AS POINTS IN A PLANE ═══════════════ -->
+    <div id="tab-t3" class="tab-content">
+        <div class="section-header"><div class="section-number">3</div><h2>Numbers as Points in a Plane</h2></div>
+        <div class="q-banner">
+            <span class="qb-k">The question</span>
+            <p>How can a number have two components, and where does it sit?</p>
+            <p class="qb-sub">A real number is one point of a line. A complex number $a + bi$ is made of two real numbers, so one line is not enough. This tab gives every complex number a point of a plane and finds what adding does there.</p>
+        </div>
+        <div class="givens"><span class="gk">Key</span> $z = a + bi$: a complex number, drawn as the point $(a, b)$. $w = c + di$: a second complex number. $|z|$: the modulus of $z$, its distance from $0$. $\bar{z} = a - bi$: the conjugate of $z$. The real axis: the horizontal line of the real numbers. The imaginary axis: the vertical line of the numbers $bi$.</div>
+
+        <!-- explore -->
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>Place a number in the plane</h3>
+            <p><strong>How to use the figure.</strong> Draw the number line of the real numbers horizontally, and draw a second line through $0$ at a right angle to it. The number $a + bi$ is placed $a$ units along the first line and $b$ units along the second. The two sliders set $a$ and $b$. The button adds the conjugate $a - bi$ to the picture.</p>
+            <div class="predict" id="pr-t3a">
+                <p><strong>Predict first.</strong> With this rule, where does the number $i = 0 + 1i$ sit?</p>
+                <div class="pr-opts">
+                    <button class="chip-btn" onclick="predictPick(this)">On the number line, between $0$ and $1$</button>
+                    <button class="chip-btn" onclick="predictPick(this)">One unit above $0$, off the number line</button>
+                    <button class="chip-btn" onclick="predictPick(this)">One unit to the left of $0$</button>
+                </div>
+                <p class="pr-fb">Keep your choice in mind. Set $a = 0$ and $b = 1$ in the figure and check it.</p>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="pt-a">Real part a</label><input type="range" id="pt-a" min="-5" max="5" step="1" value="3" aria-label="The real part a" oninput="ptDraw()"><span class="val" id="pt-a-out">3</span></span>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="pt-b">Imaginary part b</label><input type="range" id="pt-b" min="-5" max="5" step="1" value="2" aria-label="The imaginary part b" oninput="ptDraw()"><span class="val" id="pt-b-out">2</span></span>
+            </div>
+            <div class="ctl-row">
+                <button class="chip-btn" id="pt-conj" onclick="ptConj()">Show the conjugate</button>
+            </div>
+            <svg id="pt-svg" class="fig-svg" role="img" aria-label="The complex plane with the point a plus b i, its distance from 0 and its conjugate"></svg>
+            <div class="legend"><span><i class="dot" style="background:#BC6C26;"></i>the number z</span><span id="pt-leg-conj" style="display:none;"><i class="dot" style="background:#DDA25E;"></i>its conjugate</span></div>
+            <div class="readout" id="pt-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Things to try. Find where $1$, $i$, $-1$ and $-i$ sit. Find three different numbers at distance $5$ from $0$. Turn the conjugate on and move $b$ through $0$.</p>
+        </div>
+
+        <!-- your turn -->
+        <div class="card turn">
+            <span class="stage-tag turn">Your turn</span>
+            <h3>Read positions and distances</h3>
+            <p>The distance from $0$ to the point $(a, b)$ is $\sqrt{a^2 + b^2}$, by the Pythagorean theorem. For a complex number $z = a + bi$ this distance is written $|z|$ and called the <strong>modulus</strong> of $z$. This sheet also calls it the length of $z$.</p>
+            <div class="ask" data-ans="-4" data-tol="0.0005">
+                <span class="ask-q">The number $-4 + 3i$ is the point $(x, 3)$. Enter $x$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The horizontal coordinate of negative 4 plus 3 i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The real part $-4$ is the horizontal coordinate, so the point is $(-4, 3)$.</span><span class="ask-no">The real part gives the horizontal coordinate.</span></div>
+            </div>
+            <div class="ask" data-ans="5" data-tol="0.0005">
+                <span class="ask-q">Enter the modulus $|-4 + 3i|$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The modulus of negative 4 plus 3 i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\sqrt{(-4)^2 + 3^2} = \sqrt{25} = 5$.</span><span class="ask-no">Square $-4$ and $3$, add, and take the square root.</span></div>
+            </div>
+            <div class="ask" data-ans="1.41421356237" data-tol="0.0015">
+                <span class="ask-q">Enter $|1 + i|$ to three decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The modulus of 1 plus i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\sqrt{1^2 + 1^2} = \sqrt{2} \approx 1.414$.</span><span class="ask-no">Here $a = 1$ and $b = 1$.</span></div>
+            </div>
+            <div class="ask" data-ans="1" data-tol="0.0005">
+                <span class="ask-q">Enter $|i|$, the distance from $0$ to $i$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The modulus of i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$i = 0 + 1i$ is the point $(0, 1)$, at distance $\sqrt{0^2 + 1^2} = 1$ from $0$.</span><span class="ask-no">Write $i$ as $0 + 1i$ first.</span></div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show what the numbers say</button>
+            <div class="example-body">
+                <p><strong>The four powers of $i$ have a place now.</strong> The numbers $1$, $i$, $-1$ and $-i$ are the points $(1, 0)$, $(0, 1)$, $(-1, 0)$ and $(0, -1)$. Each is at distance $1$ from $0$: one to the right, one above, one to the left and one below. That is the ring of tab 2.</p>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Number</th><th>Point</th><th>Modulus</th></tr>
+                    <tr><td>$1$</td><td>$(1, 0)$</td><td>$1$</td></tr>
+                    <tr><td>$i$</td><td>$(0, 1)$</td><td>$1$</td></tr>
+                    <tr><td>$-1$</td><td>$(-1, 0)$</td><td>$1$</td></tr>
+                    <tr><td>$-i$</td><td>$(0, -1)$</td><td>$1$</td></tr>
+                    <tr><td>$3 + 4i$</td><td>$(3, 4)$</td><td>$5$</td></tr>
+                    <tr><td>$1 + i$</td><td>$(1, 1)$</td><td>$\sqrt{2} \approx 1.414$</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">This picture is called the <strong>complex plane</strong>. The real numbers are the points of the horizontal axis, so the number line is still there, as one line inside the plane. The number $i$ is not on it. That is why no place for $i$ could be found among the real numbers.</p>
+            </div>
+        </div>
+
+        <!-- explore 2 -->
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>Add the same number to every point</h3>
+            <p><strong>How to use the figure.</strong> The pale triangle has its corners at three complex numbers. The two sliders choose a number $w = c + di$. The figure adds $w$ to each corner and draws the new triangle in green, with an arrow from each old corner to the new one.</p>
+            <div class="predict" id="pr-t3b">
+                <p><strong>Predict first.</strong> Add $w = 2 + i$ to every point of the triangle. What happens to the triangle?</p>
+                <div class="pr-opts">
+                    <button class="chip-btn" onclick="predictPick(this)">It slides, without turning or changing size</button>
+                    <button class="chip-btn" onclick="predictPick(this)">It turns about $0$</button>
+                    <button class="chip-btn" onclick="predictPick(this)">It gets larger</button>
+                </div>
+                <p class="pr-fb">Keep your choice in mind. Set $c = 2$ and $d = 1$ and compare the two triangles.</p>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="sf-c">Real part c of w</label><input type="range" id="sf-c" min="-2" max="4" step="1" value="3" aria-label="The real part c of w" oninput="sfDraw()"><span class="val" id="sf-c-out">3</span></span>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="sf-d">Imaginary part d of w</label><input type="range" id="sf-d" min="-2" max="4" step="1" value="2" aria-label="The imaginary part d of w" oninput="sfDraw()"><span class="val" id="sf-d-out">2</span></span>
+            </div>
+            <svg id="sf-svg" class="fig-svg" role="img" aria-label="A triangle in the complex plane and the same triangle after w is added to each corner"></svg>
+            <div class="legend"><span><i class="dot" style="background:#DDA25E;"></i>the triangle</span><span><i class="dot" style="background:#21442B;"></i>after adding w</span><span><i class="dot" style="background:#BC6C26;"></i>the arrow w</span></div>
+            <div class="readout" id="sf-out"></div>
+        </div>
+
+        <!-- derive it -->
+        <div class="card derive">
+            <span class="stage-tag derive">Derive it</span>
+            <h3>Why adding is a shift</h3>
+            <p>Add $w = 3 + 2i$ to the number $z = -3 + i$, one part at a time.</p>
+            <div class="ask" data-ans="0" data-tol="0.0005">
+                <span class="ask-q">Enter the real part of $(-3 + i) + (3 + 2i)$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The real part of the sum" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$-3 + 3 = 0$. The point moved $3$ units to the right.</span><span class="ask-no">Add the real parts $-3$ and $3$.</span></div>
+            </div>
+            <div class="ask" data-ans="3" data-tol="0.0005">
+                <span class="ask-q">Enter the imaginary part of the same sum.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The imaginary part of the sum" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$1 + 2 = 3$. The point moved $2$ units up, and the sum is $3i$.</span><span class="ask-no">Add the imaginary parts $1$ and $2$.</span></div>
+            </div>
+            <div class="ask" data-ans="3.60555127546" data-tol="0.0015">
+                <span class="ask-q">How far did the point move? Enter the distance from $-3 + i$ to $3i$, to three decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The distance the point moved" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The move is $3$ right and $2$ up, so the distance is $\sqrt{3^2 + 2^2} = \sqrt{13} \approx 3.606$. That is $|w|$.</span><span class="ask-no">The move is $3$ units right and $2$ units up. Use the Pythagorean theorem.</span></div>
+            </div>
+            <p style="margin-bottom:0;">The move did not depend on where the point started: the real part rose by $c = 3$ and the imaginary part by $d = 2$. Write the same computation with letters, for $z = a + bi$ and $w = c + di$, and compare with the theorem below.</p>
+        </div>
+
+        <!-- the result -->
+        <div class="card result">
+            <span class="stage-tag result">The result</span>
+            <div class="formula-card thm">
+                <div class="fc-title">Theorem 3: adding is a shift <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $z = a + bi$: any point of the plane. $w = c + di$: the number that is added. $z_1$, $z_2$: any two points of the plane. $|z_1 - z_2|$: the distance between them.</div>
+                <p>Adding a fixed complex number $w = c + di$ moves every point of the plane $c$ units to the right and $d$ units up:</p>
+                <p>$$\boxed{z + w = (a + c) + (b + d)i}$$</p>
+                <p style="margin-bottom:0;">Every point moves the same distance, $|w|$, in the same direction. The distance between two points does not change: $|(z_1 + w) - (z_2 + w)| = |z_1 - z_2|$. So a figure that is shifted keeps its size and its shape, and it does not turn.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 3</button>
+            <div class="example-body">
+                <div class="proof">
+                    <div class="proof-head">Proof of Theorem 3</div>
+                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Read the sum in coordinates. Then show that the distance between two points is the modulus of their difference, and that a shift leaves every difference as it was.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The sum in coordinates.</strong> By <strong>Theorem 1</strong>, $z + w = (a + c) + (b + d)i$. So the point $(a, b)$ goes to the point $(a + c,\ b + d)$: it moves $c$ units to the right and $d$ units up. A negative $c$ means a move to the left, and a negative $d$ a move down.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>Distance is the modulus of a difference.</strong> Let $z_1 = a_1 + b_1 i$ and $z_2 = a_2 + b_2 i$. Their difference is $z_1 - z_2 = (a_1 - a_2) + (b_1 - b_2)i$, so</p><p>$$\begin{aligned} &amp; |z_1 - z_2| \\ &amp;\quad = \sqrt{(a_1 - a_2)^2 + (b_1 - b_2)^2}. \end{aligned}$$</p><p>This is the distance formula for the points $(a_1, b_1)$ and $(a_2, b_2)$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>Each point moves by $|w|$.</strong> By step 2 the distance from $z$ to $z + w$ is $|(z + w) - z| = |w|$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Distances between points stay the same.</strong> In the difference of two shifted points the number $w$ cancels:</p><p>$$\begin{aligned} &amp; (z_1 + w) - (z_2 + w) \\ &amp;\quad = z_1 + w - z_2 - w \\ &amp;\quad = z_1 - z_2. \end{aligned}$$</p><p>The two differences are the same number, so they have the same modulus.</p></div></div>
+                    <p class="qed">This proves Theorem 3. &#9632;</p>
+                </div>
+            </div>
+            <div class="idea-box">
+                <p><strong>The modulus and the conjugate.</strong> In the plane, the conjugate $\bar{z} = a - bi$ is the mirror image of $z$ in the real axis. Step 3 of the proof of Theorem 1 showed $(a + bi)(a - bi) = a^2 + b^2$. With the modulus this reads</p>
+                <p>$$z\,\bar{z} = |z|^2.$$</p>
+                <p style="margin-bottom:0;">So the reciprocal in Theorem 1 can be written $\dfrac{1}{z} = \dfrac{\bar{z}}{|z|^2}$: mirror the point, then divide by the square of its length.</p>
+            </div>
+        </div>
+
+        <!-- practice -->
+        <div class="card practice">
+            <span class="stage-tag practice">Practice</span>
+            <h3>Points, lengths and shifts</h3>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example 1: modulus and conjugate</button>
+            <div class="example-body">
+                <p class="we-head">For $z = 5 - 12i$, find the point, the modulus and the conjugate, and check $z\,\bar{z} = |z|^2$.</p>
+                <div class="givens"><span class="gk">Given</span> $z = 5 - 12i$, so $a = 5$ and $b = -12$. <span class="gk" style="margin-left:10px;">Wanted</span> the point, $|z|$, $\bar{z}$ and $z\,\bar{z}$.</div>
+                <ol class="steps-3">
+                    <li><strong>Point.</strong> $(5, -12)$: five units to the right of $0$ and twelve units below the real axis.</li>
+                    <li><strong>Modulus.</strong> $|z| = \sqrt{5^2 + (-12)^2} = \sqrt{169} = 13$.</li>
+                    <li><strong>Conjugate.</strong> $\bar{z} = 5 + 12i$, the point $(5, 12)$.</li>
+                    <li><strong>Check.</strong> $(5 - 12i)(5 + 12i) = 25 + 60i - 60i - 144i^2 = 25 + 144 = 169$, and $13^2 = 169$.</li>
+                </ol>
+                <p style="margin-bottom:0;">A number and its conjugate are at the same distance from $0$, since $b$ and $-b$ have the same square.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example 2: the distance between two numbers</button>
+            <div class="example-body">
+                <p class="we-head">How far apart are $z_1 = 1 + 2i$ and $z_2 = 4 + 6i$?</p>
+                <div class="givens"><span class="gk">Given</span> $z_1 = 1 + 2i$ and $z_2 = 4 + 6i$. <span class="gk" style="margin-left:10px;">Wanted</span> the distance $|z_1 - z_2|$.</div>
+                <ol class="steps-3">
+                    <li><strong>Difference.</strong> $z_1 - z_2 = (1 - 4) + (2 - 6)i = -3 - 4i$.</li>
+                    <li><strong>Modulus.</strong> $|-3 - 4i| = \sqrt{(-3)^2 + (-4)^2} = \sqrt{25} = 5$.</li>
+                </ol>
+                <p style="margin-bottom:0;">The order of the two numbers does not matter: $z_2 - z_1 = 3 + 4i$ has the same modulus.</p>
+            </div>
+            <div class="ask" data-ans="10" data-tol="0.0005">
+                <span class="ask-q">Enter $|6 + 8i|$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The modulus of 6 plus 8 i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\sqrt{6^2 + 8^2} = \sqrt{100} = 10$.</span><span class="ask-no">Square both parts, add, and take the square root.</span></div>
+            </div>
+            <div class="ask" data-ans="7" data-tol="0.0005">
+                <span class="ask-q">Enter $|-7i|$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The modulus of negative 7 i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$-7i$ is the point $(0, -7)$, at distance $7$ from $0$. A modulus is never negative.</span><span class="ask-no">The point is $(0, -7)$. How far is it from $(0, 0)$?</span></div>
+            </div>
+            <div class="ask" data-ans="9" data-tol="0.0005">
+                <span class="ask-q">Enter the imaginary part of the conjugate of $2 - 9i$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The imaginary part of the conjugate" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The conjugate is $2 + 9i$, so its imaginary part is $9$.</span><span class="ask-no">The conjugate changes the sign of the imaginary part only.</span></div>
+            </div>
+            <div class="ask" data-ans="5" data-tol="0.0005">
+                <span class="ask-q">Enter the distance between $2 + 5i$ and $-1 + i$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The distance between the two numbers" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The difference is $3 + 4i$, and $|3 + 4i| = 5$.</span><span class="ask-no">Subtract the numbers first, then take the modulus of the difference.</span></div>
+            </div>
+            <div class="ask" data-ans="25" data-tol="0.0005">
+                <span class="ask-q">For $z = 3 + 4i$, enter the product $z\,\bar{z}$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The product of z and its conjugate" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$z\,\bar{z} = |z|^2 = 3^2 + 4^2 = 25$.</span><span class="ask-no">Use $z\,\bar{z} = a^2 + b^2$.</span></div>
+            </div>
+        </div>
+
+        <!-- think about it -->
+        <div class="card think">
+            <span class="stage-tag think">Think about it</span>
+            <h3>What a shift cannot do</h3>
+            <p><strong>Four steps and back.</strong> Tab 2 found that multiplying by $i$ four times brings every number back to where it started. Could multiplying by $i$ be a shift?</p>
+            <div class="ask" data-ans="12" data-tol="0.0005">
+                <span class="ask-q">Start at $0$ and add $w = 3 + 2i$ four times. Enter the real part of the result.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The real part after adding w four times" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">Four shifts by $3 + 2i$ add up to $12 + 8i$, so the real part is $12$. The point is far from where it started.</span><span class="ask-no">Each shift adds $3$ to the real part.</span></div>
+            </div>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show the answer</button>
+            <div class="solution-body">
+                <p>It cannot be a shift. Adding $w$ four times adds $4w$, and $4w = 0$ only when $w = 0$. So a shift repeated four times never returns to the start, unless it moves nothing at all.</p>
+                <p style="margin-bottom:0;">Multiplying by $i$ has to be a different kind of motion: one that brings every point back after four repeats, and that leaves the point $0$ where it is, since $i \cdot 0 = 0$. Think about which motions of a plane do that before you open the next tab.</p>
+            </div>
+        </div>
+
+        <!-- next question -->
+        <div class="card next">
+            <span class="stage-tag next">Next question</span>
+            <h3>If adding is a shift, what is multiplying?</h3>
+            <p style="margin-bottom:0;">Adding a number moves the whole plane without turning it. Multiplying must do something else. Multiplying every point by $2$ moves each point twice as far from $0$, in the direction it already had. But what does multiplying every point by $-1$ do, and what does multiplying by $i$ do? <a href="#" onclick="goTab('t4'); return false;">Tab 4</a> takes these two numbers first.</p>
+        </div>
+    </div>

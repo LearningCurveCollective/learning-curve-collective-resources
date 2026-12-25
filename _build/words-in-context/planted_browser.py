@@ -46,6 +46,8 @@ CASES = [
      lambda: sub('.nw { white-space: nowrap; }', '.nw { white-space: nowrap; } .txt { min-width: 520px; }')),
     ('a practice answer key entry changed', 'KEY matches the item data',
      lambda: re.sub(r'(\{"n": 7, "ans": )(\d)', lambda m: m.group(1) + str((int(m.group(2)) + 1) % 4), H0, count=1)),
+    ('the My Answers phone rule is missing', 'My Answers fits a 320px phone',
+     lambda: sub('@media (max-width: 480px) { .skill-row {', '@media (max-width: 1px) { .skill-row {')),
     ('a script error on the page', 'no page errors',
      lambda: at_end("window.addEventListener('load', function(){ notDefinedAnywhere(); });")),
 ]

@@ -161,6 +161,13 @@ async def main():
         sc = await pg.evaluate("() => [document.getElementById('sCorrect').textContent, document.getElementById('sBlank').textContent, document.getElementById('sFlag').textContent, document.getElementById('sTime').textContent, document.querySelectorAll('#keyBody tr').length, document.querySelectorAll('#skillRows .skill-row').length, document.getElementById('tab-score').classList.contains('active'), !!document.getElementById('rkgCard'), SKILL_ORDER.length]")
         ok(sc[0] == '%d / %d' % (NQ - 2, NQ) and sc[1] == '1' and sc[2] == '1' and sc[3] == 'untimed' and sc[4] == NQ and sc[5] == sc[8] == 4 and sc[6] and sc[7], 'score panel ' + str(sc))
         ok(await pg.evaluate("() => document.querySelectorAll('.q-why.show').length") == NQ, 'explanations shown after submitting')
+        # My Answers on a phone: the By skill and By pattern rows appear only once the practice section is scored
+        for w in (390, 360, 320):
+            await pg.set_viewport_size({'width': w, 'height': 800}); await go('score'); await pg.wait_for_timeout(80)
+            r = await pg.evaluate("""() => { var vw = document.documentElement.clientWidth, rows = Array.from(document.querySelectorAll('#tab-score .skill-row, #tab-score .skill-row > *'));
+                return [document.documentElement.scrollWidth - vw, rows.length, rows.filter(e => { var q = e.getBoundingClientRect(); return q.width && (q.right > vw + 0.5 || q.left < -0.5); }).length]; }""")
+            ok(r[0] <= 0 and r[1] > 0 and r[2] == 0, 'My Answers fits a %dpx phone after scoring (sideways scroll %d, pieces off the screen %d of %d)' % (w, r[0], r[2], r[1]))
+        await pg.set_viewport_size({'width': 1200, 'height': 900})
         rows = await pg.evaluate("() => Array.from(document.querySelectorAll('#keyBody tr')).map(r => Array.from(r.children).map(c => c.textContent))")
         ok(all(r[3] == 'ABCD'[k['ans']] and r[1] == k['skill'] and r[2] == k['place'] for r, k in zip(rows, key)), 'answer key rows match KEY')
         ok(rows[1][4] == 'ABCD'[(key[1]['ans'] + 1) % 4] and rows[4][4] == 'blank' and rows[0][4] == 'ABCD'[key[0]['ans']] and all(len(r[5]) > 60 for r in rows), 'key rows show the student answer and an explanation')

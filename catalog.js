@@ -71,6 +71,14 @@ window.OPEN_LEARNING_CATALOG = {
    "blurb": "Interactive physics labs, chemistry and biology foundations, psychology, and clinical study sheets.",
    "layout": "guided",
    "prompt": "Which subject are you studying?"
+  },
+  {
+   "key": "cs",
+   "name": "Computer Science",
+   "page": "computer-science.html",
+   "blurb": "How computers work, from the parts inside the case to data, networks, web pages, security and programming, for readers with no experience.",
+   "layout": "guided",
+   "prompt": "Which series are you working through?"
   }
  ],
  "subjects": [
@@ -215,6 +223,10 @@ window.OPEN_LEARNING_CATALOG = {
     {
      "name": "Growth",
      "blurb": "Proportional growth, compounding and the number e, the slope of an exponential curve, the natural logarithm, and the rule that a function's rate of change is a constant times its value, each discovered with interactive figures and then proved step by step."
+    },
+    {
+     "name": "Rotation",
+     "blurb": "The number i, the cycle of its powers, complex numbers as points of a plane, and the proof that multiplying complex numbers multiplies their lengths and adds their angles, each discovered with interactive figures and then proved step by step."
     }
    ]
   },
@@ -433,6 +445,19 @@ window.OPEN_LEARNING_CATALOG = {
     {
      "name": "Research methods",
      "blurb": "Observational research: types, ethics, sampling, recording, and the classic studies."
+    }
+   ]
+  },
+  {
+   "key": "intro-cs",
+   "name": "Intro to Computer Science",
+   "area": "cs",
+   "blurb": "A first course in how computers work, in 19 sheets. No experience assumed.",
+   "tag": "CS",
+   "steps": [
+    {
+     "name": "Computers and data",
+     "blurb": "What is inside a computer and how its parts work together: the processor, memory and storage, cores and graphics processors, and the memory ladder. Later sheets in this step cover binary, text, images and sound."
     }
    ]
   }
@@ -1848,6 +1873,47 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": [
     "precalc--exponential-logarithmic-worksheet",
     "calculus--derivative-definition-continuity-differentiability-study-sheet"
+   ]
+  },
+  {
+   "id": "growth-to-rotation--growth-to-rotation-2-imaginary-numbers-and-the-geometry-of-multiplication",
+   "path": "growth-to-rotation/Growth-to-Rotation-2-Imaginary-Numbers-and-the-Geometry-of-Multiplication.html",
+   "title": "Growth to Rotation 2: Imaginary Numbers and the Geometry of Multiplication",
+   "description": "A guided discovery of the number i and of what multiplication does to the points of a plane, in five steps: a cubic equation whose real solution is reached only by computing with a number whose square is -1, the powers of i and their cycle of four, complex numbers as points of a plane where adding is a shift, multiplying by i as a quarter turn, and the proof that multiplying complex numbers multiplies their lengths and adds their angles. Eight interactive figures, question boxes that check your work, seven theorems with step-by-step proofs, worked examples, 46 flashcards with Anki export, a drill, a proof builder, and two quizzes. Second of five sheets on the road to Euler's formula.",
+   "subject": "growth-to-rotation",
+   "topic": "Rotation",
+   "order": 2,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "complex numbers",
+    "imaginary numbers",
+    "imaginary unit",
+    "i",
+    "powers of i",
+    "complex plane",
+    "modulus",
+    "conjugate",
+    "polar form",
+    "argument of a complex number",
+    "multiplying complex numbers",
+    "rotation",
+    "quarter turn",
+    "stretch and turn",
+    "angle sum formulas",
+    "cubic formula",
+    "Bombelli",
+    "Euler's formula",
+    "proof",
+    "guided discovery"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "growth-to-rotation--growth-to-rotation-1-exponential-growth-and-the-number-e",
+    "test-prep--act--act-math-complex-numbers-matrices-and-vectors"
    ]
   },
   {
@@ -5813,6 +5879,51 @@ window.OPEN_LEARNING_CATALOG = {
     "gre--gre-triangles-sheet",
     "gre--gre-interest-sheet"
    ]
+  },
+  {
+   "id": "computer-science--intro-to-cs-1-inside-a-computer",
+   "path": "computer-science/Intro-to-CS-1-Inside-a-Computer.html",
+   "title": "Intro to CS 1: Inside a Computer",
+   "description": "What the parts of a computer do and how they work together: hardware and software, the three jobs of hardware, memory and storage and the copies between them, sleep and hibernate, the processor's fetch, decode, execute loop, cores and when they help, graphics processors and AI chips, the memory ladder, and virtual memory. A one-page cheat sheet, five lessons with seven interactive figures, seven worked examples, 62 flashcards with Anki export, three skill practice sets, and two quizzes. No experience assumed. First of 19 sheets in Intro to Computer Science.",
+   "subject": "intro-cs",
+   "topic": "Computers and data",
+   "order": 1,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "computer science",
+    "intro to computer science",
+    "hardware",
+    "software",
+    "operating system",
+    "processor",
+    "CPU",
+    "memory",
+    "RAM",
+    "storage",
+    "SSD",
+    "hard drive",
+    "volatile",
+    "fetch decode execute",
+    "clock speed",
+    "cores",
+    "Amdahl's law",
+    "graphics processor",
+    "GPU",
+    "NPU",
+    "cache",
+    "memory hierarchy",
+    "virtual memory",
+    "thrashing",
+    "embedded computer",
+    "sleep and hibernate",
+    "input and output"
+   ],
+   "content": "theory+practice",
+   "builds_on": []
   }
  ],
  "content_types": [
