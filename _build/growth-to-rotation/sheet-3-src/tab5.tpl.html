@@ -1,0 +1,342 @@
+    <!-- ═══════════════ TAB 5: POWERS AND SPIRALS ═══════════════ -->
+    <div id="tab-t5" class="tab-content">
+        <div class="section-header"><div class="section-number">5</div><h2>Powers and Spirals</h2></div>
+        <div class="q-banner">
+            <span class="qb-k">The question</span>
+            <p>What are the powers of $e^{i\theta}$, and what does an exponent with a real part and an imaginary part do?</p>
+            <p class="qb-sub">The first half of this tab raises $e^{i\theta}$ to whole-number powers. The second half defines $e^{a + bi}$ and returns to the question that closed Sheet 1: what path does the rule $f' = kf$ produce when $k$ is a complex number?</p>
+        </div>
+        <div class="givens"><span class="gk">Key</span> $n$: a whole number, $n \ge 1$. $z = r\,e^{i\theta}$: a complex number with the length $r$ and the angle $\theta$. $a$, $b$: real numbers. $k = a + bi$: a complex rate constant. $t$: a real number, read as time. $f(t)$: a function whose values are complex numbers.</div>
+
+        <!-- explore 1 -->
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>The powers of one complex number</h3>
+            <p><strong>How to use the figure.</strong> The sliders $r$ and $\theta$ set a complex number $z = r\,e^{i\theta}$. The slider $n$ sets how many powers are drawn. The figure marks $z$, $z^2$, $z^3$ and so on up to $z^n$, and joins each power to the next. The readout gives the length and the angle of $z^n$.</p>
+            <div class="predict" id="pr-t5a">
+                <p><strong>Predict first.</strong> Let $z = e^{i\pi/6}$. Which power of $z$ is the first to equal $-1$?</p>
+                <div class="pr-opts">
+                    <button class="chip-btn" onclick="predictPick(this)">$z^3$</button>
+                    <button class="chip-btn" onclick="predictPick(this)">$z^6$</button>
+                    <button class="chip-btn" onclick="predictPick(this)">$z^{12}$</button>
+                </div>
+                <p class="pr-fb">Keep your choice in mind. Leave $r = 1$ and $\theta = \dfrac{\pi}{6}$, and raise $n$ one notch at a time.</p>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="dm-r">Length r</label><input type="range" id="dm-r" min="0.9" max="1.1" step="0.05" value="1" aria-label="The length r of z" oninput="dmDraw()"><span class="val" id="dm-r-out">1</span></span>
+                <span class="ctl grow"><label for="dm-t">Angle θ</label><input type="range" id="dm-t" min="1" max="12" step="1" value="2" aria-label="The angle theta of z in steps of pi over 12" oninput="dmDraw()"><span class="val" id="dm-t-out">π/6</span></span>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="dm-n">Powers n</label><input type="range" id="dm-n" min="1" max="12" step="1" value="3" aria-label="The number of powers" oninput="dmDraw()"><span class="val" id="dm-n-out">3</span></span>
+            </div>
+            <svg id="dm-svg" class="fig-svg" role="img" aria-label="The powers of the complex number z from the first power to the n-th power, with the unit circle"></svg>
+            <div class="readout" id="dm-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Things to try. With $r = 1$ the powers stay on the unit circle. Set $r = 1.1$ and then $r = 0.9$: what path do the powers follow? Then set $\theta = \dfrac{\pi}{2}$ and compare with the cycle of four from Sheet 2.</p>
+        </div>
+
+        <!-- your turn -->
+        <div class="card turn">
+            <span class="stage-tag turn">Your turn</span>
+            <h3>Powers of $e^{i\pi/6}$</h3>
+            <p>Multiplying by $e^{i\pi/6}$ adds $\dfrac{\pi}{6}$ to the angle and keeps the length. Use this for the powers of $z = e^{i\pi/6}$.</p>
+            <div class="ask" data-ans="[[A:2*pi/6]]" data-tol="0.0015">
+                <span class="ask-q">$z^2 = e^{i\pi/6} \cdot e^{i\pi/6} = e^{i\theta}$. Enter $\theta$ to three decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The angle of z squared" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The angles add: $\dfrac{\pi}{6} + \dfrac{\pi}{6} = \dfrac{\pi}{3} \approx [[D:pi/3:3]]$.</span><span class="ask-no">Add the two angles.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:im(exp(i*pi/6)**3)]]" data-tol="0.0005">
+                <span class="ask-q">$z^3$ has the form $ki$. Enter $k$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The coefficient k of z cubed" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">Three angles of $\dfrac{\pi}{6}$ add to $\dfrac{\pi}{2}$, so $z^3 = e^{i\pi/2} = i$ and $k = 1$.</span><span class="ask-no">The angle of $z^3$ is $3 \cdot \dfrac{\pi}{6}$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:re(exp(i*pi/6)**6)]]" data-tol="0.0005">
+                <span class="ask-q">Enter $z^6$. It is a real number.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="z to the power 6" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">Six angles of $\dfrac{\pi}{6}$ add to $\pi$, so $z^6 = e^{i\pi} = -1$.</span><span class="ask-no">The angle of $z^6$ is $6 \cdot \dfrac{\pi}{6}$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:12]]" data-tol="0.0005">
+                <span class="ask-q">Enter the smallest whole number $n \ge 1$ with $z^n = 1$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The smallest power of z that equals 1" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The angle $n \cdot \dfrac{\pi}{6}$ first reaches a full turn, $2\pi$, at $n = 12$.</span><span class="ask-no">The power $z^n$ equals $1$ when its angle is a full turn.</span></div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show what the numbers say</button>
+            <div class="example-body">
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>$n$</th><th>Angle of $z^n$</th><th>$z^n$ in the form $a + bi$</th></tr>
+                    <tr><td>$1$</td><td>$\dfrac{\pi}{6}$</td><td>$[[D:cos(pi/6):3]] + 0.5i$</td></tr>
+                    <tr><td>$2$</td><td>$\dfrac{\pi}{3}$</td><td>$0.5 + [[D:sin(pi/3):3]]i$</td></tr>
+                    <tr><td>$3$</td><td>$\dfrac{\pi}{2}$</td><td>$i$</td></tr>
+                    <tr><td>$4$</td><td>$\dfrac{2\pi}{3}$</td><td>$-0.5 + [[D:sin(2*pi/3):3]]i$</td></tr>
+                    <tr><td>$5$</td><td>$\dfrac{5\pi}{6}$</td><td>$[[D:cos(5*pi/6):3]] + 0.5i$</td></tr>
+                    <tr><td>$6$</td><td>$\pi$</td><td>$-1$</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">The $n$-th power has $n$ times the angle: $\left(e^{i\pi/6}\right)^{n} = e^{in\pi/6}$. This is the law $\left(b^{x}\right)^{n} = b^{xn}$ of real powers, now for an imaginary exponent. The next step shows that it holds for every angle and every whole number $n$.</p>
+            </div>
+        </div>
+
+        <!-- derive it -->
+        <div class="card derive">
+            <span class="stage-tag derive">Derive it</span>
+            <h3>One more factor</h3>
+            <p>Suppose the power $\left(e^{i\theta}\right)^{n}$ is already known to be $e^{in\theta}$ for some whole number $n$. One more factor gives the next power:</p>
+            <p>$$\begin{aligned} \left(e^{i\theta}\right)^{n+1} &amp;= \left(e^{i\theta}\right)^{n} \cdot e^{i\theta} \\ &amp;= e^{in\theta} \cdot e^{i\theta} \\ &amp;= e^{i(n+1)\theta}. \end{aligned}$$</p>
+            <p>So the pattern passes from each power to the next. Written with a cosine and a sine, the pattern says $(\cos\theta + i\sin\theta)^{n} = \cos(n\theta) + i\sin(n\theta)$. Check the case $n = 2$ with numbers.</p>
+            <div class="ask" data-ans="[[A:cos(pi/6)**2-sin(pi/6)**2]]" data-tol="0.0005">
+                <span class="ask-q">Multiplied out, $(\cos\theta + i\sin\theta)^2$ has the real part $\cos^2\theta - \sin^2\theta$. Enter its value for $\theta = \dfrac{\pi}{6}$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The real part of the square for theta equal to pi over 6" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$\dfrac{3}{4} - \dfrac{1}{4} = 0.5$, which is $\cos\dfrac{\pi}{3}$.</span><span class="ask-no">$\cos\dfrac{\pi}{6} = \dfrac{\sqrt{3}}{2}$ and $\sin\dfrac{\pi}{6} = \dfrac{1}{2}$. Square each.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:2*sin(pi/6)*cos(pi/6)]]" data-tol="0.0015">
+                <span class="ask-q">The imaginary part is $2\sin\theta\cos\theta$. Enter its value for $\theta = \dfrac{\pi}{6}$ to three decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The imaginary part of the square for theta equal to pi over 6" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$2 \cdot \dfrac{1}{2} \cdot \dfrac{\sqrt{3}}{2} = \dfrac{\sqrt{3}}{2} \approx [[D:sqrt(3)/2:3]]$, which is $\sin\dfrac{\pi}{3}$.</span><span class="ask-no">$2 \cdot \dfrac{1}{2} \cdot \dfrac{\sqrt{3}}{2}$.</span></div>
+            </div>
+            <p style="margin-bottom:0;">The square of the point at the angle $\dfrac{\pi}{6}$ is the point at the angle $\dfrac{\pi}{3}$. The proof below turns "from each power to the next" into an argument for every whole number $n$.</p>
+        </div>
+
+        <!-- the result -->
+        <div class="card result">
+            <span class="stage-tag result">The result</span>
+            <div class="formula-card thm thm-wide">
+                <div class="fc-title">Theorem 7: De Moivre's formula <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $\theta$: a real number, read as an angle in radians. $n$: a whole number, $n \ge 1$. $e^{i\theta} = \cos\theta + i\sin\theta$: the point of the unit circle at the angle $\theta$.</div>
+                <p>For every real number $\theta$ and every whole number $n \ge 1$, the $n$-th power of the point at the angle $\theta$ is the point at the angle $n\theta$:</p>
+                <p>$$\boxed{\begin{aligned} \left(e^{i\theta}\right)^{n} &amp;= e^{in\theta} \\ (\cos\theta + i\sin\theta)^{n} &amp;= \cos(n\theta) + i\sin(n\theta) \end{aligned}}$$</p>
+                <p style="margin-bottom:0;">For a number of any length: $\left(r\,e^{i\theta}\right)^{n} = r^{n}\,e^{in\theta}$. The length is raised to the power $n$, and the angle is multiplied by $n$.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 7</button>
+            <div class="example-body">
+                <div class="proof">
+                    <div class="proof-head">Proof of Theorem 7</div>
+                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Show the formula for $n = 1$. Then show that the formula for one whole number $n$ forces the formula for $n + 1$. The formula then holds for $1$, so for $2$, so for $3$, and so on through every whole number. This move is called <strong>induction</strong>.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>The statement.</strong> For a whole number $n \ge 1$, let $P(n)$ be the statement: $\left(e^{i\theta}\right)^{n} = e^{in\theta}$ for every real number $\theta$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The first case.</strong> $P(1)$ says $\left(e^{i\theta}\right)^{1} = e^{i \cdot 1 \cdot \theta}$. Both sides are $e^{i\theta}$, so $P(1)$ is true.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>From $n$ to $n + 1$.</strong> Assume $P(n)$ for one whole number $n \ge 1$. That is, assume: $\left(e^{i\theta}\right)^{n} = e^{in\theta}$ for every real number $\theta$. The goal is $P(n + 1)$, that is: $\left(e^{i\theta}\right)^{n+1} = e^{i(n+1)\theta}$ for every real number $\theta$.</p><p>$$\begin{aligned} \left(e^{i\theta}\right)^{n+1} &amp;= \left(e^{i\theta}\right)^{n} \cdot e^{i\theta} \\ &amp;= e^{in\theta} \cdot e^{i\theta} \\ &amp;= e^{i(n\theta + \theta)} \\ &amp;= e^{i(n+1)\theta}. \end{aligned}$$</p><p>The second line uses the assumption. The third line uses the law $e^{i\theta} \cdot e^{i\varphi} = e^{i(\theta + \varphi)}$ with $n\theta$ as the first angle. So $\left(e^{i\theta}\right)^{n+1} = e^{i(n+1)\theta}$ for every real number $\theta$. That is the statement of $P(n + 1)$, so $P(n + 1)$ is true.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>Every whole number.</strong> $P(1)$ is true, and each $P(n)$ forces $P(n + 1)$. So $P(n)$ is true for every whole number $n \ge 1$. By Theorem 6, $e^{i\theta} = \cos\theta + i\sin\theta$ and $e^{in\theta} = \cos(n\theta) + i\sin(n\theta)$, which gives the second line of the box.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Any length.</strong> For a real number $r &gt; 0$, the $n$ factors $r$ and the $n$ factors $e^{i\theta}$ can be multiplied in any order: $\left(r\,e^{i\theta}\right)^{n} = r^{n}\left(e^{i\theta}\right)^{n} = r^{n}\,e^{in\theta}$.</p></div></div>
+                    <p class="qed">This proves Theorem 7. &#9632;</p>
+                </div>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Angle formulas from one multiplication</button>
+            <div class="example-body">
+                <p>Take $n = 2$ in Theorem 7 and multiply out the left side:</p>
+                <p>$$\begin{aligned} &amp;(\cos\theta + i\sin\theta)^2 \\ &amp;= \cos^2\theta - \sin^2\theta + 2i\sin\theta\cos\theta \\ &amp;= \cos(2\theta) + i\sin(2\theta). \end{aligned}$$</p>
+                <p>Two complex numbers are equal exactly when their real parts are equal and their imaginary parts are equal. So</p>
+                <p>$$\begin{aligned} \cos(2\theta) &amp;= \cos^2\theta - \sin^2\theta, \\ \sin(2\theta) &amp;= 2\sin\theta\cos\theta. \end{aligned}$$</p>
+                <p style="margin-bottom:0;">These are the double-angle formulas. With $n = 3$ the same step gives $\cos(3\theta) = \cos^3\theta - 3\cos\theta\sin^2\theta$ and $\sin(3\theta) = 3\cos^2\theta\sin\theta - \sin^3\theta$. A formula for the angle $n\theta$ no longer has to be memorized: it is the real part or the imaginary part of one power. The formula is named after Abraham de Moivre, who worked with it in the early 1700s.</p>
+            </div>
+            <div class="formula-card" style="margin-top:18px;">
+                <div class="fc-title">Definition: $e$ with a complex exponent</div>
+                <p>The law $e^{x + y} = e^{x} \cdot e^{y}$ leaves one choice for an exponent with two parts. For real numbers $a$ and $b$:</p>
+                <p>$$\boxed{\begin{aligned} e^{a + bi} &amp;= e^{a} \cdot e^{ib} \\ &amp;= e^{a}\,(\cos b + i\sin b) \end{aligned}}$$</p>
+                <p class="fc-vars" style="margin-bottom:0;">The number $e^{a + bi}$ has the length $e^{a}$ and the angle $b$. The real part of the exponent sets the length, and the imaginary part sets the angle.</p>
+            </div>
+        </div>
+
+        <!-- explore 2 -->
+        <div class="card ifig">
+            <span class="ifig-tag">Explore</span>
+            <h3>The path of $e^{(a + bi)t}$</h3>
+            <p><strong>How to use the figure.</strong> The sliders $a$ and $b$ set the rate constant $k = a + bi$. The slider $t$ sets the time. The figure draws the path of $f(t) = e^{kt}$ from the time $0$ to the time $t$. The arrow at the moving point shows its velocity, $k \cdot f(t)$, drawn at half scale. The readout gives the position, its length and its angle.</p>
+            <div class="predict" id="pr-t5b">
+                <p><strong>Predict first.</strong> Take $a = 0.1$ and $b = 1$. What path does the point follow as $t$ grows?</p>
+                <div class="pr-opts">
+                    <button class="chip-btn" onclick="predictPick(this)">The unit circle</button>
+                    <button class="chip-btn" onclick="predictPick(this)">A spiral that winds outward</button>
+                    <button class="chip-btn" onclick="predictPick(this)">A straight ray from $1$</button>
+                </div>
+                <p class="pr-fb">Keep your choice in mind. Set the two rates and slide the time from $0$ to its largest value.</p>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="sp-a">Real part a</label><input type="range" id="sp-a" min="-0.25" max="0.25" step="0.05" value="0.1" aria-label="The real part a of the rate constant" oninput="spDraw()"><span class="val" id="sp-a-out">0.1</span></span>
+                <span class="ctl grow"><label for="sp-b">Imaginary part b</label><input type="range" id="sp-b" min="-2" max="2" step="0.5" value="1" aria-label="The imaginary part b of the rate constant" oninput="spDraw()"><span class="val" id="sp-b-out">1</span></span>
+            </div>
+            <div class="ctl-row">
+                <span class="ctl grow"><label for="sp-t">Time t</label><input type="range" id="sp-t" min="0" max="6.3" step="0.1" value="3.1" aria-label="The time t" oninput="spDraw()"><span class="val" id="sp-t-out">3.1</span></span>
+            </div>
+            <svg id="sp-svg" class="fig-svg" role="img" aria-label="The path of e to the power k t from time 0 to time t, with the velocity arrow at the moving point"></svg>
+            <div class="readout" id="sp-out"></div>
+            <p class="note-sm" style="margin:10px 0 0;">Things to try. Set $a = 0$: which path results? Set $b = 0$: which function of Sheet 1 is this? Then compare $a = 0.1$ with $a = -0.1$, and $b = 1$ with $b = -1$.</p>
+        </div>
+
+        <!-- the second result -->
+        <div class="card result">
+            <span class="stage-tag result">The result</span>
+            <p>Take $k = 0.1 + i$ and work out two positions of $f(t) = e^{kt}$ before you read the theorem.</p>
+            <div class="ask" data-ans="[[A:exp(0.1*10)]]" data-tol="0.0015">
+                <span class="ask-q">At the time $t = 10$ the exponent is $kt = 1 + 10i$. Enter the length of $e^{1 + 10i}$ to three decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The length of f at time 10" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The length is $e^{1} \approx [[D:e:3]]$. The imaginary part of the exponent does not change the length.</span><span class="ask-no">The length of $e^{a + bi}$ is $e^{a}$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:1*2]]" data-tol="0.0005">
+                <span class="ask-q">At the time $t = 2$ the exponent is $0.2 + 2i$. Enter the angle of $e^{0.2 + 2i}$ in radians.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The angle of f at time 2" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The angle of $e^{a + bi}$ is $b$, here $2$ radians.</span><span class="ask-no">The imaginary part of the exponent is the angle.</span></div>
+            </div>
+            <div class="formula-card thm" style="margin-top:14px;">
+                <div class="fc-title">Theorem 8: one rule for every complex rate <span class="status-pill proved">proved below</span></div>
+                <div class="givens"><span class="gk">Key</span> $k = a + bi$: a complex number, the rate constant, with $a$ and $b$ real. $C$: a complex number, the starting value. $t$: a real number, the time. $f$: a function whose values are complex numbers and that has a derivative at every real number $t$. $e^{kt} = e^{at}\,(\cos bt + i\sin bt)$: the exponential of the definition above.</div>
+                <p>A function $f$ follows the rule $f' = kf$ at every time and starts at the value $C$ exactly when $f(t) = C\,e^{kt}$, and the number $e^{kt}$ has the length $e^{at}$ and the angle $bt$:</p>
+                <p>$$\boxed{\begin{gathered} f'(t) = k\,f(t) \ \text{ for all } t \\ \text{and} \quad f(0) = C \\ \text{exactly when} \quad f(t) = C\,e^{kt} \end{gathered}}$$</p>
+                <p style="margin-bottom:0;">For a real $k$ and a real $C$ this is Sheet 1, Theorem 7. For $k = i$ it is Theorem 5.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Show the proof of Theorem 8</button>
+            <div class="example-body">
+                <div class="proof">
+                    <div class="proof-head">Proof of Theorem 8</div>
+                    <div class="givens"><span class="gk">Uses</span> Sheet 1, Theorem 6, Theorem 3, the product rule, the chain rule, and the fact that a real function whose derivative is $0$ at every real number is constant.</div>
+                    <div class="derivation-step"><div class="step-num">0</div><div class="step-body"><p><strong>The plan.</strong> Split $e^{kt}$ into a real factor that grows and a factor that turns. Differentiate each factor and use the product rule. Then show, as in Theorem 5, that no other function fits.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">1</div><div class="step-body"><p><strong>Two factors.</strong> Since $kt = at + ibt$, the definition gives $e^{kt} = e^{at} \cdot e^{ibt}$. The first factor is a positive real number, and the second has the length $1$ and the angle $bt$. So $e^{kt}$ has the length $e^{at}$ and the angle $bt$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">2</div><div class="step-body"><p><strong>The two derivatives.</strong> By Sheet 1, Theorem 6, the derivative of $e^{at}$ is $a\,e^{at}$. The second factor is $\cos(bt) + i\sin(bt)$. By the chain rule and Theorem 3,</p><p>$$\begin{aligned} \bigl(e^{ibt}\bigr)' &amp;= -b\sin(bt) + ib\cos(bt) \\ &amp;= ib\,\bigl(\cos(bt) + i\sin(bt)\bigr) \\ &amp;= ib\,e^{ibt}. \end{aligned}$$</p></div></div>
+                    <div class="derivation-step"><div class="step-num">3</div><div class="step-body"><p><strong>The product rule.</strong></p><p>$$\begin{aligned} \bigl(e^{kt}\bigr)' &amp;= a\,e^{at} \cdot e^{ibt} + e^{at} \cdot ib\,e^{ibt} \\ &amp;= (a + ib)\,e^{at}\,e^{ibt} \\ &amp;= k\,e^{kt}. \end{aligned}$$</p><p>So $f(t) = C\,e^{kt}$ has $f'(t) = C \cdot k\,e^{kt} = k\,f(t)$. Its starting value is $C\,e^{0} \cdot e^{i \cdot 0} = C$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">4</div><div class="step-body"><p><strong>No other function fits.</strong> Let $f$ be any function with $f' = kf$ and $f(0) = C$. Define $g(t) = f(t) \cdot e^{-kt}$. Step 3 with $-k$ in the place of $k$ gives $\bigl(e^{-kt}\bigr)' = -k\,e^{-kt}$. So</p><p>$$\begin{aligned} g'(t) &amp;= k\,f(t) \cdot e^{-kt} \\ &amp;\quad {} + f(t) \cdot \bigl(-k\,e^{-kt}\bigr) \\ &amp;= 0. \end{aligned}$$</p><p>As in step 4 of the proof of Theorem 5, the real part and the imaginary part of $g$ are constant, so $g(t) = g(0) = C$ for every $t$.</p></div></div>
+                    <div class="derivation-step"><div class="step-num">5</div><div class="step-body"><p><strong>Solve for $f$.</strong> Step 4 says $f(t) \cdot e^{-kt} = C$. Multiply both sides by $e^{kt}$. Since $e^{-kt} \cdot e^{kt} = e^{-at}e^{at} \cdot e^{-ibt}e^{ibt} = 1$, this gives $f(t) = C\,e^{kt}$.</p></div></div>
+                    <p class="qed">This proves Theorem 8. &#9632;</p>
+                </div>
+            </div>
+            <div class="idea-box">
+                <p><strong>The answer to the question that closed Sheet 1.</strong> The rule $f' = kf$ says that the velocity is $k$ times the position. Multiplying by $k = a + bi$ stretches and turns, so the velocity always makes the same angle with the position. The real part $a$ is the rate at which the length grows. The imaginary part $b$ is the rate at which the point turns, in radians per unit of time.</p>
+                <div class="tbl-wrap"><table class="cmp">
+                    <tr><th>Rate constant $k$</th><th>Path of $e^{kt}$</th></tr>
+                    <tr><td>real and positive</td><td>growth along the positive real axis (Sheet 1)</td></tr>
+                    <tr><td>real and negative</td><td>decay along the positive real axis toward $0$ (Sheet 1)</td></tr>
+                    <tr><td>$bi$ with $b &gt; 0$</td><td>the unit circle, counterclockwise</td></tr>
+                    <tr><td>$bi$ with $b &lt; 0$</td><td>the unit circle, clockwise</td></tr>
+                    <tr><td>$a + bi$ with $a &gt; 0$ and $b \ne 0$</td><td>a spiral that winds outward</td></tr>
+                    <tr><td>$a + bi$ with $a &lt; 0$ and $b \ne 0$</td><td>a spiral that winds inward toward $0$</td></tr>
+                </table></div>
+                <p style="margin-bottom:0;">Growth and rotation are two cases of one function. That is where the two roads of this series meet.</p>
+            </div>
+        </div>
+
+        <!-- practice -->
+        <div class="card practice">
+            <span class="stage-tag practice">Practice</span>
+            <h3>Powers and complex exponents</h3>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example 1: a power without multiplying out</button>
+            <div class="example-body">
+                <p class="we-head">Find $(1 + i)^8$.</p>
+                <div class="givens"><span class="gk">Given</span> the number $1 + i$ and the exponent $8$. <span class="gk" style="margin-left:10px;">Wanted</span> the power in the form $a + bi$.</div>
+                <ol class="steps-3">
+                    <li><strong>Polar form.</strong> $1 + i$ has the length $\sqrt{2}$ and the angle $\dfrac{\pi}{4}$, so $1 + i = \sqrt{2}\,e^{i\pi/4}$.</li>
+                    <li><strong>Theorem 7.</strong> The length becomes $\left(\sqrt{2}\right)^{8} = 2^4 = 16$. The angle becomes $8 \cdot \dfrac{\pi}{4} = 2\pi$.</li>
+                    <li><strong>The power.</strong> $(1 + i)^8 = 16\,e^{2\pi i} = 16$.</li>
+                </ol>
+                <p style="margin-bottom:0;">Check: $(1 + i)^2 = 2i$, and $(2i)^4 = 16\,i^4 = 16$.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example 2: an exponent with two parts</button>
+            <div class="example-body">
+                <p class="we-head">Write $e^{1 + i\pi/2}$ in the form $a + bi$.</p>
+                <div class="givens"><span class="gk">Given</span> the exponent $1 + \dfrac{\pi}{2}\,i$. <span class="gk" style="margin-left:10px;">Wanted</span> the real part and the imaginary part.</div>
+                <ol class="steps-3">
+                    <li><strong>The length.</strong> The real part of the exponent is $1$, so the length is $e^{1} = e$.</li>
+                    <li><strong>The angle.</strong> The imaginary part of the exponent is $\dfrac{\pi}{2}$, a quarter turn.</li>
+                    <li><strong>The number.</strong> $e^{1 + i\pi/2} = e \cdot e^{i\pi/2} = e\,i \approx [[D:e:3]]i$.</li>
+                </ol>
+                <p style="margin-bottom:0;">The real part is $0$ and the imaginary part is $e$.</p>
+            </div>
+            <button class="example-toggle" onclick="toggleExample(this)"><span class="arrow">&#9654;</span> Worked example 3: a spiral from a rule</button>
+            <div class="example-body">
+                <p class="we-head">A point moves by the rule $f' = (-0.2 + 3i)\,f$ and starts at $f(0) = 2$. Find its distance from $0$ at the time $t = 5$, and the number of full turns it has made.</p>
+                <div class="givens"><span class="gk">Given</span> $k = -0.2 + 3i$ and $C = 2$. <span class="gk" style="margin-left:10px;">Wanted</span> the length of $f(5)$ and the angle that the point has turned through.</div>
+                <ol class="steps-3">
+                    <li><strong>The function.</strong> By Theorem 8, $f(t) = 2e^{(-0.2 + 3i)t} = 2e^{-0.2t} \cdot e^{3it}$.</li>
+                    <li><strong>The length.</strong> $2e^{-0.2 \cdot 5} = 2e^{-1} \approx [[D:2*exp(-1):3]]$.</li>
+                    <li><strong>The angle.</strong> $3 \cdot 5 = 15$ radians. A full turn is $2\pi \approx [[D:2*pi:3]]$ radians, and $\dfrac{15}{2\pi} \approx [[D:15/(2*pi):2]]$.</li>
+                </ol>
+                <p style="margin-bottom:0;">The point has made two full turns and is in its third, and it has moved in from the distance $2$ to about $[[D:2*exp(-1):3]]$. The path is a spiral that winds inward.</p>
+            </div>
+            <div class="ask" data-ans="[[A:re(exp(i*pi/4)**4)]]" data-tol="0.0005">
+                <span class="ask-q">Enter $\left(e^{i\pi/4}\right)^{4}$. It is a real number.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The fourth power of e to the i pi over 4" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The angle is $4 \cdot \dfrac{\pi}{4} = \pi$, so the power is $e^{i\pi} = -1$.</span><span class="ask-no">Multiply the angle by $4$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:im(exp(i*pi/12)**6)]]" data-tol="0.0005">
+                <span class="ask-q">$\left(\cos\dfrac{\pi}{12} + i\sin\dfrac{\pi}{12}\right)^{6}$ has the form $ki$. Enter $k$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The coefficient k of the sixth power" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">By Theorem 7 the power is $\cos\dfrac{\pi}{2} + i\sin\dfrac{\pi}{2} = i$, so $k = 1$.</span><span class="ask-no">By Theorem 7 the angle becomes $6 \cdot \dfrac{\pi}{12}$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:re((1+i)**4)]]" data-tol="0.0005">
+                <span class="ask-q">Enter $(1 + i)^4$. It is a real number.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The fourth power of 1 plus i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$1 + i = \sqrt{2}\,e^{i\pi/4}$, so $(1 + i)^4 = 4e^{i\pi} = -4$.</span><span class="ask-no">Write $1 + i$ in polar form: the length is $\sqrt{2}$ and the angle is $\dfrac{\pi}{4}$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:2**5]]" data-tol="0.0005">
+                <span class="ask-q">Enter the length of $\left(2e^{0.3i}\right)^{5}$.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The length of the fifth power" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The length is raised to the power $5$: $2^5 = 32$.</span><span class="ask-no">By Theorem 7 the length of the power is $r^n$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:exp(1)]]" data-tol="0.0015">
+                <span class="ask-q">Enter the length of $e^{1 + 2i}$ to three decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The length of e to the power 1 plus 2 i" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The length is $e^{1} \approx [[D:e:3]]$.</span><span class="ask-no">The length of $e^{a + bi}$ is $e^{a}$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:re(exp(ln(3)+i*pi))]]" data-tol="0.0005">
+                <span class="ask-q">Enter $e^{\ln 3 + i\pi}$. It is a real number.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="e to the power ln 3 plus i pi" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$e^{\ln 3} \cdot e^{i\pi} = 3 \cdot (-1) = -3$.</span><span class="ask-no">Split the exponent: $e^{\ln 3} = 3$, and $e^{i\pi}$ is a half turn.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:exp(-0.5*2)]]" data-tol="0.0015">
+                <span class="ask-q">A function has $f' = (-0.5 + 2i)\,f$ and $f(0) = 1$. Enter the length of $f(2)$ to three decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The length of f at time 2" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$f(t) = e^{(-0.5 + 2i)t}$ has the length $e^{-0.5t}$. At $t = 2$ this is $e^{-1} \approx [[D:exp(-1):3]]$.</span><span class="ask-no">By Theorem 8 the length of $f(t)$ is $e^{at}$ with $a = -0.5$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:2*2]]" data-tol="0.0005">
+                <span class="ask-q">For the same function, enter the angle of $f(2)$ in radians.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The angle of f at time 2" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The angle is $bt = 2 \cdot 2 = 4$ radians.</span><span class="ask-no">By Theorem 8 the angle of $f(t)$ is $bt$ with $b = 2$.</span></div>
+            </div>
+            <div class="ask" data-ans="[[A:2*pi/2]]" data-tol="0.0015">
+                <span class="ask-q">A function has $f' = 2i\,f$ and $f(0) = 1$. Enter the smallest time $t &gt; 0$ with $f(t) = 1$, to three decimal places.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="The time of the first return to 1" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">$f(t) = e^{2it}$ returns to $1$ when the angle $2t$ is a full turn: $t = \pi \approx [[D:pi:3]]$.</span><span class="ask-no">$f(t) = e^{2it}$ has the angle $2t$. When is that a full turn?</span></div>
+            </div>
+        </div>
+
+        <!-- think about it -->
+        <div class="card think">
+            <span class="stage-tag think">Think about it</span>
+            <h3>A cosine and a sine made from two exponentials</h3>
+            <p>Euler's formula for the angles $\theta$ and $-\theta$ gives two lines:</p>
+            <p>$$\begin{aligned} e^{i\theta} &amp;= \cos\theta + i\sin\theta, \\ e^{-i\theta} &amp;= \cos\theta - i\sin\theta. \end{aligned}$$</p>
+            <div class="ask" data-ans="[[A:re((exp(i*pi/3)+exp(-i*pi/3))/2)]]" data-tol="0.0005">
+                <span class="ask-q">Enter $\dfrac{e^{i\pi/3} + e^{-i\pi/3}}{2}$. It is a real number.</span>
+                <input type="text" inputmode="decimal" autocomplete="off" aria-label="Half the sum of the two exponentials" onkeydown="askKey(event, this)">
+                <button class="quiz-btn" onclick="askCheck(this)">Check</button>
+                <div class="ask-fb"><span class="v"></span> <span class="ask-ok">The sum is $2\cos\dfrac{\pi}{3} = 1$, and half of it is $0.5$, which is $\cos\dfrac{\pi}{3}$.</span><span class="ask-no">Add the two lines above with $\theta = \dfrac{\pi}{3}$. The terms with $i$ cancel.</span></div>
+            </div>
+            <p><strong>Solve the two lines.</strong> Add them, and then subtract them. Which formulas for $\cos\theta$ and $\sin\theta$ result?</p>
+            <button class="solution-toggle" onclick="toggleSolution(this)"><span class="arrow">&#9654;</span> Show the answer</button>
+            <div class="solution-body">
+                <p>Adding the two lines removes the sine. Subtracting the second from the first removes the cosine:</p>
+                <p>$$\begin{aligned} \cos\theta &amp;= \frac{e^{i\theta} + e^{-i\theta}}{2}, \\ \sin\theta &amp;= \frac{e^{i\theta} - e^{-i\theta}}{2i}. \end{aligned}$$</p>
+                <p style="margin-bottom:0;">The cosine and the sine are each built from two exponentials. The same two formulas without the letter $i$, $\dfrac{e^{x} + e^{-x}}{2}$ and $\dfrac{e^{x} - e^{-x}}{2}$, define two new functions of a real number $x$. Sheet 5 studies them. They are called the hyperbolic cosine and the hyperbolic sine.</p>
+            </div>
+        </div>
+
+        <!-- next question -->
+        <div class="card next">
+            <span class="stage-tag next">Next question</span>
+            <h3>What can the formula do for arithmetic?</h3>
+            <p>This sheet joined the two roads of the series. The number $e^{kt}$ grows when $k$ is real, turns when $k$ is imaginary, and does both when $k$ has two parts.</p>
+            <p><strong>Sheet 4</strong> puts the formula to work. Full turns drop out of an exponent, because $e^{2\pi i} = 1$, and that turns long calculations with powers into short ones. It also asks Theorem 7 in reverse: which numbers have a given $n$-th power? The points $e^{2\pi i m/n}$, where $m$ is a whole number, have the $n$-th power $1$. They are the first answer.</p>
+            <p style="margin-bottom:0;"><strong>Sheet 5</strong> follows the two formulas at the end of this tab to the hyperbolic functions. Before you go on, the <a href="#" onclick="goTab('sum'); return false;">Summary</a> collects the eight theorems of this sheet.</p>
+        </div>
+    </div>

@@ -219,6 +219,10 @@ window.OPEN_LEARNING_CATALOG = {
     {
      "name": "Rotation",
      "blurb": "The number i, the cycle of its powers, complex numbers as points of a plane, and the proof that multiplying complex numbers multiplies their lengths and adds their angles, each discovered with interactive figures and then proved step by step."
+    },
+    {
+     "name": "Euler's Formula",
+     "blurb": "Radians, the velocity of a point that turns around the unit circle, the rule f' = if, and the proof that the two roads of the series meet in Euler's formula, each discovered with interactive figures and then proved step by step."
     }
    ]
   },
@@ -1893,6 +1897,50 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": [
     "growth-to-rotation--growth-to-rotation-1-exponential-growth-and-the-number-e",
     "test-prep--act--act-math-complex-numbers-matrices-and-vectors"
+   ]
+  },
+  {
+   "id": "growth-to-rotation--growth-to-rotation-3-discovering-eulers-formula",
+   "path": "growth-to-rotation/Growth-to-Rotation-3-Discovering-Eulers-Formula.html",
+   "title": "Growth to Rotation 3: Discovering Euler's Formula",
+   "description": "A guided discovery of Euler's formula in five steps: radians and the limit of sin θ / θ, the velocity of a point that turns around the unit circle, the rule f' = if followed in small steps, the definition of e^(iθ) and the proof that it equals cos θ + i sin θ, and powers, De Moivre's formula and spirals. Eight interactive figures, question boxes that check your work, eight theorems with step-by-step proofs, worked examples, 51 flashcards with Anki export, a drill, a proof builder, and two quizzes. Third of five sheets in the series From Growth to Rotation.",
+   "subject": "growth-to-rotation",
+   "topic": "Euler's Formula",
+   "order": 3,
+   "levels": [
+    "Advanced High School",
+    "College"
+   ],
+   "format": "Study sheet",
+   "tags": [
+    "Euler's formula",
+    "Euler's identity",
+    "e^(i theta)",
+    "complex exponential",
+    "radians",
+    "unit circle",
+    "limit of sin x over x",
+    "squeeze theorem",
+    "derivative of sine",
+    "derivative of cosine",
+    "Euler's method",
+    "compound interest limit",
+    "differential equation",
+    "uniqueness of solutions",
+    "De Moivre's formula",
+    "polar form",
+    "double-angle formulas",
+    "induction",
+    "complex numbers",
+    "spiral",
+    "power series",
+    "proof",
+    "guided discovery"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "growth-to-rotation--growth-to-rotation-1-exponential-growth-and-the-number-e",
+    "growth-to-rotation--growth-to-rotation-2-imaginary-numbers-and-the-geometry-of-multiplication"
    ]
   },
   {
