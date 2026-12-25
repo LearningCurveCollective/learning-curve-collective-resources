@@ -95,8 +95,7 @@
         'econ': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5" y="12" width="3.5" height="8" rx=".5"/><rect x="10.25" y="8" width="3.5" height="12" rx=".5"/><rect x="15.5" y="4" width="3.5" height="16" rx=".5"/></svg>',
         'science': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5.2 9.1A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.9L14 9V3"/><path d="M7.5 15h9"/></svg>',
         'ml': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 8l3 8M16.5 8l-3 8M8.5 6h7"/></svg>',
-        'social': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 22 19"/></svg>',
-        'cs': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/></svg>'
+        'social': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 22 19"/></svg>'
     };
     var DEFAULT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>';
 
@@ -527,7 +526,7 @@
         var single = courses.length === 1;   // one course (Economics): the steps are the roadmap, so no tile row and no course header
         function stepId(c, st) { return 'st-' + c.s.key + '-' + slug(st.name); }
         var meta = document.getElementById('band-meta');
-        if (meta) meta.textContent = rs.length + (rs.length === 1 ? ' free resource ' : ' free resources ') + (single ? 'in ' + courses[0].steps.length + (courses[0].steps.length === 1 ? ' step' : ' steps') : 'across ' + listNames(courses.map(function (c) { return c.s.name; })));
+        if (meta) meta.textContent = rs.length + ' free resources ' + (single ? 'in ' + courses[0].steps.length + ' steps' : 'across ' + listNames(courses.map(function (c) { return c.s.name; })));
 
         var tiles = document.getElementById('area-tiles');
         if (tiles) {

@@ -71,14 +71,6 @@ window.OPEN_LEARNING_CATALOG = {
    "blurb": "Interactive physics labs, chemistry and biology foundations, psychology, and clinical study sheets.",
    "layout": "guided",
    "prompt": "Which subject are you studying?"
-  },
-  {
-   "key": "cs",
-   "name": "Computer Science",
-   "page": "computer-science.html",
-   "blurb": "How computers work, from the parts inside the case to data, networks, web pages, security and programming, for readers with no experience.",
-   "layout": "guided",
-   "prompt": "Which series are you working through?"
   }
  ],
  "subjects": [
@@ -445,19 +437,6 @@ window.OPEN_LEARNING_CATALOG = {
     {
      "name": "Research methods",
      "blurb": "Observational research: types, ethics, sampling, recording, and the classic studies."
-    }
-   ]
-  },
-  {
-   "key": "intro-cs",
-   "name": "Intro to Computer Science",
-   "area": "cs",
-   "blurb": "A first course in how computers work, in 19 sheets. No experience assumed.",
-   "tag": "CS",
-   "steps": [
-    {
-     "name": "Computers and data",
-     "blurb": "What is inside a computer and how its parts work together: the processor, memory and storage, cores and graphics processors, and the memory ladder. Later sheets in this step cover binary, text, images and sound."
     }
    ]
   }
@@ -5879,51 +5858,6 @@ window.OPEN_LEARNING_CATALOG = {
     "gre--gre-triangles-sheet",
     "gre--gre-interest-sheet"
    ]
-  },
-  {
-   "id": "computer-science--intro-to-cs-1-inside-a-computer",
-   "path": "computer-science/Intro-to-CS-1-Inside-a-Computer.html",
-   "title": "Intro to CS 1: Inside a Computer",
-   "description": "What the parts of a computer do and how they work together: hardware and software, the three jobs of hardware, memory and storage and the copies between them, sleep and hibernate, the processor's fetch, decode, execute loop, cores and when they help, graphics processors and AI chips, the memory ladder, and virtual memory. A one-page cheat sheet, five lessons with seven interactive figures, seven worked examples, 62 flashcards with Anki export, three skill practice sets, and two quizzes. No experience assumed. First of 19 sheets in Intro to Computer Science.",
-   "subject": "intro-cs",
-   "topic": "Computers and data",
-   "order": 1,
-   "levels": [
-    "Advanced High School",
-    "College"
-   ],
-   "format": "Study sheet",
-   "tags": [
-    "computer science",
-    "intro to computer science",
-    "hardware",
-    "software",
-    "operating system",
-    "processor",
-    "CPU",
-    "memory",
-    "RAM",
-    "storage",
-    "SSD",
-    "hard drive",
-    "volatile",
-    "fetch decode execute",
-    "clock speed",
-    "cores",
-    "Amdahl's law",
-    "graphics processor",
-    "GPU",
-    "NPU",
-    "cache",
-    "memory hierarchy",
-    "virtual memory",
-    "thrashing",
-    "embedded computer",
-    "sleep and hibernate",
-    "input and output"
-   ],
-   "content": "theory+practice",
-   "builds_on": []
   }
  ],
  "content_types": [
