@@ -2168,6 +2168,25 @@ ok('practice 12 trap: 2 is the remainder, and 3 is the number that multiplies k'
 choices('practice 12', q, r_expr, eq_same, ks_[0], {'A': rem_.coeff(K_) * ks_[0], 'C': n_[0], 'D': -ks_[0]})
 says('practice 12 trap', q['trap'], 'so that value is set equal to $2$', 'Choice A stops at $3k = -12$ and does not divide by $3$', 'Choice C is the remainder, not $k$', 'Choice D has the wrong sign'); named('practice 12', q['trap'], q)
 
+# practice 13: the sum of the solutions, read from the coefficients
+q = G[12]; e_ = zero_form(stem(13)); a0_, b0_, c0_ = coeffs(e_); d0_ = disc(e_); z_ = zeros(e_); rp_, rm_ = pm_roots(e_); tot_ = sp.simplify(z_[0] + z_[1]); prod_ = sp.simplify(z_[0] * z_[1])
+piece(stem(13), [], Std0(e_))
+piece(sol(13), [], Std0(e_), Eq('a', [a0_]), Eq('b', [b0_]), Eq('c', [c0_]), Is(-U['b'] / U['a']), Is(tot_, sides=2), PM(rp_, rm_, 'x'), Is(tot_, sides=2)); f_ = fo(sol(13))
+ok('practice 13: two real solutions that are not rational; they add to -6, which is -b/a, and the first coefficient is not 1', len(z_) == 2 and d0_ > 0 and not any(v.is_Rational for v in z_) and tot_ == -b0_ / a0_ == -6
+   and a0_ not in (0, 1) and b0_ > 0 and same(e_, 3 * X_ ** 2 + 18 * X_ + 5), (z_, tot_))
+ok('practice 13 sol: the given, the three coefficients, the sum written from the coefficients, and the check with the quadratic formula', f_[0] == fo(stem(13))[0] and f_[1:4] == ['a = %s' % a0_, 'b = %s' % b0_, 'c = %s' % c0_]
+   and f_[4] == r'-\dfrac{b}{a}' and f_[5] == r'-\dfrac{%s}{%s} = %s' % (b0_, a0_, tot_) and f_[6] == r'x = \dfrac{%s \pm \sqrt{%s}}{%s}' % (-b0_, d0_, 2 * a0_) and f_[7] == r'\dfrac{%s}{%s} = %s' % (-2 * b0_, 2 * a0_, tot_), f_)
+ok('practice 13 sol: when the two solutions are added, the square roots cancel and the sum is -2b over 2a', sp.simplify(rp_ + rm_ - sp.Rational(-2 * b0_, 2 * a0_)) == 0 and sp.simplify(rp_ - rm_ - sp.sqrt(d0_) / a0_) == 0
+   and not sp.sqrt(d0_).is_Rational, (rp_, rm_))
+says('practice 13', q['stem'], 'has two real solutions. What is the sum of the two solutions?')
+says('practice 13', q['sol'], 'Name the coefficients:', 'Find the sum from the coefficients:', 'the two solutions add to', 'Check:', 'the quadratic formula gives', 'When the two solutions are added, the square roots cancel, and the sum is')
+piece(trap(13), [], Is(-U['b'] / U['a']), Is(U['c'] / U['a']))
+got_ = choices('practice 13', q, r_expr, eq_same, tot_, {'A': -b0_, 'D': b0_ / a0_, 'C': c0_ / a0_})
+ok('practice 13: no wrong choice has a second reading: the product is c/a, and it is not the sum with or without its sign or its division', prod_ == c0_ / a0_ and prod_ not in (tot_, -tot_, -b0_, b0_)
+   and not any(sp.simplify(v - w) == 0 for v in (rp_, rm_) for w in (got_ or [])), (prod_, got_))
+says('practice 13 trap', q['trap'], 'so both the negative sign and the division matter', 'Choice A does not divide by the leading coefficient', 'Choice D leaves out the negative sign', 'Choice C is the product of the two solutions')
+named('practice 13', q['trap'], q)
+
 # challenge 1: a known solution gives a coefficient
 q = C[0]; e_ = zero_form(stem(1, True)); x0_ = lhs(stem(1, True), 1, 1); ks_ = rsolve(e_.subs(X_, x0_), 'k'); ek_ = e_.subs(K_, ks_[0]); z_ = zeros(ek_); other_ = [v for v in z_ if v != x0_]
 ok('challenge 1: with x = 4 as a solution, k is -1 and the other solution is -3', ks_ == [-1] and other_ == [-3] and x0_ == 4, (ks_, z_))
@@ -2582,6 +2601,9 @@ READ = {
     'practice 12 stem': 'polynomial [x^3-2x^2+kx+5] divided [x-3] remainder [k]',
     'practice 12 sol': '[x^3-2x^2+kx+5] divisor [x-3] and remainder to [x-3] at and equal to remainder and',
     'practice 12 trap': 'remainder polynomial at equal to at and not divide remainder not [k] wrong sign',
+    'practice 13 stem': 'two real solutions sum two solutions',
+    'practice 13 sol': 'coefficients and sum from coefficients two solutions add to [-\\dfrac{b}{a}] quadratic two solutions added square roots cancel and sum',
+    'practice 13 trap': 'sum [-\\dfrac{b}{a}] both negative sign and not divide coefficient negative sign product two solutions [\\dfrac{c}{a}]',
     'challenge 1 stem': 'one solution other solution',
     'challenge 1 sol': 'and solution [k] and factor other solution',
     'challenge 1 trap': 'solution coefficient and then factored [k] wrong sign and opposite [k] product two solutions constant term',
@@ -2636,6 +2658,7 @@ READ = {
     'practice 10 choices': '[x\\lt-2] or [x\\gt10] [-2\\ltx\\lt10] [x\\lt-10] or [x\\gt2] [x\\gt10]',
     'practice 11 choices': '',
     'practice 12 choices': '',
+    'practice 13 choices': '',
     'challenge 1 choices': '',
     'challenge 2 choices': '[k\\gt9] [k\\lt36] [k\\lt9]',
     'challenge 3 choices': '',
@@ -2849,7 +2872,7 @@ for name, f in FG.items():
     check_geo_figure(name, f, overlap_ok=OVERLAP_OK.get(name, ()))
     check_lines_clear_of_text(name, f, skip=LINES_OK.get(name, ()))
 ok('8 figures', list(FG) == ['r_zeros', 'r_min', 'r_abs', 's5', 's8', 'f_d2', 'p5', 'r_meet'], list(FG))
-ok('figures with a question: the figure named in the data is the figure used', [s.get('fig') for s in S] == [None, None, None, None, 's5', None, None, 's8', None, None] and [q.get('fig') for q in G] == [None, None, None, None, 'p5'] + [None] * 7
+ok('figures with a question: the figure named in the data is the figure used', [s.get('fig') for s in S] == [None, None, None, None, 's5', None, None, 's8', None, None] and [q.get('fig') for q in G] == [None, None, None, None, 'p5'] + [None] * 8
    and [q.get('fig') for q in C] == [None] * 6 and [(si, ii) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items']) if it.get('fig')] == [(3, 1)])
 ok('rules page figures, in order', re.findall(r'data-fig="(\w+)"', RU) == ['r_zeros', 'r_min', 'r_abs', 'r_meet'], re.findall(r'data-fig="(\w+)"', RU))
 
@@ -2875,7 +2898,7 @@ ok('every piece of text on the sheet has its numbers and formulas pinned', [k_ f
 ok('the mistakes that the sheet shows as equations, and the equations with no solution', sorted(EXPECTED_LEFT) == sorted([('rule 8', '|x| = -3'), ('rule 8 ex E', '|x + 4| = -2'), ('mistake 3', 'x - 3 = 6'), ('mistake 10', 'x = 2'), ('step 10 trap', 'x = 1')]), EXPECTED_LEFT)
 ok('the formulas with a plus-or-minus sign, which this script reads as two values each', sorted(EXPECTED_SKIPPED) == sorted([('rule 4', r'x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}'), ('rule 4 ex A', r'x = \dfrac{4 \pm \sqrt{28}}{2}'),
    ('rule 4 ex A', r'x = 2 \pm \sqrt{7}'), ('rule 4 ex B', r'x = \dfrac{-3 \pm \sqrt{41}}{4}'), ('step 4 rule', r'x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}'), ('step 4 sol', r'x = \dfrac{-6 \pm \sqrt{20}}{2}'), ('step 4 sol', r'x = -3 \pm \sqrt{5}'),
-   ('skill C4', r'x = \dfrac{2 \pm \sqrt{48}}{2}'), ('practice 4', r'x = \dfrac{6 \pm \sqrt{8}}{2}'), ('practice 4', r'x = 3 \pm \sqrt{2}')]), EXPECTED_SKIPPED)
+   ('skill C4', r'x = \dfrac{2 \pm \sqrt{48}}{2}'), ('practice 4', r'x = \dfrac{6 \pm \sqrt{8}}{2}'), ('practice 4', r'x = 3 \pm \sqrt{2}'), ('practice 13', r'x = \dfrac{-18 \pm \sqrt{264}}{6}')]), EXPECTED_SKIPPED)
 left_ = settle_equations(KNOWN, EXPECTED_LEFT, EXPECTED_SKIPPED, NAMED_VALUES)
 if '--lists' in sys.argv:
     print('LEFT'); [print('   ', x_) for x_ in left_]
@@ -2886,7 +2909,7 @@ if '--lists' in sys.argv:
 ok('no question ends with an equals sign', PROMPTS == [], PROMPTS)
 ok('no value is only named', NAMED == [], NAMED)
 
-EXPECT = dict(rules=10, starred=6, mistakes=10, keys=('CADBADBCDACB', 'ADBCAB', 'CAB'), skill_typed=27, skill_mc=1)
+EXPECT = dict(rules=10, starred=6, mistakes=10, keys=('CADBADBCDACBB', 'ADBCAB', 'CAB'), skill_typed=27, skill_mc=1)
 
 
 # ───────────────────────── structure, figures in use, repeated data, wording ─────────────────────────
@@ -2899,7 +2922,7 @@ ok('common mistakes are numbered in order', [int(k_) for k_ in re.findall(r'Comm
 ok('one worked step for each rule, named after it, starred the same way', len(S) == N_RULES and all(s['name'] == 'Rule %d: %s' % (k + 1, names_[k][1]) for k, s in enumerate(S))
    and [s['ess'] for s in S] == [True] * n_ess + [False] * (N_RULES - n_ess) and B.LAST_STARRED_STEP_INDEX == n_ess - 1,
    [(s['name'], names_[k][1]) for k, s in enumerate(S) if s['name'] != 'Rule %d: %s' % (k + 1, names_[k][1])])
-ok('12 practice questions, 6 challenge questions, 3 exit questions, 7 Skill Practice sections of 4', (len(G), len(C), len(E)) == (12, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 7)
+ok('13 practice questions, 6 challenge questions, 3 exit questions, 7 Skill Practice sections of 4', (len(G), len(C), len(E)) == (13, 6, 3) and [len(sec['items']) for sec in FL] == [4] * 7)
 keys_ = (''.join('ABCD'[q['correct']] for q in G), ''.join('ABCD'[q['correct']] for q in C), ''.join('ABCD'[q['correct']] for q in E))
 ok('answer keys %s' % (EXPECT['keys'],), keys_ == tuple(EXPECT['keys']), keys_)
 for nm_, key_ in zip(('practice', 'challenge'), keys_[:2]):
@@ -2961,7 +2984,7 @@ setups = [('step %d' % (k + 1), x_['prob']) for k, x_ in enumerate(S)] + [('step
     + [('skill %s%d' % (SEC[si], ii + 1), it['q']) for si, sec in enumerate(FL) for ii, it in enumerate(sec['items'])] \
     + [('practice %d' % (k + 1), q['stem']) for k, q in enumerate(G)] + [('challenge %d' % (k + 1), q['stem']) for k, q in enumerate(C)] \
     + [('exit %d' % (k + 1), q['q']) for k, q in enumerate(E)]
-ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 28 + 12 + 6 + 3, len(setups))
+ok('%d questions on the sheet' % len(setups), len(setups) == len(S) * 2 + 28 + 13 + 6 + 3, len(setups))
 seen_q = {}
 for label, s in setups:
     key = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()

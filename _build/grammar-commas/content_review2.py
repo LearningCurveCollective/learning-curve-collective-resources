@@ -15,7 +15,7 @@ SUBTITLE = 'SAT Reading &amp; Writing &bull; Grammar Part 11 &bull; Mixed Review
 TIME = 1500
 VA, VT, PN, MO, PS, CO = SKILL_ORDER = ['Verbs: agreement', 'Verbs: time and form', 'Pronouns and nouns', 'Modifiers', 'Parallel structure', 'Comparisons']
 EXTRA_JS = ['engine_choose.js']
-EXTRA_CSS = ['extra_choose.css', 'extra_review2.css']
+EXTRA_CSS = ['extra_choose.css']
 G7 = SITE + 'test-prep/sat/SAT-Grammar-7-Transitions-and-Punctuation-Mixed-Review.html'
 G8 = SITE + 'test-prep/sat/SAT-Grammar-8-Verbs-Agreement-and-Tense.html'
 G9 = SITE + 'test-prep/sat/SAT-Grammar-9-Pronouns-Agreement-and-Clear-Reference.html'

@@ -560,6 +560,11 @@ GAUNTLET = [
          options=['$-12$', '$-4$', '$2$', '$4$'], correct=1,
          sol=r'<strong>Given:</strong> $x^3 - 2x^2 + kx + 5$, the divisor $x - 3$, and a remainder of $2$.<br><br><strong>Find the number to substitute:</strong> $x - 3$ is $0$ at $x = 3$.<br><strong>Substitute and set the result equal to the remainder:</strong> $27 - 18 + 3k + 5 = 2$.<br><strong>Solve:</strong> $3k + 14 = 2$, so $3k = -12$ and $k = -4$.',
          trap=r'The remainder is the value of the polynomial at $x = 3$, so that value is set equal to $2$. Choice A stops at $3k = -12$ and does not divide by $3$. Choice C is the remainder, not $k$. Choice D has the wrong sign.'),
+    dict(ess=False, type='mc', diff='Medium-hard',
+         stem=r'The equation $3x^2 + 18x + 5 = 0$ has two real solutions. What is the sum of the two solutions?',
+         options=['$-18$', '$-6$', r'$\dfrac{5}{3}$', '$6$'], correct=1,
+         sol=r'<strong>Given:</strong> $3x^2 + 18x + 5 = 0$.<br><br><strong>Name the coefficients:</strong> $a = 3$, $b = 18$ and $c = 5$.<br><strong>Find the sum from the coefficients:</strong> the two solutions add to $-\dfrac{b}{a}$, which is $-\dfrac{18}{3} = -6$.<br><strong>Check:</strong> the quadratic formula gives $x = \dfrac{-18 \pm \sqrt{264}}{6}$. When the two solutions are added, the square roots cancel, and the sum is $\dfrac{-36}{6} = -6$.',
+         trap=r'The sum is $-\dfrac{b}{a}$, so both the negative sign and the division matter. Choice A does not divide by the leading coefficient. Choice D leaves out the negative sign. Choice C is the product of the two solutions, $\dfrac{c}{a}$.'),
 ]
 
 # ───────────────────────── Tab 5: challenge ─────────────────────────
