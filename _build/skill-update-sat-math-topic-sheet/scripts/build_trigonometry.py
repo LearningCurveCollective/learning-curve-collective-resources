@@ -794,5 +794,117 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', N_FIGS, 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-trigonometry'
+TAG_TITLE = 'SAT Math 17: Trigonometry'
+TAG_DIFFICULTY = {
+    'medium': 'Q4 Q5 Q7 F16 F17 F18 F22 F24 F26 F27 F28 F29 F30 X3',
+}
+_EQUAL = 'Set the two angles equal. A sine equals a cosine when the angles add to 90°.'
+_180 = 'Used 180° where the two angles add to 90°.'
+_RATIO = 'Mixed up which ratio is which (SOH CAH TOA).'
+_PLUS = 'signs.quadrant-sign-dropped'
+TAGS = {
+    'Q1': 'trig-ratio-from-sides',
+    'Q2': 'trig-find-side',
+    'Q3': 'trig-cofunction-solve',
+    'Q4': 'similar-trig-ratios',
+    'Q5': 'radian-degree-convert',
+    'Q6': 'trig-pythagorean-identity',
+    'Q7': 'unit-circle-values',
+    'F1': 'trig-ratio-from-sides',
+    'F2': 'trig-ratio-from-sides',
+    'F3': 'trig-ratio-from-sides',
+    'F4': ('trig-ratio-from-sides', {'A': ('formula', _RATIO + ' Sine is opposite over hypotenuse.'),
+            'C': ('formula', _RATIO + ' Tangent is opposite over adjacent.'),
+            'D': ('formula', _RATIO)}),
+    'F5': ('trig-ratio-from-sides', {'A': ('formula', _RATIO + ' Sine uses the hypotenuse.'),
+            'B': ('formula', _RATIO + ' Cosine uses the hypotenuse.'),
+            'D': ('formula', _RATIO + ' Tangent uses the two legs.')}),
+    'F6': 'trig-ratio-from-sides',
+    'F7': 'trig-find-side',
+    'F8': 'trig-find-side',
+    'F9': 'trig-find-side',
+    'F10': 'trig-find-side',
+    'F11': 'trig-find-side',
+    'F12': 'trig-find-side',
+    'F13': 'trig-cofunction-solve',
+    'F14': 'trig-cofunction-solve',
+    'F15': ('trig-cofunction', {'B': ('formula.sin-cos-complement', _EQUAL),
+            'C': ('formula', 'Took the complement but kept the sine.'),
+            'D': ('formula', _180)}),
+    'F16': 'trig-cofunction-solve',
+    'F17': 'trig-cofunction',
+    'F18': ('trig-cofunction-solve', {'A': ('formula.sin-cos-complement', _EQUAL),
+            'C': ('formula', _180),
+            'D': ('formula', 'Took the difference of the angles as 90°, not the sum.')}),
+    'F19': ('radian-degree-convert', {'A': ('formula', 'Took 180° as a quarter of a circle.'),
+            'C': ('formula', 'Took 180° as a full circle.'),
+            'D': ('procedure', 'Multiplied by π without dividing by 180.')}),
+    'F20': ('radian-degree-convert', {'A': ('formula', 'Took 90° as π/4, which is 45°.'),
+            'B': ('formula', 'Took 90° as π/3, which is 60°.'),
+            'D': ('formula', 'Took 90° as π, which is 180°.')}),
+    'F21': 'radian-degree-convert',
+    'F22': 'radian-degree-convert',
+    'F23': 'radian-degree-convert',
+    'F24': 'radian-degree-convert',
+    'F25': 'trig-pythagorean-identity',
+    'F26': 'trig-ratio-to-ratio',
+    'F27': ('trig-pythagorean-identity', {'A': ('procedure', 'Dropped the factor 3 after using the identity.'),
+            'C': ('procedure', 'Added the two coefficients, 3 + 3.'),
+            'D': ('procedure', 'Multiplied the two coefficients, 3 x 3.')}),
+    'F28': ('unit-circle-values', {'A': (_PLUS, 'Took both signs as positive, as in Quadrant I.'),
+            'C': ('concept', 'Swapped the signs: cosine follows x and sine follows y.'),
+            'D': ('concept', 'Took both signs as negative. In Quadrant II, y is positive.')}),
+    'F29': 'unit-circle-values',
+    'F30': ('unit-circle-values', {'A': ('formula.special-triangle-sides-misplaced', 'Used √3/2, the cosine of 30°, for the sine.'),
+            'C': (_PLUS, 'Missed that y is negative in Quadrant IV.'),
+            'D': (_PLUS, 'Used the cosine of 30° and missed the negative sign.')}),
+    'P1': ('trig-ratio-from-sides', {'A': ('concept.trig-sides-mislabeled', 'Named the sides from angle A and used the hypotenuse.'),
+            'B': ('formula', 'Gave sin B. Tangent uses the two legs, not the hypotenuse.'),
+            'C': ('concept.trig-sides-mislabeled', 'Gave tan A: named the sides from the other acute angle.')}),
+    'P2': 'trig-cofunction-solve',
+    'P3': ('radian-degree-convert', {'A': ('formula', 'Divided by 360, not 180.'),
+            'C': ('formula.conversion-reversed', 'Turned the fraction over: 180/144.'),
+            'D': ('formula', 'Divided by 90, not 180.')}),
+    'P4': 'trig-find-side',
+    'P5': ('trig-find-side', {'A': ('concept', 'Treated the leg AC as the hypotenuse.', 'gap:trig-name-sides'),
+            'B': ('concept', 'Treated the leg AC as the hypotenuse.', 'gap:trig-name-sides'),
+            'D': ('procedure.multiply-divide-reversed', 'Divided by tan 35° where the equation multiplies.')}),
+    'P6': 'trig-cofunction-solve',
+    'P7': 'radian-degree-convert',
+    'P8': ('similar-trig-ratios', {'A': ('formula', 'Gave sin A, opposite over hypotenuse, not the cosine.'),
+            'C': ('procedure', 'Applied the scale factor 3 to the bottom of the ratio only.'),
+            'D': ('procedure', 'Applied the scale factor 3 to the top of the ratio only.')}),
+    'P9': ('trig-cofunction', {'A': ('formula', 'Took sin y as equal to sin x. The sine of one acute angle is the cosine of the other.'),
+            'B': ('unclassified', 'No common path to 13/84 found.'),
+            'C': ('procedure', 'Subtracted 13 from 85 for the third side.', 'gap:pythagorean-find-leg')}),
+    'P10': 'trig-find-side',
+    'C1': 'trig-find-side',
+    'C2': 'trig-find-side',
+    'C3': 'radian-degree-convert',
+    'C4': 'trig-find-side',
+    'C5': 'trig-pythagorean-identity',
+    'C6': ('unit-circle-values', {'A': (_PLUS, 'Chose an angle whose sine is +√3/2, outside the interval.'),
+            'B': ('misread.missed-condition', 'Same sine, but 240° is in Quadrant III, outside the interval.'),
+            'D': ('formula.special-triangle-sides-misplaced', '330° is in the interval, but its sine is -1/2.')}),
+    'X1': ('trig-ratio-from-sides', {'B': ('concept.trig-sides-mislabeled', 'Gave the cosine: named the sides from the other angle.'),
+            'C': ('formula', 'Gave the tangent: divided by the other leg, not the hypotenuse.'),
+            'D': ('concept.trig-sides-mislabeled', 'Gave the tangent of the other angle.')}),
+    'X2': ('trig-cofunction-solve', {'B': ('formula.sin-cos-complement', _EQUAL),
+            'C': ('formula', _180),
+            'D': ('formula', 'Added 90 to 48 where it is subtracted from 90.')}),
+    'X3': ('radian-degree-convert', {'A': ('arithmetic', 'Took 180/9 as 10.'),
+            'C': ('arithmetic', 'Took 180/9 as 40.'),
+            'D': ('formula.conversion-reversed', 'Turned the fraction over: 9 x 180/5.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)

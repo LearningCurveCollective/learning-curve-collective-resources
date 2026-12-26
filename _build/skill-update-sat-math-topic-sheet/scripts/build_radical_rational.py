@@ -645,5 +645,100 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', N_FIGS, 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-radical-and-rational-equations'
+TAG_TITLE = 'SAT Math 20: Radical and Rational Equations'
+TAG_DIFFICULTY = {
+    'medium': 'Q2 Q4 F5 F6 F8 F10 F11 F12 F15 F17 F20 F21 F24 F26 F27',
+}
+_CANCEL = 'procedure.terms-cancelled'
+_KEEP = 'solutions.extraneous-kept'
+_EXCL = 'solutions.excluded-value-kept'
+_SPACE = 'setup.consecutive-spacing'
+TAGS = {
+    'Q1': 'radical-equation-isolate-square',
+    'Q2': 'rational-simplify',
+    'Q3': 'rational-equation-clear-denominators',
+    'Q4': 'rational-excluded-values',
+    'Q5': 'consecutive-integers',
+    'F1': 'radical-equation-isolate-square',
+    'F2': 'radical-equation-isolate-square',
+    'F3': 'radical-equation-isolate-square',
+    'F4': ('radical-equation-extraneous', {'B': ('solutions.impossible-equation-solved', 'Squared and kept x = 17. A square root cannot equal -4.'),
+            'C': ('solutions', 'Thought squaring gives two answers here.'),
+            'D': ('concept', 'Thought the equation is true for every x.')}),
+    'F5': 'radical-equation-isolate-square',
+    'F6': 'radical-equation-extraneous',
+    'F7': 'rational-add-subtract',
+    'F8': 'rational-add-subtract',
+    'F9': 'rational-simplify',
+    'F10': 'rational-simplify',
+    'F11': ('rational-simplify', {'A': (_CANCEL, 'Cancelled the x terms, then divided 10 by 2.'),
+            'C': (_CANCEL, 'Divided each number by 2, as if 2 were a factor of the whole top and bottom.'),
+            'D': (_CANCEL, 'Divided 10 by 2 and dropped the bottom.')}),
+    'F12': 'rational-simplify',
+    'F13': 'rational-equation-clear-denominators',
+    'F14': 'rational-equation-clear-denominators',
+    'F15': 'rational-equation-cross-multiply',
+    'F16': 'rational-equation-clear-denominators',
+    'F17': ('rational-excluded-values', {'A': ('misread.missed-condition', 'Found only one of the two excluded values.'),
+            'B': ('misread.missed-condition', 'Found only one of the two excluded values.'),
+            'D': ('signs.read-off-form', 'Took the numbers with the signs written in x - 8 and x + 5.')}),
+    'F18': 'rational-equation-clear-denominators',
+    'F19': 'rational-function-asymptotes',
+    'F20': 'rational-function-asymptotes',
+    'F21': ('rational-function-asymptotes', {'A': ('concept', 'Called a factor that cancels a vertical asymptote. It leaves a hole.'),
+            'C': ('concept', 'Took the zero of the cancelled factor as an x-intercept.'),
+            'D': ('concept', 'Took x = 1 as a y-intercept. A y-intercept is at x = 0.')}),
+    'F22': 'rational-function-asymptotes',
+    'F23': 'consecutive-integers',
+    'F24': 'consecutive-integers',
+    'F25': 'consecutive-integers',
+    'F26': 'consecutive-integers',
+    'F27': 'consecutive-integers',
+    'F28': 'consecutive-integers',
+    'P1': ('radical-equation-extraneous', {'A': (_KEEP, 'Kept 0, which does not check, and dropped 7.'),
+            'C': (_KEEP, 'Kept both results of the squared equation.'),
+            'D': ('solutions', 'Rejected 7 as well, which does check.')}),
+    'P2': 'rational-equation-cross-multiply',
+    'P3': ('rational-add-subtract', {'A': ('procedure.fractions-added-across', 'Added the tops and added the bottoms.'),
+            'C': ('procedure.denominators-changed-only', 'Built the common denominator but left the tops as they were.'),
+            'D': ('signs.product-sign', 'Wrote +4 where 2(-2) gives -4.')}),
+    'P4': 'consecutive-integers',
+    'P5': 'radical-equation-isolate-square',
+    'P6': ('rational-function-asymptotes', {'A': ('signs', 'Signs give a zero at -6 and a horizontal asymptote at y = 1.'),
+            'C': ('signs.read-off-form', 'Vertical asymptote at x = -2: took the sign as written in x + 2.'),
+            'D': ('concept', 'Switched the top and the bottom, which moves the vertical asymptote to x = 6.')}),
+    'P7': 'rational-equation-clear-denominators',
+    'P8': ('rational-equation-extraneous', {'B': (_EXCL, 'Kept x = 3, where both fractions divide by 0.'),
+            'C': (_EXCL, 'Kept x = 3, where both fractions divide by 0.'),
+            'D': ('solutions', 'Rejected -2 as well, which does check.')}),
+    'P9': 'radical-equation-isolate-square',
+    'P10': ('consecutive-integers', {'A': (_SPACE, 'Counted up by 1 where the spacing is 2.'),
+            'B': (_SPACE, 'An odd number cannot be in a list of even integers.'),
+            'D': (_SPACE, 'An odd number cannot be in a list of even integers.')}),
+    'C1': 'radical-equation-isolate-square',
+    'C2': 'rational-equation-extraneous',
+    'C3': 'rational-function-asymptotes',
+    'C4': 'consecutive-integers',
+    'C5': 'rational-equation-extraneous',
+    'X1': ('radical-equation-extraneous', {'A': (_KEEP, 'Kept -2, which does not check, and dropped 3.'),
+            'C': (_KEEP, 'Kept both results of the squared equation.'),
+            'D': ('solutions', 'Rejected 3 as well, which does check.')}),
+    'X2': ('rational-equation-cross-multiply', {'B': ('unclassified', 'No common path to -3 found.'),
+            'C': ('signs', 'Lost a negative sign while solving.'),
+            'D': ('signs', 'Lost the negative sign at the last step.')}),
+    'X3': ('consecutive-integers', {'A': ('setup.added-for-multiplied', 'Added the median and the count.'),
+            'B': ('procedure', 'Halved the product of the median and the count.'),
+            'D': ('unclassified', 'No common path to 588 found.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)

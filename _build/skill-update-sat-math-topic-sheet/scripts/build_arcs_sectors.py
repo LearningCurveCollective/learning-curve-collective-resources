@@ -756,5 +756,89 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', N_FIGS, 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-arcs-sectors-and-angles'
+TAG_TITLE = 'SAT Math 15: Arcs, Sectors and Angles'
+TAG_DIFFICULTY = {
+    'medium': 'Q2 Q3 Q4 Q5 Q6 F2 F5 F12 F13 F14 F18 F19 F20 F23 F26 X2 X3',
+}
+_MIX = 'concept.perimeter-area-volume-mixed'
+_LEFT = 'formula.left-out-factor'
+TAGS = {
+    'Q1': 'arc-fraction-of-circle',
+    'Q2': 'arc-length-radians',
+    'Q3': 'sector-area',
+    'Q4': 'tangent-perpendicular-radius',
+    'Q5': 'inscribed-angle',
+    'Q6': 'incircle-right-triangle',
+    'F1': 'arc-fraction-of-circle',
+    'F2': 'arc-fraction-of-circle',
+    'F3': 'arc-fraction-of-circle',
+    'F4': 'central-angle-arc-measure',
+    'F5': 'arc-fraction-of-circle',
+    'F6': ('central-angle-arc-measure', {'A': ('formula', 'Halved the angle, as for an inscribed angle.'),
+            'C': ('formula', 'Doubled the angle.'),
+            'D': ('concept.arc-measure-for-length', 'Took the arc\'s measure as its length. The length needs the radius.')}),
+    'F7': 'radian-degree-convert',
+    'F8': 'radian-degree-convert',
+    'F9': 'arc-length-degrees',
+    'F10': 'arc-length-degrees',
+    'F11': 'arc-length-radians',
+    'F12': 'arc-length-radians',
+    'F13': 'sector-work-backward',
+    'F14': 'sector-work-backward',
+    'F15': 'sector-area',
+    'F16': 'sector-area',
+    'F17': 'sector-area',
+    'F18': 'sector-area',
+    'F19': 'sector-work-backward',
+    'F20': 'sector-work-backward',
+    'F21': 'tangent-perpendicular-radius',
+    'F22': 'two-tangents-from-point',
+    'F23': 'two-tangents-from-point',
+    'F24': 'inscribed-angle',
+    'F25': 'inscribed-angle',
+    'F26': 'incircle-right-triangle',
+    'P1': ('arc-length-degrees', {'B': ('formula', 'Used 1/4, the fraction for 90°.'),
+            'C': ('formula', 'Used 1/2 of the circumference.'),
+            'D': ('concept.arc-measure-for-length', 'Took the 45° measure as the length, 45π.')}),
+    'P2': 'sector-area',
+    'P3': ('arc-length-radians', {'A': ('formula', 'Put in the 1/2 from the sector formula.'),
+            'C': ('formula.diameter-for-radius', 'Multiplied the angle by the diameter.'),
+            'D': (_MIX, 'Gave the sector area.')}),
+    'P4': 'sector-area',
+    'P5': 'two-tangents-from-point',
+    'P6': ('sector-work-backward', {'A': ('formula.diameter-for-radius', 'Divided by 108π, which uses the diameter twice.'),
+            'C': ('unclassified', 'No common path to 120 found.'),
+            'D': ('formula', 'Compared the arc with 27π, half of the circumference.')}),
+    'P7': 'two-tangents-from-point',
+    'P8': ('sector-area', {'A': ('unclassified', 'No common path to 15π found.'),
+            'C': (_LEFT, 'Left out the 1/2 in the sector formula.'),
+            'D': ('misread.other-quantity', 'Gave the area of the whole circle.')}),
+    'C1': ('composite-area-add-subtract', {'A': (_LEFT, 'Subtracted the square, 10 x 10, where the triangle is half of it.'),
+            'C': ('formula', 'Used half of the circle, not a quarter.'),
+            'D': ('misread.other-quantity', 'Started from the whole circle, not the quarter.')}),
+    'C2': 'arc-length-degrees',
+    'C3': 'tangent-perpendicular-radius',
+    'C4': 'inscribed-angle',
+    'C5': 'incircle-right-triangle',
+    'X1': ('arc-length-degrees', {'A': ('formula', 'Used πr, half of the circumference.'),
+            'C': ('unclassified', 'No common path to 15π found.'),
+            'D': (_MIX, 'Gave the area of the sector.')}),
+    'X2': ('sector-area', {'A': (_MIX, 'Gave the arc length.'),
+            'C': (_LEFT, 'Left out the 1/2 in the sector formula.'),
+            'D': ('misread.other-quantity', 'Gave the area of the whole circle.')}),
+    'X3': ('two-tangents-from-point', {'A': ('formula', 'Halved the angle at Q.'),
+            'B': ('formula.tangent-angle-as-central', 'Set the angle at O equal to the angle at Q.'),
+            'C': ('formula', 'Doubled the angle at Q.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)

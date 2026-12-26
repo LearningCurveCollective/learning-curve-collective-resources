@@ -841,5 +841,114 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', N_FIGS, 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-area-and-volume'
+TAG_TITLE = 'SAT Math 18: Area and Volume'
+TAG_DIFFICULTY = {
+    'medium': 'Q1 Q5 Q6 Q7 F4 F5 F6 F15 F20 F26 F27 F31 F32 F34 F35',
+}
+_MIX = 'concept.perimeter-area-volume-mixed'
+_P = 'formula.scale-power'
+_LEFT = 'formula.left-out-factor'
+TAGS = {
+    'Q1': 'area-from-coordinates',
+    'Q2': 'volume-prism-cylinder',
+    'Q3': 'volume-pyramid-cone',
+    'Q4': 'volume-work-backward',
+    'Q5': 'scale-factor-areas',
+    'Q6': 'surface-area',
+    'Q7': 'solid-diagonal',
+    'F1': 'area-from-coordinates',
+    'F2': 'area-from-coordinates',
+    'F3': 'area-from-coordinates',
+    'F4': 'area-from-coordinates',
+    'F5': 'area-from-coordinates',
+    'F6': 'area-from-coordinates',
+    'F7': 'volume-prism-cylinder',
+    'F8': 'volume-prism-cylinder',
+    'F9': 'volume-prism-cylinder',
+    'F10': 'volume-prism-cylinder',
+    'F11': 'volume-prism-cylinder',
+    'F12': 'volume-pyramid-cone',
+    'F13': 'volume-pyramid-cone',
+    'F14': 'volume-pyramid-cone',
+    'F15': 'volume-pyramid-cone',
+    'F16': 'volume-pyramid-cone',
+    'F17': 'volume-sphere',
+    'F18': 'volume-work-backward',
+    'F19': 'volume-work-backward',
+    'F20': 'volume-work-backward',
+    'F21': 'volume-work-backward',
+    'F22': 'rate-formula-density',
+    'F23': 'scale-factor-volumes',
+    'F24': 'scale-one-dimension-change',
+    'F25': 'scale-one-dimension-change',
+    'F26': 'scale-one-dimension-change',
+    'F27': 'scale-ratio-backward',
+    'F28': 'scale-factor-lengths',
+    'F29': 'surface-area',
+    'F30': 'surface-area',
+    'F31': 'surface-area',
+    'F32': 'surface-area',
+    'F33': 'solid-diagonal',
+    'F34': 'solid-diagonal',
+    'F35': 'solid-diagonal',
+    'P1': ('volume-prism-cylinder', {'A': (_MIX, 'Added the three lengths.'),
+            'B': (_LEFT, 'Gave the area of the lid alone, without the height.'),
+            'D': (_MIX, 'Gave the surface area.')}),
+    'P2': 'volume-prism-cylinder',
+    'P3': ('volume-pyramid-cone', {'A': ('formula', 'Multiplied π, the radius and the height, without squaring the radius.'),
+            'C': ('formula', 'Used one half where the cone uses one third.'),
+            'D': (_LEFT, 'Left out the one third.')}),
+    'P4': 'area-from-coordinates',
+    'P5': ('volume-work-backward', {'B': ('formula.diameter-for-radius', 'Gave the diameter where the radius is asked.'),
+            'C': ('procedure', 'Divided 49 by 2 where a square root belongs.'),
+            'D': ('misread.stopped-early', 'Stopped at r squared.')}),
+    'P6': 'volume-work-backward',
+    'P7': ('scale-one-dimension-change', {'A': (_P, 'Multiplied 4 by 1/2 without squaring the 4.'),
+            'C': (_LEFT, 'Left out the change in height.'),
+            'D': (_P, 'Cubed the 4, as if the whole cylinder were scaled.')}),
+    'P8': 'area-from-coordinates',
+    'P9': ('volume-prism-cylinder', {'A': (_MIX, 'Added the three areas.'),
+            'C': ('unclassified', 'No common path to 168 found.'),
+            'D': ('misread.stopped-early', 'Stopped at the product of the areas, which is the volume squared.')}),
+    'P10': 'volume-pyramid-cone',
+    'P11': ('surface-area', {'A': (_LEFT, 'Gave the side alone, without the two circular ends.'),
+            'C': (_MIX, 'Gave the volume of this cylinder.'),
+            'D': ('formula', 'Put the radius to the third power. An area has length to the second power.')}),
+    'P12': 'area-from-coordinates',
+    'C1': ('volume-pyramid-cone', {'A': ('setup.words-order-reversed', 'Gave the ratio the other way round: cylinder to cone.'),
+            'B': (_LEFT, 'Used only the one third and left out the cylinder\'s extra height.'),
+            'D': ('misread.stopped-early', 'Stopped at the ratio of the squares of the radii.')}),
+    'C1a': 'volume-pyramid-cone',
+    'C1b': 'volume-pyramid-cone',
+    'C1c': 'volume-pyramid-cone',
+    'C2': 'area-from-coordinates',
+    'C3': ('scale-one-dimension-change', {'A': (_P, 'Multiplied 1.5 by 0.5 without squaring the 1.5.'),
+            'B': ('concept', 'Assumed the increase and the decrease cancel.'),
+            'D': ('unclassified', 'No common path to a 25% increase found.')}),
+    'C4': 'volume-prism-cylinder',
+    'C5': 'solid-diagonal',
+    'C6': ('scale-factor-volumes', {'A': (_P, 'Took one third of the volume for one third of the height.'),
+            'B': (_P, 'Used k squared: removed 4/9 of the volume.'),
+            'C': (_P, 'Scaled the small cone by k, not k cubed.')}),
+    'X1': ('volume-prism-cylinder', {'A': ('setup.added-for-multiplied', 'Added the base area and the height.'),
+            'B': ('formula', 'Took half, as for a triangle.'),
+            'D': ('formula', 'Doubled the volume.')}),
+    'X2': ('volume-pyramid-cone', {'A': ('formula', 'Multiplied a side by the height, not the base area.'),
+            'C': ('formula', 'Used one half where the pyramid uses one third.'),
+            'D': (_LEFT, 'Left out the one third: the volume of the box.')}),
+    'X3': ('scale-one-dimension-change', {'A': (_P, 'Doubled the volume, without squaring the 2.'),
+            'B': ('unclassified', 'No common path to 105π found.'),
+            'D': (_P, 'Multiplied by 2 cubed, as if the height doubled too.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)

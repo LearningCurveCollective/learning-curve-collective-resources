@@ -890,5 +890,106 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', len(FIGS), 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-similar-figures'
+TAG_TITLE = 'SAT Math 16: Similar Figures'
+TAG_DIFFICULTY = {
+    'medium': 'Q2 Q4 Q5 F8 F9 F10 F18 F19 F20 F21 F23',
+}
+_ADD = 'Added the difference of the sides. Similar figures keep ratios equal, not differences.'
+_PIECE = 'Compared the two pieces of one side. The matching side is the whole side.'
+_FLIP = 'Flipped the ratio, so the larger figure got the shorter side.'
+_P = 'formula.scale-power'
+TAGS = {
+    'Q1': 'similar-find-side',
+    'Q2': 'similar-parallel-line-triangles',
+    'Q3': 'similar-perimeter-ratio',
+    'Q4': 'scale-ratio-backward',
+    'Q5': 'composite-area-add-subtract',
+    'Q6': 'scale-factor-volumes',
+    'F1': 'similar-match-sides',
+    'F2': ('similar-match-sides', {'A': ('setup.sides-matched-by-position', 'Matched BC with XY, not the sides with the same letter positions.'),
+            'C': ('setup.sides-matched-by-position', 'Matched BC with XZ, not the sides with the same letter positions.'),
+            'D': ('concept', 'Thought the drawing decides the matching. The order of the letters does.')}),
+    'F3': 'similar-find-side',
+    'F4': 'similar-find-side',
+    'F5': 'similar-find-side',
+    'F6': 'similar-parallel-line-triangles',
+    'F7': 'similar-parallel-line-triangles',
+    'F8': 'similar-parallel-line-triangles',
+    'F9': 'similar-parallel-line-triangles',
+    'F10': ('similar-parallel-line-triangles', {'A': ('setup.piece-for-whole-side', _PIECE),
+            'C': ('setup.piece-for-whole-side', 'Compared DB with AB. The small triangle\'s side is AD.'),
+            'D': (_P, 'Squared the ratio of the pieces, as for areas.')}),
+    'F11': 'similar-perimeter-ratio',
+    'F12': 'similar-perimeter-ratio',
+    'F13': 'similar-perimeter-ratio',
+    'F14': 'scale-factor-lengths',
+    'F15': ('scale-factor-areas', {'A': (_P, 'Scaled the area by k, as for a length.'),
+            'B': (_P, 'Multiplied k by 2 for the square, not k by itself.'),
+            'D': (_P, 'Scaled the area by k cubed, as for a volume.')}),
+    'F16': 'scale-factor-areas',
+    'F17': 'scale-factor-areas',
+    'F18': 'scale-ratio-backward',
+    'F19': 'scale-ratio-backward',
+    'F20': 'composite-area-add-subtract',
+    'F21': 'composite-area-add-subtract',
+    'F22': ('scale-factor-volumes', {'A': (_P, 'Scaled the volume by k, as for a length.'),
+            'B': (_P, 'Scaled the volume by k squared, as for an area.'),
+            'C': (_P, 'Multiplied k by 3 for the cube, not k by itself three times.')}),
+    'F23': 'scale-factor-volumes',
+    'P1': ('similar-find-side', {'A': ('procedure.multiply-divide-reversed', _FLIP),
+            'B': ('setup.added-for-multiplied', _ADD),
+            'D': ('unclassified', 'No common path to 24 found.')}),
+    'P2': 'similar-perimeter-ratio',
+    'P3': ('similar-parallel-line-triangles', {'A': ('setup.piece-for-whole-side', 'Used the pieces of AB and flipped the ratio: 15 x 6/10.'),
+            'B': ('setup.added-for-multiplied', _ADD),
+            'D': ('setup.piece-for-whole-side', 'Used the pieces of AB: 15 x 10/6.')}),
+    'P4': 'scale-factor-areas',
+    'P5': ('similar-find-side', {'A': ('procedure.multiply-divide-reversed', _FLIP),
+            'B': ('setup.added-for-multiplied', 'Added the 18-foot difference in the shadows to the post.'),
+            'D': ('setup', 'Multiplied the post\'s height by the tree\'s shadow, 5 x 21.')}),
+    'P6': 'scale-factor-areas',
+    'P7': ('scale-ratio-backward', {'A': ('unclassified', 'No common path to 28 found.'),
+            'C': ('setup.added-for-multiplied', 'Added the difference of the areas to the perimeter.'),
+            'D': (_P, 'Used the area ratio, 9, on a length.')}),
+    'P8': 'composite-area-add-subtract',
+    'P9': ('composite-area-add-subtract', {'A': ('unclassified', 'No common path to 100 found.'),
+            'C': (_P, 'Multiplied 60 by 2.5, the ratio of AC to NC, without squaring.'),
+            'D': ('setup.piece-for-whole-side', 'Used 1 : 2 : 2, the pieces of one side, as the ratio of the triangles.')}),
+    'P10': 'composite-area-add-subtract',
+    'C1': 'similar-parallel-line-triangles',
+    'C1a': 'similar-parallel-line-triangles',
+    'C1b': 'similar-parallel-line-triangles',
+    'C1c': 'similar-parallel-line-triangles',
+    'C2': 'scale-factor-areas',
+    'C3': 'similar-trig-ratios',
+    'C4': ('scale-factor-areas', {'A': (_P, 'Scaled the area by the length percent.'),
+            'B': ('procedure', 'Doubled the percent, 2 x 20%, instead of squaring the multiplier 1.2.'),
+            'D': ('misread.amount-for-change', 'Gave the new area as a percent of the old, not the increase.')}),
+    'C5': 'composite-area-add-subtract',
+    'C5a': 'composite-area-add-subtract',
+    'C5b': 'composite-area-add-subtract',
+    'C5c': 'composite-area-add-subtract',
+    'C6': 'scale-ratio-backward',
+    'C7': 'scale-ratio-backward',
+    'X1': ('similar-find-side', {'A': ('unclassified', 'No common path to 24 found.'),
+            'B': ('setup.added-for-multiplied', _ADD),
+            'D': ('unclassified', 'No common path to 45 found.')}),
+    'X2': ('similar-parallel-line-triangles', {'B': ('setup.piece-for-whole-side', _PIECE),
+            'C': ('misread.other-quantity', 'Gave AB, the whole side, not DE.'),
+            'D': ('procedure.multiply-divide-reversed', _FLIP)}),
+    'X3': ('scale-factor-areas', {'A': (_P, 'Scaled the area by k, as for a length.'),
+            'B': (_P, 'Multiplied k by 2 for the square, not k by itself.'),
+            'D': (_P, 'Scaled the area by k cubed, as for a volume.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)

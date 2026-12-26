@@ -822,5 +822,104 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', len(FIGS), 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-circle-equations'
+TAG_TITLE = 'SAT Math 14: Circle Equations'
+TAG_DIFFICULTY = {
+    'medium': 'Q2 Q3 Q6 F7 F8 F9 F10 F14 F16 F17 F19 F20 F23 F24 X2',
+}
+_RR = 'formula.r-squared-for-r'
+_RO = 'signs.read-off-form'
+_FLIP = 'Kept the signs as they appear. Standard form subtracts the center, so each sign flips.'
+TAGS = {
+    'Q1': 'circle-read-center-radius',
+    'Q2': 'circle-complete-the-square',
+    'Q3': ('circle-area-circumference-from-equation', {'A': ('formula', 'Used πr, half of the circumference.'),
+            'C': ('concept.perimeter-area-volume-mixed', 'Gave the area, 36π.'),
+            'D': (_RR, 'Used 36, r squared, in 2πr.')}),
+    'Q4': 'circle-write-equation',
+    'Q5': 'circle-tangent-to-axis',
+    'Q6': 'circle-symmetry-semicircle',
+    'F1': 'circle-read-center-radius',
+    'F2': 'circle-read-center-radius',
+    'F3': 'circle-read-center-radius',
+    'F4': 'circle-read-center-radius',
+    'F5': 'circle-write-equation',
+    'F6': 'circle-complete-the-square',
+    'F7': 'circle-complete-the-square',
+    'F8': 'circle-complete-the-square',
+    'F9': 'circle-complete-the-square',
+    'F10': 'circle-complete-the-square',
+    'F11': 'circle-area-circumference-from-equation',
+    'F12': 'circle-area-circumference-from-equation',
+    'F13': 'circle-area-circumference-from-equation',
+    'F14': 'circle-area-circumference-from-equation',
+    'F15': 'circle-write-equation',
+    'F16': 'circle-write-equation',
+    'F17': 'circle-write-equation',
+    'F18': 'circle-write-equation',
+    'F19': 'circle-write-equation',
+    'F20': ('circle-point-on-inside-outside', {'B': ('concept', 'Called the point on the circle without comparing 13 with 20.'),
+            'C': (_RR, 'Compared 13 with the radius, √20, not with r squared.')}),
+    'F21': 'circle-tangent-to-axis',
+    'F22': 'circle-tangent-to-axis',
+    'F23': 'circle-symmetry-semicircle',
+    'F24': 'circle-symmetry-semicircle',
+    'F25': 'circle-symmetry-semicircle',
+    'P1': ('circle-read-center-radius', {'A': (_RO, _FLIP),
+            'B': (_RO, 'Flipped the sign of x but not of y.'),
+            'D': (_RO, 'Flipped the sign of y but not of x.')}),
+    'P2': 'circle-read-center-radius',
+    'P3': ('circle-write-equation', {'A': (_RR, 'Put r on the right side, not r squared.'),
+            'B': (_RO, 'Kept the signs of the center inside the parentheses.'),
+            'D': (_RO, 'Kept the signs of the center and put r, not r squared, on the right.')}),
+    'P4': ('circle-area-circumference-from-equation', {'A': (_RR, 'Used r, 7, where the area takes r squared.'),
+            'B': ('procedure', 'Used the 12 from the equation as r squared, before completing the square.', 'gap:circle-complete-the-square'),
+            'C': ('concept.perimeter-area-volume-mixed', 'Gave the circumference, 14π.')}),
+    'P5': 'circle-area-circumference-from-equation',
+    'P6': ('circle-write-equation', {'A': (_RR, 'Put the radius, 5, on the right side, not r squared.'),
+            'B': (_RO, 'Kept the signs of the center inside the parentheses.'),
+            'D': ('setup', 'Used the point on the circle as the center.')}),
+    'P7': ('circle-write-equation', {'B': ('formula.diameter-for-radius', 'Used the whole diameter: 160 is the diameter squared.'),
+            'C': (_RO, 'Kept the signs of the center inside the parentheses.'),
+            'D': ('formula', 'Used half of each difference as the center, not the midpoint.')}),
+    'P8': 'circle-tangent-to-axis',
+    'P9': ('circle-symmetry-semicircle', {'A': ('concept', 'Chose a pair that is not centered on the center, x = 4.'),
+            'B': ('concept', 'Chose a pair that is not centered on the center, x = 4.'),
+            'D': ('concept', 'Chose a pair that is not centered on the center, x = 4.')}),
+    'P10': 'circle-complete-the-square',
+    'C1': 'circle-complete-the-square',
+    'C1a': 'circle-complete-the-square',
+    'C1b': 'circle-complete-the-square',
+    'C1c': 'circle-complete-the-square',
+    'C2': 'circle-point-on-inside-outside',
+    'C2a': 'circle-point-on-inside-outside',
+    'C2b': 'circle-point-on-inside-outside',
+    'C2c': 'circle-point-on-inside-outside',
+    'C3': ('circle-point-on-inside-outside', {'A': ('misread.missed-condition', 'The point is on the circle, not inside it.'),
+            'B': ('misread.missed-condition', 'The point is on the circle, not inside it.'),
+            'D': ('concept', 'The squared distance, 36, is more than 25, so the point is outside.')}),
+    'C4': 'circle-area-circumference',
+    'C5': 'circle-tangent-to-axis',
+    'C6': 'circle-symmetry-semicircle',
+    'C7': 'nonlinear-system-circle-line',
+    'X1': ('circle-read-center-radius', {'B': ('formula.diameter-for-radius', 'Gave the diameter.'),
+            'C': (_RR, 'Took r squared, 9, as the radius.'),
+            'D': (_RR, 'Squared the 9 again.')}),
+    'X2': ('circle-complete-the-square', {'A': (_RO, 'Halved the coefficients but kept their signs.'),
+            'C': ('formula', 'Used the whole coefficients with their signs, not half with the sign changed.'),
+            'D': ('formula', 'Used the whole coefficients, not half of each.')}),
+    'X3': ('circle-write-equation', {'A': (_RR, 'Used the radius, 17, where the area takes r squared.'),
+            'B': ('concept.perimeter-area-volume-mixed', 'Gave the circumference, 34π.'),
+            'D': ('formula', 'Doubled the area: 2πr squared.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)
