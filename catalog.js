@@ -4100,6 +4100,41 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-reading-6-quantitative-evidence",
+   "path": "test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html",
+   "title": "SAT Reading 6: Quantitative Evidence",
+   "description": "Teaches SAT Command of Evidence questions that come with a table or a graph: read the labels, find the claim, then check each choice twice, once against the data and once against the claim. Covers tables, bar graphs, line graphs and scatterplots, and choices that are true to the data but miss the claim. Each choice that misses carries a label (read a different row, column or line; missed the scale or the units; on the topic but off the claim; half of what the question asks and others) with a one-line reason. Includes skill practice on reading values and testing statements against data, a 16-question practice section scored by skill and by type of table or graph, and an exit ticket. Six of the tables and graphs use real data; the rest are made up for practice.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "group": "Reading",
+   "order": 10.75,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "reading",
+    "command of evidence",
+    "quantitative evidence",
+    "tables",
+    "bar graphs",
+    "line graphs",
+    "scatterplots",
+    "data",
+    "reading comprehension",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-reading-5-textual-evidence"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-desmos-strategies",
    "path": "test-prep/sat/SAT-Desmos-Strategies.html",
    "title": "SAT Math: Desmos Strategies",
@@ -6141,6 +6176,44 @@ window.OPEN_LEARNING_CATALOG = {
     "infinitely many solutions",
     "identity",
     "balance scale",
+    "find the mistake",
+    "word problems"
+   ],
+   "content": "theory+practice",
+   "builds_on": []
+  },
+  {
+   "id": "algebra-foundations--algebra-foundations-1-signed-numbers-and-order-of-operations",
+   "path": "algebra-foundations/Algebra-Foundations-1-Signed-Numbers-and-Order-of-Operations.html",
+   "title": "Algebra Foundations 1: Signed Numbers and Order of Operations",
+   "description": "Add, subtract, multiply and divide negative numbers, tell -3 squared from (-3) squared, and use the order of operations. Each skill has a worked example with one operation per line, then 25 practice problems that check your answers, a mixed set, Find the Mistake, optional word problems, and an Exit Ticket.",
+   "subject": "algebra-foundations",
+   "topic": "Numbers Algebra Runs On",
+   "order": 1,
+   "levels": [
+    "Foundations",
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "algebra foundations",
+    "pre-algebra",
+    "algebra 1",
+    "signed numbers",
+    "negative numbers",
+    "integers",
+    "adding negatives",
+    "subtracting negatives",
+    "adding the opposite",
+    "multiplying negatives",
+    "dividing negatives",
+    "exponents",
+    "powers of negative numbers",
+    "order of operations",
+    "PEMDAS",
+    "parentheses",
+    "fraction bar",
+    "number line",
     "find the mistake",
     "word problems"
    ],

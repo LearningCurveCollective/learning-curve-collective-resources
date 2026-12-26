@@ -1100,6 +1100,13 @@ def check_word(C, D, P):
     print('word problems: %d stories, each tied to its equation (numbers, setup line, closing sentence); answers %s' % (len(items), ', '.join(kinds)))
 
 
+def check_next(C):
+    """The Exit Ticket sends a student on to the sheet after this one."""
+    n = C.SHEET['number']
+    if n < max(series.SHEETS) and C.SHEET.get('next') != n + 1:
+        fail('the sheet after Sheet %d is Sheet %d, and this sheet names Sheet %s as the next one' % (n, n + 1, C.SHEET.get('next')))
+
+
 def main():
     args = sys.argv[1:]
     if not args:
@@ -1108,6 +1115,10 @@ def main():
     sheet_dir = os.path.join(HERE, sheet) if not os.path.isabs(sheet) else sheet
     quick, pin = '--quick' in args, '--pin' in args
     C = load_content(sheet_dir)
+    if C.SHEET['kinds'][0] != 'linear':              # a sheet built on another model has its own checker: verify_<model>.py
+        import importlib                             # (it keeps its findings in its own copy of this module, so it calls check_next itself)
+        return importlib.import_module('verify_' + C.SHEET['kinds'][0]).main(args, C, sheet_dir)
+    check_next(C)
     n = C.SHEET['number']
     out_dir = os.path.join(HERE, 'out')
     page_path = args[args.index('--page') + 1] if '--page' in args else os.path.join(out_dir, series.file_name(n))

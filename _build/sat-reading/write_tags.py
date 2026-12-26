@@ -18,6 +18,7 @@ SOURCES = {
     'SAT-Reading-3-Main-Idea-and-Details.html': 'sat-reading-main-idea',
     'SAT-Reading-4-Text-Structure-and-Purpose.html': 'sat-reading-text-structure',
     'SAT-Reading-5-Textual-Evidence.html': 'sat-reading-textual-evidence',
+    'SAT-Reading-6-Quantitative-Evidence.html': 'sat-reading-quantitative-evidence',
 }
 RETIRED = re.compile(r'\b(wrong|wrongly|trap|traps|trick|tricks)\b|!|\u2014|\u2013', re.I)
 RULE_NOTE = (' Difficulty on this file was set by rule when the mistake ids were renamed (worked examples and quick items easy, '
@@ -73,8 +74,10 @@ def main(argv):
         for i, t in enumerate(q['tag_ids']):
             if i == q['ans']:
                 continue
-            # an option with no named mistake carries the type alone, with a line on what happened
-            choices[str(i + 1)] = t or {'mistake': 'text', 'note': 'Picked "%s", where the answer is "%s".' % (shown(q['choices'][i]), shown(q['choices'][q['ans']]))}
+            # an option with no named mistake carries the type alone, with a line on what happened: the data type when the
+            # item is about reading or comparing values in a table or graph, the text type otherwise
+            bare = 'data' if q['skill_id'].startswith('quant-') and not q['skill_id'].endswith('-complete-claim') else 'text'
+            choices[str(i + 1)] = t or {'mistake': bare, 'note': 'Picked "%s", where the answer is "%s".' % (shown(q['choices'][i]), shown(q['choices'][q['ans']]))}
         entry = {'id': '%s:%s' % (source, key), 'skill': q['skill_id'], 'format': 'other' if q['item'] == 'tap' else 'choice', 'difficulty': 'easy', 'set': 'practice',
                  'preview': preview(opening((q['lead'] + ' ' if q['lead'] else '') + q['text'], 40)), 'answer': str(q['ans'] + 1), 'choices': choices}
         if q['item'] == 'tap':

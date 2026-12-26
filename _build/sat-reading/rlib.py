@@ -6,7 +6,8 @@ Words in Context strategy sheet is. This file adds what a reading sheet needs:
 - a short text with its own question (a stem per question, an optional line that names a literary source, poems),
 - a reason for every answer choice, and a mistake tag on every wrong choice,
 - a skill tag on every question and every Skill Practice item,
-- the tap-the-sentence item.
+- the tap-the-sentence item,
+- tables and graphs that a question reads data from (SAT Reading 6 on).
 
 Tags. Every question carries the id of one skill from the sheet's SKILLS table. Every wrong choice carries one
 mistake from MISTAKES below, which the whole series shares. The names are placeholders until the library has a
@@ -41,6 +42,9 @@ MORE_MISTAKES = {
     # added for SAT Reading 5 (evidence questions); these two were named in the library's mistake list from the start
     'off': ('text.off-claim', 'On the topic, off the claim', 'It is about the same topic, but it does not make the claim more likely or less likely.'),
     'task': ('text.half-the-task', 'Half of what the question asks', 'It fits one part of the claim and leaves out another part.'),
+    # added for SAT Reading 6 (tables and graphs); both are named in the library's mistake list under the type "data"
+    'row': ('data.other-row-or-column', 'Read a different row, column or line', 'The number is in the table or graph, but it belongs to a different row, column, bar or line.'),
+    'scale': ('data.scale-missed', 'Missed the scale or the units', 'It reads the number without the scale or the units that the label gives.'),
 }
 # The library's mistake list (diagnostic-platform/mistakes.json, 2026-12-25) gave every mistake an id of the form
 # type.name. SAT Reading 3 and 4 were filed with the ids above; the list keeps those as older ids. A sheet built after
@@ -53,6 +57,7 @@ GUIDE_IDS = {
 RQ = []            # one record per reading question, for the checker
 QUICK = []         # one record per quick item (tap the sentence, quick choice), for the checker
 SKILLS = {}        # label -> skill id; filled by the content file with use_skills()
+FIGS = []          # the tables and graphs printed above quick items, for the checker
 
 
 def use_skills(table):
@@ -119,10 +124,208 @@ def sktext(t):
     return '<div class="sk-text">%s</div>' % text_html(t)
 
 
+# ------------------------------------------------------------------ tables and graphs (SAT Reading 6 on)
+# A figure is a dict: type (table, bar, line, scatter), title, html, data (what the checker and the tag file read)
+# and words (the title, the labels and the cells as plain text, which a reason may point to).
+# Graphs are drawn as inline SVG in a 340-unit-wide box that scales with the page. The three series colors were run
+# through the dataviz palette check on a white surface (lightness band, chroma floor, color-vision separation and
+# contrast all pass); they are deeper versions of the library's green, gold and copper. A graph has a key when it
+# has two or more series, no value labels on the marks (reading the value from the axis is the exercise), and an
+# aria-label that states its values for a screen reader. In print, the second series of a bar graph is hatched.
+FIG_COLORS = ['#3F7A3A', '#C0870F', '#A8452A']
+FIG_CSS = """
+/* tables and graphs inside a question */
+.fig { margin: 0 0 12px; padding: 10px 12px 8px; background: #fff; border: 1px solid var(--cream-dark); border-radius: 10px; }
+.fig-title { font-weight: 700; font-size: 14px; color: var(--text-dark); text-align: center; margin: 0 0 6px; line-height: 1.3; }
+.fig-key { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 12.5px; color: var(--text-medium); margin: 0 0 4px; }
+.fig-key span { display: inline-flex; align-items: center; gap: 5px; }
+.fig-key i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.fig-key svg { width: 26px; height: 12px; margin: 0; display: inline-block; }
+.fig > svg { display: block; width: 100%; max-width: 430px; height: auto; margin: 0 auto; }
+.fig svg text { font-family: 'Inter', sans-serif; fill: #4A4A4A; font-size: 12px; font-variant-numeric: tabular-nums; }
+.fig svg text.fg-ax { font-size: 12.5px; fill: #2D2D2D; font-weight: 600; }
+.fig-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.fig-table { border-collapse: collapse; margin: 0 auto; font-size: 13.5px; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.fig-table th, .fig-table td { border: 1px solid #D4D4D4; padding: 5px 9px; text-align: center; }
+.fig-table th { background: var(--cream); color: var(--text-dark); font-weight: 700; }
+.fig-table tbody th { background: #fff; font-weight: 600; }
+.fig-table td:first-child, .fig-table th:first-child { text-align: left; }
+.fig-table .nw { white-space: nowrap; }
+@media (max-width: 480px) { .fig-table { font-size: 13px; } .fig-table th, .fig-table td { padding: 4px 7px; } }
+@media (max-width: 340px) { .fig { padding: 8px 6px 6px; } .fig-table { font-size: 12px; } .fig-table th, .fig-table td { padding: 3px 5px; } }
+/* a wide table scrolls inside its own box and never widens the question */
+.rq-body > * { min-width: 0; }
+.fig-note { font-size: 12px; color: var(--text-medium); margin: 6px 0 0; text-align: center; }
+.sk-fig { margin: 4px 0 12px; }
+.sk-fig .fig, .card > .fig, .fig.fig-mid { max-width: 520px; margin-left: auto; margin-right: auto; }
+@media print { .fig .fg-b1 { fill: url(#fgHatch); } }
+"""
+# put once near the top of the page: the hatch that the second series of a bar graph takes in print
+FIG_DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="fgHatch" width="6" height="6" '
+            'patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F3DFAE"/>'
+            '<rect width="2.5" height="6" fill="#8A5F06"/></pattern></defs></svg>')
+_W = 340
+
+
+def _n(v):
+    """A number as the page prints it: 1,000 with a comma, 2.5 as typed. A string is printed as it is."""
+    if isinstance(v, str):
+        return v
+    if isinstance(v, float) and v != int(v):
+        return '%g' % v
+    return format(int(v), ',')
+
+
+def _fig(kind, title, body, data, words, key='', note=None):
+    html_ = ('<div class="fig" data-fig="%s"><div class="fig-title">%s</div>%s%s%s</div>'
+             % (kind, ty(title), key, body, '<p class="fig-note">%s</p>' % ty(note) if note else ''))
+    return {'type': kind, 'title': plain(title), 'html': html_, 'data': data,
+            'words': ' | '.join([plain(title)] + words + ([plain(note)] if note else []))}
+
+
+def fig_table(title, heads, rows, note=None):
+    """A data table. The first column names each row."""
+    assert all(len(r) == len(heads) for r in rows), title
+    head = ''.join('<th scope="col">%s</th>' % ty(h) for h in heads)
+    body = ''.join('<tr>' + ''.join(('<th scope="row"%s>%%s</th>' % (' class="nw"' if len(plain(_n(c))) <= 12 else '') if i == 0 else '<td>%s</td>') % ty(_n(c)) for i, c in enumerate(r)) + '</tr>' for r in rows)
+    html_ = '<div class="fig-scroll"><table class="fig-table"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (head, body)
+    cells = [[plain(_n(c)) for c in r] for r in rows]
+    return _fig('table', title, html_, {'heads': [plain(h) for h in heads], 'rows': cells}, [plain(h) for h in heads] + [c for r in cells for c in r], note=note)
+
+
+def _frame(ylabel, ymin, ymax, step, xlabel, bottom):
+    """The shared plot frame: gridlines, tick labels and axis titles. Returns (svg parts, left, top, plot width, plot height, total height)."""
+    left, top, right = 52, 8, 14
+    assert len(plain(ylabel)) <= 24, 'the label on the vertical axis is too long to fit beside the plot: %r' % ylabel
+    ph = 150
+    pw = _W - left - right
+    H = top + ph + bottom
+    out = []
+    v = ymin
+    while v <= ymax + 1e-9:
+        y = top + ph * (1 - (v - ymin) / (ymax - ymin))
+        out.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="%s" stroke-width="1"/>' % (left, y, left + pw, y, '#8C8C8C' if abs(v - ymin) < 1e-9 else '#E2E2E2'))
+        out.append('<text x="%d" y="%.1f" text-anchor="end">%s</text>' % (left - 8, y + 4, _n(round(v, 6))))
+        v += step
+    out.append('<text class="fg-ax" transform="translate(12 %.1f) rotate(-90)" text-anchor="middle">%s</text>' % (top + ph / 2, ty(ylabel)))
+    if xlabel:
+        out.append('<text class="fg-ax" x="%.1f" y="%d" text-anchor="middle">%s</text>' % (left + pw / 2, H - 6, ty(xlabel)))
+    return out, left, top, pw, ph, H
+
+
+def _xlabels(labels, xs, y):
+    out = []
+    for lab, x in zip(labels, xs):
+        for k, part in enumerate(str(lab).split('\n')):
+            out.append('<text x="%.1f" y="%.1f" text-anchor="middle">%s</text>' % (x, y + 14 * k, ty(part)))
+    return out
+
+
+def _svg(parts, H, label):
+    return '<svg viewBox="0 0 %d %d" role="img" aria-label="%s">%s</svg>' % (_W, H, attr(label), ''.join(parts))
+
+
+def _key(names, marks):
+    return '<div class="fig-key">%s</div>' % ''.join('<span>%s%s</span>' % (m, ty(n)) for n, m in zip(names, marks))
+
+
+_MARK = [lambda x, y, c: '<circle cx="%.1f" cy="%.1f" r="4.5" fill="%s" stroke="#fff" stroke-width="2"/>' % (x, y, c),
+         lambda x, y, c: '<rect x="%.1f" y="%.1f" width="8.4" height="8.4" fill="%s" stroke="#fff" stroke-width="2"/>' % (x - 4.2, y - 4.2, c),
+         lambda x, y, c: '<path d="M%.1f %.1f l5.4 9.4 h-10.8 z" fill="%s" stroke="#fff" stroke-width="2"/>' % (x, y - 6, c)]
+
+
+def fig_bar(title, cats, series, ylabel, ymax, step, xlabel=None):
+    """A bar graph. `series` is [(name, [one value per category])]; one series needs no key."""
+    assert all(len(v) == len(cats) for _, v in series) and len(series) <= 3, title
+    lines = max(len(str(c).split('\n')) for c in cats)
+    parts, left, top, pw, ph, H = _frame(ylabel, 0, ymax, step, xlabel, 8 + 14 * lines + (20 if xlabel else 4))
+    band = pw / len(cats)
+    ns = len(series)
+    bw = min(24.0, (band * 0.72 - 2 * (ns - 1)) / ns)
+    base = top + ph
+    centers = []
+    for ci in range(len(cats)):
+        cx = left + band * (ci + 0.5)
+        centers.append(cx)
+        x0 = cx - (bw * ns + 2 * (ns - 1)) / 2
+        for si, (_, vals) in enumerate(series):
+            h = ph * vals[ci] / ymax
+            x = x0 + si * (bw + 2)
+            if h <= 0:
+                continue
+            r = min(4.0, bw / 2, h)
+            parts.append('<path class="fg-b%d" d="M%.1f %.1f v-%.1f a%.1f %.1f 0 0 1 %.1f -%.1f h%.1f a%.1f %.1f 0 0 1 %.1f %.1f v%.1f z" fill="%s"/>'
+                         % (si, x, base, h - r, r, r, r, r, bw - 2 * r, r, r, r, r, h - r, FIG_COLORS[si]))
+    parts += _xlabels(cats, centers, base + 16)
+    key = _key([n for n, _ in series], ['<i style="background:%s"></i>' % FIG_COLORS[i] for i in range(ns)]) if ns > 1 else ''
+    names = [plain(str(c).replace('\n', ' ')) for c in cats]
+    said = '; '.join('%s: %s' % (names[ci], ', '.join(('%s %s' % (plain(n), _n(v[ci])) if ns > 1 else _n(v[ci])) for n, v in series)) for ci in range(len(cats)))
+    data = {'cats': names, 'series': [[plain(n), list(v)] for n, v in series], 'ylabel': plain(ylabel), 'xlabel': plain(xlabel or ''), 'ymax': ymax, 'step': step}
+    words = data['cats'] + [n for n, _ in data['series']] + [data['ylabel'], data['xlabel']]
+    return _fig('bar', title, _svg(parts, H, 'Bar graph. %s. %s. %s' % (plain(title), plain(ylabel), said)), data, words, key=key)
+
+
+def fig_line(title, xs, series, ylabel, ymax, step, xlabel, ymin=0, shared_ok=False):
+    """A line graph. `xs` are the labels along the bottom, evenly spaced; `series` is [(name, [one value per label])].
+
+    Two lines that share a point hide one marker behind the other, so the build stops unless `shared_ok` says the
+    text of the question tells the reader that the two are equal there."""
+    assert all(len(v) == len(xs) for _, v in series) and len(series) <= 3, title
+    for i, x in enumerate(xs):
+        here = [v[i] for _, v in series]
+        assert shared_ok or len(set(here)) == len(here), 'two lines share the point above %s, so one marker hides the other: %s' % (x, title)
+    parts, left, top, pw, ph, H = _frame(ylabel, ymin, ymax, step, xlabel, 8 + 13 + 20)
+    pos = [left + pw * (i + 0.5) / len(xs) for i in range(len(xs))]
+    base = top + ph
+    for x in pos:
+        parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#8C8C8C" stroke-width="1"/>' % (x, base, x, base + 4))
+    for si, (_, vals) in enumerate(series):
+        pts = [(x, top + ph * (1 - (v - ymin) / (ymax - ymin))) for x, v in zip(pos, vals)]
+        parts.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
+                     % (' '.join('%.1f,%.1f' % p_ for p_ in pts), FIG_COLORS[si]))
+        parts += [_MARK[si](x, y, FIG_COLORS[si]) for x, y in pts]
+    parts += _xlabels(xs, pos, base + 17)
+    ns = len(series)
+    key = _key([n for n, _ in series], ['<svg viewBox="0 0 26 12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="%s" stroke-width="2"/>%s</svg>'
+                                         % (FIG_COLORS[i], _MARK[i](13, 6, FIG_COLORS[i])) for i in range(ns)]) if ns > 1 else ''
+    said = '; '.join('%s: %s' % (plain(n), ', '.join('%s %s' % (plain(str(x)), _n(v)) for x, v in zip(xs, vals))) for n, vals in series)
+    data = {'xs': [plain(str(x)) for x in xs], 'series': [[plain(n), list(v)] for n, v in series], 'ylabel': plain(ylabel), 'xlabel': plain(xlabel), 'ymin': ymin, 'ymax': ymax, 'step': step}
+    words = data['xs'] + [n for n, _ in data['series']] + [data['ylabel'], data['xlabel']]
+    return _fig('line', title, _svg(parts, H, 'Line graph. %s. %s by %s. %s' % (plain(title), plain(ylabel), plain(xlabel), said)), data, words, key=key)
+
+
+def fig_scatter(title, points, xlabel, ylabel, xmin, xmax, xstep, ymin, ymax, ystep):
+    """A scatterplot: one dot for each (x, y) pair."""
+    parts, left, top, pw, ph, H = _frame(ylabel, ymin, ymax, ystep, xlabel, 8 + 13 + 20)
+    base = top + ph
+    v = xmin
+    while v <= xmax + 1e-9:
+        x = left + pw * (v - xmin) / (xmax - xmin)
+        if v > xmin:
+            parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#E2E2E2" stroke-width="1"/>' % (x, top, x, base))
+        parts.append('<text x="%.1f" y="%d" text-anchor="middle">%s</text>' % (x, base + 17, _n(round(v, 6))))
+        v += xstep
+    for px, py in points:
+        parts.append(_MARK[0](left + pw * (px - xmin) / (xmax - xmin), top + ph * (1 - (py - ymin) / (ymax - ymin)), FIG_COLORS[0]))
+    said = '; '.join('%s, %s' % (_n(a), _n(b)) for a, b in points)
+    data = {'points': [list(pt) for pt in points], 'xlabel': plain(xlabel), 'ylabel': plain(ylabel), 'xmin': xmin, 'xmax': xmax, 'xstep': xstep, 'ymin': ymin, 'ymax': ymax, 'ystep': ystep}
+    return _fig('scatter', title, _svg(parts, H, 'Scatterplot. %s. Each dot gives %s, then %s. %s' % (plain(title), plain(xlabel), plain(ylabel), said)), data, [data['xlabel'], data['ylabel']])
+
+
+def figblock(fig):
+    """A table or a graph printed once above several quick items."""
+    FIGS.append({k: fig[k] for k in ('type', 'title', 'data', 'words')})
+    return '<div class="sk-fig">%s</div>' % fig['html']
+
+
 # ------------------------------------------------------------------ texts
-def prose(body, intro=None, src=None):
-    """A prose text. `body` is one paragraph or a list of paragraphs. `src` names a row of the sheet's LIT table."""
-    return {'kind': 'prose', 'paras': [body] if isinstance(body, str) else list(body), 'intro': intro, 'src': src}
+def prose(body, intro=None, src=None, fig=None):
+    """A prose text. `body` is one paragraph or a list of paragraphs. `src` names a row of the sheet's LIT table.
+    `fig` is a table or a graph printed above the text (fig_table, fig_bar, fig_line, fig_scatter)."""
+    t = {'kind': 'prose', 'paras': [body] if isinstance(body, str) else list(body), 'intro': intro, 'src': src}
+    if fig:
+        t['fig'] = fig
+    return t
 
 
 def poem(stanzas, intro, src):
@@ -148,7 +351,7 @@ def text_html(t):
         body = ''.join('<p class="pl%s">%s</p>' % (' pbreak' if i else '', '<br>'.join(ty(l) for l in st)) for i, st in enumerate(t['stanzas']))
         return '<div class="txt hl-zone poem">%s%s</div>' % (intro, body)
     body = ''.join('<p%s>%s</p>' % (' class="pbreak"' if i else '', ty(par)) for i, par in enumerate(t['paras']))
-    return '<div class="txt hl-zone">%s%s</div>' % (intro, body)
+    return (t['fig']['html'] if t.get('fig') else '') + '<div class="txt hl-zone">%s%s</div>' % (intro, body)
 
 
 # ------------------------------------------------------------------ questions
@@ -182,6 +385,8 @@ def _record(where, q, group):
                'under': underlined(t)})
     if q.get('diff'):
         RQ[-1]['difficulty'] = q['diff']
+    if t.get('fig'):
+        RQ[-1]['fig'] = {k: t['fig'][k] for k in ('type', 'title', 'data', 'words')}
 
 
 def _li(q, i, r, onclick):
@@ -290,5 +495,7 @@ def pick(sid, line, options, key, why, kind, skill, notes=None, scored=False, qt
 def dump_all(path, extra=None):
     out = {'items': lib.ITEMS, 'skill': lib.SKILL, 'rq': RQ, 'quick': QUICK,
            'skills': SKILLS, 'mistakes': {k: {'id': v[0], 'label': v[1], 'means': v[2]} for k, v in MISTAKES.items()}}
+    if FIGS:
+        out['figs'] = FIGS
     out.update(extra or {})
     json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

@@ -71,6 +71,7 @@ def main(module, commas_dir, shell_path, kit_path, out_dir):
             .replace('/*SKILL_ORDER*/', json.dumps(C.SKILL_ORDER)).replace('/*SKQ*/', json.dumps(skq, ensure_ascii=False)))
     js += '\n' + shared('engine_choose.js') + '\n' + own('engine_read.js').replace('/*MISS*/', json.dumps(miss, ensure_ascii=False))
     css = shared('extra.css') + shared('extra_choose.css') + own('extra_read.css')
+    css += getattr(C, 'CSS', '')        # styles that one sheet needs (the tables and graphs of SAT Reading 6)
 
     html = (head + css + '</style>\n</head>\n<body>\n' + header + '<div class="container">\n    <div class="tab-buttons tab-rows">' + rows + '</div>\n'
             + panes + '</div>\n' + footer + '<script>\n' + js + '\n</script>\n</body>\n</html>\n')

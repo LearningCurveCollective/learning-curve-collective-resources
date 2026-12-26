@@ -19,8 +19,8 @@ one-line reason. The tags feed three things: the label a student sees on a misse
 missed" count on My Answers, and the results a student sends to a tutor.
 
 - Skill ids come from the shared skills map (`skill-map.json`, the micro-skills under each College Board skill).
-  Reading 3 uses the 14 ids under `central-ideas`, Reading 4 the 10 under `text-structure`, and Reading 5 the 7
-  under `coe-textual`. Each sheet's `SKILLS` table maps an id to the name a student sees,
+  Reading 3 uses the 14 ids under `central-ideas`, Reading 4 the 10 under `text-structure`, Reading 5 the 7
+  under `coe-textual`, and Reading 6 the 7 under `coe-quant`. Each sheet's `SKILLS` table maps an id to the name a student sees,
   and `TAUGHT` records the tab where the sheet teaches it (both are written to the items file).
 - Mistake tags are in `rlib.MISTAKES`, shared by the whole series: too narrow, too broad, not in the text, opposite,
   too strong, half right, same words with a different claim, does not answer the question, outside knowledge.
@@ -28,7 +28,8 @@ missed" count on My Answers, and the results a student sends to a tutor.
 - A mistake added after a sheet was filed goes in `rlib.MORE_MISTAKES`, and a sheet that needs it names it with
   `use_mistakes()`, so the pages of earlier sheets do not change. Reading 4 adds "different part of the text" (the
   label a student sees does not say "wrong"). Reading 5 adds "on the topic, off the claim" and "half of what the
-  question asks".
+  question asks". Reading 6 adds two of the list's `data` type: "read a different row, column or line"
+  (`data.other-row-or-column`) and "missed the scale or the units" (`data.scale-missed`).
 - Mistake ids are the ids of the library's mistake list (`diagnostic-platform/mistakes.json` in the project files,
   type `text`): `text.too-narrow`, `text.reversed`, `text.off-claim` and so on. Each sheet calls `use_guide_ids()`
   after `use_mistakes()`. Reading 3 and 4 were filed with shorter placeholder ids (`too-narrow`, `wrong-part`) and
@@ -37,7 +38,9 @@ missed" count on My Answers, and the results a student sends to a tutor.
   nothing a student saved. A results file downloaded before the rename carries the older ids, which the list still
   accepts as older ids.
 - `write_tags.py` copies the tags of a built sheet into its tag file for the diagnostic platform
-  (`python3 write_tags.py reading5_items.json <tags folder>`), and `check_tags.py` in that folder checks it.
+  (`python3 write_tags.py reading5_items.json <tags folder>`), and `check_tags.py` in that folder checks it. A quick
+  option with no named mistake carries the type alone: `data` when the item is about reading or comparing values in a
+  table or graph, `text` otherwise.
 
 ## Literary texts
 Stories and poems are real public-domain excerpts, quoted word for word. Each one names its source in the sheet's
@@ -47,12 +50,16 @@ source and confirms that every excerpt and every quoted line appears in it; `sou
 author's and stays. Informational texts and all questions are original.
 
 ## Files
-- `content_reading3.py`, `content_reading4.py`, `content_reading5.py`: all copy, texts, questions, reasons and tags
-  for one sheet each.
+- `content_reading3.py`, `content_reading4.py`, `content_reading5.py`, `content_reading6.py`: all copy, texts,
+  tables and graphs, questions, reasons and tags for one sheet each.
   Source of truth. Fix content here and rebuild; do not hand-edit the generated HTML.
 - `rlib.py`: helpers for the series on top of the comma kit's `lib.py`: the question card (`rq`, with a tag and a
   reason for every choice), lesson, practice and exit versions of it, the own-words box, tap-a-sentence and
-  quick-choice items, the mistake tags, and the items file.
+  quick-choice items, the mistake tags, and the items file. From Reading 6 it also draws tables and graphs:
+  `fig_table`, `fig_bar`, `fig_line` and `fig_scatter` return a figure that goes into a question with
+  `prose(..., fig=...)` or above a group of quick items with `figblock()`. A sheet that uses them sets
+  `CSS = FIG_CSS` and prints `FIG_DEFS` once near the top of the page. Sheets that do not use them build to the
+  same pages as before.
 - `engine_read.js`, `extra_read.css`: the reading interactions and their styles (lesson questions that allow another
   try, the own-words box, reasons for every choice after scoring, the count of labels on My Answers).
 - `kit_ext_read.js`: adds the skill id and, on a miss, the mistake id and label to the results for a tutor.
@@ -78,6 +85,17 @@ author's and stays. Informational texts and all questions are original.
   the build recorded for the source check under the work the question names; every question has a choice that is
   on the topic and off the claim; a "match every part" question has a choice that covers half of the claim. The
   browser test compares every choice on the page with the items file, and its `--planted` run breaks 21 behaviors.
+- `verify_reading6.py`, `test_reading6.py`: the same two checks for Reading 6, with that sheet's own key and its
+  own copy of every table and graph. For each choice the checker holds a short test written against its own copy
+  of the data, and it works out from the test whether the choice is true: the answer has to be true, a choice
+  labeled off the claim or half of the task has to be true, and a choice labeled as a misread row, a missed scale
+  or half right has to be untrue. Every number in a choice has to be used by its test, counting repeats. The
+  checker also reads each table cell, bar height, line point and dot back from the built page and compares it
+  with its own data, requires every graphed value to be on a gridline or halfway between two, and applies the
+  series rules on answer letters and answer lengths. The browser test checks at every width that each question
+  shows the table or graph the checker expects, that no label is cut off or printed over another, that a graph
+  with two or three things drawn has a key, and that no table needs sideways scrolling; its `--planted` run
+  breaks 23 behaviors.
 - `write_tags.py`: writes a sheet's tag file from its items file (see Tags).
 - `check_sources.py`, `sources_checked.json`, `reading4_sources_checked.json`, `reading5_sources_checked.json`: the
   word-for-word check of the literary texts and quotations, and its record for each sheet. Give `--out` for any
@@ -122,6 +140,16 @@ For Reading 5:
     python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-5-Textual-Evidence.html
     python3 test_reading5.py ../../test-prep/sat/SAT-Reading-5-Textual-Evidence.html reading5_items.json ../..
     python3 test_reading5.py ../../test-prep/sat/SAT-Reading-5-Textual-Evidence.html reading5_items.json --planted
+
+For Reading 6 (no source check: every text is ours and nothing is quoted):
+
+    python3 build_reading.py content_reading6 ../grammar-commas ../../test-prep/sat/SAT-Grammar-2-Sentence-Boundaries.html ../../.claude/skills/sat-math-topic-sheet/scripts/results_kit_generic.py ../../test-prep/sat
+    python3 verify_reading6.py ../../test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html reading6_items.json
+    python3 verify_reading6.py ../../test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html reading6_items.json --planted
+    python3 ../grammar-commas/wording_check.py ../../test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html
+    python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html
+    python3 test_reading6.py ../../test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html reading6_items.json ../..
+    python3 test_reading6.py ../../test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html reading6_items.json --planted
 
 ## Notes
 - The shell, the shared script and the shared styles are read from the comma kit and the live Grammar 2 file each
@@ -194,3 +222,46 @@ For Reading 5:
 - A tap item whose pieces are not sentences passes `unit='part'` to `tapline`, so a miss reads "Tap a different
   part."
 - Storage key: `lcc-rk:sat-reading-5-textual-evidence:progress`.
+
+### Reading 6
+- Method: Labels, Claim, Two Checks. Read the labels of the table or graph (title, headings, axis labels, key and
+  units), find the claim in the text, then check each choice twice: is it true to the data, and does it fit every
+  part of the claim? The lesson tabs are Tables, Graphs, and Match the Claim. The sheet refers back to the claim
+  habit of Reading 5.
+- Graphs follow the dataviz skill: one axis, thin bars with rounded tops, 2px lines, a marker of a different shape
+  for each line with a white ring, hairline gridlines, and a key above the graph when two or three things are
+  drawn. The colors `#3F7A3A`, `#C0870F` and `#A8452A` passed the skill's palette check on white on 2026-12-25; the
+  brand green and gold did not pass its chroma floor, so graphs use these three. Graphs carry no value labels and
+  no hover notes on purpose, because reading a value off the axis is the skill being practiced. Each graph has an
+  `aria-label` that lists its values, and in print the second set of bars takes a hatch.
+- `fig_line` stops the build when two lines share a point, because one marker hides the other. Two graphs pass
+  `shared_ok=True` (the two markets in 2019, the two phones at hour 0), and their texts say the lines start equal.
+- Question wording was checked on 2026-12-25 against College Board's SAT Practice Test 6: "Which choice most
+  effectively uses data from the table to complete the statement?", "Which choice best describes data from the
+  graph that support the researchers' conclusion?" and "Which choice most effectively uses data from the graph to
+  complete the text?" are official wording. The sheet also uses the second and third with "table" in place of
+  "graph", which is our substitution. For educator review.
+- Real data, checked against sources on 2026-12-25: five planets (distance in AU, orbit in Earth years), the Mohs
+  hardness of six minerals, the boiling point of water at four elevations (to the nearest 5°C), the year the world's
+  population reached each billion (United Nations estimates; 1999 for 6 billion is the UN's long-standing date and
+  later revisions give 1998), the melting points of seven metals, and five buildings that have held the title of
+  world's tallest (Council on Tall Buildings and Urban Habitat: Sears Tower completed 1974, Taipei 101 508 meters;
+  the table says that other buildings have held the title too). The sleep range for ages 13 to 18 is the American
+  Academy of Sleep Medicine's, read on a CDC page. Every other table and graph is invented, and the footer says so.
+  From general knowledge, not fetched: lettuce seed sprouts poorly in warm soil, leaves reflect green light, and
+  copper, silver and gold were cast long before iron, which early furnaces left solid.
+- A blind solve of all 54 items by a separate solver that saw only the questions and pictures of the graphs
+  matched the key on 2026-12-25. Its doubts led to these changes: the sunflower question lost a choice that could
+  be argued (two plants with different sun and the same height); the recycling graph no longer has two lines
+  meeting at one point; the sleep scatterplot has no overlapping dots; the tallest-buildings text now claims only
+  what its table shows, and the Sears Tower year is 1974; the Ashby text says "faster than it has in any decade
+  since" and the highway opens in 1990; the tutoring conclusion compares gains and does not say what caused them;
+  the school-travel conclusion compares grades and does not say students switch; the furnace in the metals text
+  is at 1,100°C, below the melting point of cast iron; "percentage points" in the phone question; and four answers
+  that stood out by their form were rewritten.
+- Answer lengths: the practice answer is the longest choice in 1 of 16 questions, with the four length ranks used
+  four times each. The fixed-option items (Matches the data, Supports the claim and so on) are left out of the
+  length rule.
+- Phone widths: a wide table scrolls inside its own box (`.rq-body > * { min-width: 0; }` keeps it from widening
+  the question), and at 340px and under the tables use smaller type so that none needs to scroll.
+- Storage key: `lcc-rk:sat-reading-6-quantitative-evidence:progress`.

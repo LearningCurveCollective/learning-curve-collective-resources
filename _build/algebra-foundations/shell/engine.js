@@ -1,10 +1,11 @@
 /* Algebra Foundations: the page engine, shared by every sheet in the series.
    It draws what the sheet's data (window.AF_DATA) asks for: the worked chains, the faded examples and Quick
    Checks with their blanks, the practice cards, Find the Mistake, the Exit Ticket, Results for your tutor
-   and the printable worksheet.  The algebra itself lives in the model files (core.js, linear.js, ...). */
+   and the printable worksheet.  The algebra itself lives in the model files (core.js, linear.js, signed.js, ...):
+   the sheet's data names its model (linear when it names none), and the engine works through that model alone. */
 (function () {
 'use strict';
-var AF = window.AF, D = window.AF_DATA, L = AF.linear, G = AF.linearGen;
+var AF = window.AF, D = window.AF_DATA, KIND = D.sheet.kind || 'linear', L = AF[KIND], G = AF[KIND + 'Gen'];
 
 /* ---------- the words the engine prints (the same on every sheet) ---------- */
 var TXT = {
@@ -27,6 +28,7 @@ var TXT = {
     conclAsk: 'What does the last line say about the equation?',
     fadedPrompt: 'Fill in each blank. Type a term with its sign, such as 4x or -12.',
     quickPrompt: 'Solve. Fill in the blank on each line.',
+    echoNote: 'A dashed box repeats what you typed in an earlier blank.', echoLabel: 'Your entry from an earlier blank',
     taught: 'This skill is taught in ', notYet: ', which is not in the library yet.',
     findPrompt: 'Tap the first line that does not follow from the line above it.',
     findProblem: 'The problem',
@@ -62,6 +64,7 @@ var TXT = {
     L_printSol: 'Solve each equation. Show each step. Some answers are "no solution" or "all real numbers".',
     L_printKey: 'Add the answer key on its own page', L_printBtn: 'Print the worksheet', L_printNone: 'Choose at least one set to print.'
 };
+if (L.TXT) Object.keys(L.TXT).forEach(function (k) { TXT[k] = L.TXT[k]; });      /* a model may word a few lines its own way */
 
 /* ---------- small helpers ---------- */
 function $(sel, root) { return (root || document).querySelector(sel); }
@@ -98,18 +101,24 @@ function recordMore(skill, ok, key) {
 }
 var rng = AF.rng((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
 
+/* what a typed answer says: a model may read answers its own way (a sheet of whole numbers does not read an expression) */
+function readTyped(text, v) { return L.readAnswer ? L.readAnswer(text) : AF.readLin(text, v); }
+
 /* ---------- writing a chain ---------- */
 function runTex(run, startIdx) {
+    if (L.runTex) return L.runTex(run, startIdx);
     var t = L.piecesTex(run);
     if (startIdx > 0) t = (run[0].s < 0 ? '{}' : '{} + ') + t;      /* a run in the middle of a side keeps its sign in front */
     return t;
 }
 function sideHtml(ps, blankAt) {
-    var out = '', run = [], start = 0;
+    var out = '', run = [], start = 0, at = ps.map(function (p, i) { return blankAt ? blankAt(i) : null; });
     function flush() { if (run.length) { out += M(runTex(run, start)); run = []; } }
     ps.forEach(function (p, i) {
-        var b = blankAt ? blankAt(i) : null;
-        if (b) { flush(); out += b; } else { if (!run.length) start = i; run.push(p); }
+        if (at[i]) { flush(); out += at[i]; return; }
+        if (p.soft && (p.tex === '(' ? at[i + 1] : at[i - 1])) return;      /* parentheses that only a negative number needs would give a blank's sign away */
+        if (!run.length) start = i;
+        run.push(p);
     });
     flush();
     return out || M('0');
@@ -221,7 +230,7 @@ function cardHtml(q, badge, mode, opt) {
     if (q.prompt) h += '<div class="af-prompt">' + q.prompt + '</div>';
     h += (word ? '<div class="af-story">' + q.story + '</div>' : '<div class="af-stem">' + M(stem) + '</div>') + '<div class="af-ans">';
     if (word) h += '<label for="' + id + '">' + esc(q.label) + ':</label>';             /* a word problem asks for a quantity by name */
-    else if (prob && !expr) h += '<label for="' + id + '">' + M(prob.v + ' =') + '</label>';
+    else if (prob && !expr) h += '<label for="' + id + '">' + M(L.label ? L.label(prob) : prob.v + ' =') + '</label>';
     h += '<input class="af-in" id="' + id + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"' + (expr ? ' style="width:150px"' : '') + '>';
     if (!opt || !opt.noCheck) h += '<button class="af-btn" data-act="check">' + TXT.check + '</button>';
     if (mode === 'sol') h += '<span class="af-or">' + TXT.or + '</span><button class="af-btn alt" data-act="none">' + TXT.none + '</button><button class="af-btn alt" data-act="all">' + TXT.all + '</button>';
@@ -233,7 +242,7 @@ function cardHtml(q, badge, mode, opt) {
 function stepsHtml(q) {
     if (q.kind === 'word') {            /* the letter, the equation the story leads to, its chain, the answer in the story's words, the skill */
         var sk = D.skills[q.skill];
-        return '<p>' + q.let + ' ' + q.setup + '</p>' + chainHtml(L.make(q.src)) + '<p class="af-wordans">' + q.answer + '</p>'
+        return '<p>' + (q.let ? q.let + ' ' : '') + q.setup + '</p>' + chainHtml(L.make(q.src)) + '<p class="af-wordans">' + q.answer + '</p>'
             + '<p class="af-small">' + TXT.wordSkill + ' <button class="ch-tag" onclick="goTab(\'' + sk.tab + '\')">' + esc(sk.label) + '</button></p>';
     }
     if (q.kind === 'num') return q.steps.map(function (s) { return '<p>' + s + '</p>'; }).join('') + '<div class="ch-end"><strong>' + TXT.answer + '</strong> ' + M(AF.F.tex(AF.F(q.answer.n, q.answer.d))) + '</div>';
@@ -252,7 +261,7 @@ function gradeCard(q, given) {
 function readCard(card, q, act) {
     if (act === 'none' || act === 'all') return { given: { kind: act } };
     var prob = q.kind === 'num' ? null : L.make(q.src), text = $('.af-in', card).value;
-    var typed = AF.readLin(text, prob ? prob.v : 'x');
+    var typed = readTyped(text, prob ? prob.v : 'x');
     if (prob && prob.kind === 'expr') return typed ? { given: { kind: 'expr', typed: typed, text: text } } : { say: TXT.unreadableExpr };
     if (!typed || typed.hasVar) return { say: TXT.unreadable };
     return { given: { kind: 'one', typed: typed, text: text } };
@@ -288,7 +297,7 @@ function restoreCard(card, q) {
     if (!rec || !rec.g) return;
     var prob = q.kind === 'num' ? null : L.make(q.src);
     var given = { kind: rec.g.kind, text: rec.g.text };
-    if (rec.g.text != null) given.typed = AF.readLin(rec.g.text, prob ? prob.v : 'x');
+    if (rec.g.text != null) given.typed = readTyped(rec.g.text, prob ? prob.v : 'x');
     showCardResult(card, q, given, gradeCard(q, given));
 }
 function freshFrom(q) { return { id: null, src: G.fresh(q.pat, rng), pat: q.pat, skill: q.skill, fresh: true }; }
@@ -331,19 +340,43 @@ BUILD.why = function (pane) {
 BUILD.see = function (pane) { if (AF.figure) AF.figure.mount($('#af-figure', pane), D.see, typeset); };
 
 /* ---------- Learn: worked chains, faded examples, Quick Check ---------- */
+/* a number from a blank that a later line carries down is shown as the student's own entry */
+function echoBox(k) { return '<output class="af-echo" data-echo="' + k + '" aria-label="' + TXT.echoLabel + '"></output>'; }
+function syncEchoes(box) {
+    $all('.af-echo', box).forEach(function (e) {
+        var inp = $('.af-in.bl[data-k="' + e.getAttribute('data-echo') + '"]', box), t = inp ? inp.value.replace(/^\s+|\s+$/g, '') : '';
+        e.textContent = t.replace(/-/g, '\u2212');
+        e.classList.toggle('has', !!t);
+    });
+}
 function blankInput(k) { return '<input class="af-in bl" data-k="' + k + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Missing term">'; }
 function itemHtml(item, num) {
-    var prob = L.make(item.src), res = L.solve(prob), where = {}, h;
-    item.blanks.forEach(function (b, k) { if (b !== 'concl') where[b[0] + '|' + b[1] + '|' + b[2]] = k; });
-    h = '<div class="af-item" data-qid="' + item.id + '"><div class="af-qhead"><div class="af-num">' + num + '</div><div class="af-qbody">';
-    h += '<div class="af-prompt">' + (item.mode === 'quick' ? TXT.quickPrompt : TXT.fadedPrompt) + '</div><div class="af-chain">';
-    h += '<div class="ch-lab">' + TXT.startEq + '</div>' + rowHtml(res.start, '', null, true);
-    res.steps.forEach(function (st, i) {
-        h += '<div class="ch-lab"><span class="ch-n">' + (i + 1) + '</span>' + (item.mode === 'quick' ? st.goal : st.move) + '</div>';
-        if (item.work && st.work) h += rowHtml(st.work, 'ch-w');
-        h += rowHtml(st.res, '', function (side, idx) { var k = where[i + '|' + side + '|' + idx]; return k == null ? null : blankInput(k); });
+    var prob = L.make(item.src), res = L.solve(prob), where = {}, echo = {}, echoes = 0, h, body = '';
+    item.blanks.forEach(function (b, k) {
+        if (b === 'concl') return;
+        where[b[0] + '|' + b[1] + '|' + b[2]] = k;
+        var p = res.steps[b[0]].res[b[1]][b[2]];
+        if (p && p.uid != null) echo[p.uid] = k;
     });
-    h += '</div>';
+    /* what stands in a place of a line: a blank, a copy of an earlier blank, or nothing special */
+    function places(row, i) {
+        return function (side, idx) {
+            var k = i == null ? null : where[i + '|' + side + '|' + idx], p = row[side][idx];
+            if (k != null) return blankInput(k);
+            if (p.uid == null || echo[p.uid] == null) return null;
+            echoes++;
+            return echoBox(echo[p.uid]);
+        };
+    }
+    body += '<div class="ch-lab">' + TXT.startEq + '</div>' + rowHtml(res.start, '', null, true);
+    res.steps.forEach(function (st, i) {
+        body += '<div class="ch-lab"><span class="ch-n">' + (i + 1) + '</span>' + (item.mode === 'quick' ? st.goal : (st.fade || st.move)) + '</div>';
+        if (item.work && st.work) body += rowHtml(st.work, 'ch-w', places(st.work, null));
+        body += rowHtml(st.res, '', places(st.res, i));
+    });
+    h = '<div class="af-item" data-qid="' + item.id + '"><div class="af-qhead"><div class="af-num">' + num + '</div><div class="af-qbody">';
+    h += '<div class="af-prompt">' + (item.mode === 'quick' ? TXT.quickPrompt : TXT.fadedPrompt) + (echoes ? ' ' + TXT.echoNote : '') + '</div><div class="af-chain">';
+    h += body + '</div>';
     if (item.blanks.indexOf('concl') !== -1) {
         h += '<div class="af-concl"><p>' + TXT.conclAsk + '</p><div class="af-row" style="margin-top:0">';
         ['one', 'none', 'all'].forEach(function (kd) { h += '<button class="af-btn alt" data-concl="' + kd + '">' + TXT[kd] + '</button>'; });
@@ -364,7 +397,7 @@ function gradeItem(box, item, g) {
     var prob = L.make(item.src), ok = true, key = null, unread = false, blanksOk = true;
     item.blanks.forEach(function (b, k) {
         if (b === 'concl') return;
-        var inp = $('.af-in.bl[data-k="' + k + '"]', box), typed = AF.readLin(g.v[k], prob.v);
+        var inp = $('.af-in.bl[data-k="' + k + '"]', box), typed = readTyped(g.v[k], prob.v);
         inp.classList.remove('right', 'off');
         if (!typed) { unread = true; return; }
         var r = L.gradeBlank(prob, b[0], b[1], b[2], typed);
@@ -397,6 +430,7 @@ function checkItem(box, item, restoring) {
     else fb(fbNode, 'no', TXT.notQuite + (r.blanksOk ? TXT.conclOff + ' ' : '') + (r.key && r.key !== 'unclassified' ? mistakeOf(r.key).check : (r.blanksOk ? '' : TXT.blanksOff)));
     $('[data-act="steps"]', box).hidden = r.ok;
     if (r.ok) $all('.af-in.bl, [data-concl]', box).forEach(function (i) { i.disabled = true; });
+    syncEchoes(box);
 }
 function wireItems(root, find) {
     root.addEventListener('click', function (e) {
@@ -411,6 +445,10 @@ function wireItems(root, find) {
             if (!sb.innerHTML) { sb.innerHTML = chainHtml(L.make(item.src)); typeset(sb); }
             sb.hidden = !sb.hidden;
         }
+    });
+    root.addEventListener('input', function (e) {
+        var box = e.target.closest ? e.target.closest('.af-item') : null;
+        if (box && root.contains(box)) syncEchoes(box);
     });
     root.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' || !e.target.classList || !e.target.classList.contains('bl')) return;
@@ -486,8 +524,8 @@ function findHtml(item, num) {
     var h = '<div class="af-item" data-qid="' + item.id + '"><div class="af-qhead"><div class="af-num">' + num + '</div><div class="af-qbody">';
     h += '<div class="af-prompt">' + TXT.findPrompt + '</div><div class="af-find"><div class="fm-given"><span class="af-label gold">' + TXT.findProblem + '</span> ' + M(L.stem(prob)) + '</div>';
     res.steps.forEach(function (st, i) {
-        h += '<div class="fm-lab"><span class="ch-n">' + (i + 1) + '</span>' + st.move + '</div>';
-        h += '<button class="ch-tap" data-line="' + i + '"><span class="ch-l">' + sideHtml(st.res.L) + '</span><span class="ch-e">' + M('=') + '</span><span class="ch-r">' + sideHtml(st.res.R) + '</span></button>';
+        h += '<div class="fm-lab"><span class="ch-n">' + (i + 1) + '</span>' + (st.plain || st.move) + '</div>';
+        h += '<button class="ch-tap" data-line="' + i + '"><span class="ch-l">' + (st.res.R ? sideHtml(st.res.L) : '') + '</span><span class="ch-e">' + M('=') + '</span><span class="ch-r">' + sideHtml(st.res.R || st.res.L) + '</span></button>';
     });
     if (res.concl.kind !== 'one') h += '<button class="ch-tap" data-line="concl"><span class="fm-say">' + res.concl.line + '</span></button>';
     h += '</div><div class="af-fb"></div><div class="fm-why" hidden><p class="af-prompt" style="margin-top:12px">' + TXT.findWhy + '</p><div class="af-choices">';
@@ -558,7 +596,7 @@ var exitItems = null;
 function exitRender(pane, items, restoring) {
     var list = $('#af-exit', pane), out = $('#af-exit-out', pane);
     exitItems = items;
-    list.innerHTML = items.map(function (q, i) { return cardHtml(q, i + 1, 'sol', { noCheck: true, noSimilar: true }); }).join('');
+    list.innerHTML = items.map(function (q, i) { return cardHtml(q, i + 1, D.sheet.exitMode || 'sol', { noCheck: true, noSimilar: true }); }).join('');
     $all('.af-card', list).forEach(function (c, i) { c.__q = items[i]; });
     out.innerHTML = '<div class="af-row"><button class="af-btn" id="af-exit-go">' + TXT.exitBtn + '</button></div><div class="af-fb"></div>';
     if (restoring) exitScore(pane, true);
@@ -574,7 +612,7 @@ function exitScore(pane, restoring) {
     var cards = $all('#af-exit .af-card', pane), open = [], given = [], out = $('#af-exit-out', pane);
     cards.forEach(function (c, i) {
         var q = c.__q, g;
-        if (restoring) { var rec = S.a[q.id]; g = { given: { kind: rec.g.kind, text: rec.g.text } }; if (rec.g.text != null) g.given.typed = AF.readLin(rec.g.text, L.make(q.src).v); }
+        if (restoring) { var rec = S.a[q.id]; g = { given: { kind: rec.g.kind, text: rec.g.text } }; if (rec.g.text != null) g.given.typed = readTyped(rec.g.text, L.make(q.src).v); }
         else g = exitGiven(c, q);
         if (g.open || g.say) open.push(i + 1);
         given.push(g.given);
@@ -731,7 +769,7 @@ function renderResults() {
 function printGroups() {
     var groups = D.sets.map(function (s) { return { key: s.key, title: TXT.L_practice + ': ' + s.title, items: s.items, mode: s.mode }; });
     if (D.word) groups.push({ key: 'word', title: D.word.title, items: D.word.items, mode: D.word.mode, word: true });
-    groups.push({ key: 'exit', title: TXT.L_exit, items: D.exit, mode: 'sol' });
+    groups.push({ key: 'exit', title: TXT.L_exit, items: D.exit, mode: D.sheet.exitMode || 'sol' });
     return groups;
 }
 function buildPrint(keys, withKey) {

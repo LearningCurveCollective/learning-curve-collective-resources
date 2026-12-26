@@ -55,7 +55,7 @@ def make_data(C):
     prereq = []
     for i, q in enumerate(C.PREREQ):
         item = {'id': 'pre-%d' % (i + 1), 'kind': q['kind'], 'prompt': q['prompt'], 'skill': q['skill']}
-        if q['kind'] == 'linear':
+        if q['kind'] != 'num':
             item['src'] = q['src']
         else:
             item.update(tex=q['tex'], answer=frac(q['answer']), steps=q['steps'],
@@ -86,10 +86,10 @@ def make_data(C):
     if getattr(C, 'WORD', None):
         word = {'mode': C.WORD['mode'], 'title': T['word_title'],
                 'items': [{'id': 'word-%d' % (i + 1), 'kind': 'word', 'src': w['src'], 'skill': w['skill'], 'label': w['label'],
-                           'story': w['story'], 'let': w['let'], 'setup': w['setup'], 'answer': w['answer']} for i, w in enumerate(C.WORD['items'])]}
+                           'story': w['story'], 'let': w.get('let', ''), 'setup': w['setup'], 'answer': w['answer']} for i, w in enumerate(C.WORD['items'])]}
     return {
         'sheet': {'number': n, 'title': series.full_title(n), 'short': series.SHEETS[n][1], 'file': series.file_name(n),
-                  'storage': C.SHEET['storage'], 'exitBar': C.SHEET['exit_bar'],
+                  'storage': C.SHEET['storage'], 'exitBar': C.SHEET['exit_bar'], 'kind': C.SHEET['kinds'][0], 'exitMode': C.SHEET.get('exit_mode', 'sol'),
                   'next': series.sheet_ref(C.SHEET['next']) if C.SHEET.get('next') else None, 'leads': C.SHEET['leads']},
         'skills': skills, 'mistakes': mistakes, 'patSkill': C.PATTERN_SKILL,
         'why': {'src': C.WHY['src'], 'marks': C.WHY['marks']}, 'prereq': prereq, 'see': {'presets': C.SEE['presets']},
@@ -121,6 +121,9 @@ T = {
     'word_format': 'Enter the number only, without its unit. You can enter a fraction as 15/2 or as 7.5.',
     'quick_intro': '%s problems. The move for each line is named above it, and each line has a blank to fill in.',
 }
+
+
+T_SHARED = dict(T)          # a sheet may reword some of these lines in its own TEXT table (a sheet of expressions has no equations to solve)
 
 
 NUMBER_WORDS = {3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 12: 'Twelve'}
@@ -282,6 +285,12 @@ window.AF_DATA = %(data)s;
 
 def build(sheet_dir):
     C = load_content(sheet_dir)
+    T.clear()
+    T.update(T_SHARED)
+    unknown = set(getattr(C, 'TEXT', {})) - set(T_SHARED)
+    if unknown:
+        raise SystemExit('build.py stopped: TEXT rewords lines the builder does not have: %s' % ', '.join(sorted(unknown)))
+    T.update(getattr(C, 'TEXT', {}))
     data = make_data(C)
     n = C.SHEET['number']
     shell = os.path.join(HERE, 'shell')

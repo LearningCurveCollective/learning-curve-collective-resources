@@ -1,8 +1,9 @@
 # Algebra Foundations: the shared builder
 
 This folder builds every sheet of the Algebra Foundations series (21 sheets, procedure first). Sheet 5,
-Multi-Step Equations, is the pilot and is the only sheet built so far. The plan for the series is the Claude
-doc "Algebra Foundations: series plan"; this file says how the builder is laid out and how to start the next sheet.
+Multi-Step Equations, is the pilot. Sheet 1, Signed Numbers and Order of Operations, is the second sheet and
+the first on a model of its own. The plan for the series is the Claude doc "Algebra Foundations: series plan";
+this file says how the builder is laid out and how to start the next sheet.
 
 ## What is here
 
@@ -10,18 +11,23 @@ doc "Algebra Foundations: series plan"; this file says how the builder is laid o
 |---|---|
 | `series.py` | The 21 titles, their units, file names, and which sheets are in the library. A sheet that names another sheet reads the title here and links to it only when `built` is True. |
 | `build.py` | Turns a sheet's `content.py` into one self-contained page in `out/`. Also writes `out/sheet-NN-data.json`. |
-| `verify.py` | The checker (see "The checks"). |
+| `verify.py` | The checker (see "The checks"). It checks a sheet of linear equations itself and hands any other sheet to `verify_<model>.py`. |
+| `verify_signed.py` | The checker for a sheet on the signed-number model (Sheet 1), with its own second model. |
 | `shell/base.css` | The look, shared by every sheet. |
 | `shell/core.js` | Exact fractions, the reader for typed answers, answer matching. |
 | `shell/linear.js` | The model for linear equations: reads a problem written as text, solves it one move per line, and works out the answer each named mistake produces. |
 | `shell/linear_gen.js` | The problem makers for More Practice, Try a similar one and new Exit Tickets (53 patterns). |
-| `shell/engine.js` | The page engine: chains, blanks, practice cards, Find the Mistake, Exit Ticket, Results, printing. |
+| `shell/signed.js` | The model for arithmetic with signed numbers: reads an expression written as text, works it out one operation per line, and works out the answer each named mistake produces. |
+| `shell/signed_gen.js` | The problem makers for the signed-number model (40 patterns). |
+| `shell/engine.js` | The page engine: chains, blanks, practice cards, Find the Mistake, Exit Ticket, Results, printing. It works with whichever model the sheet names (see "A sheet on another model"). |
+| `sheet-01/content.py`, `numberline.js`, `reviewed_text.txt` | Sheet 1: what it says and asks, its See It figure (a number line with a dot to move by button, tap or drag), and its text as last read. |
 | `sheet-05/content.py` | Everything Sheet 5 says and asks, and the tag table. |
 | `sheet-05/scale.js` | Sheet 5's See It figure: the balance scale, worked by button or by dragging (see "A See It figure a student can drag"). |
 | `sheet-05/reviewed_text.txt` | The page's text as it was last read in full. `verify.py --pin` rewrites it. |
-| `tools/` | `dump.js` (what the model says about every problem, for the checker), `smoke.js`, `draft_sets.js` (drafts practice sets from the makers), `show.js` (prints a problem's chain with every place a blank can sit, for writing Quick Checks). |
-| `tests/` | `t_sheet.py` (browser test), `plant.py` (planted errors), `wording_check.py`, `browser.py`. Kept in the project files, not in the library. |
+| `tools/` | `dump.js` (what the model says about every problem, for the checker), `smoke.js`, `draft_sets.js` (drafts practice sets from the makers), `show.js` (prints a problem's chain with every place a blank can sit, for writing Quick Checks). `dump_signed.js`, `draft_signed.js` and `show_signed.js` do the same for the signed-number model. |
+| `tests/` | `t_sheet.py` and `t_signed.py` (browser tests), `plant.py` and `plant_signed.py` (planted errors), `wording_check.py`, `browser.py` (the browser set-up and the page-reading helper both tests share). Kept in the project files, not in the library. |
 | `filing/file_sheet.py` | The catalog step for filing a sheet in the library. |
+| `filing/write_tags_signed.py` | Writes a signed-number sheet's tag file for the diagnostic platform (see "Tags"). |
 
 ## Commands
 
@@ -32,6 +38,10 @@ python3 tests/wording_check.py out/Algebra-Foundations-5-Multi-Step-Equations.ht
 python3 tests/t_sheet.py sheet-05             # browser test, six widths (about 4 minutes)
 python3 tests/plant.py sheet-05 --jobs 3      # planted errors; resumable
 ```
+
+Sheet 1 uses the same `build.py`, `verify.py` and `wording_check.py`, then `python3 tests/t_signed.py sheet-01`
+(about 5 minutes), `python3 tests/plant_signed.py sheet-01 --jobs 3` (about 9 minutes) and
+`python3 filing/write_tags_signed.py sheet-01` (the tag file, written to `out/`).
 
 The checker needs Python 3 with sympy, and Node (set `AF_NODE` if `node` is not on the path). The browser
 test needs Chrome, Python playwright and a local copy of MathJax 3 (`npm install mathjax@3`, then set
@@ -99,6 +109,41 @@ walks drags as well as buttons and `verify.py` checks every line they produce. T
 stops the page from scrolling while a thing is held. The browser test drags with the mouse at the wide
 widths and with a finger (Chrome's touch events) at 480 px and below.
 
+Sheet 1's number line is the second pattern: one dot, moved one unit at a time by button, put down by a tap on
+a number, or dragged; "Land here" (or letting go) lands the jump, and a wrong landing says whether the way or
+the length is off and sends the dot back. Two things it taught:
+
+- A drawing that is redrawn while a thing moves must not be the thing the finger holds. A phone drops a drag
+  (`pointercancel`) when the element the touch started on leaves the page. The number line keeps a lasting,
+  transparent pad (`.af-grab`) over the drawing and redraws only the picture under it (`.af-figart`).
+- The test has to read the drawing itself (the size of the picture, where each number and the dot are drawn),
+  not a copy of the figure's own rule for which size to use. It also lets the finger stray up and down during
+  a drag and checks that the page stays where it is.
+
+## A sheet on another model
+
+Sheet 1's problems are expressions to work out, not equations to solve, so it has a model of its own
+(`shell/signed.js`, `AF.signed`) and the engine was made to work with either. `SHEET['kinds']` in `content.py`
+names the model; `build.py` loads `shell/<kind>.js` and `shell/<kind>_gen.js`, and `verify.py` hands the sheet to
+`verify_<kind>.py`. What a model gives the engine:
+
+- `make`, `stem`, `solve`, `grade`, `blank`, `gradeBlank`, `answerTex`, `piecesTex`, as in `linear.js`.
+- `readAnswer(text)`: how a typed answer is read. Sheet 1 takes one whole number, so "2 - 5" typed as an answer
+  is asked for again, not graded.
+- `TXT`: the sheet's own wording of the engine's prompts ("Find the value" where Sheet 5 says "Solve"), and
+  `runTex` and `label` for the line under a problem and the name beside its answer box.
+- Each step of a chain has `move` (the full sentence), `plain` (the move without its sign rule, which Find the
+  Mistake prints, so that the label does not give the wrong line away), `goal` (the short label of a Quick
+  Check), `fade` (the label of a faded example when the move names a number a blank stands for) and `work`.
+- Each number of a line has `uid` when a move produced it. A blank sits on such a number. Where a later line
+  repeats that number, the page shows a dashed box with the student's own entry (an "echo"), never the number.
+- A parenthesis that only a negative number needs is marked `soft` and is dropped beside a blank or an echo, so
+  that it does not give the sign away. A blank that is the base of a power keeps its parentheses.
+
+`content.py` can also set `TEXT` (lines of the shared tabs this sheet words its own way), `SHEET['exit_mode']`
+(`'one'`: every Exit Ticket answer is a number), `NEW_MISTAKES` and `NEW_MISTAKE_TEXT` (mistake ids the shared
+list does not have yet, and how the tag file proposes them), and `SIGN_RULES` (see "The checks").
+
 ## Tags
 
 Every question carries a skill tag, and every wrong answer the page can recognize carries a mistake tag.
@@ -109,6 +154,15 @@ come from the skills map and mistake ids from the shared mistake list (project f
 ids were renamed to the list's ids on 2026-12-25. To change an id, change it in the table and rebuild. Typed answers are
 tagged by working out, for each problem, the answer each mistake would produce; a wrong answer that matches
 none is recorded as `unclassified`. Results for Your Tutor shows the skill tags and counts repeated mistakes.
+
+When a sheet is filed, its tag file goes to the project files, `diagnostic-platform/tags/<source>.json`, where
+the source is named for the topic (`algebra-foundations-signed-numbers-and-order-of-operations`).
+`filing/write_tags_signed.py` writes Sheet 1's from the built page: one entry per question with its skill, its
+answer and each wrong answer the page recognizes with the mistake it names; a faded example or a Quick Check is
+one question whose wrong entries name their blank; Find the Mistake carries `shows`. Check the file with
+`python3 <project files>/diagnostic-platform/check_tags.py <file>` until it reads "clean". A mistake the shared
+list lacks is proposed in the file's `new_mistakes`; never edit `mistakes.json` or `skill-map.json` from here.
+Sheet 5 has no tag file yet, and the linear model has no writer.
 
 ## The checks
 
@@ -128,6 +182,24 @@ none is recorded as `unclassified`. Results for Your Tutor shows the skill tags 
    word problem's story, setup line or closing sentence, the engine, the styles, the builder), and confirms
    the checks notice each one.
 
+For Sheet 1 the same four are `verify.py` (which runs `verify_signed.py`), the wording check, `tests/t_signed.py`
+and `tests/plant_signed.py` (121 wrong changes). `verify_signed.py` adds three rules that the next sheets can copy:
+
+- `SIGN_RULES` in `content.py` lists every sentence of the lesson that says how a sign comes out ("When two
+  negatives are added, the sum is negative"), with the case it is about and whether it is a rule or a mistake
+  the text shows. The checker tries the case on many numbers, compares the result with the sentence's last
+  "positive" or "negative", looks for the words in the lesson, and fails on a sentence of this kind that is
+  not listed. `IDENTITIES` does the same for claims made with formulas.
+- In Find the Mistake, a choice that is not the item's mistake must not be a fair description of the wrong
+  line. The checker makes each other choice's mistake at the same step and compares the lines, and it knows
+  the two sentences that are wider than one number: "the sign of a product or a quotient was reversed" fits
+  any product, quotient or power whose sign is turned around, and "the sign or the size of the sum is off"
+  fits any wrong sum of a positive and a negative. The right choice may be the longest of its four in one item
+  at most, and may sit in the same place twice at most.
+- A problem counts for a signed-number skill only if it holds a negative number or needs one on the way
+  ($7 - 12$ does, $12 - 7$ does not), whatever its pattern is called. This holds for the printed sets and for
+  every fresh problem.
+
 Results for Sheet 5 as first filed (2026-12-25, 3:36 PM Pacific): the checker passed (173 printed problems, 71
 blanks, 163 questions tagged); the browser test passed 5,245 checks; all 117 planted errors were caught. The
 first planted run missed 10. Those led to the table of typed answers in `verify.py`, the sentence beside each
@@ -146,6 +218,26 @@ rule that the name beside a word problem's answer box is the quantity its "Let" 
 a closing sentence says "no ..." for a story no number fits and "every ..." or "all ..." for one every
 number fits.
 
+Results for Sheet 1 as first filed (2026-12-25, night, Pacific): the checker passes (196 printed problems and 428
+lines read back and compared with a second model, 675 chains with one named mistake, 85 blanks and 14 places
+that repeat a blank as the student's own entry, 1,600 fresh problems in full and 80,000 more by answer, 191
+questions tagged, 8 word problems tied to their expressions, 49 statements of `IDENTITIES`, 26 sentences about
+signs tried on many numbers, the number line walked by button and by putting the dot down with 21 wrong
+landings); the wording check has 10 lines to reread and no em dash; the browser test passes 7,918 checks at
+six widths, with finger taps and drags at 480 px and below; all 121 planted errors are caught (86 by the
+checker, 35 by the browser test). The first planted run missed 9. Three of those plants were not mistakes (a
+filter that never fires, a condition that changes nothing, a style rule that another line backs up) and were
+replaced. The other six led to `SIGN_RULES`, the rule for choices that are too close, the rule that a
+signed-number problem holds a negative number, the check that the Exit Ticket points to the sheet after this
+one, and a test that reads the number line's drawing (it had compared the figure's own rule with a copy of
+that rule). Sheet 5 was rebuilt with the shared engine changes the same night: its checker passes, its
+browser test passes 8,249 checks, and its 178 planted errors are all caught again.
+
+Before the planted errors, the checks had already found three things on Sheet 1. The second model caught a
+wrong word in the first ("Subtract" on a line that adds). The phone test caught a drag that a finger could not
+finish (see "A See It figure a student can drag"). Reading the page at 360 px caught a blank that stood for
+the base of a power and had lost its parentheses.
+
 Lessons for the next sheet:
 - In the browser test, wait on `!!(window.AFE && ...)`. A wait expression that evaluates to a function is called
   by Playwright, and `MathJax.typesetPromise` then typesets the whole page behind the page's back.
@@ -162,20 +254,35 @@ Lessons for the next sheet:
   would see, so the plant was replaced by two that are mistakes (a pan that takes more than fits; bags drawn
   further apart than the tray allows).
 - Under a finger the held thing has to ride above the fingertip (30 px here), or the finger hides it.
+- A blank must not be given away by what is printed around it: not by a later line that repeats the number
+  (show the student's own entry there), not by a label that names it, not by parentheses that only a negative
+  number would need.
+- A findings list that lives in `verify.py` is not the list `verify_signed.py` reports. `verify.py` runs as the
+  main program and is imported a second time by the model's checker, so a shared check has to be called from
+  the checker that prints the result (`V.check_next`).
+- A rule stated in words needs a table as much as a formula does. On a sheet about signs, the sentence "the
+  sum is negative" is the content, and only the text comparison would have noticed it turned around.
+- The checker should fail with a sentence, not stop with an error, when the page's model stops or a table
+  entry is out of place. A stopped checker reads as "caught" in a planted run and hides what it would say.
 
 ## Starting Sheet N
 
-1. Copy `sheet-05/` to `sheet-NN/`. Rewrite `content.py`: the tag table first, then Start, Learn (eight
+1. Copy the sheet whose problems are most like the new one's (`sheet-05/` for equations, `sheet-01/` for
+   expressions to work out) to `sheet-NN/`. Rewrite `content.py`: the tag table first, then Start, Learn (eight
    Quick Check questions per tab), the practice sets, Find the Mistake, the word problems (two per skill tab),
    the Exit Ticket, and the `FORMULAS` and `IDENTITIES` the lesson text uses.
-2. If the sheet's problems are not linear equations, add a model beside `linear.js` with the same functions
-   (`make`, `stem`, `solve`, `mistakes`, `grade`, `blank`, `gradeBlank`, `shape`, `answerTex`) and a file of
-   makers, name them in `SHEET['kinds']`, and give `verify.py` a second model for the new mistakes.
+2. If neither model fits the sheet's problems, add one beside `linear.js` and `signed.js` with the same functions
+   (see "A sheet on another model") and a file of makers, name it in `SHEET['kinds']`, and write
+   `verify_<kind>.py` with a second model for it, `tools/dump_<kind>.js` for the checker to read, a browser
+   test and a list of planted errors. Sheet 1's files are the pattern. That is most of the work of a sheet.
 3. Write the sheet's See It figure as a model with pure functions (so `dump.js` can walk it) and a `mount`.
    Where the idea can be done by hand, let the student drag it (see "A See It figure a student can drag").
 4. Build, run the four checks, read the page and the transcript (`t_sheet.py --transcript`), then `--pin`.
 5. In `series.py`, set the sheet's `built` flag. Rebuild the earlier sheets that name it, so their notes
    and Exit Ticket cards link to it.
+6. A change to a shared file (`shell/engine.js`, `shell/base.css`, `build.py`) changes every built sheet's page.
+   Rebuild each one, run its checker, read the changed lines of its text and pin them, run its browser test
+   and its planted errors, and file its page again.
 
 ## Filing a sheet in the library
 
@@ -184,7 +291,8 @@ The page goes to `algebra-foundations/`. This folder, without `out/` and `tests/
 (`algebra-foundations/builder/`), because they need Chrome and a local MathJax.
 
 The catalog gets one record per sheet under the subject `algebra-foundations` (tile letters `AlgF`, in front
-of Algebra, with the six units as its steps; a step shows on the site once it holds a sheet).
+of Algebra, with the six units as its steps; a step shows on the site once it holds a sheet). The sheet's tag
+file goes to the project files (see "Tags"), not to the library.
 
 ```
 python3 -B filing/file_sheet.py sheet-05 <library>/catalog.js /tmp/catalog.new.js
