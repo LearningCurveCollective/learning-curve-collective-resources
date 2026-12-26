@@ -14,6 +14,7 @@ this file says how the builder is laid out and how to start the next sheet.
 | `verify.py` | The checker (see "The checks"). It checks a sheet of linear equations itself and hands any other sheet to `verify_<model>.py`. |
 | `verify_signed.py` | The checker for a sheet on the signed-number model (Sheet 1), with its own second model. |
 | `verify_frac.py` | The checker for a sheet on the fraction model (Sheet 2), with its own second model. |
+| `verify_expr.py` | The checker for a sheet on the expression model (Sheet 3), with its own readers and second models. |
 | `shell/base.css` | The look, shared by every sheet. |
 | `shell/core.js` | Exact fractions, the reader for typed answers, answer matching. |
 | `shell/linear.js` | The model for linear equations: reads a problem written as text, solves it one move per line, and works out the answer each named mistake produces. |
@@ -22,9 +23,12 @@ this file says how the builder is laid out and how to start the next sheet.
 | `shell/signed_gen.js` | The problem makers for the signed-number model (40 patterns). |
 | `shell/frac.js` | The model for arithmetic with fractions: values to work out ('3/8 : 3/4', a colon is a division), a missing number ('2/3 = ?/12'), `gcf(12, 18)`, `lcm(4, 6)` and `rec(3/4)`. One move per line, and the answer each named mistake produces. |
 | `shell/frac_gen.js` | The problem makers for the fraction model (38 patterns). |
+| `shell/expr.js` | The model for expressions: a value to find ('3x^2 - 2x + 1 ; x = -2'), an expression to simplify ('2(x + 3) - 4(x - 1)'), a part to name ('coef(x, 3x^2 - 5x + 7)'). It works with `signed.js`, which does the arithmetic after a substitution. |
+| `shell/expr_gen.js` | The problem makers for the expression model (34 patterns). |
 | `shell/engine.js` | The page engine: chains, blanks, practice cards, Find the Mistake, Exit Ticket, Results, printing. It works with whichever model the sheet names (see "A sheet on another model"). |
 | `sheet-01/content.py`, `numberline.js`, `reviewed_text.txt` | Sheet 1: what it says and asks, its See It figure (a number line with a dot to move by button, tap or drag), and its text as last read. |
 | `sheet-02/content.py`, `bars.js`, `reviewed_text.txt` | Sheet 2: what it says and asks, its See It figure (two fraction bars to cut, with shaded pieces to drag from one bar to the other), and its text as last read. |
+| `sheet-03/content.py`, `tiles.js`, `reviewed_text.txt` | Sheet 3: what it says and asks, its See It figure (algebra tiles to drag onto two trays, with zero pairs), and its text as last read. |
 | `sheet-05/content.py` | Everything Sheet 5 says and asks, and the tag table. |
 | `sheet-05/scale.js` | Sheet 5's See It figure: the balance scale, worked by button or by dragging (see "A See It figure a student can drag"). |
 | `sheet-05/reviewed_text.txt` | The page's text as it was last read in full. `verify.py --pin` rewrites it. |
@@ -33,6 +37,7 @@ this file says how the builder is laid out and how to start the next sheet.
 | `filing/file_sheet.py` | The catalog step for filing a sheet in the library. |
 | `filing/write_tags_signed.py` | Writes a signed-number sheet's tag file for the diagnostic platform (see "Tags"). |
 | `filing/write_tags_frac.py` | The same for a sheet on the fraction model. |
+| `filing/write_tags_expr.py` | The same for a sheet on the expression model. |
 
 ## Commands
 
@@ -52,6 +57,10 @@ Sheet 2: `python3 tests/t_frac.py sheet-02` (about 5 minutes), `python3 tests/pl
 (about 12 minutes) and `python3 filing/write_tags_frac.py sheet-02`. Each list of planted errors takes `--apply`,
 which only checks that every plant still finds the text it changes. Run it after a change to a shared file,
 before the long run.
+
+Sheet 3: `python3 tests/t_expr.py sheet-03` (about 7 minutes), `python3 tests/plant_expr.py sheet-03 --jobs 3`
+(about 75 minutes, 219 plants) and `python3 filing/write_tags_expr.py sheet-03`. Its tools are
+`tools/dump_expr.js`, `show_expr.js` and `draft_expr.js`.
 
 The checker needs Python 3 with sympy, and Node (set `AF_NODE` if `node` is not on the path). The browser
 test needs Chrome, Python playwright and a local copy of MathJax 3 (`npm install mathjax@3`, then set
@@ -179,6 +188,21 @@ Sheet 2's model (`shell/frac.js`, `AF.frac`) added these, and the other two shee
 - The reader refuses what the sheet does not take, with a sentence that says so: a decimal, a mixed number
   typed as "1 1/2" (which must not be read as 11/2), a fraction over zero.
 
+Sheet 3's model (`shell/expr.js`, `AF.expr`) added these, and the other sheets are unchanged by them:
+
+- `SHEET['uses']`: a model built on another one names the files it needs (`expr.js` works with `signed.js`),
+  and `build.py` loads them first.
+- `stemHtml(prob)`: a problem that is more than one formula (an expression with the values of its letters
+  beside it). The cards, the chains and the printed worksheet all use it.
+- `startLabel(prob)`: the label of a chain's first line ("Start with the expression.").
+- `readBlank(text, prob)`: how a blank is read. A blank of this sheet can hold a term such as `-6x`, not only
+  a number.
+- `prompt(prob, q)`: the line over a problem, which may depend on the question (a word problem words its own).
+- A blank can sit on a term a move produced or moved, and a later line that repeats the term shows the
+  student's own entry, as with numbers.
+- An answer that is equal to the right one and still has like terms to combine ("3x + 2x") is graded as not
+  finished, with its own mistake tag, so the feedback says to combine.
+
 `content.py` can also set `TEXT` (lines of the shared tabs this sheet words its own way), `SHEET['exit_mode']`
 (`'one'`: every Exit Ticket answer is a number), `NEW_MISTAKES` and `NEW_MISTAKE_TEXT` (mistake ids the shared
 list does not have yet, and how the tag file proposes them), and `SIGN_RULES` (see "The checks").
@@ -301,6 +325,15 @@ fills a pan until the next bag is turned away, with a check that nothing hangs o
 rule that the name beside a word problem's answer box is the quantity its "Let" line names; and the rule that
 a closing sentence says "no ..." for a story no number fits and "every ..." or "all ..." for one every
 number fits.
+
+Results for Sheet 3 (2026-12-26, Pacific): the checker passes (202 printed problems and 464 lines read back and
+compared with a second model, 717 chains with one named mistake, 1,288 typed answers graded as expected, 115
+blanks and 34 places that repeat a blank as the student's own entry, 34 patterns of fresh problems, 191
+questions tagged, 8 word problems tied to their problems, 210 formulas read, 10 sign rules tried on many
+numbers, the tiles walked with 394 moves replayed on a second model); the browser test passes at six widths;
+all 219 planted errors are caught (141 by the checker, 77 by the browser test, 1 by the build). Sheets 1, 2 and
+5 were rebuilt on the shared files this sheet changed (`engine.js`, `base.css`, `build.py`): each checker
+passes, each browser test passes, and their planted errors are all caught again (121, 178 and 178).
 
 Results for Sheet 1 as first filed (2026-12-25, night, Pacific): the checker passes (196 printed problems and 428
 lines read back and compared with a second model, 675 chains with one named mistake, 85 blanks and 14 places

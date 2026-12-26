@@ -298,7 +298,7 @@ with sync_playwright() as pw:
     msk = smap['concepts'][cid]['microskills']
     pq = []
     for n in range(14):
-        pq.append({'id': 'tq%02d' % n, 'skill': msk[n % len(msk)], 'difficulty': ['easy', 'medium', 'hard'][n % 3], 'set': 'diagnostic', 'text': 'A short text for question %d.\nSecond paragraph <b>not bold</b>.' % n,
+        pq.append({'id': 'tq%02d' % n, 'skill': msk[n % len(msk)], 'difficulty': ['easy', 'medium', 'hard'][n % 3], 'set': 'diagnostic', 'text': 'A short text for question %d, from <em>The Title</em>.\nSecond paragraph <b>not bold</b>. <u>This sentence is underlined and it is long enough that it has to wrap across more than one line on a small phone screen.</u>' % n,
                    'stem': 'Which choice completes the text?', 'answer': 'B', 'why': 'B fits the text.',
                    'choices': [{'key': 'A', 'text': 'first', 'mistake': 'unclassified', 'note': 'A does not fit.'}, {'key': 'B', 'text': 'second'}, {'key': 'C', 'text': 'third', 'mistake': 'unclassified'}, {'key': 'D', 'text': 'a long fourth choice that keeps going so that it has to wrap on a small phone screen', 'mistake': 'unclassified'}]})
     for n in range(6):
@@ -316,6 +316,8 @@ with sync_playwright() as pw:
     nq = k.evaluate('state.check.qs.length')
     check('checks: draws 8 to 12 unseen questions, each skill at least once', 8 <= nq <= 12 and k.evaluate('new Set(state.check.qs.map(q => q.s)).size') == len(msk) and k.evaluate("state.check.kind") == 'c', nq)
     check('checks: the question shows as plain text and the tabs are hidden', '<b>not bold</b>' in k.inner_text('.cq-text') and not k.is_visible('.tabs') and k.locator('.cq-text b').count() == 0)
+    um = k.evaluate("[document.querySelectorAll('.cq-text u').length, document.querySelectorAll('.cq-text em').length, document.querySelector('.cq-text u').textContent.indexOf('This sentence is underlined'), getComputedStyle(document.querySelector('.cq-text u')).textDecorationLine]")
+    check('checks: an underlined sentence and a title show as marks, a lone tag stays as typed', um == [1, 1, 0, 'underline'] and k.evaluate("mtext('An open <u> alone, and </em> first <em>')") == 'An open &lt;u&gt; alone, and &lt;/em&gt; first &lt;em&gt;', um)
     check('checks: Next waits for an answer', k.locator('[data-cnav=next]').is_disabled())
     for i in range(nq):
         k.click('[data-pick=%s]' % ('A' if i == 0 else 'B'))
@@ -373,6 +375,68 @@ with sync_playwright() as pw:
     n2.evaluate("id => { state.tab = 'tree'; state.sec = D.skills.filter(s => s.c === id)[0].sec; state.open[id] = true; state.openSkill = %s; render(); }" % json.dumps(msk[1]), cid)
     check('checks: without the pack there is no button, and earlier check answers still count', n2.locator('[data-check]').count() == 0 and n2.evaluate('state.events') == nq and 'skill checks' in n2.inner_text('#sk-%s .detail' % msk[1]), n2.evaluate('state.events'))
     n2.close()
+
+    # 8e. math in check questions (MathJax from the same address the math sheets use; served here from a local copy when there is one)
+    MJ = os.environ.get('MATHJAX_FILE', '/tmp/mj/package/es5/tex-svg.js')
+    mq = [dict(q, id='mx%02d' % n, text='A store sells pens for \\$3 each. Solve the system:\n$$2x + 3y = 12$$\n$$x - y = \\dfrac{1}{2}$$', stem='What is the value of $x$?',
+               choices=[{'key': 'A', 'text': '$\\dfrac{27}{10}$', 'mistake': 'unclassified', 'note': 'Check the sign of $y$.'}, {'key': 'B', 'text': '$x = \\sqrt{9} \\cdot 2 \\le 7$ and a long line of words that has to wrap on a small phone'}, {'key': 'C', 'text': '$-3$', 'mistake': 'unclassified'}, {'key': 'D', 'text': '\\$12', 'mistake': 'unclassified'}],
+               why='Add the equations: $5x = \\dfrac{27}{2}$.') for n, q in enumerate(pq[:8])]
+    SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" onload="window.__bad = 1"><defs><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z"/></marker></defs><script>window.__bad = 2</script><line x1="20" y1="180" x2="280" y2="180" stroke="#333" marker-end="url(#ar)" onclick="window.__bad = 3"/><line id="ln" x1="40" y1="170" x2="260" y2="30" stroke="#2D6A4F" stroke-width="3"/><text x="150" y="195" font-size="12">x</text></svg>'
+    mq = [dict(q, figure=SVG, figure_alt='A line rising from left to right') for q in mq]
+    mq[0] = {'id': 'mxtyped', 'skill': mq[0]['skill'], 'difficulty': 'medium', 'set': 'diagnostic', 'text': 'Solve $2x = 3$.', 'stem': 'What is the value of $x$?', 'accept': ['3/2', '1.5'],
+             'wrong': [{'value': '2/3', 'mistake': 'unclassified', 'note': 'That is the reciprocal: divide 3 by 2.'}], 'why': 'Divide both sides by 2.', 'figure': SVG}
+    mq[1] = dict(mq[1], choices=[{'key': 'A', 'text': '$y = 2x + 1$\n$y = -x + 4$', 'mistake': 'unclassified'}] + mq[1]['choices'][1:])
+    mpack = {'v': 1, 'concepts': {cid: {'questions': mq}}}
+    asked = []
+    def mroute(r):
+        u = r.request.url
+        if u.startswith(BASE) or u.startswith('data:'):
+            return r.continue_()
+        asked.append(u)
+        if 'mathjax' in u and os.path.exists(MJ) and not os.environ.get('NO_MJ'):
+            return r.fulfill(path=MJ, content_type='application/javascript')
+        return r.abort()
+    for width in (1100, 320):
+        mc = browser.new_context(viewport={'width': width, 'height': 800}); mc.route('**/*', mroute)
+        mp = mc.new_page(); mp.on('pageerror', lambda e: errors.append('math: %s' % e))
+        mp.add_init_script("window.LCC_SKILL_TREE_CHECKS = %s;" % json.dumps(mpack))
+        mp.goto(BASE + TREE, wait_until='domcontentloaded')
+        mp.evaluate("id => startCheck(id)", cid)
+        mp.evaluate("state.check.qs.sort((a, b) => (b.id === 'mxtyped') - (a.id === 'mxtyped') || (b.id === 'mx01') - (a.id === 'mx01')); state.check.qs.push(state.check.qs.shift()); render();")
+        fig = mp.evaluate("[document.querySelectorAll('.cq-fig svg').length, document.querySelectorAll('.cq-fig script, .cq-fig [onclick], .cq-fig [onload]').length, window.__bad || 0, document.querySelector('.cq-fig line').getAttribute('marker-end'), document.querySelector('.cq-fig svg').getBoundingClientRect().right <= document.documentElement.clientWidth, document.querySelectorAll('.cq-choice br').length]")
+        check('figure %d px: the picture shows, fits, keeps its arrowhead and carries no script' % width, fig == [1, 0, 0, 'url(#ar)', True, 1], fig)
+        if os.path.exists(MJ):
+            mp.wait_for_function("document.querySelectorAll('#view mjx-container').length >= 4", timeout=20000)
+            txt = mp.inner_text('#view')
+            check('math %d px: formulas are typeset and a money amount stays a dollar sign' % width, '$3 each' in txt and '$12' in txt and '\\dfrac' not in txt and '$$' not in txt, txt[:160])
+            ov = mp.evaluate("() => { var w = document.documentElement.clientWidth, bad = []; document.querySelectorAll('#view *').forEach(function(e) { var r = e.getBoundingClientRect(); if (r.width && r.right > w + 0.5 && !e.closest('mjx-container')) bad.push(e.className + ':' + Math.round(r.right)); }); return [document.documentElement.scrollWidth - w, bad.slice(0, 5)]; }")
+            check('math %d px: a question with math fits' % width, ov[0] <= 0 and not ov[1], ov)
+            mp.click('[data-pick=A]')
+            mp.wait_for_function("document.querySelectorAll('.cq-choice mjx-container').length >= 3")
+            mp.screenshot(path='/tmp/skill-tree-math-%d.png' % width, full_page=True)
+            nqm = mp.evaluate('state.check.qs.length')
+            for i in range(nqm - 1):
+                mp.click('[data-pick=A]'); mp.click('.btn[data-cnav=next], .btn[data-cnav=finish]')
+            check('typed %d px: a typed question shows a box and waits for an answer' % width, mp.locator('#cq-in').count() == 1 and mp.locator('.btn[data-cnav=finish]').is_disabled() and not mp.is_visible('.cq-choices'))
+            mp.fill('#cq-in', '2/3' if width == 320 else '1.50'); mp.keyboard.press('Enter')
+            mp.wait_for_function("state.check.done && document.querySelectorAll('.cq.done mjx-container').length >= 8")
+            rv = mp.inner_text('#view'); last = mp.evaluate("JSON.parse(localStorage.getItem(LOGKEY)).ev.filter(e => e.q === 'diagnostic|mxtyped')[0]")
+            check('typed %d px: the answer is marked and reviewed' % width, (last['ok'] == 0 and 'An accepted answer is' in rv and 'That is the reciprocal' in rv) if width == 320 else (last['ok'] == 1 and 'You entered 1.50.' in rv), last)
+            nw = mp.evaluate("Array.from(document.querySelectorAll('.cq.done .nw')).filter(e => e.querySelector('mjx-container') && /[.]$/.test(e.textContent.trim())).length")
+            lone = mp.evaluate("(function() { var bad = 0; document.querySelectorAll('.cq.done .nw').forEach(function(e) { if (e.getClientRects().length > 1) bad++; }); return bad; })()")
+            check('math %d px: a formula stays on one line with the period after it' % width, nw >= nqm - 1 and lone == 0 and '$3 each' in rv, (nw, lone))
+            check('figure %d px: the review shows each picture again' % width, mp.locator('.cq.done .cq-fig svg').count() == nqm)
+            check('math %d px: the review typesets the explanation and the note' % width, '\\dfrac' not in mp.inner_text('#view'))
+        mc.close()
+    check('math: MathJax is asked for only when a pack holds math', any('mathjax' in u for u in asked) and not any('mathjax' in u for u in errors))
+    fc = browser.new_context(viewport={'width': 800, 'height': 800}); got = []
+    fc.route('**/*', lambda r: r.continue_() if r.request.url.startswith(BASE) else (got.append(r.request.url), r.abort()))
+    fp = fc.new_page(); fp.add_init_script("window.LCC_SKILL_TREE_CHECKS = %s;" % json.dumps(mpack)); fp.goto(BASE + TREE, wait_until='domcontentloaded')
+    fp.wait_for_function('MATH.failed'); fp.evaluate("id => startCheck(id)", cid)
+    check('math: without MathJax the question still shows, money as a plain dollar sign', fp.evaluate("mtext('pens for \\\\$3 each, $x$.')") == 'pens for $3 each, $x$.' and len(fp.inner_text('#view')) > 80)
+    f2 = fc.new_page(); f2.add_init_script("window.LCC_SKILL_TREE_CHECKS = %s;" % json.dumps(pack)); n_before = len(got); f2.goto(BASE + TREE, wait_until='domcontentloaded'); f2.wait_for_timeout(300)
+    check('math: a pack without math, and the public page, load no MathJax', not any('mathjax' in u for u in got[n_before:]) and f2.evaluate('MATH.want') is False)
+    fc.close()
 
     # 9. hub hooks: another store, and the embedded view
     h = ctx.new_page()

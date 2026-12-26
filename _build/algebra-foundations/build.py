@@ -294,7 +294,7 @@ def build(sheet_dir):
     data = make_data(C)
     n = C.SHEET['number']
     shell = os.path.join(HERE, 'shell')
-    scripts = ['core.js']
+    scripts = ['core.js'] + list(C.SHEET.get('uses', []))          # a model may be built on another one (expr.js works with signed.js)
     for kind in C.SHEET['kinds']:
         scripts += ['%s.js' % kind, '%s_gen.js' % kind]
     js = [read(shell, name) for name in scripts]

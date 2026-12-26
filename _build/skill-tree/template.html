@@ -92,6 +92,11 @@ a { color: #2C6E3F; }
 .cq-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; } .cq-top span, .cq-n { font-size: 13px; color: var(--text-medium); }
 .cq-text { background: #FAF7F1; border-left: 3px solid var(--gold, #C9A227); padding: 10px 14px; border-radius: 6px; font-size: 15.5px; line-height: 1.6; } .cq-text p + p { margin-top: 8px; }
 .cq-stem { font-weight: 600; margin: 12px 0 10px; overflow-wrap: anywhere; }
+.cq mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; } .cq-choice span { min-width: 0; }
+.cq-fig { margin: 12px auto 0; } .cq-fig svg { display: block; width: 100%; height: auto; }
+.cq-typed { display: grid; gap: 6px; font-weight: 600; font-size: 14.5px; } .cq-typed input { font: inherit; font-size: 17px; padding: 9px 12px; border: 1.5px solid var(--green-dark); border-radius: 8px; width: 100%; max-width: 220px; } .cq-typed small { font-weight: 400; color: var(--text-medium); font-size: 13px; }
+.nw { white-space: nowrap; }
+.cq u { text-decoration: underline solid 1.5px; text-underline-offset: 3px; text-decoration-color: var(--green-dark); }
 .cq-choices { display: grid; gap: 8px; }
 .cq-choice { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; background: white; border: 1.5px solid var(--cream-dark); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 15px; color: var(--text-dark); cursor: pointer; overflow-wrap: anywhere; }
 .cq-choice b { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--green-dark); display: grid; place-items: center; font-size: 12.5px; color: var(--green-dark); }
@@ -515,7 +520,25 @@ function loadFile(f) {
    The page holds no check questions. A hub (or a private copy) sets window.LCC_SKILL_TREE_CHECKS before this script:
    { v: 1, concepts: { conceptId: { questions: [ { id, skill, difficulty: 'easy|medium|hard', set: 'diagnostic|mastery',
    text, stem, choices: [ { key, text, mistake, note, gap } ], answer: 'B', why } ] } } }.
+   Optional: figure (inline SVG text, shown under the text) and figure_alt; a line break in a choice's text stacks two lines;
+   <u>...</u> (an underlined sentence) and <em>...</em> (a title) are kept as marks, any other markup shows as typed;
+   a typed question has no choices and instead accept: ['3/2', '1.5'] and wrong: [ { value, mistake, note, gap } ].
    A check shows unseen questions only, gives no feedback until the end, then adds one event for each answer to the history. */
+/* a question's picture: inline SVG text from the pack, kept only if it parses, with scripts, foreign content, handlers and outside links removed */
+function figureHtml(svg, alt) {
+    if (typeof svg !== 'string' || svg.indexOf('<svg') === -1) return '';
+    var doc; try { doc = new DOMParser().parseFromString(svg, 'image/svg+xml'); } catch (e) { return ''; }
+    var root = doc.documentElement;
+    if (!root || root.nodeName !== 'svg' || doc.getElementsByTagName('parsererror').length) return '';
+    Array.prototype.slice.call(root.querySelectorAll('script, foreignObject, iframe, object, embed, image, style, a, use')).forEach(function(n) { n.parentNode.removeChild(n); });
+    [root].concat(Array.prototype.slice.call(root.querySelectorAll('*'))).forEach(function(n) {
+        Array.prototype.slice.call(n.attributes).forEach(function(a) { if (/^on/i.test(a.name) || /href$/i.test(a.name) || /url\s*\((?!\s*['"]?#)|javascript:/i.test(a.value)) n.removeAttribute(a.name); });
+    });
+    if (!root.getAttribute('viewBox') && root.getAttribute('width') && root.getAttribute('height')) root.setAttribute('viewBox', '0 0 ' + parseFloat(root.getAttribute('width')) + ' ' + parseFloat(root.getAttribute('height')));
+    var w = parseFloat(root.getAttribute('width')) || (root.getAttribute('viewBox') || '').split(/[ ,]+/)[2] || 320;
+    root.removeAttribute('width'); root.removeAttribute('height'); root.setAttribute('role', 'img'); root.setAttribute('aria-label', typeof alt === 'string' && alt ? alt : 'Figure for this question');
+    return '<div class="cq-fig" style="max-width:' + Math.min(520, Math.max(120, Math.round(w))) + 'px;">' + new XMLSerializer().serializeToString(root) + '</div>';
+}
 var CHECKSRC = { src: 'diagnostic', t: 'Skill checks', h: '' }, CHECKS = {}, HASCHECKS = false;
 (function() {
     var pack = window.LCC_SKILL_TREE_CHECKS, dnum = { easy: 0, medium: 1, hard: 2 };
@@ -524,15 +547,48 @@ var CHECKSRC = { src: 'diagnostic', t: 'Skill checks', h: '' }, CHECKS = {}, HAS
         var list = (pack.concepts[cid] && pack.concepts[cid].questions) || [];
         if (!D.concepts[cid] || !Array.isArray(list)) return;
         list.forEach(function(q) {
-            if (!q || typeof q.id !== 'string' || !SK[q.skill] || SK[q.skill].c !== cid || !Array.isArray(q.choices) || q.choices.length < 2) return;
-            if (!q.choices.some(function(c) { return c && c.key === q.answer; }) || QIDX['diagnostic|' + q.id]) return;
-            var rec = { id: q.id, s: q.skill, d: dnum[q.difficulty] == null ? 1 : dnum[q.difficulty], set: q.set === 'mastery' ? 'm' : 'c', text: q.text || '', stem: q.stem || '', choices: q.choices, answer: q.answer, why: q.why || '' };
+            if (!q || typeof q.id !== 'string' || !SK[q.skill] || SK[q.skill].c !== cid || QIDX['diagnostic|' + q.id]) return;
+            var typed = Array.isArray(q.accept) && q.accept.length > 0 && !q.choices;
+            if (!typed && (!Array.isArray(q.choices) || q.choices.length < 2 || !q.choices.some(function(c) { return c && c.key === q.answer; }))) return;
+            var rec = { id: q.id, s: q.skill, d: dnum[q.difficulty] == null ? 1 : dnum[q.difficulty], set: q.set === 'mastery' ? 'm' : 'c', text: q.text || '', stem: q.stem || '', choices: typed ? [] : q.choices, answer: q.answer, why: q.why || '', typed: typed, accept: typed ? q.accept.map(String) : [], wrong: Array.isArray(q.wrong) ? q.wrong : [], fig: figureHtml(q.figure, q.figure_alt) };
             (CHECKS[cid] = CHECKS[cid] || []).push(rec);
             QIDX['diagnostic|' + q.id] = { src: CHECKSRC, loc: q.id, q: { s: rec.s, d: rec.d } };
             HASCHECKS = true;
         });
     });
 })();
+/* Math in check questions: LaTeX between $ signs ($$ on a line of its own for a display equation, \$ for a money amount).
+   MathJax is loaded only when a pack holds math, the same build the math sheets use. Without it the text shows as typed. */
+var MATH = { want: false, failed: false };
+(function() {
+    Object.keys(CHECKS).forEach(function(cid) { CHECKS[cid].forEach(function(q) { if (/\$/.test([q.text, q.stem, q.why].concat(q.accept).concat(q.wrong.map(function(w) { return w.note || ''; })).concat(q.choices.map(function(c) { return (c.text || '') + (c.note || ''); })).join(' '))) MATH.want = true; }); });
+    if (!MATH.want) return;
+    window.MathJax = { tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']], processEscapes: true }, svg: { fontCache: 'global' }, startup: { typeset: false, ready: function() { MathJax.startup.defaultReady(); typesetCheck(); } } };
+    var sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js'; sc.async = true;
+    sc.onerror = function() { MATH.failed = true; if (state.check) render(); };
+    document.head.appendChild(sc);
+})();
+function typesetCheck() {
+    var v = document.getElementById('view');
+    if (state.check && MATH.want && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([v]).catch(function() {});
+}
+function mlines(t) { return String(t == null ? '' : t).split(/\n+/).map(mtext).join('<br>'); }
+function pickOk(q, pick) { return q.typed ? (pick != null && String(pick).trim() !== '' && answerMatches(String(pick), q.accept)) : pick === q.answer; }
+/* an inline formula stays on one line with the punctuation or hyphenated word that touches it ("$y = 2x$." and "$y$-axis") */
+function mtext(t) {
+    t = esc(String(t == null ? '' : t));
+    /* two marks a pack may use: <u> for an underlined sentence and <em> for a title, only as complete pairs */
+    ['u', 'em'].forEach(function(tag, i) {
+        var open = '&lt;' + tag + '&gt;', close = '&lt;/' + tag + '&gt;', parts = t.split(open);
+        if (parts.length < 2 || !parts.slice(1).every(function(x) { return x.split(close).length === 2; }) || parts[0].indexOf(close) !== -1) return;
+        t = t.split(open).join(String.fromCharCode(2 + 2 * i)).split(close).join(String.fromCharCode(3 + 2 * i));
+    });
+    if (MATH.failed) t = t.replace(/\\\$/g, '$');
+    else t = t.replace(/\\\$/g, '\u0001').replace(/([^\s$\u0001-\u0005]*)(\$(?!\$)[^$]+\$)(?!\$)([^\s$\u0001-\u0005]*)/g, function(m, a, f, b) { return a || b ? '<span class="nw">' + m + '</span>' : m; }).replace(/\u0001/g, '\\$');
+    return t.replace(/\u0002/g, '<u>').replace(/\u0003/g, '</u>').replace(/\u0004/g, '<em>').replace(/\u0005/g, '</em>');
+}
+
 function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
 /* which kind of check a topic gets now, and the unseen questions for it */
 function checkPool(cid) {
@@ -568,12 +624,13 @@ function checkOffer(cid) {
     var n = Math.min(pool.list.length, Math.max(8, Math.min(12, Object.keys(pool.list.reduce(function(o, q) { o[q.s] = 1; return o; }, {})).length)));
     return '<div class="checkrow"><button class="btn" data-check="' + esc(cid) + '">' + (pool.kind === 'm' ? 'Take the mastery check' : 'Check these skills') + '</button><span>' + n + ' questions you have not seen before. Your answers are checked at the end.</span></div>';
 }
-function paras(text) { return String(text).split(/\n+/).filter(function(p) { return p.trim(); }).map(function(p) { return '<p>' + esc(p) + '</p>'; }).join(''); }
+function paras(text) { return String(text).split(/\n+/).filter(function(p) { return p.trim(); }).map(function(p) { return '<p>' + mtext(p) + '</p>'; }).join(''); }
 function finishCheck() {
     var c = state.check, log = loadLog(), now = Date.now();
     log.seen = log.seen || {};
     c.qs.forEach(function(q, i) {
-        var ch = q.choices.filter(function(x) { return x.key === c.picks[i]; })[0] || {}, ok = c.picks[i] === q.answer;
+        var ok = pickOk(q, c.picks[i]);
+        var ch = (q.typed ? q.wrong.filter(function(x) { return x && x.value != null && answerMatches(String(c.picks[i]), [String(x.value)]); })[0] : q.choices.filter(function(x) { return x.key === c.picks[i]; })[0]) || {};
         var mk = ok ? '' : (typeof ch.mistake === 'string' && (D.mistakes[ch.mistake] || D.mistakes[ch.mistake.split('.')[0]]) ? ch.mistake : 'unclassified');
         var gp = ok ? '' : (SK[ch.gap] ? ch.gap : (D.mistakes[mk] && D.mistakes[mk].p) || '');
         log.ev.push({ t: now + i, q: 'diagnostic|' + q.id, ok: ok ? 1 : 0, mk: mk, gp: gp, k: c.kind, s: q.s, d: q.d });
@@ -587,21 +644,23 @@ function finishCheck() {
 function renderCheck() {
     var c = state.check, con = D.concepts[c.cid], h = '';
     if (c.done) {
-        var right = c.qs.filter(function(q, i) { return c.picks[i] === q.answer; }).length, skills = [];
+        var right = c.qs.filter(function(q, i) { return pickOk(q, c.picks[i]); }).length, skills = [];
         c.qs.forEach(function(q) { if (skills.indexOf(q.s) === -1) skills.push(q.s); });
         h += '<div class="card"><h3>' + (c.kind === 'm' ? 'Mastery check' : 'Skill check') + ': ' + esc(con.l) + '</h3><p class="lead">You answered ' + right + ' of ' + c.qs.length + ' correctly. The tree has been updated with these answers. A check answer counts double a practice answer.</p>';
         skills.forEach(function(id) {
-            var n = c.qs.filter(function(q) { return q.s === id; }).length, ok = c.qs.filter(function(q, i) { return q.s === id && c.picks[c.qs.indexOf(q)] === q.answer; }).length;
+            var n = c.qs.filter(function(q) { return q.s === id; }).length, ok = c.qs.filter(function(q, i) { return q.s === id && pickOk(q, c.picks[i]); }).length;
             h += '<div class="row">' + dotHtml(id) + '<div><strong>' + esc(SK[id].n) + '</strong><div class="why">' + ok + ' of ' + n + ' correct on this check. ' + chipHtml(lv(id)) + (lv(id) !== c.before[id] ? ' (was ' + esc(LEVELS[c.before[id]].name) + ')' : '') + '</div></div></div>';
         });
         h += '<div class="links" style="margin-top:14px;"><button class="btn" data-cnav="close">Back to the tree</button></div></div>';
         h += '<div class="card plain"><h3>Review your answers</h3>';
         c.qs.forEach(function(q, i) {
-            var ok = c.picks[i] === q.answer, mine = q.choices.filter(function(x) { return x.key === c.picks[i]; })[0] || {}, best = q.choices.filter(function(x) { return x.key === q.answer; })[0];
+            var ok = pickOk(q, c.picks[i]), best = q.choices.filter(function(x) { return x.key === q.answer; })[0];
+            var mine = (q.typed ? q.wrong.filter(function(x) { return x && x.value != null && answerMatches(String(c.picks[i]), [String(x.value)]); })[0] : q.choices.filter(function(x) { return x.key === c.picks[i]; })[0]) || {};
             var m = ok || !mine.mistake ? null : mistakeInfo(mine.mistake);
-            h += '<div class="cq done"><div class="cq-n">Question ' + (i + 1) + ' \u00B7 ' + esc(SK[q.s].n) + '</div>' + (q.text ? '<div class="cq-text">' + paras(q.text) + '</div>' : '') + '<p class="cq-stem">' + esc(q.stem) + '</p>' +
-                '<p><strong>' + (ok ? '\u2713 Correct.' : '\u2717 Not quite.') + '</strong> You chose ' + esc(c.picks[i]) + ': ' + esc(mine.text) + (ok ? '' : '<br>The answer is ' + esc(q.answer) + ': ' + esc(best.text)) + '</p>' +
-                (q.why ? '<p>' + esc(q.why) + '</p>' : '') + (!ok && mine.note ? '<p>' + esc(mine.note) + '</p>' : '') +
+            h += '<div class="cq done"><div class="cq-n">Question ' + (i + 1) + ' \u00B7 ' + esc(SK[q.s].n) + '</div>' + (q.text ? '<div class="cq-text">' + paras(q.text) + '</div>' : '') + q.fig + '<p class="cq-stem">' + mtext(q.stem) + '</p>' +
+                '<p><strong>' + (ok ? '\u2713 Correct.' : '\u2717 Not quite.') + '</strong> ' + (q.typed ? 'You entered ' + esc(c.picks[i]) + '.' + (ok ? '' : ' An accepted answer is ' + mtext(q.accept[0]) + '.')
+                    : 'You chose ' + esc(c.picks[i]) + ': ' + mlines(mine.text) + (ok ? '' : '<br>The answer is ' + esc(q.answer) + ': ' + mlines(best.text))) + '</p>' +
+                (q.why ? paras(q.why) : '') + (!ok && mine.note ? paras(mine.note) : '') +
                 (m && m !== D.mistakes.unclassified ? '<p class="why">What to check: <strong>' + esc(m.l) + '</strong>' + (m.c ? ': ' + esc(m.c) : '') + '</p>' : '') + '</div>';
         });
         return h + '<div class="links" style="margin-top:14px;"><button class="btn" data-cnav="close">Back to the tree</button></div></div>';
@@ -609,8 +668,10 @@ function renderCheck() {
     var q = c.qs[c.i], pick = c.picks[c.i], last = c.i === c.qs.length - 1;
     h += '<div class="card"><div class="cq-top"><h3>' + (c.kind === 'm' ? 'Mastery check' : 'Skill check') + ': ' + esc(con.l) + '</h3><span id="cq-count">Question ' + (c.i + 1) + ' of ' + c.qs.length + '</span></div>' +
         '<div class="bar thin"><i style="width:' + (100 * c.i / c.qs.length) + '%;background:var(--green-light);"></i></div>' +
-        '<div class="cq">' + (q.text ? '<div class="cq-text">' + paras(q.text) + '</div>' : '') + '<p class="cq-stem">' + esc(q.stem) + '</p><div class="cq-choices" role="radiogroup" aria-label="Answer choices">' +
-        q.choices.map(function(ch) { return '<button class="cq-choice' + (pick === ch.key ? ' on' : '') + '" role="radio" aria-checked="' + (pick === ch.key) + '" data-pick="' + esc(ch.key) + '"><b>' + esc(ch.key) + '</b><span>' + esc(ch.text) + '</span></button>'; }).join('') +
+        '<div class="cq">' + (q.text ? '<div class="cq-text">' + paras(q.text) + '</div>' : '') + q.fig + '<p class="cq-stem">' + mtext(q.stem) + '</p>' +
+        (q.typed ? '<label class="cq-typed">Your answer <input id="cq-in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="12" value="' + esc(pick || '') + '"><small>Enter a number. A fraction such as 7/3 or a decimal such as 2.333 both work.</small></label>' : '') +
+        '<div class="cq-choices" role="radiogroup" aria-label="Answer choices"' + (q.typed ? ' hidden' : '') + '>' +
+        q.choices.map(function(ch) { return '<button class="cq-choice' + (pick === ch.key ? ' on' : '') + '" role="radio" aria-checked="' + (pick === ch.key) + '" data-pick="' + esc(ch.key) + '"><b>' + esc(ch.key) + '</b><span>' + mlines(ch.text) + '</span></button>'; }).join('') +
         '</div></div><div class="links" style="margin-top:14px;">' + (c.i ? '<button class="btn ghost" data-cnav="prev">Previous</button>' : '') +
         '<button class="btn" data-cnav="' + (last ? 'finish' : 'next') + '"' + (pick ? '' : ' disabled') + '>' + (last ? 'Finish and see results' : 'Next') + '</button>' +
         '<button class="btn ghost" data-cnav="leave">' + (c.leaveAsk ? 'Select again to leave' : 'Leave the check') + '</button></div>' +
@@ -922,7 +983,7 @@ function renderHow() {
 function render() {
     var v = document.getElementById('view');
     document.body.classList.toggle('checking', !!state.check);
-    if (state.check) { v.innerHTML = renderCheck(); return; }
+    if (state.check) { v.innerHTML = renderCheck(); typesetCheck(); return; }
     renderSummary();
     v.innerHTML = state.tab === 'map' ? renderMap() : state.tab === 'tree' ? renderTree() : state.tab === 'next' ? renderNext() : state.tab === 'mistakes' ? renderMistakes() : renderHow();
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b) { var on = b.getAttribute('data-tab') === state.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -953,6 +1014,11 @@ document.addEventListener('click', function(e) {
     else if (a('data-cnav')) checkNav(a('data-cnav'));
 });
 document.addEventListener('input', function(e) {
+    if (e.target.id === 'cq-in' && state.check && !state.check.done) {
+        var val = e.target.value.trim(); state.check.picks[state.check.i] = val || undefined;
+        var nb = document.querySelector('.btn[data-cnav=next], .btn[data-cnav=finish]'); if (nb) nb.disabled = !val;
+        return;
+    }
     if (e.target.id !== 'search') return;
     state.search = e.target.value;
     var pos = e.target.selectionStart;
@@ -960,6 +1026,7 @@ document.addEventListener('input', function(e) {
     var box = document.getElementById('search'); box.focus(); try { box.setSelectionRange(pos, pos); } catch (err) {}
 });
 document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.target.id === 'cq-in' && state.check && state.check.picks[state.check.i]) { e.preventDefault(); checkNav(state.check.i === state.check.qs.length - 1 ? 'finish' : 'next'); var box = document.getElementById('cq-in'); if (box) box.focus(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tcheck')) { e.preventDefault(); startCheck(e.target.getAttribute('data-check')); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tnode')) { e.preventDefault(); pickNode(e.target.getAttribute('data-node')); }
 });

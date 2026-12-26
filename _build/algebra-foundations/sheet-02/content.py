@@ -113,31 +113,11 @@ MISTAKES = {
 
 # The mistake ids above that are not in the shared list yet.  The sheet's tag file proposes them (new_mistakes),
 # and the diagnostic thread merges them; take an id out of this list once it is in mistakes.json.
-NEW_MISTAKES = ['concept.factor-and-multiple-mixed-up', 'concept.equivalent-fraction-by-adding', 'procedure.whole-added-to-numerator',
-                'procedure.flipped-the-first-fraction', 'procedure.denominator-kept-in-product', 'concept.reciprocal-as-opposite']
+NEW_MISTAKES = []         # the six this sheet proposed were merged into mistakes.json on 2026-12-25
 
 # How the tag file proposes each of them to the shared list: id: (label, what happened, the skill it points to).
 # The "Check ..." line is the one in the table above.
-NEW_MISTAKE_TEXT = {
-    'concept.factor-and-multiple-mixed-up': ('Gave a multiple for a factor, or a factor for a multiple',
-        'A common multiple was given where the greatest common factor is asked for, or a common factor where the least common multiple is asked for.',
-        'factors-of-a-number'),
-    'concept.equivalent-fraction-by-adding': ('Added the same number to the top and the bottom',
-        'An equal fraction was made by adding the same number to the numerator and the denominator, so 2/3 became 11/12.',
-        'equivalent-fractions'),
-    'procedure.whole-added-to-numerator': ('Added a whole number to the numerator',
-        'A whole number was added to or subtracted from the numerator of a fraction, so 3/4 + 2 came out as 5/4.',
-        'whole-number-plus-fraction'),
-    'procedure.flipped-the-first-fraction': ('Flipped the first fraction in a division',
-        'In a division of fractions the first fraction was flipped, not the one being divided by.',
-        'divide-fractions'),
-    'procedure.denominator-kept-in-product': ('Kept the denominator in a multiplication',
-        'Two fractions with the same denominator were multiplied and the denominator was kept, as it is in an addition.',
-        'multiply-fractions'),
-    'concept.reciprocal-as-opposite': ('Gave the opposite for the reciprocal',
-        'The reciprocal of a number was given as its opposite: the sign was changed and the fraction was not flipped.',
-        'reciprocal'),
-}
+NEW_MISTAKE_TEXT = {}
 
 # Which skill a problem pattern practices (patterns are named in shell/frac_gen.js; the first two letters decide).
 PATTERN_SKILL = {'eq': 'equiv', 'gc': 'gcf', 'sm': 'simp', 'rc': 'rec', 'mu': 'mul', 'fn': 'fracof', 'dv': 'div', 'dw': 'muldiv', 'md': 'muldiv',

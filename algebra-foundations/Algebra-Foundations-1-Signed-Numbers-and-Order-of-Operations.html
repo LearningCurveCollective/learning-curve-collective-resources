@@ -119,6 +119,8 @@ mjx-container[jax="SVG"] > svg { margin-top: 4px; }
 .af-in:focus { outline: none; border-color: var(--green-dark); box-shadow: 0 0 0 3px rgba(33,68,43,0.15); }
 .af-in.bl { width: 74px; padding: 5px 7px; text-align: center; margin: 0 3px; }
 .af-echo { display: inline-block; min-width: 46px; min-height: 31px; padding: 4px 7px; margin: 0 3px; border: 2px dashed #CFC6B4; border-radius: 7px; background: #F6F1E6; font: 600 16px 'Inter', sans-serif; line-height: 19px; text-align: center; vertical-align: middle; color: var(--text-dark); box-sizing: border-box; }
+.af-plus { font: 400 19px 'Inter', sans-serif; color: var(--text-dark); margin: 0 1px 0 4px; vertical-align: middle; }
+.af-plus:empty { display: none; }
 .af-in.right { border-color: var(--ok); background: var(--ok-bg); }
 .af-in.off { border-color: #C0623C; background: var(--no-bg); }
 .af-in[disabled] { opacity: 1; -webkit-text-fill-color: var(--text-dark); }
@@ -1699,7 +1701,10 @@ function recordMore(skill, ok, key) {
 var rng = AF.rng((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
 
 /* what a typed answer says: a model may read answers its own way (a sheet of whole numbers does not read an expression) */
-function readTyped(text, v) { return L.readAnswer ? L.readAnswer(text) : AF.readLin(text, v); }
+function readTyped(text, v, prob) { return L.readAnswer ? L.readAnswer(text, prob) : AF.readLin(text, v); }
+/* the problem in one line of text, where no prompt stands over it; a model may add what its prompt would have said */
+function stemOf(prob) { return L.stemHtml ? L.stemHtml(prob) : M(L.stem(prob)); }
+function startOf(prob) { return L.startLabel ? L.startLabel(prob) : (prob.kind === 'expr' ? TXT.startExpr : TXT.startEq); }
 
 /* ---------- writing a chain ---------- */
 function runTex(run, startIdx) {
@@ -1764,7 +1769,7 @@ function conclHtml(prob, res) {
 function chainHtml(prob, opt) {
     opt = opt || {};
     var res = L.solve(prob), h = '<div class="af-chain">', colored = false;
-    h += '<div class="ch-lab">' + (prob.kind === 'expr' ? TXT.startExpr : TXT.startEq) + '</div>' + rowHtml(res.start, '', null, true);
+    h += '<div class="ch-lab">' + startOf(prob) + '</div>' + rowHtml(res.start, '', null, true);
     res.steps.forEach(function (st, i) {
         h += '<div class="ch-lab"><span class="ch-n">' + (i + 1) + '</span>' + st.move + (opt.mark ? opt.mark(st) : '') + '</div>';
         if (st.work) { h += rowHtml(st.work, 'ch-w'); if (st.type === 'var' || st.type === 'const' || st.type === 'div' || st.type === 'clear') colored = true; }
@@ -1845,7 +1850,7 @@ function cardHtml(q, badge, mode, opt) {
     var expr = prob && prob.kind === 'expr', word = q.kind === 'word';
     var stem = q.kind === 'num' ? q.tex : L.stem(prob);
     var h = '<div class="af-card" data-qid="' + (q.id || '') + '"><div class="af-qhead"><div class="af-num' + (q.fresh ? ' fresh' : '') + '">' + badge + '</div><div class="af-qbody">';
-    var prompt = q.prompt || (prob && L.prompt ? L.prompt(prob) : '');       /* a model may say what a bare problem asks for */
+    var prompt = q.prompt || (prob && L.prompt ? L.prompt(prob, q) : '');       /* a model may say what a bare problem asks for */
     if (prompt) h += '<div class="af-prompt">' + prompt + '</div>';
     h += (word ? '<div class="af-story">' + q.story + '</div>' : '<div class="af-stem">' + M(stem) + '</div>') + '<div class="af-ans">';
     if (word) h += '<label for="' + id + '">' + esc(q.label) + ':</label>';             /* a word problem asks for a quantity by name */
@@ -1880,7 +1885,7 @@ function gradeCard(q, given) {
 function readCard(card, q, act) {
     if (act === 'none' || act === 'all') return { given: { kind: act } };
     var prob = q.kind === 'num' ? null : L.make(q.src), text = $('.af-in', card).value;
-    var typed = readTyped(text, prob ? prob.v : 'x');
+    var typed = readTyped(text, prob ? prob.v : 'x', prob);
     if (prob && prob.kind === 'expr') return typed ? { given: { kind: 'expr', typed: typed, text: text } } : { say: TXT.unreadableExpr };
     if (!typed || typed.hasVar) return { say: TXT.unreadable };
     return { given: { kind: 'one', typed: typed, text: text } };
@@ -1916,7 +1921,7 @@ function restoreCard(card, q) {
     if (!rec || !rec.g) return;
     var prob = q.kind === 'num' ? null : L.make(q.src);
     var given = { kind: rec.g.kind, text: rec.g.text };
-    if (rec.g.text != null) given.typed = readTyped(rec.g.text, prob ? prob.v : 'x');
+    if (rec.g.text != null) given.typed = readTyped(rec.g.text, prob ? prob.v : 'x', prob);
     showCardResult(card, q, given, gradeCard(q, given));
 }
 function freshFrom(q) { return { id: null, src: G.fresh(q.pat, rng), pat: q.pat, skill: q.skill, fresh: true }; }
@@ -1962,12 +1967,20 @@ BUILD.see = function (pane) { if (AF.figure) AF.figure.mount($('#af-figure', pan
 /* a number from a blank that a later line carries down is shown as the student's own entry */
 function echoBox(k) { return '<output class="af-echo" data-echo="' + k + '" aria-label="' + TXT.echoLabel + '"></output>'; }
 function syncEchoes(box) {
+    function entry(k) { var inp = $('.af-in.bl[data-k="' + k + '"]', box); return inp ? inp.value.replace(/^\s+|\s+$/g, '') : ''; }
     $all('.af-echo', box).forEach(function (e) {
-        var inp = $('.af-in.bl[data-k="' + e.getAttribute('data-echo') + '"]', box), t = inp ? inp.value.replace(/^\s+|\s+$/g, '') : '';
+        var t = entry(e.getAttribute('data-echo'));
         e.textContent = t.replace(/-/g, '\u2212');
         e.classList.toggle('has', !!t);
     });
+    $all('.af-plus', box).forEach(function (e) {
+        var t = entry(e.getAttribute('data-plus'));
+        e.textContent = t && !/^[-+\u2212]/.test(t) ? '+' : '';
+    });
 }
+/* In a line of terms, a blank or a copy that is not first on its side gets a plus sign in front once a term
+   with no sign is typed in it.  The sign is not there before, so it gives nothing away. */
+function plusMark(k) { return '<span class="af-plus" data-plus="' + k + '" aria-hidden="true"></span>'; }
 function blankInput(k) { return '<input class="af-in bl" data-k="' + k + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Missing term">'; }
 function itemHtml(item, num) {
     var prob = L.make(item.src), res = L.solve(prob), where = {}, echo = {}, echoes = 0, h, body = '';
@@ -1980,14 +1993,14 @@ function itemHtml(item, num) {
     /* what stands in a place of a line: a blank, a copy of an earlier blank, or nothing special */
     function places(row, i) {
         return function (side, idx) {
-            var k = i == null ? null : where[i + '|' + side + '|' + idx], p = row[side][idx];
-            if (k != null) return blankInput(k);
+            var k = i == null ? null : where[i + '|' + side + '|' + idx], p = row[side][idx], mid = p.s != null && idx > 0;
+            if (k != null) return (mid ? plusMark(k) : '') + blankInput(k);
             if (p.uid == null || echo[p.uid] == null) return null;
             echoes++;
-            return echoBox(echo[p.uid]);
+            return (mid ? plusMark(echo[p.uid]) : '') + echoBox(echo[p.uid]);
         };
     }
-    body += '<div class="ch-lab">' + TXT.startEq + '</div>' + rowHtml(res.start, '', null, true);
+    body += '<div class="ch-lab">' + startOf(prob) + '</div>' + rowHtml(res.start, '', null, true);
     res.steps.forEach(function (st, i) {
         body += '<div class="ch-lab"><span class="ch-n">' + (i + 1) + '</span>' + (item.mode === 'quick' ? st.goal : (st.fade || st.move)) + '</div>';
         if (item.work && st.work) body += rowHtml(st.work, 'ch-w', places(st.work, null));
@@ -2016,7 +2029,7 @@ function gradeItem(box, item, g) {
     var prob = L.make(item.src), ok = true, key = null, unread = false, blanksOk = true;
     item.blanks.forEach(function (b, k) {
         if (b === 'concl') return;
-        var inp = $('.af-in.bl[data-k="' + k + '"]', box), typed = readTyped(g.v[k], prob.v);
+        var inp = $('.af-in.bl[data-k="' + k + '"]', box), typed = L.readBlank ? L.readBlank(g.v[k], prob) : readTyped(g.v[k], prob.v);
         inp.classList.remove('right', 'off');
         if (!typed) { unread = true; return; }
         var r = L.gradeBlank(prob, b[0], b[1], b[2], typed);
@@ -2141,12 +2154,12 @@ BUILD.practice = function (pane) {
 function findHtml(item, num) {
     var prob = L.make(item.src), res = L.solve(prob, { key: item.inj.key, at: item.inj.at });
     var h = '<div class="af-item" data-qid="' + item.id + '"><div class="af-qhead"><div class="af-num">' + num + '</div><div class="af-qbody">';
-    h += '<div class="af-prompt">' + TXT.findPrompt + '</div><div class="af-find"><div class="fm-given"><span class="af-label gold">' + TXT.findProblem + '</span> ' + M(L.stem(prob)) + '</div>';
+    h += '<div class="af-prompt">' + TXT.findPrompt + '</div><div class="af-find"><div class="fm-given"><span class="af-label gold">' + TXT.findProblem + '</span> ' + stemOf(prob) + '</div>';
     res.steps.forEach(function (st, i) {
         h += '<div class="fm-lab"><span class="ch-n">' + (i + 1) + '</span>' + (st.plain || st.move) + '</div>';
         h += '<button class="ch-tap" data-line="' + i + '"><span class="ch-l">' + (st.res.R ? sideHtml(st.res.L) : '') + '</span><span class="ch-e">' + M('=') + '</span><span class="ch-r">' + sideHtml(st.res.R || st.res.L) + '</span></button>';
     });
-    if (res.concl.kind !== 'one') h += '<button class="ch-tap" data-line="concl"><span class="fm-say">' + res.concl.line + '</span></button>';
+    if (res.concl.kind !== 'one' && res.concl.line) h += '<button class="ch-tap" data-line="concl"><span class="fm-say">' + res.concl.line + '</span></button>';
     h += '</div><div class="af-fb"></div><div class="fm-why" hidden><p class="af-prompt" style="margin-top:12px">' + TXT.findWhy + '</p><div class="af-choices">';
     item.choices.forEach(function (key) { h += '<button class="af-choice" data-why="' + key + '">' + D.mistakes[key].name + '</button>'; });
     h += '</div><div class="af-fb"></div></div><div class="af-stepsbox" hidden></div></div></div></div>';
@@ -2231,7 +2244,7 @@ function exitScore(pane, restoring) {
     var cards = $all('#af-exit .af-card', pane), open = [], given = [], out = $('#af-exit-out', pane);
     cards.forEach(function (c, i) {
         var q = c.__q, g;
-        if (restoring) { var rec = S.a[q.id]; g = { given: { kind: rec.g.kind, text: rec.g.text } }; if (rec.g.text != null) g.given.typed = readTyped(rec.g.text, L.make(q.src).v); }
+        if (restoring) { var rec = S.a[q.id]; g = { given: { kind: rec.g.kind, text: rec.g.text } }; if (rec.g.text != null) g.given.typed = readTyped(rec.g.text, L.make(q.src).v, L.make(q.src)); }
         else g = exitGiven(c, q);
         if (g.open || g.say) open.push(i + 1);
         given.push(g.given);
@@ -2397,7 +2410,7 @@ function buildPrint(keys, withKey) {
     chosen.forEach(function (g) {
         var say = g.word ? (g.mode === 'sol' ? TXT.L_printWordSol : TXT.L_printWord) : (g.mode === 'sol' ? TXT.L_printSol : TXT.L_printOne);
         h += '<div class="pr-set"><h2>' + esc(g.title) + '</h2><p>' + say + '</p><div class="pr-grid' + (g.word ? ' pr-wide' : '') + '">';
-        g.items.forEach(function (q, i) { h += '<div class="pr-q"><b>' + (i + 1) + '.</b> ' + (g.word ? q.story : M(L.stem(L.make(q.src)))) + '</div>'; });
+        g.items.forEach(function (q, i) { h += '<div class="pr-q"><b>' + (i + 1) + '.</b> ' + (g.word ? q.story : stemOf(L.make(q.src))) + '</div>'; });
         h += '</div></div>';
     });
     if (withKey) {
@@ -2406,7 +2419,7 @@ function buildPrint(keys, withKey) {
             h += '<div class="pr-set"><h2>' + esc(g.title) + '</h2><div class="pr-grid' + (g.word ? ' pr-wide' : '') + '">';
             g.items.forEach(function (q, i) {
                 var prob = L.make(q.src), c = L.solve(prob).concl;
-                h += '<div class="pr-q"><b>' + (i + 1) + '.</b> ' + (g.word ? M(L.stem(prob)) + '<br>' + TXT.answer + ' ' : '')       /* a word problem's key gives its equation too */
+                h += '<div class="pr-q"><b>' + (i + 1) + '.</b> ' + (g.word ? stemOf(prob) + '<br>' + TXT.answer + ' ' : '')       /* a word problem's key gives its equation too */
                     + (c.kind === 'none' ? TXT.none : c.kind === 'all' ? TXT.all : M(L.answerTex(prob))) + '</div>';
             });
             h += '</div></div>';

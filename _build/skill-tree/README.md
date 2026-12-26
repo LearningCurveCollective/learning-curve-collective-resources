@@ -3,7 +3,7 @@
 `test-prep/sat/SAT-Skill-Tree.html` is written by `build_skill_tree.py`. Do not edit the page by hand.
 
     python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data      (from the library root)
-    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 112 checks)
+    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 132 checks)
 
 - `template.html` is the page (styles, wording, script). The builder drops the data and the logo into it.
 - `data/` is a copy of the diagnostic platform's `skill-map.json`, `mistakes.json` and `tags/` (the working copies
@@ -31,3 +31,13 @@
   check, which is offered once every skill of the topic with questions is Proficient) and a `seen` list in the same history entry.
 - A private copy with a pack inside, for trying checks. It refuses to write inside the library, which is a public repository:
     python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data --checks PACK.json --out /path/outside/the/library/SAT-Skill-Tree-with-checks.html
+- Math in a pack: LaTeX between `$` signs in text, stem, choice text, why and note; `$$...$$` on a line of its own for a display
+  equation; `\$` for a money amount. MathJax 3.2.2 (the address the math sheets use) is loaded only when a pack holds a `$`.
+  The test serves it from a local copy (`MATHJAX_FILE`, default /tmp/mj/package/es5/tex-svg.js from `npm pack mathjax@3.2.2`).
+- Keep an inline formula to about 20 characters: it cannot wrap, and a longer one can run past a 320 px phone. Lone fractions in
+  choices read better as `\dfrac`.
+- Optional in a pack question: `figure` (inline SVG text with a viewBox, shown under the text and again in the review; scripts,
+  styles, links, images and handlers are removed, local `url(#id)` references such as arrowheads are kept) and `figure_alt`;
+  a line break inside a choice's text stacks two lines; a typed question has no `choices` and instead
+  `accept: ['3/2', '1.5']` and optional `wrong: [{value, mistake, note, gap}]`, matched the way the math sheets match typed answers.
+- `<u>...</u>` and `<em>...</em>` in question text, stems, choices, why and notes are kept as marks when they come in complete pairs; all other markup shows as typed.
