@@ -6386,6 +6386,45 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": [
     "algebra-foundations--algebra-foundations-1-signed-numbers-and-order-of-operations"
    ]
+  },
+  {
+   "id": "algebra-foundations--algebra-foundations-3-expressions-evaluate-combine-distribute",
+   "path": "algebra-foundations/Algebra-Foundations-3-Expressions-Evaluate-Combine-Distribute.html",
+   "title": "Algebra Foundations 3: Expressions: Evaluate, Combine, Distribute",
+   "description": "Substitute values with parentheses, combine like terms, distribute, and handle a minus sign in front of parentheses. Each skill has worked examples with one move per line, then 25 practice problems that check your answers, a mixed set, Find the Mistake, optional word problems, and an Exit Ticket.",
+   "subject": "algebra-foundations",
+   "topic": "Expressions and Equations",
+   "order": 3,
+   "levels": [
+    "Foundations",
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "algebra foundations",
+    "pre-algebra",
+    "algebra 1",
+    "expressions",
+    "evaluating expressions",
+    "substitution",
+    "formulas",
+    "terms",
+    "coefficients",
+    "constants",
+    "like terms",
+    "combining like terms",
+    "simplifying expressions",
+    "distributive property",
+    "distributing a negative",
+    "negative in front of parentheses",
+    "algebra tiles",
+    "find the mistake",
+    "word problems"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "algebra-foundations--algebra-foundations-1-signed-numbers-and-order-of-operations"
+   ]
   }
  ],
  "content_types": [
