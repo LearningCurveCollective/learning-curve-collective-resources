@@ -101,6 +101,21 @@ scripts/   Builder files for the SAT Desmos series and the SAT Math topic sheets
            sentence of the Rule 6 worked example. No question changed, and every builder that reads the page as its shell
            still rebuilds its own page byte for byte.
 
+           2026-12-25, a new topic sheet: build_systems.py builds SAT-Math-Systems-of-Equations.html (Systems of
+           Equations; 8 rules, 83 questions, 9 graphs), with verify_systems.py (9,270 checks; needs sympy; imports its
+           builder). It sits at place 2 of the work-through order, right after Linear Equations, so the 19 later sheets
+           moved down one in the catalog (titles "SAT Math 3" to "SAT Math 21", orders 17 to 35). Torin has not yet
+           reviewed the placement. No file was renamed. It is the first sheet with skill and mistake tags: every question
+           names a skill of the SAT skills map, every wrong choice names a mistake of the shared mistake list, a tagged
+           wrong answer shows a "What to check" note, and the tutor report lists the mistakes to review. "python3
+           build_systems.py --tags" prints the tag file in the format of the tagging guide; the filed copy is
+           tags/sat-math-systems-of-equations.json in the project files of the diagnostic platform, and it passes
+           check_tags.py as clean. series_links.py gained the sheet's rows (TOTALS: 23 strategy badges, 43 link lines, 102 Desmos tags and
+           71 strategy tags; the layer still adds 34 Desmos badges). verify_series_links.py now runs 2,876 checks and
+           verify_series_order.py 943. By hand on the Linear Equations page (it has no builder): its exit card now
+           continues to Systems of Equations, and "python3 series_links.py linear" put the new link line under its Rule 5.
+           Every other builder still rebuilds its own page byte for byte.
+
 SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to the series table, notes that
            the older Desmos sheet is retired, points all wording at the lcc-style-guide skill, and adds a
            language step to verification. On 2026-11-18 it gained the SAT Math 4 row and a note on the geometry
@@ -112,6 +127,8 @@ SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to
            rules for builds_on, and a note on running the scripts on a machine with no Python. The same day it gained the
            row and the rules for the strategies sheet (its anchors and how other sheets label a link to it), and then the
            section "Links between sheets" with the rules for series_links.py.
+           On 2026-12-25 it gained the Systems of Equations row at place 2 (the rows after it renumbered 3 to 21), the new
+           counts for the links between sheets, and the section "Skill and mistake tags".
 
 To move everything in, one Terminal line:
 

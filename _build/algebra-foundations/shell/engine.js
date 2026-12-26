@@ -51,6 +51,10 @@ var TXT = {
     exitNext: 'Next in this series: ', exitLeads: 'This sheet leads into ',
     notInLib: ' (not in the library yet)',
     linkCopy: 'Copy the link to this tab', linkCopied: 'Link copied',
+    wordOff: 'Check that your equation matches the story. The steps below show one way to write it.',
+    wordSkill: 'Skill used:',
+    L_printWord: 'Write an equation for each problem and solve it. Show each step.',
+    L_printWordSol: 'Write an equation for each problem and solve it. Show each step. Some answers are "no solution" or "all real numbers".',
     L_prereq: 'Before You Start', L_learnPart: 'faded examples and Quick Check', L_practice: 'Skill Practice', L_find: 'Find the Mistake',
     L_exit: 'Exit Ticket', L_more: 'More Practice and new Exit Tickets',
     L_resExit: 'Exit Ticket', L_resSections: 'Right on the first try, by section', L_resSkills: 'By skill', L_resMistakes: 'Mistakes that came up',
@@ -211,12 +215,13 @@ function sheetNote(skillKey) {
 var uid = 0;
 function cardHtml(q, badge, mode, opt) {
     var prob = q.kind === 'num' ? null : L.make(q.src), id = 'in' + (++uid);
-    var expr = prob && prob.kind === 'expr';
+    var expr = prob && prob.kind === 'expr', word = q.kind === 'word';
     var stem = q.kind === 'num' ? q.tex : L.stem(prob);
     var h = '<div class="af-card" data-qid="' + (q.id || '') + '"><div class="af-qhead"><div class="af-num' + (q.fresh ? ' fresh' : '') + '">' + badge + '</div><div class="af-qbody">';
     if (q.prompt) h += '<div class="af-prompt">' + q.prompt + '</div>';
-    h += '<div class="af-stem">' + M(stem) + '</div><div class="af-ans">';
-    if (prob && !expr) h += '<label for="' + id + '">' + M(prob.v + ' =') + '</label>';
+    h += (word ? '<div class="af-story">' + q.story + '</div>' : '<div class="af-stem">' + M(stem) + '</div>') + '<div class="af-ans">';
+    if (word) h += '<label for="' + id + '">' + esc(q.label) + ':</label>';             /* a word problem asks for a quantity by name */
+    else if (prob && !expr) h += '<label for="' + id + '">' + M(prob.v + ' =') + '</label>';
     h += '<input class="af-in" id="' + id + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"' + (expr ? ' style="width:150px"' : '') + '>';
     if (!opt || !opt.noCheck) h += '<button class="af-btn" data-act="check">' + TXT.check + '</button>';
     if (mode === 'sol') h += '<span class="af-or">' + TXT.or + '</span><button class="af-btn alt" data-act="none">' + TXT.none + '</button><button class="af-btn alt" data-act="all">' + TXT.all + '</button>';
@@ -226,6 +231,11 @@ function cardHtml(q, badge, mode, opt) {
     return h;
 }
 function stepsHtml(q) {
+    if (q.kind === 'word') {            /* the letter, the equation the story leads to, its chain, the answer in the story's words, the skill */
+        var sk = D.skills[q.skill];
+        return '<p>' + q.let + ' ' + q.setup + '</p>' + chainHtml(L.make(q.src)) + '<p class="af-wordans">' + q.answer + '</p>'
+            + '<p class="af-small">' + TXT.wordSkill + ' <button class="ch-tag" onclick="goTab(\'' + sk.tab + '\')">' + esc(sk.label) + '</button></p>';
+    }
     if (q.kind === 'num') return q.steps.map(function (s) { return '<p>' + s + '</p>'; }).join('') + '<div class="ch-end"><strong>' + TXT.answer + '</strong> ' + M(AF.F.tex(AF.F(q.answer.n, q.answer.d))) + '</div>';
     return chainHtml(L.make(q.src));
 }
@@ -254,7 +264,7 @@ function showCardResult(card, q, given, r) {
     $all('.af-ans button', card).forEach(function (b) { b.disabled = true; if (b.getAttribute('data-act') === given.kind) b.classList.add('on'); });
     card.classList.add(r.ok ? 'done-ok' : 'done-no');
     if (given.kind === 'one' || given.kind === 'expr') inp.classList.add(r.ok ? 'right' : 'off');
-    fb($('.af-fb', card), r.ok ? 'ok' : 'no', r.ok ? TXT.correct : TXT.notQuite + mistakeOf(r.key).check + sheetNote(q.skill));
+    fb($('.af-fb', card), r.ok ? 'ok' : 'no', r.ok ? TXT.correct : TXT.notQuite + (q.kind === 'word' && !r.key ? TXT.wordOff : mistakeOf(r.key).check) + sheetNote(q.skill));
     $('.af-row', card).hidden = false;
     if (!r.ok) toggleSteps(card, q, true);
 }
@@ -434,6 +444,8 @@ function refreshCounts() {
         if (pill) pill.textContent = t.a + '/' + t.n;
         if (line) line.textContent = TXT.setCount(t.a, t.n, t.r);
     });
+    var wc = $('#af-word-count');
+    if (wc && D.word) { var wt = setTally(D.word); wc.textContent = TXT.setCount(wt.a, wt.n, wt.r); }
 }
 function showSet(key) {
     var set = setOf(key); if (!set) return;
@@ -532,6 +544,15 @@ BUILD.find = function (pane) {
     return function () { alignTaps(pane); };
 };
 
+/* ---------- Word Problems (optional) ---------- */
+BUILD.word = function (pane) {
+    var list = $('#af-word', pane);
+    list.innerHTML = D.word.items.map(function (q, i) { return cardHtml(q, i + 1, D.word.mode, { noSimilar: true }); }).join('');
+    $all('.af-card', list).forEach(function (c, i) { c.__q = D.word.items[i]; restoreCard(c, D.word.items[i]); });
+    wireCards(list, function (c) { return c.__q; }, D.word.mode);
+    refreshCounts();
+};
+
 /* ---------- Exit Ticket ---------- */
 var exitItems = null;
 function exitRender(pane, items, restoring) {
@@ -612,6 +633,7 @@ function resultsData() {
     D.learn.forEach(function (ln) { add(ln.label + ': ' + TXT.L_learnPart, ln.faded.concat(ln.quick).map(function (q) { return q.id; })); });
     D.sets.forEach(function (st) { add(TXT.L_practice + ': ' + st.title, st.items.map(function (q) { return q.id; })); });
     add(TXT.L_find, D.find.map(function (q) { return q.id; }));
+    if (D.word) add(D.word.title, D.word.items.map(function (q) { return q.id; }));
     add(TXT.L_exit, D.exit.map(function (q) { return q.id; }));
     function sk(key) { return skills[key] || (skills[key] = { key: key, name: D.skills[key].name, id: D.skills[key].id, right: 0, answered: 0 }); }
     Object.keys(S.a).forEach(function (id) {
@@ -708,6 +730,7 @@ function renderResults() {
 /* ---------- the printable worksheet ---------- */
 function printGroups() {
     var groups = D.sets.map(function (s) { return { key: s.key, title: TXT.L_practice + ': ' + s.title, items: s.items, mode: s.mode }; });
+    if (D.word) groups.push({ key: 'word', title: D.word.title, items: D.word.items, mode: D.word.mode, word: true });
     groups.push({ key: 'exit', title: TXT.L_exit, items: D.exit, mode: 'sol' });
     return groups;
 }
@@ -715,17 +738,19 @@ function buildPrint(keys, withKey) {
     var host = $('#af-print'), h = '<div class="pr-head"><h1>' + esc(D.sheet.title) + '</h1><div>Name: ______________________ &nbsp; Date: ____________</div></div>';
     var chosen = printGroups().filter(function (g) { return keys.indexOf(g.key) !== -1; });
     chosen.forEach(function (g) {
-        h += '<div class="pr-set"><h2>' + esc(g.title) + '</h2><p>' + (g.mode === 'sol' ? TXT.L_printSol : TXT.L_printOne) + '</p><div class="pr-grid">';
-        g.items.forEach(function (q, i) { h += '<div class="pr-q"><b>' + (i + 1) + '.</b> ' + M(L.stem(L.make(q.src))) + '</div>'; });
+        var say = g.word ? (g.mode === 'sol' ? TXT.L_printWordSol : TXT.L_printWord) : (g.mode === 'sol' ? TXT.L_printSol : TXT.L_printOne);
+        h += '<div class="pr-set"><h2>' + esc(g.title) + '</h2><p>' + say + '</p><div class="pr-grid' + (g.word ? ' pr-wide' : '') + '">';
+        g.items.forEach(function (q, i) { h += '<div class="pr-q"><b>' + (i + 1) + '.</b> ' + (g.word ? q.story : M(L.stem(L.make(q.src)))) + '</div>'; });
         h += '</div></div>';
     });
     if (withKey) {
         h += '<div class="pr-key"><div class="pr-head"><h1>' + esc(D.sheet.title) + ': ' + TXT.L_key + '</h1><div></div></div>';
         chosen.forEach(function (g) {
-            h += '<div class="pr-set"><h2>' + esc(g.title) + '</h2><div class="pr-grid">';
+            h += '<div class="pr-set"><h2>' + esc(g.title) + '</h2><div class="pr-grid' + (g.word ? ' pr-wide' : '') + '">';
             g.items.forEach(function (q, i) {
                 var prob = L.make(q.src), c = L.solve(prob).concl;
-                h += '<div class="pr-q"><b>' + (i + 1) + '.</b> ' + (c.kind === 'none' ? TXT.none : c.kind === 'all' ? TXT.all : M(L.answerTex(prob))) + '</div>';
+                h += '<div class="pr-q"><b>' + (i + 1) + '.</b> ' + (g.word ? M(L.stem(prob)) + '<br>' + TXT.answer + ' ' : '')       /* a word problem's key gives its equation too */
+                    + (c.kind === 'none' ? TXT.none : c.kind === 'all' ? TXT.all : M(L.answerTex(prob))) + '</div>';
             });
             h += '</div></div>';
         });

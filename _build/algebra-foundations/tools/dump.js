@@ -49,6 +49,7 @@ D.learn.forEach(ln => {
 });
 D.sets.forEach(st => st.items.forEach(q => add(q.id, q.src, { skill: q.skill, pat: q.pat, accept: G.accept(q.pat, q.src) })));
 D.exit.forEach(q => add(q.id, q.src, { skill: q.skill, pat: q.pat, accept: G.accept(q.pat, q.src) }));
+if (D.word) D.word.items.forEach(q => add(q.id, q.src, { skill: q.skill }));
 D.find.forEach(f => {
     const prob = L.make(f.src), c = chain(prob, f.inj);
     add(f.id, f.src, { skill: f.skill });
@@ -78,15 +79,36 @@ if (process.argv[5]) {
     D.see.presets.forEach(src => {
         let st = S.start(src); const trail = [{ act: 'start', eq: S.eqTex(st), msg: st.msg, tilt: S.tilt(st), solved: S.solved(st), say: S.describe(st), L: st.L, R: st.R }];
         function go(act) { st = S.apply(st, act); trail.push({ act: act, eq: S.eqTex(st), msg: st.msg, tilt: S.tilt(st), solved: S.solved(st), say: S.describe(st), L: st.L, R: st.R, log: st.log.slice(), can: ['bag', 'block', 'split', 'left', 'undo'].filter(a => S.can(st, a)) }); }
+        /* a drag: one bag or block from a pan or the shelf ('tray') to a pan or the shelf */
+        function drag(item, from, to) { st = S.drop(st, item, from, to); trail.push({ act: 'drop:' + item + ':' + from + ':' + to, eq: S.eqTex(st), msg: st.msg, tilt: S.tilt(st), solved: S.solved(st), say: S.describe(st), L: st.L, R: st.R, log: st.log.slice(), can: ['bag', 'block', 'split', 'left', 'undo'].filter(a => S.can(st, a)) }); }
         go('left'); go('undo');
+        if (S.drop) {
+            drag('bag', 'L', 'tray'); drag('block', 'R', 'tray');                                    /* off one pan, then a different thing off the other: turned away */
+            drag('bag', 'L', 'tray'); drag('block', 'L', 'tray');                                    /* a second thing off the pan that already changed: turned away */
+            drag('bag', 'R', 'tray');                                                                /* the same thing off the other pan */
+            drag('block', 'tray', 'R'); drag('block', 'tray', 'L');                                  /* on one pan, then on the other */
+            drag('block', 'L', 'R'); drag('bag', 'tray', 'L'); drag('block', 'R', 'L');              /* across, a move that is turned away, then back */
+            drag('bag', 'tray', 'L'); drag('bag', 'L', 'tray');                                      /* on, then straight back off */
+            for (let k = 0; k < 8; k++) {                                                            /* a spare bag on each pan, again and again, until a pan has no room */
+                drag('bag', 'tray', 'L'); if (!st.tipped) break;                                     /* the left pan is full: the bag is turned away */
+                drag('bag', 'tray', 'R'); if (st.tipped) { go('undo'); drag('bag', 'tray', 'R'); break; }   /* the right pan is full */
+            }
+        }
         let guard = 0;
         while (!S.solved(st) && guard++ < 60) { if (S.can(st, 'bag')) go('bag'); else if (S.can(st, 'block')) go('block'); else if (S.can(st, 'split')) go('split'); else break; }
+        if (S.drop) drag('block', 'tray', 'L');                                                      /* nothing moves once the equation is solved */
         fig.presets.push({ src: src, val: st.val, total: st.total, trail: trail });
     });
     /* the sentences the figure composes, with one block and with several, for verify.py to compare whole */
     fig.says = {};
     if (S.MSG && typeof S.MSG.solved === 'function') { fig.says.solved1 = S.MSG.solved('x', 1, 5); fig.says.solved3 = S.MSG.solved('n', 3, 11); }
     if (S.MSG && typeof S.MSG.split === 'function') { fig.says.split1 = S.MSG.split(2, 2); fig.says.split3 = S.MSG.split(2, 6); }
+    if (S.MSG && typeof S.MSG.off === 'function') {
+        fig.says.offYes = S.MSG.off('bag', 'L', true); fig.says.offNo = S.MSG.off('block', 'R', false);
+        fig.says.onYes = S.MSG.on('block', 'R', true); fig.says.onNo = S.MSG.on('bag', 'L', false);
+        fig.says.across = S.MSG.across('block', 'L'); fig.says.bothOff = S.MSG.both('bag', -1); fig.says.bothOn = S.MSG.both('block', 1);
+        fig.says.wait = S.MSG.wait(S.MSG.fixOff('bag', 'R', true)); fig.says.full = S.MSG.full('bag', 'R'); fig.says.done = S.MSG.done;
+    }
     out.figure = fig;
 }
 /* how typed answers are read and matched: the cases come from verify.py, which holds its own expected values */

@@ -47,6 +47,7 @@ A_STYLE = 'target="_blank" rel="noopener" style="color:var(--copper); font-weigh
 # The work-through order (the same list as verify_series_order.py; verify_series_links.py compares the two).
 ORDER = [
     ('SAT-Math-1-Linear-Equations', 'Linear Equations'),
+    ('SAT-Math-Systems-of-Equations', 'Systems of Equations'),
     ('SAT-Math-2-Quadratics', 'Quadratics'),
     ('SAT-Math-3-Functions', 'Functions'),
     ('SAT-Math-5-Ratios-Rates-Proportions', 'Ratios, Rates and Proportions'),
@@ -69,7 +70,7 @@ ORDER = [
 ]
 TOPIC = dict(ORDER)
 POS = {f: i for i, (f, _) in enumerate(ORDER)}
-(LIN, QUAD, FUNC, RAT, PCT, EXP, MOD, INEQ, POLY, STAT, TRI, SRT, CIRC, ARC, SIM, TRIG, AREA, PROB, RAD, STUD) = [f for f, _ in ORDER]
+(LIN, SYS, QUAD, FUNC, RAT, PCT, EXP, MOD, INEQ, POLY, STAT, TRI, SRT, CIRC, ARC, SIM, TRIG, AREA, PROB, RAD, STUD) = [f for f, _ in ORDER]
 
 DESMOS = {'1': ('SAT-Desmos-1-Core-Moves', 'SAT Desmos 1: Core Moves'), '2': ('SAT-Desmos-2-Next-Steps', 'SAT Desmos 2: Next Steps')}
 DESMOS_FILES = [DESMOS['1'][0], DESMOS['2'][0]]
@@ -107,6 +108,7 @@ DESMOS_RULES = {
 # Strategy badges beside a rule name: rule number -> strategy code.
 STRATEGY_RULES = {
     LIN: {'2': 'point', '5': 'match'},
+    SYS: {'7': 'match', '8': 'point'},
     QUAD: {'1': 'match'},
     FUNC: {'1': 'point', '4': 'match'},
     RAT: {'4': 'pick'},
@@ -125,8 +127,11 @@ STRATEGY_RULES = {
 # The line reads "Builds on:" when the target is earlier in the order and "More on this:" when it is later.
 LINKS = {
     LIN: {'3': (MOD, [1], 'slope and intercept in a real situation'),
+          '5': (SYS, [6, 7], 'the three cases, and a constant that sets the number of solutions'),
           '6': (CIRC, [4], 'where the distance formula gives a radius'),
           '7': (AREA, [1], 'areas from any graph')},
+    SYS: {'4': (LIN, [1], 'the forms of a line'),
+          '6': (LIN, [5], 'the short version of this rule')},
     QUAD: {'2': (POLY, [1], 'factoring in order'),
            '5': (LIN, [5], 'how many solutions a system has'),
            '7': (FUNC, [5], 'the same shifts for any graph')},
@@ -171,6 +176,7 @@ LINKS = {
 # >>> question tags (this block is plain JSON so the table generator can read it)
 QTAGS = {
     "SAT-Math-1-Linear-Equations": {"P1": "d2.1 choices", "P2": "d1.5 point", "P4": "d2.1", "P6": "d1.6", "P7": "d2.1", "P8": "d1.5 match", "P9": "d1.5 match", "P10": "d1.3", "C1": "d1.5 pick", "C2": "d1.5", "C3": "d1.6", "C4": "d1.2", "C5": "d1.2", "C6": "d1.5"},
+    "SAT-Math-Systems-of-Equations": {"P1": "d1.3", "P2": "d1.3", "P4": "d1.4", "P5": "d1.3", "P7": "d1.3 choices", "P8": "d1.3", "P9": "d1.5 match", "P11": "match", "P12": "point", "C1": "d1.3", "C2": "d1.5 match", "C3": "d1.3", "C5": "match", "C6": "point"},
     "SAT-Math-2-Quadratics": {"P1": "d1.2", "P2": "d1.2", "P3": "d1.2", "P4": "d1.2", "P5": "d1.3", "P6": "d1.4", "P7": "d2.1", "P8": "d1.5 point", "P9": "d1.4", "P10": "d2.5", "C1": "d1.3", "C2": "d1.3", "C3": "pick", "C4": "pick", "C5": "d1.5", "C7": "d2.1 point"},
     "SAT-Math-3-Functions": {"P1": "d1.6", "P2": "d1.3", "P3": "d1.1", "P4": "d1.1", "P5": "point", "P6": "d2.4 match", "P8": "d1.6", "P9": "d1.2", "P10": "d2.4 match", "C1": "d1.1", "C2": "d1.1", "C3": "d1.6", "C4": "point", "C5": "d1.3", "C6": "match", "C7": "d2.4 match", "C8": "d1.5"},
     "SAT-Math-5-Ratios-Rates-Proportions": {"P3": "choices", "P7": "d1.3", "P9": "d1.3 choices", "P10": "d1.3", "C1": "pick", "C4": "pick"},
@@ -192,12 +198,13 @@ QTAGS = {
 
 # The totals of the plan Torin approved on 2026-12-23. verify_series_links.py compares the tables with them, so
 # a tag dropped by accident shows up. Change a number here when a tag is added or removed on purpose.
-TOTALS = {'desmos_rule_badges': 34, 'strategy_rule_badges': 21, 'links': 40, 'links_builds_on': 22,
-          'desmos_question_tags': 92, 'strategy_question_tags': 64}
+TOTALS = {'desmos_rule_badges': 34, 'strategy_rule_badges': 23, 'links': 43, 'links_builds_on': 24,
+          'desmos_question_tags': 102, 'strategy_question_tags': 71}
 
 # >>> generated tables (written by `python3 series_links.py tables`: rule names, move names and question stems as the pages print them)
 RULES = {
     "SAT-Math-1-Linear-Equations": {"1": "Five forms of a line", "2": "Slope from two points", "3": "Slope is a rate of change", "4": "Parallel and perpendicular", "5": "How many solutions does a system have?", "6": "Midpoint and distance", "7": "Area enclosed by lines", "8": "Reflecting a line"},
+    "SAT-Math-Systems-of-Equations": {"1": "Substitution: replace one variable", "2": "Elimination: add or subtract the equations", "3": "Solve for what the question asks", "4": "The crossing point: graphs and Desmos", "5": "From words to a system", "6": "One solution, no solution, or infinitely many", "7": "A constant that sets the number of solutions", "8": "A constant from a known solution"},
     "SAT-Math-2-Quadratics": {"1": "Three forms of a parabola", "2": "Factor, then set each factor to zero", "3": "Vertex, axis of symmetry, maximum and minimum", "4": "The quadratic formula and the discriminant", "5": "A line meets a parabola", "6": "Sum and product of the roots", "7": "Shifting and reflecting a parabola"},
     "SAT-Math-3-Functions": {"1": "Function notation: input, output, point", "2": "Domain: where a function is undefined", "3": "Composition: one function feeds another", "4": "Equations that are true for every $x$", "5": "Shifting a graph: translations", "6": "Range: the outputs a function can reach"},
     "SAT-Math-5-Ratios-Rates-Proportions": {"1": "Ratios: part to part and part to whole", "2": "Proportions and unit rates", "3": "Direct variation: $y = kx$", "4": "Rates and average speed", "5": "Inverse variation: $xy = k$", "6": "Combined work: add the rates"},
@@ -224,6 +231,7 @@ MOVES = {
 }
 STEMS = {
     "SAT-Math-1-Linear-Equations": {"P1": "The table shows four values of $x$ and their correspondi", "P2": "In the $xy$-plane, the graph of $y = 2x + b$, where $b$ ", "P4": "If $f$ is a linear function with $f(2) = -1$ and $f(5) =", "P6": "Which equation represents the line that passes through t", "P7": "A tutoring center charges a one-time registration fee pl", "P8": "$$6x + ky = 11$$ $$9x - 12y = 7$$ In the system of equat", "P9": "$$ax + 3y = 12$$ $$5x + by = 20$$ In the system of equat", "P10": "In the $xy$-plane above, line $\\ell$ passes through the ", "C1": "In the $xy$-plane, line $k$ passes through the points $(", "C2": "The graph of $y = mx + 6$, where $m $24$, what is the va", "C3": "In the $xy$-plane, line $\\ell$ is the reflection of the ", "C4": "The graph of $5x - 2y = 8$ in the $xy$-plane is translat", "C5": "In the $xy$-plane above, line $m$ passes through $P(-3, ", "C6": "In the $xy$-plane, the graph of the linear function $f$ "},
+    "SAT-Math-Systems-of-Equations": {"P1": "$$y = 2x - 6$$ $$x + y = 9$$ What is the solution $(x, y", "P2": "$$3x + y = 17$$ $$x - y = 3$$ If $(x, y)$ is the solutio", "P4": "$$y = -2x + 5$$ $$4x + 2y = 10$$ How many solutions does", "P5": "$$4x + 3y = 21$$ $$2x + 3y = 9$$ If $(x, y)$ is the solu", "P7": "$$2x + 5y = 4$$ $$3x - 2y = 25$$ What is the solution $(", "P8": "A hardware store sells a box of nails for $\\$3$ and a bo", "P9": "$$6x + 4y = 9$$ $$kx + 6y = 5$$ In the system of equatio", "P11": "$$ax + 4y = 10$$ $$6x + by = 15$$ In the system of equat", "P12": "$$x - 2y = 11$$ $$2x + ky = 4$$ In the system of equatio", "C1": "$$\\dfrac{1}{2}x + \\dfrac{1}{3}y = 7$$ $$\\dfrac{1}{6}x - ", "C2": "$$\\dfrac{2}{3}x - \\dfrac{1}{2}y = 4$$ $$ax - 3y = 5$$ In", "C3": "At a deli, $3$ sandwiches and $2$ salads cost $\\$41$. At", "C5": "$$4x - 6y = 9$$ $$ax + by = 2$$ In the system of equatio", "C6": "$$ax + by = 11$$ $$bx - ay = 13$$ In the system of equat"},
     "SAT-Math-2-Quadratics": {"P1": "The function $f$ is defined by $f(x) = (x - 3)(x + 5)$. ", "P2": "What is the sum of the solutions to the equation $x^2 - ", "P3": "The function $h(t) = -16t^2 + 48t + 160$ gives the heigh", "P4": "$$y = x^2 - 6x + 5$$ Which of the following is an equiva", "P5": "$$y = x^2 - 2x - 8$$ $$y = x + 2$$ The graphs of the equ", "P6": "Which of the following is true about the graph of $y = 3", "P7": "The graph of $y = x^2 + bx + c$, where $b$ and $c$ are c", "P8": "The function $f$ is defined by $f(x) = 2x^2 + 12x + k$, ", "P9": "$$y = x^2 + 2x + 5$$ $$y = -2x + 1$$ How many solutions ", "P10": "In the $xy$-plane above, the graphs of $f(x) = x + k$ an", "C1": "In the $xy$-plane above, the graphs of $y = x^2 - 5x + 1", "C2": "The graphs of the functions $f(x) = x + 3$ and $g(x) = -", "C3": "If $(x - 5)(x + 5) = a$, then $(3x - 15)(x + 5) =$", "C4": "Which of the following is equivalent to $\\left(n - \\dfra", "C5": "The equation $3x^2 - 7x + c = 0$, where $c$ is a constan", "C7": "In the $xy$-plane, the graph of a quadratic function $f$"},
     "SAT-Math-3-Functions": {"P1": "The function $f$ is defined by $f(x) = 2x^2 - 3x + 1$. W", "P2": "The function $f$ is defined by $f(x) = 5x + 2$. For what", "P3": "$$f(x) = \\dfrac{\\sqrt{x + 6}}{x - 2}$$ Which of the foll", "P4": "$$h(x) = \\dfrac{5}{(x - 2)^2 - 6(x - 2) + 8}$$ What is t", "P5": "The functions $f$ and $g$ are defined by $f(x) = 4x + 1$", "P6": "$$a(x + 2) + b(x - 3) = 7x + 4$$ In the equation above, ", "P8": "The graphs of $y = f(x)$ and $y = g(x)$ are shown in the", "P9": "In the $xy$-plane, which of the following transformation", "P10": "$$(2x + a)(x - 3) = 2x^2 + bx - 15$$ In the equation abo", "C1": "$$f(x) = \\dfrac{x + 2}{\\sqrt{x - 3}}$$ Which of the foll", "C2": "$$g(x) = \\dfrac{x^2 - 9}{2x^2 - 7x + 3}$$ What is the su", "C3": "The function $f$ is defined by $f(x) = (x - 5)(x + 1)$, ", "C4": "$$f(x) = ax + b$$ $$g(x) = 3f(x) - 2$$ In the functions ", "C5": "The functions $f$ and $g$ are defined by $f(x) = x^2$ an", "C6": "$$(ax + 3)(bx - 4) = 10x^2 + cx - 12$$ In the equation a", "C7": "$$x^2 + 10x + 23 = (x + a)^2 + b$$ In the equation above", "C8": "The function $f$ is defined by $f(x) = \\sqrt{x + a} + b$"},
     "SAT-Math-5-Ratios-Rates-Proportions": {"P3": "$x$$2$$6$$10$$y$$7$$21$$35$The table shows three pairs o", "P7": "If $\\dfrac{x}{y} = \\dfrac{5}{2}$ and $3x - 4y = 56$, wha", "P9": "Luis biked from his house to the beach at an average spe", "P10": "Machine A can complete a production order in $28$ hours ", "C1": "Trail mix A is made by mixing $3$ parts peanuts with $2$", "C4": "A delivery driver traveled from a warehouse to a store. "},

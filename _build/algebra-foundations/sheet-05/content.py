@@ -26,16 +26,18 @@ CATALOG = {
     'description': 'Solve linear equations that take several moves: variables on both sides, parentheses, fractions and '
                    'decimals, proportions, and the special cases with no solution or all real numbers. Each skill has a '
                    'worked solution with one move per line, then 25 practice problems that check your answers, a mixed '
-                   'set, Find the Mistake, and an Exit Ticket.',
+                   'set, Find the Mistake, optional word problems, and an Exit Ticket.',
     'tags': ['algebra foundations', 'algebra 1', 'multi-step equations', 'linear equations', 'solving equations',
              'variables on both sides', 'distributive property', 'negative in front of parentheses', 'clearing fractions',
              'least common denominator', 'decimals', 'proportions', 'cross-multiplication', 'no solution',
-             'all real numbers', 'infinitely many solutions', 'identity', 'balance scale', 'find the mistake'],
+             'all real numbers', 'infinitely many solutions', 'identity', 'balance scale', 'find the mistake', 'word problems'],
 }
 
 # ---------------------------------------------------------------------------------------------------------
 # THE TAG TABLE.  Every skill tag and every mistake tag this sheet uses is named here and nowhere else.
-# The names are placeholders until the shared tagging guide is written: change an id here and rebuild.
+# Mistake ids follow the shared tagging guide: /mnt/project-files/diagnostic-platform/mistakes.json, version 1
+# (renamed from this sheet's first ids on 2026-12-25 with that file's table of older ids).  An id is type.name,
+# or a type alone when no named mistake fits (signs).  To change an id, change it here and rebuild.
 # Skill ids come from the diagnostic skill map (/mnt/project-files/diagnostic-platform/skill-map.json).
 # ---------------------------------------------------------------------------------------------------------
 SKILLS = [
@@ -52,31 +54,31 @@ SKILLS = [
 
 MISTAKES = {
     # key: (id, what went wrong (a choice in Find the Mistake and a line in Results), what to check (after "Not quite."))
-    'negDist':   ('sign.distribute-negative', 'A negative was not carried to every term inside the parentheses.',
+    'negDist':   ('signs.distribute-negative', 'A negative was not carried to every term inside the parentheses.',
                   'Check the sign of each term after you distribute the negative.'),
-    'firstOnly': ('distribute.first-term-only', 'Only the first term inside the parentheses was multiplied.',
+    'firstOnly': ('procedure.distributed-first-term-only', 'Only the first term inside the parentheses was multiplied.',
                   'Check that each term inside the parentheses was multiplied.'),
-    'skipTerm':  ('clear.skipped-whole-number', 'A whole-number term was not multiplied when the fractions were cleared.',
+    'skipTerm':  ('procedure.not-every-term', 'A whole-number term was not multiplied when the fractions were cleared.',
                   'Check that each term on both sides was multiplied, whole numbers included.'),
-    'straight':  ('proportion.straight-across', 'The proportion was multiplied straight across.',
+    'straight':  ('procedure.proportion-straight-across', 'The proportion was multiplied straight across.',
                   'Check the cross-multiplication: each numerator times the denominator on the other side.'),
-    'sameOp':    ('inverse.same-operation', 'A term changed sides without the opposite operation.',
+    'sameOp':    ('signs.moved-term', 'A term changed sides without the opposite operation.',
                   'Check the line where a term leaves one side. The same operation goes on both sides.'),
-    'inverted':  ('divide.inverted', 'The last division was done upside down.',
+    'inverted':  ('procedure.multiply-divide-reversed', 'The last division was done upside down.',
                   'Check the last step: divide both sides by the number in front of the variable.'),
-    'opposite':  ('sign.opposite', 'The sign is the opposite of what it should be.',
+    'opposite':  ('signs', 'The sign is the opposite of what it should be.',
                   'Check the signs in each line.'),
-    'zeroNone':  ('special.zero-read-as-none', 'An answer of 0 was read as no solution.',
+    'zeroNone':  ('concept.zero-read-as-no-solution', 'An answer of 0 was read as no solution.',
                   'Check the last line. Zero is a number, so an answer of 0 is one solution.'),
-    'swapTF':    ('special.swapped-cases', 'No solution and all real numbers were swapped.',
+    'swapTF':    ('concept.no-solution-all-solutions-swapped', 'No solution and all real numbers were swapped.',
                   'Check the statement that is left. A true statement means all real numbers, and a false statement means no solution.'),
-    'missedOne': ('special.missed-one-solution', 'The equation has one solution, and a special case was chosen.',
+    'missedOne': ('concept.special-case-for-one-solution', 'The equation has one solution, and a special case was chosen.',
                   'Check whether a variable term is left after you collect the variable terms. If one is left, there is one solution.'),
-    'gaveNumber': ('special.number-for-special-case', 'The variable terms cancel, and one solution was given anyway.',
+    'gaveNumber': ('concept.number-for-special-case', 'The variable terms cancel, and one solution was given anyway.',
                    'Check what is left after the variable terms cancel. With no variable left, the answer is no solution or all real numbers.'),
-    'fracTopBottom': ('fraction.multiplied-top-and-bottom', 'Both the top and the bottom of the fraction were multiplied.',
+    'fracTopBottom': ('procedure.whole-times-top-and-bottom', 'Both the top and the bottom of the fraction were multiplied.',
                       'Check the bottom of the fraction. A whole number multiplies the top only.'),
-    'fracFlip':  ('fraction.multiplied-by-reciprocal', 'The fraction was flipped before multiplying.',
+    'fracFlip':  ('procedure.flipped-to-multiply', 'The fraction was flipped before multiplying.',
                   'Check the fraction. It is flipped for division, not for multiplication.'),
     'unclassified': ('unclassified', 'A different slip.',
                      'Compare your work with the steps below, one line at a time.'),
@@ -119,10 +121,13 @@ SEE = {
     'title': 'See It: The Balance Scale',
     'intro': 'An equation says that two amounts are equal, like two pans that balance. '
              'On this scale, each bag marked $x$ holds the same unknown number of blocks, and each small square is one block.',
-    'howto': 'Choose an equation. Take the same thing from both pans until the bags sit on one pan and the loose blocks on the other. '
-             'Then split both pans into equal groups to see what one bag holds. The line under the scale is the equation for what is on the pans.',
+    'howto': 'Choose an equation. Drag a bag or a block off a pan, or press a button to take one from each pan at once. '
+             'When only one pan changes, the scale tips. Take the same thing from both pans until the bags sit on one pan and the loose blocks on the other, '
+             'then split both pans into equal groups to see what one bag holds. You can also drag a spare bag or block from the shelf under the scale onto a pan. '
+             'The line under the scale is the equation for what is on the pans.',
     'presets': ['3x + 2 = x + 8', '4x + 1 = 2x + 7', '2x + 7 = 5x + 1'],
-    'try': 'Solve all three equations. In the third one, the right pan has more bags, so the bags end up on the right.',
+    'try': 'Solve all three equations. In the third one, the right pan has more bags, so the bags end up on the right. '
+           'Then drag one block from one pan across to the other, and watch what the scale does.',
     'idea': 'An equation stays true when you do the same thing to both sides.',
 }
 
@@ -161,10 +166,15 @@ LEARN = [
             {'src': '7x + 2 = 3x + 26', 'blanks': [(0, 'L', 0), (1, 'R', 0), (2, 'R', 0)]},
             {'src': '2x + 9 = 6x - 7', 'blanks': [(0, 'R', 0), (1, 'L', 0), (2, 'L', 0), (3, 'R', 0)]},
         ],
-        'quick': [
+        'quick': [                                 # eight, from the plainest form to the ones with more to watch
             {'src': '6x + 5 = 2x + 29', 'blanks': [(0, 'L', 0), (1, 'R', 0), (2, 'R', 0)]},
+            {'src': '8x + 3 = 5x + 24', 'blanks': [(0, 'L', 0), (1, 'R', 0), (2, 'R', 0)]},
+            {'src': '4x - 9 = x + 6', 'blanks': [(0, 'L', 0), (1, 'R', 0), (2, 'R', 0)]},
             {'src': '3x - 8 = 7x + 12', 'blanks': [(0, 'R', 0), (1, 'L', 0), (2, 'L', 0), (3, 'R', 0)]},
+            {'src': '2x + 20 = 7x - 10', 'blanks': [(0, 'R', 0), (1, 'L', 0), (2, 'L', 0), (3, 'R', 0)]},
             {'src': '9 - 2x = 3x - 16', 'blanks': [(0, 'R', 0), (1, 'L', 0), (2, 'L', 0), (3, 'R', 0)]},
+            {'src': '5 - 3x = 2x + 30', 'blanks': [(0, 'R', 0), (1, 'L', 0), (2, 'L', 0), (3, 'R', 0)]},
+            {'src': '6x + 1 = 2x + 4', 'blanks': [(0, 'L', 0), (1, 'R', 0), (2, 'R', 0)]},
         ],
     },
     {
@@ -195,9 +205,14 @@ LEARN = [
             {'src': '7 - 2(x + 5) = 9', 'blanks': [(0, 'L', 1), (0, 'L', 2), (1, 'L', 0), (2, 'R', 0), (3, 'R', 0)]},
         ],
         'quick': [
+            {'src': '3(x + 4) = 27', 'blanks': [(0, 'L', 1), (1, 'R', 0), (2, 'R', 0)]},
             {'src': '5(x - 2) = 3x + 6', 'blanks': [(0, 'L', 1), (1, 'L', 0), (2, 'R', 0), (3, 'R', 0)]},
+            {'src': '2(3x - 1) = 4x + 10', 'blanks': [(0, 'L', 1), (1, 'L', 0), (2, 'R', 0), (3, 'R', 0)]},
             {'src': '-4(x - 1) = 20', 'blanks': [(0, 'L', 1), (1, 'R', 0), (2, 'R', 0)]},
             {'src': '6 - (2x + 3) = 9', 'blanks': [(0, 'L', 2), (1, 'L', 0), (2, 'R', 0), (3, 'R', 0)]},
+            {'src': '10 - 2(x - 3) = 4', 'blanks': [(0, 'L', 2), (1, 'L', 0), (2, 'R', 0), (3, 'R', 0)]},
+            {'src': '-(x - 5) = 2x - 7', 'blanks': [(0, 'L', 1), (1, 'R', 0), (2, 'L', 0), (3, 'L', 0), (4, 'R', 0)]},
+            {'src': '3(x - 1) + 2(x + 4) = 20', 'blanks': [(0, 'L', 1), (1, 'L', 3), (2, 'L', 0), (3, 'R', 0), (4, 'R', 0)]},
         ],
     },
     {
@@ -234,10 +249,15 @@ LEARN = [
             {'src': 'x/3 + 2 = 6', 'blanks': [(0, 'L', 1), (0, 'R', 0), (1, 'R', 0)]},
             {'src': '2x/3 - 1 = x/2 + 1', 'blanks': [(0, 'L', 0), (0, 'L', 1), (0, 'R', 0), (0, 'R', 1), (1, 'R', 0), (2, 'R', 0)]},
         ],
-        'quick': [
+        'quick': [                                 # fractions, then decimals, then proportions
+            {'src': 'x/5 + 2 = 4', 'blanks': [(0, 'L', 1), (0, 'R', 0), (1, 'R', 0)]},
             {'src': 'x/2 + x/4 = 9', 'blanks': [(0, 'L', 0), (0, 'R', 0), (1, 'L', 0), (2, 'R', 0)]},
+            {'src': 'x/3 - 1 = x/6 + 2', 'blanks': [(0, 'L', 0), (0, 'L', 1), (0, 'R', 1), (1, 'L', 0), (2, 'R', 0)]},
+            {'src': 'x/2 - (x - 1)/3 = 2', 'blanks': [(0, 'L', 0), (0, 'R', 0), (1, 'L', 2), (2, 'L', 0), (3, 'R', 0)]},
             {'src': '0.3x + 1.5 = 3.6', 'blanks': [(0, 'L', 1), (0, 'R', 0), (1, 'R', 0), (2, 'R', 0)]},
+            {'src': '1.2x + 0.4 = 0.8x + 2', 'blanks': [(0, 'L', 0), (0, 'R', 1), (1, 'L', 0), (2, 'R', 0), (3, 'R', 0)]},
             {'src': 'x/8 = 3/4', 'skill': 'prop', 'blanks': [(0, 'L', 0), (0, 'R', 0), (1, 'R', 0)]},
+            {'src': '(x + 3)/6 = 2/3', 'skill': 'prop', 'blanks': [(0, 'R', 0), (1, 'L', 1), (2, 'R', 0), (3, 'R', 0)]},
         ],
     },
     {
@@ -271,10 +291,15 @@ LEARN = [
             {'src': '4x + 7 = 4x - 2', 'blanks': [(0, 'L', 0), (0, 'R', 0), 'concl']},
             {'src': '5(x - 1) + 2 = 5x - 3', 'blanks': [(0, 'L', 1), (1, 'L', 1), (2, 'L', 0), (2, 'R', 0), 'concl']},
         ],
-        'quick': [
+        'quick': [                                 # three with no solution, three with all real numbers, two with one solution
             {'src': '6x - 4 = 6x + 1', 'blanks': [(0, 'L', 0), (0, 'R', 0), 'concl']},
             {'src': '2(x + 4) = 2x + 8', 'blanks': [(0, 'L', 1), (1, 'L', 0), (1, 'R', 0), 'concl']},
             {'src': '7x + 3 = 4x + 3', 'blanks': [(0, 'L', 0), (1, 'R', 0), (2, 'R', 0), 'concl']},
+            {'src': '4(x + 1) = 4x + 9', 'blanks': [(0, 'L', 1), (1, 'L', 0), (1, 'R', 0), 'concl']},
+            {'src': '5x - 10 = 5(x - 2)', 'blanks': [(0, 'R', 1), (1, 'L', 0), (1, 'R', 0), 'concl']},
+            {'src': '4(x - 1) = 2x + 6', 'blanks': [(0, 'L', 1), (1, 'L', 0), (2, 'R', 0), (3, 'R', 0), 'concl']},
+            {'src': 'x + 2(x + 1) = 3x + 5', 'blanks': [(0, 'L', 2), (1, 'L', 0), (2, 'L', 0), (2, 'R', 0), 'concl']},
+            {'src': '6x - 2(3x - 1) = 2', 'blanks': [(0, 'L', 2), (1, 'L', 0), 'concl']},
         ],
     },
 ]
@@ -357,6 +382,79 @@ FIND = [
     {'src': '4(x - 2) = -8', 'inj': ('zeroNone', 0), 'skill': 'count', 'choices': ['firstOnly', 'zeroNone', 'swapTF', 'sameOp']},
 ]
 
+# ---------------------------------------------------------------------------------------------------------
+# WORD PROBLEMS (optional, the last Practice tab).  Two per skill tab, in the order of the tabs.
+# The number the story asks for is the variable of 'src', so the answer is graded and tagged like any other
+# problem.  The checker ties each part to the equation:
+#   story    its numbers are the numbers of the equation, once each ('words' gives the number a word stands for)
+#   label    what the answer box is called
+#   let      names the variable;  setup: each formula in it is a piece of the equation
+#   answer   names the solution; any other number in it is a story number or the value of a formula in 'also'
+# Write money as "dollars": the dollar sign marks math on this page.
+# ---------------------------------------------------------------------------------------------------------
+WORD = {
+    'mode': 'sol',                                 # each card also offers No solution and All real numbers
+    'items': [
+        {'skill': 'both', 'src': '5n + 20 = 3n + 44', 'label': 'Number of visits',
+         'story': r'A gym has two plans. Plan A costs $20$ dollars to join and $5$ dollars for each visit. '
+                  r'Plan B costs $44$ dollars to join and $3$ dollars for each visit. For how many visits do the two plans cost the same?',
+         'let': r'Let $n$ be the number of visits.',
+         'setup': r'Plan A costs $5n + 20$ dollars and Plan B costs $3n + 44$ dollars. The two costs are equal.',
+         'answer': r'The two plans cost the same at $12$ visits. Each plan then costs $80$ dollars.',
+         'also': ['5*n + 20', '3*n + 44']},
+        {'skill': 'both', 'src': '90 - 4t = 30 + 2t', 'label': 'Number of minutes',
+         'story': r'A tank holds $90$ liters of water and drains $4$ liters each minute. A second tank holds $30$ liters and gains $2$ liters each minute. '
+                  r'After how many minutes do the two tanks hold the same amount of water?',
+         'let': r'Let $t$ be the number of minutes.',
+         'setup': r'After $t$ minutes, the first tank holds $90 - 4t$ liters and the second tank holds $30 + 2t$ liters. The two amounts are equal.',
+         'answer': r'The tanks hold the same amount after $10$ minutes. Each one then holds $50$ liters.',
+         'also': ['90 - 4*t', '30 + 2*t']},
+        {'skill': 'dist', 'src': '4(p + 3) = 60', 'label': 'Advance price, in dollars',
+         'story': r'A ticket to the school play costs $3$ dollars more at the door than in advance. A family buys $4$ tickets at the door and pays $60$ dollars in all. '
+                  r'What is the price of one ticket bought in advance?',
+         'let': r'Let $p$ be the price of an advance ticket, in dollars.',
+         'setup': r'A ticket at the door costs $p + 3$ dollars, so $4$ tickets at the door cost $4(p + 3)$ dollars.',
+         'answer': r'An advance ticket costs $12$ dollars. A ticket at the door costs $15$ dollars, and $4$ of them cost $60$ dollars.',
+         'also': ['p + 3']},
+        {'skill': 'dist', 'src': '50 - 3(p - 2) = 26', 'label': 'Regular price, in dollars',
+         'story': r'Dana has a gift card worth $50$ dollars. She buys $3$ notebooks, and each one is $2$ dollars off its regular price. '
+                  r'After the purchase, $26$ dollars are left on the card. What is the regular price of one notebook?',
+         'let': r'Let $p$ be the regular price of a notebook, in dollars.',
+         'setup': r'Each notebook costs $p - 2$ dollars, so the $3$ notebooks take $3(p - 2)$ dollars off the card.',
+         'answer': r'The regular price is $10$ dollars. On sale, each notebook costs $8$ dollars, so the $3$ notebooks cost $24$ dollars and leave $26$ dollars on the card.',
+         'also': ['p - 2', '3*(p - 2)']},
+        {'skill': 'clear', 'src': 'n/3 + n/4 + 10 = 150', 'label': 'Number of pages',
+         'story': r'Mia is reading a book. She reads one third of the pages on Monday and one fourth of the pages on Tuesday. '
+                  r'On Wednesday she reads $10$ more pages, and by then she has read $150$ pages in all. How many pages does the book have?',
+         'words': {'one third': 3, 'one fourth': 4},
+         'let': r'Let $n$ be the number of pages in the book.',
+         'setup': r'Monday is $\dfrac{n}{3}$ pages, Tuesday is $\dfrac{n}{4}$ pages and Wednesday is $10$ pages. Together they are $150$ pages.',
+         'answer': r'The book has $240$ pages. Mia read $80$ pages on Monday, $60$ on Tuesday and $10$ on Wednesday, for $150$ in all.',
+         'also': ['n/3', 'n/4']},
+        {'skill': 'prop', 'src': 'g/200 = 3/80', 'label': 'Number of gallons',
+         'story': r'A car uses $3$ gallons of gas to travel $80$ miles. At the same rate, how many gallons does it use to travel $200$ miles?',
+         'let': r'Let $g$ be the number of gallons for the longer trip.',
+         'setup': r'The rate is the same on both trips, so gallons over miles is the same: $\dfrac{g}{200}$ for the longer trip and $\dfrac{3}{80}$ for the shorter one.',
+         'answer': r'The car uses $7.5$ gallons to travel $200$ miles.',
+         'also': []},
+        {'skill': 'count', 'src': '25 + 4w = 30 + 4w', 'label': 'Number of weeks',
+         'story': r'Lena has $25$ dollars and saves $4$ dollars each week. Omar has $30$ dollars and saves $4$ dollars each week too. '
+                  r'After how many weeks do they have the same amount of money?',
+         'let': r'Let $w$ be the number of weeks.',
+         'setup': r'After $w$ weeks, Lena has $25 + 4w$ dollars and Omar has $30 + 4w$ dollars. The two amounts are equal.',
+         'answer': r'There is no week when they have the same amount. Omar stays $5$ dollars ahead.',
+         'also': ['30 - 25']},
+        {'skill': 'count', 'src': '3n + 6 = 3(n + 2)', 'label': 'Starting number',
+         'story': r'Maya and Leo each start with the same number. Maya triples it and then adds $6$. Leo adds $2$ to it and then triples the result. '
+                  r'For which starting numbers do they end with the same result?',
+         'words': {'triples': 3},
+         'let': r'Let $n$ be the starting number.',
+         'setup': r'Maya ends with $3n + 6$, and Leo ends with $3(n + 2)$. The two results are equal.',
+         'answer': r'They end with the same result for every starting number. Distributing shows why: $3(n + 2)$ is $3n + 6$.',
+         'also': []},
+    ],
+}
+
 # Exit Ticket: ten mixed problems, answered together.
 EXIT = [
     ('4x - 3 = x + 15', 'vb3'), ('2(w - 3) - 7 = -25', 'df3'), ('4x/3 + 7 = -13', 'cf5'), ('-n + 3 = 7 + n', 'vb5'),
@@ -404,4 +502,6 @@ IDENTITIES = [
     # the numbers in the Why It Matters paragraph: at a price of 30, both quantities are 60
     (r'120 - 2 \cdot 30', r'60', True, r'At a price of $30$, buyers want $60$ units'),
     (r'3(30 - 10)', r'60', True, r'sellers offer $60$ units'),
+    # the last word problem
+    (r'3(n + 2)', r'3n + 6', True, r'Distributing shows why: $3(n + 2)$ is $3n + 6$'),
 ]

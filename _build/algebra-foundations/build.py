@@ -82,13 +82,18 @@ def make_data(C):
     find = [{'id': 'find-%d' % (i + 1), 'src': f['src'], 'inj': {'key': f['inj'][0], 'at': f['inj'][1]}, 'skill': f['skill'], 'choices': f['choices']}
             for i, f in enumerate(C.FIND)]
     exit_items = [{'id': 'exit-%02d' % (i + 1), 'src': src, 'pat': pat, 'skill': pat_skill(pat)} for i, (src, pat) in enumerate(C.EXIT)]
+    word = None
+    if getattr(C, 'WORD', None):
+        word = {'mode': C.WORD['mode'], 'title': T['word_title'],
+                'items': [{'id': 'word-%d' % (i + 1), 'kind': 'word', 'src': w['src'], 'skill': w['skill'], 'label': w['label'],
+                           'story': w['story'], 'let': w['let'], 'setup': w['setup'], 'answer': w['answer']} for i, w in enumerate(C.WORD['items'])]}
     return {
         'sheet': {'number': n, 'title': series.full_title(n), 'short': series.SHEETS[n][1], 'file': series.file_name(n),
                   'storage': C.SHEET['storage'], 'exitBar': C.SHEET['exit_bar'],
                   'next': series.sheet_ref(C.SHEET['next']) if C.SHEET.get('next') else None, 'leads': C.SHEET['leads']},
         'skills': skills, 'mistakes': mistakes, 'patSkill': C.PATTERN_SKILL,
         'why': {'src': C.WHY['src'], 'marks': C.WHY['marks']}, 'prereq': prereq, 'see': {'presets': C.SEE['presets']},
-        'learn': learn, 'sets': sets, 'find': find, 'exit': exit_items,
+        'learn': learn, 'sets': sets, 'find': find, 'word': word, 'exit': exit_items,
     }
 
 
@@ -108,15 +113,24 @@ T = {
     'results_what': 'The tables count your first try at each numbered question.',
     'print_intro': 'Choose the sets to print. Each problem has room for your steps, and the answer key prints on its own page.',
     'faded_intro': 'Each example below is partly worked. Fill in the missing terms, one line at a time.',
-    'quick_intro': 'Three problems. The move for each line is named above it, and each line has a blank to fill in.',
+    'word_title': 'Word Problems (Optional)',
+    'word_intro': 'This tab is optional. Each problem is a short story that leads to an equation like the ones on this sheet.',
+    'word_how': 'Choose a letter for the number the question asks for, write an equation, and solve it on paper with one move per line. Then enter your answer. '
+                'There is no time limit. If an answer is not right, the steps show one way to write the equation and solve it.',
+    'word_sol': 'If no number fits the story, choose No solution. If every number fits, choose All real numbers.',
+    'word_format': 'Enter the number only, without its unit. You can enter a fraction as 15/2 or as 7.5.',
+    'quick_intro': '%s problems. The move for each line is named above it, and each line has a blank to fill in.',
 }
+
+
+NUMBER_WORDS = {3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 12: 'Twelve'}
 
 
 def tab_buttons(C):
     rows = [
         ('Start', 'start', [('why', 'Why It Matters'), ('see', 'See It')]),
         ('Learn', 'learn', [(ln['tab'], '%d %s' % (i + 1, ln['short'])) for i, ln in enumerate(C.LEARN)]),
-        ('Practice', 'practice', [('practice', 'Skill Practice'), ('find', 'Find the Mistake')]),
+        ('Practice', 'practice', [('practice', 'Skill Practice'), ('find', 'Find the Mistake')] + ([('word', T['word_title'])] if getattr(C, 'WORD', None) else [])),
         ('Check', 'check', [('exit', 'Exit Ticket'), ('results', 'Results for Your Tutor'), ('print', 'Printable Worksheet')]),
     ]
     out = ['<div class="tab-buttons">']
@@ -168,7 +182,7 @@ def tab_skill(ln):
     for i, (title, body, check) in enumerate(ln['mistakes']):
         h.append('<div class="warning-box"><h4>Common mistake %d: %s</h4><p>%s</p><p><strong>What to check:</strong> %s</p></div>' % (i + 1, title, body, check))
     h += ['<h3 class="af-h3">Faded Examples</h3>', '<p>%s</p>' % T['faded_intro'], '<div id="af-faded-%s"></div>' % tab,
-          '<h3 class="af-h3">Quick Check: Can You Apply It?</h3>', '<p>%s</p>' % T['quick_intro'], '<div id="af-quick-%s"></div>' % tab, '</div>']
+          '<h3 class="af-h3">Quick Check: Can You Apply It?</h3>', '<p>%s</p>' % (T['quick_intro'] % NUMBER_WORDS[len(ln['quick'])]), '<div id="af-quick-%s"></div>' % tab, '</div>']
     return '\n'.join(h)
 
 
@@ -188,10 +202,19 @@ def tab_practice(C, data):
     return '\n'.join(h)
 
 
+def tab_word(C):
+    h = ['<div id="tab-word" class="tab-content">', head(T['word_title']), '<p>%s</p>' % T['word_intro'], '<p>%s</p>' % T['word_how']]
+    if C.WORD['mode'] == 'sol':
+        h.append('<p>%s</p>' % T['word_sol'])
+    h += ['<p class="af-small">%s</p>' % T['word_format'], '<p class="af-small af-setcount" id="af-word-count"></p>', '<div id="af-word"></div>', '</div>']
+    return '\n'.join(h)
+
+
 def tab_rest(C):
     bar = C.SHEET['exit_bar']
     return '\n'.join([
-        '<div id="tab-find" class="tab-content">', head('Find the Mistake'), '<p>%s</p>' % T['find_intro'], '<div id="af-find"></div>', '</div>',
+        '<div id="tab-find" class="tab-content">', head('Find the Mistake'), '<p>%s</p>' % T['find_intro'], '<div id="af-find"></div>', '</div>'] +
+        ([tab_word(C)] if getattr(C, 'WORD', None) else []) + [
         '<div id="tab-exit" class="tab-content">', head('Exit Ticket'), '<p>%s</p>' % (T['exit_intro'] % (bar, len(C.EXIT))),
         '<div id="af-exit"></div><div id="af-exit-out"></div>', '</div>',
         '<div id="tab-results" class="tab-content">', head('Results for Your Tutor'), '<p>%s</p>' % T['results_intro'],

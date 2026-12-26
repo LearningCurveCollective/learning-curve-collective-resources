@@ -18,9 +18,9 @@ It reads the built pages and catalog.js (standard library only) and checks that:
      visible text names a sheet by number or calls one a companion
   4. the Desmos sheets and the ACT math sheets label their links to the series by topic (the ACT sheets
      write "SAT Math: Topic", which is the title of the page they open)
-  5. catalog.js lists the 20 sheets as "SAT Math 1" to "SAT Math 20" in this order, after the Desmos
+  5. catalog.js lists the 21 sheets as "SAT Math 1" to "SAT Math 21" in this order, after the Desmos
      sheets, with whole-number orders that go up by one, and no sheet builds on a later sheet
-  6. the strategies sheet (SAT-Math-Strategies.html) is not one of the 20 topics and takes no number: it has
+  6. the strategies sheet (SAT-Math-Strategies.html) is not one of the 21 topics and takes no number: it has
      its four strategy anchors, it ends by pointing to the first topic, any link to it names the strategy
      (with that strategy's anchor) or the sheet, and catalog.js files it in its own group between the
      Desmos sheets and SAT Math 1
@@ -43,6 +43,7 @@ SITE = 'https://learningcurvecollective.github.io/learning-curve-collective-reso
 # (file name without .html, topic). The position in this list is the number shown in the library.
 ORDER = [
     ('SAT-Math-1-Linear-Equations', 'Linear Equations'),
+    ('SAT-Math-Systems-of-Equations', 'Systems of Equations'),
     ('SAT-Math-2-Quadratics', 'Quadratics'),
     ('SAT-Math-3-Functions', 'Functions'),
     ('SAT-Math-5-Ratios-Rates-Proportions', 'Ratios, Rates and Proportions'),
@@ -260,7 +261,7 @@ for f, title in ORDER:
         entries.append((f, title, r))
 if len(entries) == len(ORDER):
     index = [res.index(r) for _, _, r in entries]
-    ok(index == list(range(index[0], index[0] + len(ORDER))), 'catalog.js: the 20 entries sit together in the work-through order')
+    ok(index == list(range(index[0], index[0] + len(ORDER))), 'catalog.js: the %d entries sit together in the work-through order' % len(ORDER))
     orders = [r['order'] for _, _, r in entries]
     ok(all(isinstance(o, int) for o in orders), 'catalog.js: every order is a whole number (found %r)' % (orders,))
     ok(all(b == a + 1 for a, b in zip(orders, orders[1:])), 'catalog.js: the orders go up by one (found %r)' % (orders,))

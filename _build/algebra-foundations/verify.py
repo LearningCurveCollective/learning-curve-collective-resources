@@ -1003,6 +1003,103 @@ TYPED_MATCHES = [
 ]
 
 
+def piece_of(tex, stem):
+    """True when the formula is a whole piece of the printed equation: a side, a term, or what stands inside or in front of parentheses."""
+    t, st = ' '.join(tex.split()), ' '.join(stem.split())
+    i = st.find(t)
+    while i != -1:
+        before, after = st[:i], st[i + len(t):]
+        if (before == '' or before.endswith(('= ', '(', '+ ', '- '))) and (after == '' or after.startswith((' =', ')', ' +', ' -'))):
+            return True
+        i = st.find(t, i + 1)
+    return False
+
+
+def check_word(C, D, P):
+    items, src_items = D['word']['items'], C.WORD['items']
+    tab_of = {k: tab for k, _, _, tab, _ in C.SKILLS}
+    want_tabs = [ln['tab'] for ln in C.LEARN for _ in range(2)]
+    if [tab_of.get(q['skill']) for q in items] != want_tabs:
+        fail('Word Problems needs two problems for each skill tab, in the order of the tabs (now: %s)' % [tab_of.get(q['skill']) for q in items])
+    kinds = []
+    for q, w in zip(items, src_items):
+        p, qid = P[q['id']], q['id']
+        v = p['v']
+        truth = solve(read(p['stem']), v)
+        kinds.append(truth[0])
+        src_nums = sorted(Fr(x) for x in re.findall(r'\d+(?:\.\d+)?', q['src']))
+        number = lambda t: Fr(t) if re.fullmatch(r'-?\d+(?:\.\d+)?', t.strip()) else None
+        for part in ('story', 'let', 'setup', 'answer'):
+            if re.search(r'\d', re.sub(r'\$[^$]*\$', ' ', q[part])):
+                fail('%s %s: a number is written outside the math marks' % (qid, part))
+        if not q['label'].strip() or '$' in q['label']:
+            fail('%s: the answer box needs a plain name' % qid)
+        # the name beside the answer box is the quantity the "Let" line names
+        let_words = set(re.findall(r'[a-z]+', q['let'].lower()))
+        for word in re.findall(r'[a-z]+', q['label'].lower()):
+            if word not in ('in', 'of', 'the', 'a') and word not in let_words:
+                fail('%s: the answer box asks for "%s", and the line "%s" does not name it' % (qid, q['label'], q['let']))
+                break
+        # the story: its numbers are the numbers of the equation, once each
+        story_spans = re.findall(r'\$([^$]*)\$', q['story'])
+        story_nums = [number(t) for t in story_spans]
+        if None in story_nums:
+            fail('%s story: only plain numbers belong in the story (found $%s$)' % (qid, story_spans[story_nums.index(None)]))
+            continue
+        plain = re.sub(r'\$[^$]*\$', ' ', q['story'])
+        for words, value in sorted(w.get('words', {}).items()):
+            hits = len(re.findall(r'\b%s\b' % re.escape(words), plain))
+            if not hits:
+                fail('%s story: the words "%s" are not in the story' % (qid, words))
+            story_nums += [Fr(value)] * hits
+        if sorted(story_nums) != src_nums:
+            fail('%s: the story has the numbers %s and the equation has %s' % (qid, [str(x) for x in sorted(story_nums)], [str(x) for x in src_nums]))
+        if not q['story'].rstrip().endswith('?'):
+            fail('%s story: it should end with the question' % qid)
+        # the line that names the letter, and the formulas of the setup line
+        if not q['let'].startswith('Let $%s$ be ' % v) or q['let'].count('$') != 2:
+            fail('%s: the first line should read "Let $%s$ be ..."' % (qid, v))
+        for t in re.findall(r'\$([^$]*)\$', q['setup']):
+            if t.strip() == v:
+                continue
+            if number(t) is not None:
+                if number(t) not in src_nums:
+                    fail('%s setup: the number $%s$ is not in the equation' % (qid, t))
+            elif not piece_of(t, p['stem']):
+                fail('%s setup: $%s$ is not a piece of the equation $%s$' % (qid, t, p['stem']))
+        # the closing sentence
+        env = {v: truth[1]} if truth[0] == 'one' else {}
+        try:
+            also = [Fr(eval(e, {'__builtins__': {}}, dict(env))) for e in w.get('also', [])]
+        except Exception as e:
+            fail('%s: a formula in "also" cannot be worked out (%s)' % (qid, e)); continue
+        ans_nums = []
+        for t in re.findall(r'\$([^$]*)\$', q['answer']):
+            if number(t) is not None:
+                ans_nums.append(number(t))
+            elif not piece_of(t, p['stem']):
+                fail('%s answer: $%s$ is not a piece of the equation $%s$' % (qid, t, p['stem']))
+        # a special case is said in words: "no ..." when nothing fits the story, "every ..." or "all ..." when everything does
+        first = re.split(r'(?<=[.?])\s', re.sub(r'\$[^$]*\$', 'N', q['answer']))[0].lower()
+        says_none, says_all = bool(re.search(r'\b(no|never|none)\b', first)), bool(re.search(r'\b(every|all|any|always)\b', first))
+        if (truth[0] == 'none') != says_none or (truth[0] == 'all') != says_all:
+            fail('%s: the equation has %s, and the closing sentence starts "%s"' % (qid, {'one': 'one solution', 'none': 'no solution', 'all': 'every number as a solution'}[truth[0]], q['answer'].split('. ')[0]))
+        if truth[0] == 'one' and (not ans_nums or ans_nums[0] != truth[1]):
+            fail('%s: the closing sentence should name the solution, %s, first (it has %s)' % (qid, truth[1], [str(x) for x in ans_nums]))
+        allowed = set(src_nums) | set(also) | ({truth[1]} if truth[0] == 'one' else set())
+        for x in ans_nums:
+            if x not in allowed:
+                fail('%s: the closing sentence has the number %s, which is neither the solution, a number of the story, nor a value listed in "also"' % (qid, x))
+        for x, e in zip(also, w.get('also', [])):
+            if x not in ans_nums:
+                fail('%s: "also" lists %s = %s, which the closing sentence does not name' % (qid, e, x))
+    if D['word']['mode'] == 'sol' and not ({'none', 'all'} <= set(kinds)):
+        fail('Word Problems offers No solution and All real numbers on each card, so it should hold one story of each kind')
+    if D['word']['mode'] != 'sol' and ({'none', 'all'} & set(kinds)):
+        fail('a word problem has no solution or all real numbers, but the cards do not offer those answers (set mode to "sol")')
+    print('word problems: %d stories, each tied to its equation (numbers, setup line, closing sentence); answers %s' % (len(items), ', '.join(kinds)))
+
+
 def main():
     args = sys.argv[1:]
     if not args:
@@ -1173,7 +1270,8 @@ def main():
     # ---- tags
     skills = {k: sid for k, sid, _, _, _ in C.SKILLS}
     questions = [(q['id'], q['skill']) for q in D['prereq']] + [(it['id'], it['skill']) for ln in D['learn'] for it in ln['faded'] + ln['quick']] \
-        + [(q['id'], q['skill']) for s in D['sets'] for q in s['items']] + [(q['id'], q['skill']) for q in D['find'] + D['exit']]
+        + [(q['id'], q['skill']) for s in D['sets'] for q in s['items']] + [(q['id'], q['skill']) for q in D['find'] + D['exit']] \
+        + [(q['id'], q['skill']) for q in (D.get('word') or {'items': []})['items']]
     for qid, sk in questions:
         if sk not in skills:
             fail('%s has no skill tag in the table (%r)' % (qid, sk))
@@ -1211,17 +1309,21 @@ def main():
     if len(D['exit']) != 10 or len(D['find']) != 5 or len(D['prereq']) != 3:
         fail('expected 10 Exit Ticket problems, 5 Find the Mistake and 3 opening questions')
     for ln in D['learn']:
-        if len(ln['faded']) != 2 or len(ln['quick']) != 3:
-            fail('%s needs 2 faded examples and 3 Quick Check questions' % ln['tab'])
+        if len(ln['faded']) != 2 or len(ln['quick']) != 8:
+            fail('%s needs 2 faded examples and 8 Quick Check questions' % ln['tab'])
     exit_kinds = [P[q['id']]['concl']['kind'] for q in D['exit']]
     if 'none' not in exit_kinds or 'all' not in exit_kinds or {q['skill'] for q in D['exit']} != {k for k, _, _, tab, _ in C.SKILLS if tab}:
         fail('the Exit Ticket should touch every skill, with one no-solution and one all-real-numbers problem')
     seen = {}
     for pid, p in P.items():
-        if pid.startswith(('p-', 'exit-', 'find-')) or re.match(r's\d-[fqw]', pid):
+        if pid.startswith(('p-', 'exit-', 'find-', 'word-')) or re.match(r's\d-[fqw]', pid):
             if p['src'] in seen:
                 fail('the same problem appears twice: %s (%s and %s)' % (p['src'], seen[p['src']], pid))
             seen[p['src']] = pid
+
+    # ---- word problems: each story, each setup line and each closing sentence is tied to its equation
+    if D.get('word'):
+        check_word(C, D, P)
 
     # ---- formulas in the lesson text
     static = re.sub(r'<script.*?</script>|<style.*?</style>', ' ', page, flags=re.S)
@@ -1296,35 +1398,100 @@ def main():
             truth = solve(stem, v)
             if truth != ('one', Fr(pre['val'])) or ev(stem[1], {v: truth[1]}) != pre['total']:
                 fail('See It %s: the bag should hold %s' % (pre['src'], truth))
-            last = None
+            last, level_before, n_drags, n_pairs, n_refused, n_full = None, None, 0, 0, 0, 0
             for t in pre['trail']:
                 eq = read(t['eq'])
                 weigh = lambda pan: pan['x'] * pre['val'] + pan['u']
                 level = weigh(t['L']) == weigh(t['R'])
+                pans = (t['L']['x'], t['L']['u'], t['R']['x'], t['R']['u'])
+                if min(pans) < 0:
+                    fail('See It %s: a pan holds a negative amount after "%s"' % (pre['src'], t['act']))
+                for name in ('L', 'R'):             # a pan is 208 units wide; a bag takes 34 and a column of two blocks takes 18
+                    if t[name]['x'] * 34 + ((t[name]['u'] + 1) // 2) * 18 > 208:
+                        fail('See It %s: the %s pan holds more than fits on it after "%s"' % (pre['src'], 'left' if name == 'L' else 'right', t['act']))
+                if t['act'].startswith('drop:'):
+                    # a drag changes one pan; a line can only balance again when both pans got the same change
+                    _, item, src_pan, dst_pan = t['act'].split(':')
+                    n_drags += 1
+                    was = (last['L']['x'], last['L']['u'], last['R']['x'], last['R']['u'])
+                    grew = len(t.get('log') or []) - len(last.get('log') or [])
+                    # the pans a drag may change are the ones it names, by one of the thing that was dragged
+                    idx = 0 if item == 'bag' else 1
+                    want_change = {'L': [0, 0], 'R': [0, 0]}
+                    if src_pan in want_change:
+                        want_change[src_pan][idx] -= 1
+                    if dst_pan in want_change:
+                        want_change[dst_pan][idx] += 1
+                    got_change = {'L': [pans[0] - was[0], pans[1] - was[1]], 'R': [pans[2] - was[2], pans[3] - was[3]]}
+                    if pans != was and got_change != want_change:
+                        fail('See It %s: the drag "%s" changed something other than the %s it moved (%s)' % (pre['src'], t['act'], item, got_change))
+                    if re.fullmatch(r'The (left|right) pan has no room for another (bag|block)\.', t['msg']):
+                        n_full += 1
+                    if pans == was:
+                        n_refused += 1
+                        why = t['msg'].startswith('The pans do not balance yet. ') or re.search(r' pan has no room for another (bag|block)\.$', t['msg']) or t['msg'].startswith('This equation is solved.')
+                        if grew or not why or (t['msg'].startswith('This equation is solved.') != bool(last['solved'])):
+                            fail('See It %s: a drag that was turned away should say why and write nothing (%s: "%s")' % (pre['src'], t['act'], t['msg']))
+                    elif level:
+                        dl = (pans[0] - level_before[0], pans[1] - level_before[1])
+                        dr = (pans[2] - level_before[2], pans[3] - level_before[3])
+                        if dl != dr:
+                            fail('See It %s: the pans balance after "%s", but the two pans did not get the same change' % (pre['src'], t['act']))
+                        elif dl != (0, 0):
+                            n_pairs += 1
+                            words = t['log'][-1] if grew == 1 else ''
+                            verb = 'Subtract' if sum(dl) < 0 else 'Add'
+                            amount = v if dl[0] else '1'
+                            if abs(sum(dl)) != 1 or not words.startswith('%s $%s$ %s both sides: $' % (verb, amount, 'from' if verb == 'Subtract' else 'to')):
+                                fail('See It %s: the written step for "%s" should start "%s $%s$ ..." (it reads "%s")' % (pre['src'], t['act'], verb, amount, words))
+                        elif grew:
+                            fail('See It %s: a step was written for a drag that was put back (%s)' % (pre['src'], t['act']))
+                    elif sum(abs(a - b) for a, b in zip(pans, was)) not in (1, 2):
+                        fail('See It %s: one drag moved more than one thing (%s)' % (pre['src'], t['act']))
+                if level:
+                    level_before = pans
                 if lin(eq[1], v) != (t['L']['x'], t['L']['u']) or lin(eq[2], v) != (t['R']['x'], t['R']['u']):
                     fail('See It %s: the line under the scale is not what is on the pans (%s)' % (pre['src'], t['eq']))
                 if (eq[0] == 'eq') != level or (t['tilt'] == 0) != level or (t['tilt'] < 0) != (weigh(t['L']) < weigh(t['R'])):
                     fail('See It %s: the scale tips the wrong way after "%s"' % (pre['src'], t['act']))
                 if level and solve(('eq', eq[1], eq[2]), v) != truth:
                     fail('See It %s: a balanced line has another solution (%s)' % (pre['src'], t['eq']))
-                if t.get('log') and t['act'] in ('bag', 'block', 'split'):
+                if t.get('log') and (t['act'] in ('bag', 'block', 'split') or (t['act'].startswith('drop:') and level and len(t['log']) > len(last.get('log') or []))):
                     logged = read(re.findall(r'\$(.+?)\$', t['log'][-1])[-1])
                     if lin(logged[1], v) != lin(eq[1], v) or lin(logged[2], v) != lin(eq[2], v):
                         fail('See It %s: the written step does not match the pans' % pre['src'])
                 last = t
-            if not last['solved'] or ('$%s = %d$' % (v, pre['val'])) not in last['msg'] or ('$%d$.' % pre['total']) not in last['msg']:
-                fail('See It %s: the closing message is off: %s' % (pre['src'], last['msg']))
+            ends = [t for t in pre['trail'] if not t['act'].startswith('drop:')]
+            if not ends[-1]['solved'] or ('$%s = %d$' % (v, pre['val'])) not in ends[-1]['msg'] or ('$%d$.' % pre['total']) not in ends[-1]['msg']:
+                fail('See It %s: the closing message is off: %s' % (pre['src'], ends[-1]['msg']))
+            if not last['solved'] or (last['act'].startswith('drop:') and (last['L'], last['R']) != (ends[-1]['L'], ends[-1]['R'])):
+                fail('See It %s: a drag changed the pans after the equation was solved' % pre['src'])
+            if n_drags < 12 or n_pairs < 2 or n_refused < 3:
+                fail('See It %s: the walk should drag at least 12 times, with 2 finished pairs and 3 drags turned away (now %d, %d, %d)' % (pre['src'], n_drags, n_pairs, n_refused))
+            if n_full != 1:
+                fail('See It %s: the walk should fill a pan and have the next bag turned away, once (now %d times)' % (pre['src'], n_full))
         # the sentences the figure composes, compared whole, with one block and with several
         want_says = {
             'solved1': 'One bag holds 1 block, so $x = 1$. In the equation you started with, both sides come to $5$.',
             'solved3': 'One bag holds 3 blocks, so $n = 3$. In the equation you started with, both sides come to $11$.',
             'split1': 'The 2 bags balance 2 blocks, so one bag balances 1 block.',
             'split3': 'The 2 bags balance 6 blocks, so one bag balances 3 blocks.',
+            'offYes': 'A bag came off the left pan only, so the pans no longer balance. Take a bag off the right pan too, or undo the move.',
+            'offNo': 'A block came off the right pan only, so the pans no longer balance. The left pan has no block to take off, so undo the move.',
+            'onYes': 'A block went on the right pan only, so the pans no longer balance. Put a block on the left pan too, or undo the move.',
+            'onNo': 'A bag went on the left pan only, so the pans no longer balance. The right pan has no room for another bag, so undo the move.',
+            'across': 'A block moved from the left pan to the right pan. One pan lost a block and the other gained one, so the pans no longer balance. Undo the move to go on.',
+            'bothOff': 'One bag came off each pan, so the pans balance again.',
+            'bothOn': 'One block went on each pan, so the pans balance again.',
+            'wait': 'The pans do not balance yet. Take a bag off the right pan too, or undo the move.',
+            'full': 'The right pan has no room for another bag.',
+            'done': 'This equation is solved. Choose Start over or another equation to go on.',
         }
         for key, text in sorted(want_says.items()):
             if dump['figure'].get('says', {}).get(key) != text:
                 fail('See It says "%s", expected "%s"' % (dump['figure'].get('says', {}).get(key), text))
-        print('See It: %d equations walked to the end, tipping and undo included' % len(dump['figure']['presets']))
+        print('See It: %d equations walked to the end by button and by drag (%d drags), tipping and undo included' % (
+            len(dump['figure']['presets']), sum(1 for pre in dump['figure']['presets'] for t in pre['trail'] if t['act'].startswith('drop:'))))
 
     # ---- the text: nothing changed since it was read
     lines = page_text(page)
