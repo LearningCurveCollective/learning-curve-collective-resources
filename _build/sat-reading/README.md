@@ -13,8 +13,10 @@ Built so far:
 - `test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html` (SAT Reading 6: Quantitative Evidence), from
   `content_reading6.py`.
 - `test-prep/sat/SAT-Reading-7-Inferences.html` (SAT Reading 7: Inferences), from `content_reading7.py`.
+- `test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html` (SAT Reading 8: Cross-Text Connections), from
+  `content_reading8.py`.
 
-Planned, in this order: Reading 8 Cross-Text Connections, 9 Mixed Review.
+Planned: Reading 9 Mixed Review.
 
 ## Tags
 Every question carries a **skill tag**, and every choice that is not the answer carries a **mistake tag** with a
@@ -23,8 +25,8 @@ missed" count on My Answers, and the results a student sends to a tutor.
 
 - Skill ids come from the shared skills map (`skill-map.json`, the micro-skills under each College Board skill).
   Reading 3 uses the 14 ids under `central-ideas`, Reading 4 the 10 under `text-structure`, Reading 5 the 7
-  under `coe-textual`, Reading 6 the 7 under `coe-quant`, and Reading 7 the 12 under `inferences` (which include the
-  three "logic of claims" skills). Each sheet's `SKILLS` table maps an id to the name a student sees,
+  under `coe-textual`, Reading 6 the 7 under `coe-quant`, Reading 7 the 12 under `inferences` (which include the
+  three "logic of claims" skills), and Reading 8 the 6 under `cross-text`. Each sheet's `SKILLS` table maps an id to the name a student sees,
   and `TAUGHT` records the tab where the sheet teaches it (both are written to the items file).
 - Mistake tags are in `rlib.MISTAKES`, shared by the whole series: too narrow, too broad, not in the text, opposite,
   too strong, half right, same words with a different claim, does not answer the question, outside knowledge.
@@ -35,6 +37,7 @@ missed" count on My Answers, and the results a student sends to a tutor.
   question asks". Reading 6 adds two of the list's `data` type: "read a different row, column or line"
   (`data.other-row-or-column`) and "missed the scale or the units" (`data.scale-missed`). Reading 7 adds "if-then
   reversed" (`text.reversed-if-then`) and "link read as a cause" (`text.link-as-cause`), both already in the list.
+  Reading 8 adds "the other author's view" (`text.other-author`), also already in the list.
 - Mistake ids are the ids of the library's mistake list (`diagnostic-platform/mistakes.json` in the project files,
   type `text`): `text.too-narrow`, `text.reversed`, `text.off-claim` and so on. Each sheet calls `use_guide_ids()`
   after `use_mistakes()`. Reading 3 and 4 were filed with shorter placeholder ids (`too-narrow`, `wrong-part`) and
@@ -55,7 +58,8 @@ source and confirms that every excerpt and every quoted line appears in it; `sou
 author's and stays. Informational texts and all questions are original.
 
 ## Files
-- `content_reading3.py`, `content_reading4.py`, `content_reading5.py`, `content_reading6.py`, `content_reading7.py`: all copy, texts,
+- `content_reading3.py`, `content_reading4.py`, `content_reading5.py`, `content_reading6.py`, `content_reading7.py`,
+  `content_reading8.py`: all copy, texts,
   tables and graphs, questions, reasons and tags for one sheet each.
   Source of truth. Fix content here and rebuild; do not hand-edit the generated HTML.
 - `rlib.py`: helpers for the series on top of the comma kit's `lib.py`: the question card (`rq`, with a tag and a
@@ -64,7 +68,9 @@ author's and stays. Informational texts and all questions are original.
   `fig_table`, `fig_bar`, `fig_line` and `fig_scatter` return a figure that goes into a question with
   `prose(..., fig=...)` or above a group of quick items with `figblock()`. A sheet that uses them sets
   `CSS = FIG_CSS` and prints `FIG_DEFS` once near the top of the page. Sheets that do not use them build to the
-  same pages as before.
+  same pages as before. From Reading 8 a question can have two texts: `pair(text1, text2)` in place of the text
+  prints them under the labels Text 1 and Text 2, the items file keeps both in `texts`, and a sheet that uses pairs
+  sets `CSS = PAIR_CSS`. Reading 3 to 7 build to the same pages as before that change.
 - `engine_read.js`, `extra_read.css`: the reading interactions and their styles (lesson questions that allow another
   try, the own-words box, reasons for every choice after scoring, the count of labels on My Answers).
 - `kit_ext_read.js`: adds the skill id and, on a miss, the mistake id and label to the results for a tutor.
@@ -109,6 +115,19 @@ author's and stays. Informational texts and all questions are original.
   a choice that keeps the side the text sets aside; the two labels of the If-Then Claims tab appear only where that
   tab's skills are asked. For each "Use the rule" item the checker holds the kind of rule and the fact given and
   works out by itself whether anything follows. The browser test's `--planted` run breaks 24 behaviors.
+- `verify_reading8.py`, `test_reading8.py`: the same two checks for Reading 8, with that sheet's own key. The
+  checker's rules for two-text questions: each text has 40 to 90 words and a pair no more than 160; the question
+  follows the form of its skill, and a person it places in a text is named in that text; part of Text 1 is
+  underlined when, and only when, the question says "underlined"; the answer's proof points to words in both
+  texts; a relationship choice begins "Text 2" and a difference choice has two halves; an agreement question has a
+  choice that only one author holds, an "agrees in part" question has an answer with "but", at least three choices
+  with "but" and a choice that goes too far, a response or relationship question has a choice that gets the link
+  backward (or, for a response, one that belongs to the other author), and a difference question has a choice that
+  trades the two views. Wording must not give the answer away: the answer is never the only choice with a cautious
+  word, at least three answers use a strong word that the texts support, and the answer is the only choice
+  without a strong word in no more than a quarter of the questions. No text or choice has two dollar signs and no
+  reason has one (see the Reading 8 notes). The browser test checks the two labeled texts of every question at
+  every width, and its `--planted` run breaks 28 behaviors.
 - `write_tags.py`: writes a sheet's tag file from its items file (see Tags).
 - `check_sources.py`, `sources_checked.json`, `reading4_sources_checked.json`, `reading5_sources_checked.json`,
   `reading7_sources_checked.json`: the
@@ -175,6 +194,16 @@ For Reading 7:
     python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-7-Inferences.html
     python3 test_reading7.py ../../test-prep/sat/SAT-Reading-7-Inferences.html reading7_items.json ../..
     python3 test_reading7.py ../../test-prep/sat/SAT-Reading-7-Inferences.html reading7_items.json --planted
+
+For Reading 8 (no source check: every text is ours and nothing is quoted):
+
+    python3 build_reading.py content_reading8 ../grammar-commas ../../test-prep/sat/SAT-Grammar-2-Sentence-Boundaries.html ../../.claude/skills/sat-math-topic-sheet/scripts/results_kit_generic.py ../../test-prep/sat
+    python3 verify_reading8.py ../../test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html reading8_items.json
+    python3 verify_reading8.py ../../test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html reading8_items.json --planted
+    python3 ../grammar-commas/wording_check.py ../../test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html
+    python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html
+    python3 test_reading8.py ../../test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html reading8_items.json ../..
+    python3 test_reading8.py ../../test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html reading8_items.json --planted
 
 ## Notes
 - The shell, the shared script and the shared styles are read from the comma kit and the live Grammar 2 file each
@@ -333,3 +362,67 @@ For Reading 7:
   four times each. The fixed-option set (Must be true, Could be true, Cannot be true) is left out of the length
   rule.
 - Storage key: `lcc-rk:sat-reading-7-inferences:progress`.
+
+### Reading 8
+- Method: One Text at a Time. Say what Text 1 claims (and whose view it is), say what Text 2 claims, name the link
+  (agrees, disagrees, agrees in part), then match. The lesson tabs are How Text 2 Responds (three ways to respond,
+  the claim the question names or underlines, agreeing in part), Where They Agree (what both accept, and a
+  statement that only one author holds) and How the Texts Relate (what Text 2 does with Text 1, the point of
+  difference, a text that explains). The Game Plan teaches "reported or held": a view the author reports is not
+  always the author's own.
+- One label is new on this sheet, "The other author's view". "Opposite" here means that a choice gets the link
+  backward, and "Half right" that one part of a choice matches the texts and the other does not.
+- Skill Practice has four sets: whose view is it, agrees or disagrees or agrees in part (three fixed options),
+  would both agree (four fixed options, two invented pairs of texts), and how the texts relate (three fixed
+  options, then three "the two texts differ about" items).
+- Every text is ours and nothing is quoted, so the sheet has no table of sources. The 30 pairs in the lessons, the
+  Practice Section and the Exit Ticket are about real studies and debates. The pairs on the Game Plan tab and all
+  Skill Practice texts are invented.
+- Facts were read against sources on 2026-12-25 and 2026-12-26 (mostly Wikipedia pages fetched for this build, and
+  the papers' own summaries where a page gave them): Van Wassenbergh's woodpeckers (2022), the Yasuokas on QWERTY
+  (2011), Ericsson's violinists, Gladwell's rule and Macnamara's review (2014), Simard and the review by Karst,
+  Jones and Hoeksema (2023), Fabian's moths (2024), power posing (2010 and Ranehill 2015), hand stencils (Guthrie,
+  Snow 2013), the Djehutihotep painting and the Amsterdam sand experiment (2014), Spinosaurus (Ibrahim 2020, Sereno
+  2022), Parry's singers (one song of 13,331 lines by a singer who could not read), the guilty look (Horowitz
+  2009), income and happiness (Kahneman and Deaton 2010, Killingsworth 2021), the bluestones (John; the 2015
+  quarries), Horner and the healed bite (DePalma 2013), the 1603 Hamlet (the memory theory; Sams), Lomekwi, the ice
+  age mammals (Martin 1966), Beethoven's metronome (2020), the dodo (1598, 1662, no more than 50 people, pigs, rats
+  and macaques), Salem and ergot (both 1976), color words (Berlin and Kay 1969, the Russian blues 2007), Columbus and
+  the round Earth (Irving 1828), the giraffe's neck (Simmons and Scheepers 1996), words for snow (Boas, Pullum,
+  Krupnik 2010), White Sands (2021, 2023), the hot hand (1985, Miller and Sanjurjo 2018), Cahokia (Rankin 2021),
+  learning styles (Pashler 2008), the sliding rocks of Racetrack Playa (1948; Norris 2014) and the Bayeux Tapestry
+  (the Matilda tradition; Odo and English embroiderers).
+- For educator review, not confirmed by a fetched source or simplified: that some scholars took the pouring in the
+  Djehutihotep scene for a ceremony; how Snow and Guthrie measured the hands; the 2015 quarry team's details; where
+  Rankin dug at Cahokia; pollen "from land plants" at White Sands; "music academy" and the teachers' ratings in
+  Ericsson's study; the exact findings of Karst's review as worded ("did not deny that fungus can link the roots");
+  the Spinosaurus details; the summary of the 2020 metronome study; that critics found Homer's repeats hard to
+  explain; Krupnik's conclusion as worded; Pullum's "about as numerous as those of English"; DePalma's first name;
+  "a large survey" for Kahneman and Deaton; "a large majority of educators" for learning styles (one review of
+  surveys puts it near 89 percent); the 1948 explanation of the sliding rocks as worded, and "rain" for the pond
+  that Norris's team watched (rain and melted snow); "perhaps near Canterbury". Question wording: the "how would
+  the author of Text 2 most likely respond" form was confirmed in paraphrase from College Board's sample questions.
+  The agreement, relationship and difference questions are our wording, and the sheet makes no statement about how
+  often each appears.
+- A blind solve of all 56 items by a separate solver that saw only the questions matched the key on 2026-12-25 (30
+  of 30 and 26 of 26). Its main finding was about form, not content: it could also guess the answers from the
+  choices alone, because the answer was the one balanced "right that X, but Y" choice, or the one mild choice among
+  absolute ones. The choices were rewritten: every "agrees in part" question now has three choices of the "but"
+  form, four answers are firm ("no cushioning at all", "has nothing to do with"), most of the cartoonish extremes
+  are gone, and the checker measures all of this. Its other notes led to these changes: two quick items that could
+  be read two ways were rewritten (the deer herd, the oak); "none of which they could read or write" became one
+  singer who could not read; the hot hand text no longer contradicts itself; the bluestone text says "most" and
+  "about 150 miles"; the snow text no longer dates Pullum's essay; the survey figure for learning styles was taken
+  out; "mistaken that" is gone from the choices. The rewritten choices were not sent to a second blind solve (the
+  series uses one per sheet).
+- Three pairs of the first draft reused subjects from other sheets and were replaced after a search of the whole
+  library on the Mac: wolves in Yellowstone (Words in Context: Strategy), Tabby's Star (Words in Context 1) and the
+  Voynich manuscript (Reading 1). The search in the container had missed them because that copy of the library is
+  partial. Run the subject search on the Mac before drafting.
+- Dollar signs: the results report for a tutor (built by the shared results kit) loads a math renderer that reads
+  two dollar signs in one line as a formula. This sheet keeps to one in a text or a choice and none in a reason,
+  and the checker enforces it. Reading 5 and 6, filed earlier, have a few lines with two dollar amounts, which
+  would show as a formula in that report; not changed here.
+- Answer lengths: the practice answer is the longest choice in 3 of 16 questions, with the four length ranks used
+  four times each. The fixed-option sets of Skill Practice are left out of the length rule.
+- Storage key: `lcc-rk:sat-reading-8-cross-text-connections:progress`.

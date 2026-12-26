@@ -1,0 +1,20 @@
+# SAT Skill Tree
+
+`test-prep/sat/SAT-Skill-Tree.html` is written by `build_skill_tree.py`. Do not edit the page by hand.
+
+    python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data      (from the library root)
+    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 61 checks)
+
+- `template.html` is the page (styles, wording, script). The builder drops the data and the logo into it.
+- `data/` is a copy of the diagnostic platform's `skill-map.json`, `mistakes.json` and `tags/` (the working copies
+  are in the project files under `diagnostic-platform/`). Refresh the copy, then rebuild, when a sheet is tagged,
+  a sheet is filed, or the skills map changes.
+- The page changes no sheet. It reads the answers each sheet already saves in the browser and joins them to the
+  tags. The top of `build_skill_tree.py` says where each kind of sheet keeps its answers. If a sheet's questions
+  stop lining up with its tag file, the build stops and says which question.
+- Grammar and Reading sheets save only the Practice Section, so the tree sees only those questions there.
+- A student hub can show the same page: add `?embed=1` to hide the header, and set
+  `window.LCC_SKILL_TREE_STORE = { read: function(key) { ... } }` before the page's script to supply the saved
+  answers from the hub's own record.
+- Levels: Not tested, Needs practice, Developing, Proficient. Mastered is held back for mastery checks.
+  The rule is `levelOf` in `template.html` and is explained on the page's "How this works" tab.

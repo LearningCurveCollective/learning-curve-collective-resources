@@ -7,7 +7,8 @@ Words in Context strategy sheet is. This file adds what a reading sheet needs:
 - a reason for every answer choice, and a mistake tag on every wrong choice,
 - a skill tag on every question and every Skill Practice item,
 - the tap-the-sentence item,
-- tables and graphs that a question reads data from (SAT Reading 6 on).
+- tables and graphs that a question reads data from (SAT Reading 6 on),
+- two short texts read together, each under its own label (SAT Reading 8).
 
 Tags. Every question carries the id of one skill from the sheet's SKILLS table. Every wrong choice carries one
 mistake from MISTAKES below, which the whole series shares. The names are placeholders until the library has a
@@ -48,6 +49,8 @@ MORE_MISTAKES = {
     # added for SAT Reading 7 (inferences); both are named in the library's mistake list and point to a logic-of-claims skill
     'ifthen': ('text.reversed-if-then', 'If-then reversed', 'It turns an if-then statement around, or treats something that is needed as if it were enough.'),
     'cause': ('text.link-as-cause', 'Link read as a cause', 'It treats two things that go together as if one of them caused the other.'),
+    # added for SAT Reading 8 (two texts); named in the library's mistake list, where it points to the skill cross-text-each-position
+    'author': ('text.other-author', "The other author's view", 'It gives one author a view that belongs to the other author, or to people the author disagrees with.'),
 }
 # The library's mistake list (diagnostic-platform/mistakes.json, 2026-12-25) gave every mistake an id of the form
 # type.name. SAT Reading 3 and 4 were filed with the ids above; the list keeps those as older ids. A sheet built after
@@ -164,6 +167,13 @@ FIG_CSS = """
 @media print { .fig .fg-b1 { fill: url(#fgHatch); } }
 """
 # put once near the top of the page: the hatch that the second series of a bar graph takes in print
+# the labels above the two texts of a pair (SAT Reading 8); a sheet with pairs sets CSS = PAIR_CSS
+PAIR_CSS = """
+/* two texts read together */
+.txt.pair .tx-lab { font-weight: 700; font-size: 12px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--green-dark); margin: 0 0 2px; }
+.txt.pair .tx-lab.tx-two { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--cream-dark); }
+.chooseq .jump-line .pv .tx-k { font-weight: 700; color: var(--green-dark); }
+"""
 FIG_DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="fgHatch" width="6" height="6" '
             'patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F3DFAE"/>'
             '<rect width="2.5" height="6" fill="#8A5F06"/></pattern></defs></svg>')
@@ -331,6 +341,12 @@ def prose(body, intro=None, src=None, fig=None):
     return t
 
 
+def pair(one, two, intro=None):
+    """Two short texts on one subject, printed under the labels Text 1 and Text 2 (Cross-Text Connections).
+    Each is one paragraph. The plain text of the pair is the two paragraphs in order, without the labels."""
+    return {'kind': 'pair', 'paras': [one, two], 'intro': intro, 'src': None}
+
+
 def poem(stanzas, intro, src):
     """A poem or part of one. `stanzas` is a list of stanzas, each a list of lines."""
     return {'kind': 'poem', 'stanzas': [list(s) for s in stanzas], 'intro': intro, 'src': src}
@@ -353,6 +369,9 @@ def text_html(t):
     if t['kind'] == 'poem':
         body = ''.join('<p class="pl%s">%s</p>' % (' pbreak' if i else '', '<br>'.join(ty(l) for l in st)) for i, st in enumerate(t['stanzas']))
         return '<div class="txt hl-zone poem">%s%s</div>' % (intro, body)
+    if t['kind'] == 'pair':
+        body = ''.join('<p class="tx-lab%s">Text %d</p><p>%s</p>' % (' tx-two' if i else '', i + 1, ty(par)) for i, par in enumerate(t['paras']))
+        return '<div class="txt hl-zone pair">%s%s</div>' % (intro, body)
     body = ''.join('<p%s>%s</p>' % (' class="pbreak"' if i else '', ty(par)) for i, par in enumerate(t['paras']))
     return (t['fig']['html'] if t.get('fig') else '') + '<div class="txt hl-zone">%s%s</div>' % (intro, body)
 
@@ -388,6 +407,8 @@ def _record(where, q, group):
                'under': underlined(t)})
     if q.get('diff'):
         RQ[-1]['difficulty'] = q['diff']
+    if t['kind'] == 'pair':
+        RQ[-1]['texts'] = [plain(x) for x in t['paras']]
     if t.get('fig'):
         RQ[-1]['fig'] = {k: t['fig'][k] for k in ('type', 'title', 'data', 'words')}
 

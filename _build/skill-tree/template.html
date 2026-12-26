@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAT Skill Tree</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --green-dark: #21442B; --green-medium: #5E6C39; --green-light: #39864E;
+    --gold: #DDA25E; --gold-light: #E6BC84; --gold-pale: #F5E4CC;
+    --copper: #BC6C26; --brown-dark: #42260D; --brown-medium: #271404;
+    --cream: #F0F0F0; --cream-dark: #E2E2E2; --white: #FFFFFF;
+    --text-dark: #2D2D2D; --text-medium: #4A4A4A;
+    --lv0: #B9B9B9; --lv1: #B5482A; --lv2: #DDA25E; --lv3: #39864E; --lv4: #21442B;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background-color: var(--cream); color: var(--text-dark); line-height: 1.55; overflow-wrap: anywhere; }
+button { font-family: inherit; }
+.header { background: var(--green-dark); color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 4px solid var(--gold); }
+.header-left { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.header-logo { width: 64px; height: 64px; flex-shrink: 0; }
+.header-logo img { width: 100%; height: 100%; object-fit: contain; }
+.header h1 { font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: 0.5px; }
+.subtitle { font-size: 14px; opacity: 0.9; letter-spacing: 1px; }
+.header-right { text-align: right; }
+.header a.brand { font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: white; text-decoration: none; }
+.lib-back { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--gold); text-decoration: none; }
+body.embed .header { display: none; }
+.container { max-width: 1050px; margin: 0 auto; padding: 24px 20px 48px; }
+h2 { font-family: 'Switzer', 'Space Grotesk', sans-serif; color: var(--green-dark); font-size: 21px; margin-bottom: 6px; }
+h3 { font-family: 'Switzer', 'Space Grotesk', sans-serif; color: var(--brown-dark); font-size: 17px; }
+p.lead { color: var(--text-medium); font-size: 14.5px; margin-bottom: 14px; max-width: 760px; }
+a { color: #2C6E3F; }
+.card { background: var(--white); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; border-left: 5px solid var(--green-light); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.card.gold { border-left-color: var(--gold); }
+.card.plain { border-left-color: var(--cream-dark); }
+
+/* summary */
+.sum-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 12px; }
+.sum-box { flex: 1 1 130px; background: var(--cream); border-radius: 8px; padding: 10px 12px; }
+.sum-box b { display: block; font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 24px; color: var(--green-dark); line-height: 1.15; }
+.sum-box span { font-size: 12.5px; color: var(--text-medium); }
+.bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--cream-dark); }
+.bar i { display: block; height: 100%; }
+.bar.thin { height: 7px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12.5px; color: var(--text-medium); }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--lv0); vertical-align: -1px; flex-shrink: 0; }
+.dot.l1 { background: var(--lv1); } .dot.l2 { background: var(--lv2); } .dot.l3 { background: var(--lv3); } .dot.l4 { background: var(--lv4); }
+.dot.none { background: transparent; border: 1.5px dashed #A9A9A9; }
+.banner { background: var(--gold-pale); border: 1px solid var(--gold-light); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+
+/* tabs and buttons */
+.tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0 16px; position: sticky; top: 0; background: var(--cream); z-index: 20; padding: 10px 0; border-bottom: 1px solid var(--cream-dark); }
+.tab { border: 2px solid var(--green-dark); background: var(--white); color: var(--green-dark); font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.tab.on { background: var(--green-dark); color: white; }
+.pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.pill { border: 1.5px solid var(--green-medium); background: transparent; color: var(--green-dark); font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.pill.on { background: var(--green-medium); color: white; }
+.btn { border: 0; background: var(--green-light); color: white; font-weight: 600; font-size: 13.5px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--green-dark); border: 1.5px solid var(--green-dark); }
+.search { width: 100%; max-width: 420px; font: inherit; font-size: 15px; padding: 9px 12px; border: 1.5px solid #BDBDBD; border-radius: 8px; background: white; margin-bottom: 12px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* tree */
+.dom-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin-bottom: 8px; }
+.dom-head small { color: var(--text-medium); font-size: 13px; }
+.cb { margin-top: 16px; }
+.cb-title { font-size: 12px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--green-medium); margin-bottom: 4px; }
+.concept { border-top: 1px solid var(--cream-dark); }
+.concept > button { width: 100%; background: none; border: 0; text-align: left; cursor: pointer; padding: 9px 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 15px; color: var(--text-dark); }
+.concept > button:hover { background: #FAF7F1; }
+.c-name { flex: 1 1 200px; font-weight: 600; }
+.c-name::before { content: '\25B8'; display: inline-block; width: 16px; color: var(--green-medium); }
+.concept.open .c-name::before { content: '\25BE'; }
+.c-dots { display: flex; flex-wrap: wrap; gap: 3px; max-width: 100%; }
+.c-count { font-size: 12.5px; color: var(--text-medium); white-space: nowrap; }
+.skills { padding: 2px 0 10px 16px; }
+.skill { border-radius: 8px; }
+.skill > button { width: 100%; background: none; border: 0; text-align: left; cursor: pointer; padding: 7px 6px; display: flex; align-items: flex-start; gap: 9px; font-size: 14.5px; color: var(--text-dark); border-radius: 8px; }
+.skill > button:hover { background: #FAF7F1; }
+.skill > button .dot { margin-top: 5px; }
+.s-name { flex: 1 1 auto; min-width: 0; }
+.s-meta { font-size: 12.5px; color: var(--text-medium); white-space: nowrap; flex-shrink: 0; text-align: right; }
+.chip { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--cream-dark); color: var(--text-medium); white-space: nowrap; }
+.chip.l1 { background: #F6DDD5; color: #8A2F17; } .chip.l2 { background: var(--gold-pale); color: #7A4A12; } .chip.l3 { background: #D8EBDD; color: #1F5A32; }
+.star { color: #8B6914; font-size: 12px; }
+.skill.open { background: #FAF7F1; margin: 4px 0; }
+.detail { padding: 2px 12px 14px 26px; font-size: 14px; }
+.detail p { margin: 6px 0; }
+.lab { font-size: 11.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--green-medium); margin-top: 10px; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center; }
+.jump { border: 1px solid #CFCFCF; background: white; border-radius: 999px; font-size: 13px; padding: 4px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: var(--text-dark); text-align: left; max-width: 100%; }
+.jump:hover { border-color: var(--green-light); }
+.jump.bare { border: 0; padding: 0; background: none; font-size: 14.5px; font-weight: 600; border-radius: 4px; }
+.row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--cream-dark); font-size: 14.5px; }
+.row .dot { margin-top: 5px; }
+.row .grow { flex: 1 1 auto; min-width: 0; }
+.row small { display: block; color: var(--text-medium); font-size: 13px; }
+.count { font-family: 'Switzer', 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: var(--copper); min-width: 30px; text-align: right; flex-shrink: 0; }
+.empty { color: var(--text-medium); font-size: 14.5px; }
+.treewrap { background: var(--white); border-radius: 10px; padding: 10px 8px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.treewrap svg { display: block; width: 100%; }
+.tnode { cursor: pointer; outline: none; }
+.tnode:focus-visible .tring-bg { stroke: var(--gold); stroke-width: 3; }
+.tnode:hover .tlabel { color: var(--green-light); }
+.tlabel { height: 100%; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.25; color: var(--text-dark); }
+.tlabel b { font-weight: 600; }
+.tlabel.d0 b, .tlabel.d1 b { font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 16px; color: var(--green-dark); }
+.tlabel.d2 b { color: var(--brown-dark); font-size: 15px; }
+.tlabel.d4 b { font-weight: 500; }
+.tlabel small { font-size: 12px; color: var(--text-medium); white-space: nowrap; }
+ul.plain { margin: 6px 0 6px 20px; font-size: 14.5px; }
+ul.plain li { margin: 4px 0; }
+.foot { text-align: center; font-size: 12.5px; color: var(--text-medium); margin-top: 26px; }
+@media (max-width: 640px) {
+    .header { padding: 14px 16px; }
+    .header-right { display: none; }
+    .header h1 { font-size: 21px; }
+    .header-logo { width: 46px; height: 46px; }
+    .container { padding: 16px 12px 40px; }
+    .card { padding: 14px 13px; }
+    .skills { padding-left: 4px; }
+    .detail { padding-left: 12px; }
+    .s-meta { white-space: normal; max-width: 92px; }
+    .tab { padding: 7px 10px; font-size: 13.5px; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+    <div class="header-left">
+        <div class="header-logo"><a href="https://learningcurvecollective.com" target="_blank" rel="noopener"><img src="LOGO_SRC" alt="Learning Curve Collective"></a></div>
+        <div>
+            <h1>SAT Skill Tree</h1>
+            <div class="subtitle">YOUR PROGRESS, SKILL BY SKILL</div>
+            <a href="../../index.html" class="lib-back">&larr; Back to the library</a>
+        </div>
+    </div>
+    <div class="header-right">
+        <a class="brand" href="https://learningcurvecollective.com" target="_blank" rel="noopener">Learning Curve Collective</a>
+        <div class="subtitle" style="margin-top:4px;">SAT SERIES</div>
+    </div>
+</div>
+
+<div class="container">
+    <div id="banner"></div>
+    <div class="card" id="summary"></div>
+    <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="map" role="tab">Tree</button>
+        <button class="tab" data-tab="tree" role="tab">Skill list</button>
+        <button class="tab" data-tab="next" role="tab">What to work on next</button>
+        <button class="tab" data-tab="mistakes" role="tab">Mistakes to check</button>
+        <button class="tab" data-tab="how" role="tab">How this works</button>
+    </div>
+    <div id="view"></div>
+    <div class="foot" id="foot"></div>
+</div>
+
+<script>
+var D = /*DATA*/null;
+
+/* ---------- where saved answers come from ----------
+   On the free library this is the browser's own storage. A student hub can set window.LCC_SKILL_TREE_STORE to an
+   object with the same read(key) function before this script runs, and the tree then shows that student's record. */
+var STORE = window.LCC_SKILL_TREE_STORE || {
+    read: function(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+};
+
+var LEVELS = [
+    { name: 'Not tested', meaning: 'No saved answers on this skill yet.' },
+    { name: 'Needs practice', meaning: 'Fewer than half of your saved answers on this skill are correct.' },
+    { name: 'Developing', meaning: 'At least half of your saved answers are correct. More practice, including medium questions, can firm this up.' },
+    { name: 'Proficient', meaning: 'Most of your saved answers are correct, medium questions included.' },
+    { name: 'Mastered', meaning: 'Reserved for mastery checks, which are not available yet.' }
+];
+var SECTIONS = [['math', 'Math'], ['rw', 'Reading and Writing'], ['foundations', 'Foundations']];
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+/* ---------- the map, indexed ---------- */
+var SK = {}, LEADS = {}, QCOUNT = {}, HASMED = {};
+D.skills.forEach(function(s) { SK[s.id] = s; });
+D.skills.forEach(function(s) { s.need.forEach(function(n) { (LEADS[n] = LEADS[n] || []).push(s.id); }); });
+D.sources.forEach(function(src) {
+    Object.keys(src.q).forEach(function(loc) {
+        var q = src.q[loc];
+        QCOUNT[q.s] = (QCOUNT[q.s] || 0) + 1;
+        if (q.d > 0) HASMED[q.s] = true;
+    });
+});
+D.skills.forEach(function(s) {
+    var c = D.concepts[s.c], k = c && D.cb[c.k], d = k && D.domains[k.d], sec = d ? d.sec : 'math';
+    s.sec = /found/i.test(sec) ? 'foundations' : /math/i.test(sec) ? 'math' : 'rw';
+});
+
+/* ---------- reading the answers each sheet saved ---------- */
+function normalizeAns(s) {
+    s = (s || '').trim().replace(/\s+/g, '').replace(/^\+/, '').replace(/^\$/, '').replace(/,/g, '');
+    var uni = { '\u00BD': '1/2', '\u2153': '1/3', '\u2154': '2/3', '\u00BC': '1/4', '\u00BE': '3/4', '\u2155': '1/5', '\u2212': '-', '\u2013': '-' };
+    Object.keys(uni).forEach(function(k) { s = s.split(k).join(uni[k]); });
+    return s;
+}
+function parseVal(s) {
+    s = normalizeAns(s);
+    if (s === '') return null;
+    var m = s.match(/^(-?\d+(?:\.\d+)?|-?\.\d+)\/(-?\d+(?:\.\d+)?|-?\.\d+)$/);
+    if (m) { var d = parseFloat(m[2]); return d === 0 ? null : parseFloat(m[1]) / d; }
+    if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    var n = parseFloat(s);
+    return isNaN(n) ? null : n;
+}
+function answerMatches(raw, acceptList) {
+    var val = normalizeAns(raw);
+    if (acceptList.indexOf(val) !== -1) return true;
+    var num = parseVal(raw);
+    if (num == null) return false;
+    for (var i = 0; i < acceptList.length; i++) {
+        var target = parseVal(acceptList[i]);
+        if (target == null) continue;
+        if (Math.abs(num - target) < 1e-9) return true;
+        if (Math.abs(num - target) < 0.0011 && /\./.test(val)) return true;
+    }
+    return false;
+}
+function mistakeFor(q, pick) {
+    if (pick == null) return '';
+    if (typeof pick === 'number') return (q.m && q.m[pick]) || '';
+    var w = q.w || [];
+    for (var i = 0; i < w.length; i++) if (answerMatches(String(pick), [w[i][0]])) return w[i][1];
+    return '';
+}
+function readSource(src) {
+    var raw = STORE.read(src.key), out = [];
+    if (!raw) return out;
+    var o;
+    try { o = JSON.parse(raw); } catch (e) { return out; }
+    if (!o || typeof o !== 'object') return out;
+    var add = function(loc, ok, pick, mk) {
+        var q = src.q[loc];
+        if (!q) return;
+        out.push({ src: src, loc: loc, s: q.s, d: q.d, ok: !!ok, mk: ok ? '' : (mk || mistakeFor(q, pick)), t: o.t || null });
+    };
+    var each = function(obj, fn) { if (obj && typeof obj === 'object') Object.keys(obj).forEach(function(k) { if (obj[k] != null) fn(k, obj[k]); }); };
+    if (src.kit === 'math') {
+        each(o.mic, function(i, m) { if (typeof m === 'object') add('mic:' + i, m.ok, m.c != null ? m.c : m.v); });
+        each(o.fl, function(id, r) { if (typeof r === 'object') add(id, r.ok, r.v); });
+        each(o.mc, function(id, r) { if (typeof r === 'object') add(id, r.ok, r.c); });
+        each(o.g && o.g.answers, function(i, a) {
+            var q = src.q['g:' + i];
+            if (!q || a === '') return;
+            add('g:' + i, q.c != null ? a === q.c : answerMatches(String(a), q.a || []), a);
+        });
+        each(o.ch, function(i, st) { if (st.checked) add('ch:' + i, st.ok, st.pick); });
+        each(o.cx, function(k, st) { if (st.checked) add('cx:' + k, st.ok, st.pick); });
+    } else if (src.kit === 'verbal') {
+        each(o.s && o.s.ans, function(n, v) { var q = src.q[n]; if (q) add(n, v === q.c, v); });
+    } else if (src.kit === 'af') {
+        each(o.a, function(id, rec) { if (typeof rec === 'object') add(id, rec.ok, null, rec.k && D.mistakes[rec.k] ? rec.k : ''); });
+    }
+    return out;
+}
+
+/* ---------- an example student, so the page can be seen filled in ---------- */
+function exampleAttempts() {
+    var seed = 20261226, out = [];
+    var rnd = function() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    var strength = {};
+    D.sources.forEach(function(src, si) {
+        var share = src.kit === 'af' ? 0.5 : si % 5 === 0 ? 0 : si % 3 === 0 ? 0.35 : 0.8;
+        Object.keys(src.q).forEach(function(loc) {
+            if (rnd() > share) return;
+            var q = src.q[loc];
+            if (strength[q.s] == null) strength[q.s] = 0.45 + 0.6 * rnd();
+            var ok = rnd() < strength[q.s] - 0.12 * q.d, mk = '';
+            if (!ok) {
+                var ms = q.m ? Object.keys(q.m).map(function(k) { return q.m[k]; }) : (q.w || []).map(function(w) { return w[1]; });
+                mk = ms.length ? ms[Math.floor(rnd() * ms.length)] : '';
+            }
+            out.push({ src: src, loc: loc, s: q.s, d: q.d, ok: ok, mk: mk, t: null });
+        });
+    });
+    return out;
+}
+
+/* ---------- levels ---------- */
+var state = { tab: 'map', grow: { root: true, 'sec:math': true, 'sec:rw': true, 'sec:foundations': true }, sec: 'math', open: {}, openSkill: null, search: '', example: false, attempts: [], by: {}, lv: {}, sig: '' };
+function levelOf(list, id) {
+    var n = list.length, right = 0, hardRight = 0;
+    if (!n) return 0;
+    list.forEach(function(a) { if (a.ok) { right++; if (a.d > 0) hardRight++; } });
+    var acc = right / n;
+    if (acc < 0.5) return 1;
+    if (n >= 3 && acc >= 0.8 && (hardRight > 0 || !HASMED[id])) return 3;
+    return 2;
+}
+function refresh() {
+    var all = [];
+    if (state.example) all = exampleAttempts();
+    else D.sources.forEach(function(src) { all = all.concat(readSource(src)); });
+    state.attempts = all; state.by = {}; state.lv = {};
+    all.forEach(function(a) { (state.by[a.s] = state.by[a.s] || []).push(a); });
+    D.skills.forEach(function(s) { state.lv[s.id] = levelOf(state.by[s.id] || [], s.id); });
+    var sig = all.map(function(a) { return a.src.src + a.loc + (a.ok ? 1 : 0); }).join('|'), changed = sig !== state.sig;
+    state.sig = sig;
+    return changed;
+}
+function lv(id) { return state.lv[id] || 0; }
+function tally(ids) { var t = [0, 0, 0, 0, 0]; ids.forEach(function(id) { t[lv(id)]++; }); return t; }
+function barHtml(t, cls) {
+    var n = t.reduce(function(a, b) { return a + b; }, 0) || 1, h = '';
+    [3, 2, 1].forEach(function(l) { if (t[l]) h += '<i style="width:' + (100 * t[l] / n) + '%;background:var(--lv' + l + ')"></i>'; });
+    return '<div class="bar ' + (cls || '') + '" role="img" aria-label="' + esc(t[3] + ' Proficient, ' + t[2] + ' Developing, ' + t[1] + ' Needs practice, ' + t[0] + ' Not tested') + '">' + h + '</div>';
+}
+function dotHtml(id) {
+    var l = lv(id);
+    return '<span class="dot ' + (l ? 'l' + l : (QCOUNT[id] ? '' : 'none')) + '" title="' + (l || QCOUNT[id] ? LEVELS[l].name : 'No linked questions yet') + '"></span>';
+}
+function chipHtml(l) { return '<span class="chip l' + l + '">' + LEVELS[l].name + '</span>'; }
+function scoreText(id) {
+    var list = state.by[id] || [];
+    if (!list.length) return '';
+    return list.filter(function(a) { return a.ok; }).length + ' of ' + list.length + ' correct';
+}
+
+/* ---------- summary ---------- */
+function renderSummary() {
+    var ids = D.skills.map(function(s) { return s.id; }), t = tally(ids);
+    var sheets = {}; state.attempts.forEach(function(a) { sheets[a.src.src] = 1; });
+    var right = state.attempts.filter(function(a) { return a.ok; }).length;
+    var h = '<h2>Your skills at a glance</h2>';
+    if (!state.attempts.length) {
+        h += '<p class="lead">No saved answers were found in this browser yet. Work through an SAT Math, Grammar or Reading sheet in the library, then come back: this page fills in as you practice. To see what a filled-in tree looks like, choose <strong>Show an example</strong>.</p>';
+    } else {
+        h += '<p class="lead">This page reads the answers your SAT sheets saved in this browser and groups them by skill. Select a branch of the tree to open it, or use the skill list to see what each skill builds on and where to practice it.</p>';
+    }
+    h += '<div class="sum-grid">' +
+        '<div class="sum-box"><b>' + (t[1] + t[2] + t[3]) + '</b><span>skills practiced, of ' + ids.length + '</span></div>' +
+        '<div class="sum-box"><b>' + t[3] + '</b><span>Proficient</span></div>' +
+        '<div class="sum-box"><b>' + t[2] + '</b><span>Developing</span></div>' +
+        '<div class="sum-box"><b>' + t[1] + '</b><span>Needs practice</span></div>' +
+        '<div class="sum-box"><b>' + state.attempts.length + '</b><span>saved answers, ' + right + ' correct, on ' + plural(Object.keys(sheets).length, 'sheet', 'sheets') + '</span></div></div>';
+    h += barHtml(t);
+    h += '<div class="legend">' + [3, 2, 1, 0].map(function(l) { return '<span><span class="dot ' + (l ? 'l' + l : '') + '"></span> ' + LEVELS[l].name + '</span>'; }).join('') +
+        '<span><span class="dot none"></span> No linked questions yet</span></div>';
+    h += '<div class="links" style="margin-top:14px;"><button class="btn ghost" id="exBtn">' + (state.example ? 'Back to my own answers' : 'Show an example') + '</button>' +
+        (state.attempts.length && !state.example ? '<button class="btn ghost" id="dlBtn">Download my progress</button>' : '') + '</div>';
+    document.getElementById('summary').innerHTML = h;
+    document.getElementById('banner').innerHTML = state.example ? '<div class="banner"><strong>Example student.</strong> These results are made up to show how the page works. They are not your answers.</div>' : '';
+    document.getElementById('exBtn').onclick = function() { state.example = !state.example; refresh(); render(); };
+    var dl = document.getElementById('dlBtn'); if (dl) dl.onclick = download;
+}
+function download() {
+    var rows = D.skills.filter(function(s) { return (state.by[s.id] || []).length; }).map(function(s) {
+        var list = state.by[s.id];
+        return { skill: s.id, name: s.n, level: LEVELS[lv(s.id)].name, answered: list.length, correct: list.filter(function(a) { return a.ok; }).length,
+            mistakes: list.filter(function(a) { return a.mk; }).map(function(a) { return a.mk; }) };
+    });
+    var blob = new Blob([JSON.stringify({ kit: 'lcc-skill-tree', version: 1, when: new Date().toISOString(), map: D.map, skills: rows }, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sat-skill-tree-progress.json';
+    document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- the tree ---------- */
+function sheetLinks(s) {
+    if (!s.t.length) return '<p>No sheet teaches this skill yet. It is on the list to be written.</p>';
+    return '<ul class="plain">' + s.t.map(function(t) {
+        var sh = D.sheets[t[0]] || {}, name = esc(sh.t || t[0]);
+        return '<li>' + (sh.h ? '<a href="' + esc(sh.h) + '">' + name + '</a>' : name + ' (planned)') + (t[1] ? ': ' + esc(t[1]) : '') + '</li>';
+    }).join('') + '</ul>';
+}
+function jumpHtml(id) { var s = SK[id]; return s ? '<button class="jump" data-jump="' + esc(id) + '">' + dotHtml(id) + '<span>' + esc(s.n) + '</span></button>' : ''; }
+function nextStep(id) {
+    var l = lv(id), list = state.by[id] || [], right = list.filter(function(a) { return a.ok; }).length;
+    if (!QCOUNT[id]) return 'No practice questions are linked to this skill yet, so it stays at Not tested for now.';
+    if (l === 0) return 'Answer a few questions on this skill and a level will appear here.';
+    if (l === 1) return 'Review the rule on the sheet below, then try the questions again. If a skill under "Builds on" is also marked Needs practice, start there.';
+    if (l === 2) {
+        if (list.length < 3) return 'Answer at least ' + plural(3 - list.length, 'more question', 'more questions') + ' on this skill to move toward Proficient.';
+        if (right / list.length < 0.8) return 'To reach Proficient, about 4 of every 5 saved answers need to be correct.';
+        return 'To reach Proficient, get a medium or hard question on this skill correct.';
+    }
+    return 'Proficient is the highest level practice sheets can show. Mastered will come from mastery checks, which are not available yet.';
+}
+function detailHtml(s) {
+    var l = lv(s.id), list = state.by[s.id] || [], h = '<div class="detail">';
+    h += '<p>' + chipHtml(l) + ' ' + esc(LEVELS[l].meaning) + '</p><p>' + esc(nextStep(s.id)) + '</p>';
+    if (list.length) {
+        var per = {};
+        list.forEach(function(a) { var k = a.src.src; per[k] = per[k] || { src: a.src, n: 0, ok: 0 }; per[k].n++; if (a.ok) per[k].ok++; });
+        h += '<div class="lab">Your saved answers</div><ul class="plain">' + Object.keys(per).map(function(k) {
+            return '<li>' + per[k].ok + ' of ' + per[k].n + ' correct on <a href="' + esc(per[k].src.h) + '">' + esc(per[k].src.t) + '</a></li>';
+        }).join('') + '</ul>';
+        var mk = {}; list.forEach(function(a) { if (a.mk && a.mk !== 'unclassified') mk[a.mk] = (mk[a.mk] || 0) + 1; });
+        if (Object.keys(mk).length) h += '<div class="lab">What to check</div><ul class="plain">' + Object.keys(mk).map(function(k) {
+            var m = mistakeInfo(k); return '<li><strong>' + esc(m.l) + '</strong>' + (mk[k] > 1 ? ' (' + mk[k] + ' times)' : '') + (m.c ? ': ' + esc(m.c) : '') + '</li>';
+        }).join('') + '</ul>';
+    }
+    h += '<div class="lab">Where to learn and practice it</div>' + sheetLinks(s);
+    if (s.need.length) h += '<div class="lab">Builds on</div><div class="links">' + s.need.map(jumpHtml).join('') + '</div>';
+    var leads = LEADS[s.id] || [];
+    if (leads.length) h += '<div class="lab">Leads to</div><div class="links">' + leads.slice(0, 12).map(jumpHtml).join('') + (leads.length > 12 ? '<span class="c-count">and ' + (leads.length - 12) + ' more</span>' : '') + '</div>';
+    return h + '</div>';
+}
+function skillRow(s) {
+    var open = state.openSkill === s.id, sc = scoreText(s.id);
+    return '<div class="skill' + (open ? ' open' : '') + '" id="sk-' + esc(s.id) + '"><button data-skill="' + esc(s.id) + '" aria-expanded="' + open + '">' + dotHtml(s.id) +
+        '<span class="s-name">' + esc(s.n) + (s.tier === 'C' ? ' <span class="star" title="Tested often">&#9733;</span>' : '') + '</span>' +
+        '<span class="s-meta">' + (sc ? esc(sc) : (QCOUNT[s.id] ? '' : 'no questions yet')) + '</span></button>' + (open ? detailHtml(s) : '') + '</div>';
+}
+function renderTree() {
+    var h = '<input class="search" id="search" type="search" placeholder="Search skills, for example: slope" value="' + esc(state.search) + '" aria-label="Search skills">';
+    var term = state.search.trim().toLowerCase();
+    if (term) {
+        var hits = D.skills.filter(function(s) { return s.n.toLowerCase().indexOf(term) !== -1; });
+        h += '<div class="card plain"><h3>' + plural(hits.length, 'skill matches', 'skills match') + '</h3><div class="skills" style="padding-left:0;">' + hits.slice(0, 60).map(skillRow).join('') + '</div>' +
+            (hits.length > 60 ? '<p class="empty">Showing the first 60. Add a word to narrow the search.</p>' : '') + '</div>';
+        return h;
+    }
+    h += '<div class="pills">' + SECTIONS.map(function(x) { return '<button class="pill' + (state.sec === x[0] ? ' on' : '') + '" data-sec="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    if (state.sec === 'foundations') h += '<p class="lead">Foundations are the earlier algebra and arithmetic skills that SAT questions rely on. When an SAT skill is marked Needs practice, its "Builds on" list often points here.</p>';
+    h += '<p class="lead">&#9733; marks a skill that is tested often. Select a topic to see its skills, then a skill to see the details.</p>';
+    var inSec = D.skills.filter(function(s) { return s.sec === state.sec; }), domOrder = [], byDom = {};
+    inSec.forEach(function(s) {
+        var k = D.concepts[s.c].k, d = D.cb[k].d;
+        if (!byDom[d]) { byDom[d] = { order: [], cb: {}, ids: [] }; domOrder.push(d); }
+        if (!byDom[d].cb[k]) { byDom[d].cb[k] = { order: [], con: {} }; byDom[d].order.push(k); }
+        if (!byDom[d].cb[k].con[s.c]) { byDom[d].cb[k].con[s.c] = []; byDom[d].cb[k].order.push(s.c); }
+        byDom[d].cb[k].con[s.c].push(s); byDom[d].ids.push(s.id);
+    });
+    domOrder.forEach(function(d) {
+        var ids = byDom[d].ids, t = tally(ids);
+        h += '<div class="card"><div class="dom-head"><h3>' + esc(D.domains[d].l) + '</h3><small>' + (ids.length - t[0]) + ' of ' + ids.length + ' skills practiced, ' + t[3] + ' Proficient</small></div>' + barHtml(t, 'thin');
+        byDom[d].order.forEach(function(k) {
+            h += '<div class="cb"><div class="cb-title">' + esc(D.cb[k].l) + '</div>';
+            byDom[d].cb[k].order.forEach(function(cid) {
+                var list = byDom[d].cb[k].con[cid], open = !!state.open[cid], tt = tally(list.map(function(s) { return s.id; }));
+                h += '<div class="concept' + (open ? ' open' : '') + '" id="con-' + esc(cid) + '"><button data-concept="' + esc(cid) + '" aria-expanded="' + open + '"><span class="c-name">' + esc(D.concepts[cid].l) + '</span>' +
+                    '<span class="c-dots">' + list.map(function(s) { return dotHtml(s.id); }).join('') + '</span><span class="c-count">' + (list.length - tt[0]) + ' of ' + list.length + '</span></button>' +
+                    (open ? '<div class="skills">' + list.map(skillRow).join('') + '</div>' : '') + '</div>';
+            });
+            h += '</div>';
+        });
+        h += '</div>';
+    });
+    return h;
+}
+
+/* ---------- the drawn tree ---------- */
+var TREE = (function() {
+    var root = { key: 'root', label: 'SAT', kids: [], ids: [], depth: 0 }, by = {};
+    var child = function(parent, key, label) {
+        if (!by[key]) { by[key] = { key: key, label: label, kids: [], ids: [], depth: parent.depth + 1 }; parent.kids.push(by[key]); }
+        return by[key];
+    };
+    SECTIONS.forEach(function(x) { child(root, 'sec:' + x[0], x[1]); });
+    D.skills.forEach(function(s) {
+        var c = D.concepts[s.c], k = D.cb[c.k], d = D.domains[k.d];
+        var a = by['sec:' + s.sec], b = child(a, 'dom:' + s.sec + ':' + k.d, d.l), e = child(b, 'cb:' + s.sec + ':' + c.k, k.s || k.l), f = child(e, 'con:' + s.sec + ':' + s.c, c.l);
+        f.concept = s.c; f.sec = s.sec;
+        [root, a, b, e, f].forEach(function(n) { n.ids.push(s.id); });
+    });
+    /* a section with one topic, or a topic with one group, skips that level */
+    (function squash(n) { n.kids.forEach(squash); if (n.kids.length === 1 && !n.kids[0].concept && n.kids[0].label === n.label) n.kids = n.kids[0].kids; })(root);
+    return root;
+})();
+function ringSvg(x, y, r, t, mark) {
+    var n = t[0] + t[1] + t[2] + t[3] || 1, c = 2 * Math.PI * r, off = 0, h = '<circle class="tring-bg" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" stroke="#CFCFCF" stroke-width="' + (r > 8 ? 5 : 4) + '"/>';
+    [3, 2, 1].forEach(function(l) {
+        if (!t[l]) return;
+        var len = c * t[l] / n;
+        h += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="var(--lv' + l + ')" stroke-width="' + (r > 8 ? 5 : 4) + '" stroke-dasharray="' + len.toFixed(2) + ' ' + (c - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 ' + x + ' ' + y + ')"/>';
+        off += len;
+    });
+    if (mark) h += '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#5E6C39">' + mark + '</text>';
+    return h;
+}
+function renderMap() {
+    var W = Math.max(280, Math.floor(document.getElementById('view').clientWidth) - 16), narrow = W < 520;
+    var indent = narrow ? 20 : 38, R = [15, 13, 11, 9, 7], x0 = 20, rows = [], y = 8;
+    (function walk(n, depth, parent) {
+        var r = R[depth], x = x0 + depth * indent, lw = W - (x + r + 9) - 2;
+        var chars = Math.max(8, Math.floor((lw - 66) / (depth < 2 ? 9.4 : depth < 3 ? 8.8 : 8.2))), lines = Math.ceil(n.label.length / chars + 0.15);
+        var h = Math.max(depth < 2 ? 40 : depth === 2 ? 36 : 30, lines * 18 + 10);
+        var row = { n: n, depth: depth, x: x, y: y + h / 2, r: r, h: h, lw: lw, parent: parent, open: !!state.grow[n.key] && !n.concept };
+        rows.push(row); y += h;
+        if (row.open) n.kids.forEach(function(k) { walk(k, depth + 1, row); });
+    })(TREE, 0, null);
+    var H = y + 8, links = '', nodes = '';
+    rows.forEach(function(row) {
+        var p = row.parent;
+        if (p) {
+            var bend = Math.min(12, row.x - p.x);
+            links += '<path d="M' + p.x + ' ' + (p.y + p.r) + ' L' + p.x + ' ' + (row.y - bend) + ' Q' + p.x + ' ' + row.y + ' ' + (p.x + bend) + ' ' + row.y + ' L' + (row.x - row.r) + ' ' + row.y + '" fill="none" stroke="' + (p.depth < 2 ? '#7A5A36' : '#A38B62') + '" stroke-width="' + [5, 4, 3, 2][p.depth] + '" stroke-linecap="round"/>';
+        }
+    });
+    rows.forEach(function(row) {
+        var n = row.n, t = tally(n.ids), done = n.ids.length - t[0];
+        var what = n.concept ? 'Open in the skill list' : (row.open ? 'Close this branch' : 'Open this branch');
+        nodes += '<g class="tnode" role="button" tabindex="0" data-node="' + esc(n.key) + '" aria-label="' + esc(n.label + ': ' + done + ' of ' + n.ids.length + ' skills practiced, ' + t[3] + ' Proficient. ' + what + '.') + '">' +
+            '<rect x="' + (row.x - row.r - 4) + '" y="' + (row.y - row.h / 2) + '" width="' + (W - row.x + row.r + 4) + '" height="' + row.h + '" fill="transparent"/>' +
+            ringSvg(row.x, row.y, row.r, t, n.concept ? '' : (row.open ? '\u2212' : '+')) +
+            '<foreignObject x="' + (row.x + row.r + 9) + '" y="' + (row.y - row.h / 2) + '" width="' + row.lw + '" height="' + row.h + '"><div xmlns="http://www.w3.org/1999/xhtml" class="tlabel d' + row.depth + '"><b>' + esc(n.label) + '</b><small>' + done + ' of ' + n.ids.length + '</small></div></foreignObject></g>';
+    });
+    return '<p class="lead">Select a branch to open it. Each ring shows the skills on that branch: green for Proficient, gold for Developing, red for Needs practice, grey for not practiced yet. Select a topic at the end of a branch to see its skills in the skill list.</p>' +
+        '<div class="treewrap"><svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="group" aria-label="Skill tree">' + links + nodes + '</svg></div>';
+}
+function pickNode(key) {
+    var found = null;
+    (function find(n) { if (n.key === key) found = n; else n.kids.forEach(find); })(TREE);
+    if (!found) return;
+    if (found.concept) {
+        state.tab = 'tree'; state.search = ''; state.sec = found.sec; state.open[found.concept] = true; state.openSkill = null;
+        render();
+        var el = document.getElementById('con-' + found.concept);
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+        return;
+    }
+    state.grow[key] = !state.grow[key];
+    render();
+    var g = document.querySelector('.tnode[data-node="' + key.replace(/"/g, '') + '"]');
+    if (g && g.focus) g.focus({ preventScroll: true });
+}
+
+/* ---------- what to work on next ---------- */
+function weakestBelow(id) {
+    /* the deepest skill under this one that is marked Needs practice: the place to start */
+    var best = null, seen = {};
+    (function walk(x, depth) {
+        (SK[x] ? SK[x].need : []).forEach(function(n) {
+            if (seen[n]) return; seen[n] = 1;
+            if (lv(n) === 1 && (!best || depth > best.depth)) best = { id: n, depth: depth };
+            walk(n, depth + 1);
+        });
+    })(id, 1);
+    return best && best.id;
+}
+var SERIES = { M: 0, G: 1000, R: 2000, AF: 3000 };
+function sheetOrder(s) {
+    var t = s.t[0]; if (!t) return 9999;
+    var m = /^([A-Z]+)(\d+)$/.exec(t[0]); if (!m) return 5000;
+    return (SERIES[m[1]] != null ? SERIES[m[1]] : 4000) + (+m[2]);
+}
+function firstSheet(s) { var t = s.t[0], sh = t && D.sheets[t[0]]; return sh ? (sh.h ? '<a href="' + esc(sh.h) + '">' + esc(sh.t) + '</a>' : esc(sh.t) + ' (planned)') : ''; }
+function nextRow(s, note) {
+    return '<div class="row">' + dotHtml(s.id) + '<div class="grow"><button class="jump bare" data-jump="' + esc(s.id) + '">' + esc(s.n) + '</button><small>' + note + '</small></div></div>';
+}
+function rate(id) { var l = state.by[id] || []; return l.length ? l.filter(function(x) { return x.ok; }).length / l.length : 0; }
+function renderNext() {
+    var h = '', fix = [], grow = [], fresh = [];
+    var tierRank = function(s) { return s.tier === 'C' ? 0 : s.tier === 'M' ? 1 : 2; };
+    D.skills.forEach(function(s) {
+        var l = lv(s.id);
+        if (l === 1) fix.push(s); else if (l === 2) grow.push(s);
+        else if (l === 0 && s.sec !== 'foundations' && QCOUNT[s.id] && s.t.length && !s.need.some(function(n) { return lv(n) === 1; })) fresh.push(s);
+    });
+    var byTier = function(a, b) { return tierRank(a) - tierRank(b) || sheetOrder(a) - sheetOrder(b); };
+    fix.sort(function(a, b) { return a.lv - b.lv || byTier(a, b); });
+    grow.sort(function(a, b) { return tierRank(a) - tierRank(b) || rate(b.id) - rate(a.id); });
+    fresh.sort(byTier);
+    h += '<div class="card" style="border-left-color:var(--lv1);"><h3>Review first</h3><p class="lead">Skills marked Needs practice, earliest skills first. When an earlier skill underneath is also marked Needs practice, that one is the place to start.</p>';
+    if (!fix.length) h += '<p class="empty">Nothing here right now.</p>';
+    fix.slice(0, 12).forEach(function(s) {
+        var w = weakestBelow(s.id), fs = firstSheet(s), note = esc(scoreText(s.id)) + '.' + (fs ? ' Review: ' + fs : '');
+        if (w) note += '<br>Start with the earlier skill <strong>' + esc(SK[w].n) + '</strong>' + (firstSheet(SK[w]) ? ' on ' + firstSheet(SK[w]) : '') + '.';
+        h += nextRow(s, note);
+    });
+    if (fix.length > 12) h += '<p class="empty" style="margin-top:8px;">And ' + (fix.length - 12) + ' more. Work through these first, then check back.</p>';
+    h += '</div><div class="card gold"><h3>Keep going</h3><p class="lead">Skills marked Developing. A few more correct answers, including a medium question, can move these to Proficient.</p>';
+    if (!grow.length) h += '<p class="empty">Nothing here right now.</p>';
+    grow.slice(0, 12).forEach(function(s) { var fs = firstSheet(s); h += nextRow(s, esc(scoreText(s.id)) + '. ' + esc(nextStep(s.id)) + (fs ? ' Practice: ' + fs : '')); });
+    if (grow.length > 12) h += '<p class="empty" style="margin-top:8px;">And ' + (grow.length - 12) + ' more.</p>';
+    h += '</div><div class="card"><h3>Try next</h3><p class="lead">Skills you have not practiced yet, with the ones tested most often first. Skills that build on something marked Needs practice are left out until that is reviewed.</p>';
+    [['math', 'Math'], ['rw', 'Reading and Writing']].forEach(function(x) {
+        var list = fresh.filter(function(s) { return s.sec === x[0]; });
+        h += '<div class="cb-title" style="margin-top:10px;">' + x[1] + '</div>';
+        if (!list.length) h += '<p class="empty">Nothing new to suggest here.</p>';
+        list.slice(0, 6).forEach(function(s) { h += nextRow(s, (s.tier === 'C' ? 'Tested often. ' : '') + 'Learn it on ' + firstSheet(s) + (s.t[0][1] ? ': ' + esc(s.t[0][1]) : '')); });
+    });
+    return h + '</div>';
+}
+
+/* ---------- mistakes ---------- */
+function mistakeInfo(id) { return D.mistakes[id] || D.mistakes[String(id).split('.')[0]] || D.mistakes.unclassified; }
+function renderMistakes() {
+    var groups = {};
+    state.attempts.forEach(function(a) {
+        if (!a.mk || a.mk === 'unclassified') return;
+        var g = groups[a.mk] = groups[a.mk] || { n: 0, skills: {} };
+        g.n++; g.skills[a.s] = 1;
+    });
+    var keys = Object.keys(groups).sort(function(a, b) { return groups[b].n - groups[a].n; });
+    var h = '<div class="card gold"><h3>Mistakes to check</h3><p class="lead">When a saved answer matches a common mistake, it is counted here. Seeing the same one more than once is useful: it tells you what to check before you move on.</p>';
+    if (!keys.length) h += '<p class="empty">No common mistakes have been matched to your saved answers yet.</p>';
+    keys.slice(0, 25).forEach(function(k) {
+        var m = mistakeInfo(k), ids = Object.keys(groups[k].skills);
+        h += '<div class="row"><span class="count">' + groups[k].n + '</span><div class="grow"><strong>' + esc(m.l) + '</strong><small>' + esc(m.c) + '</small>' +
+            '<div class="links">' + ids.slice(0, 5).map(jumpHtml).join('') + (ids.length > 5 ? '<span class="c-count">and ' + (ids.length - 5) + ' more</span>' : '') + '</div></div></div>';
+    });
+    return h + '</div>';
+}
+
+/* ---------- how this works ---------- */
+function renderHow() {
+    var seen = 0; D.sources.forEach(function(s) { seen += Object.keys(s.q).length; });
+    return '<div class="card"><h3>Where the results come from</h3><ul class="plain">' +
+        '<li>Each SAT sheet in the library saves your answers in this browser. This page reads those saved answers and matches each question to one skill. It can read ' + seen + ' questions across ' + D.sources.length + ' sheets.</li>' +
+        '<li>Nothing is sent anywhere. Your answers stay on this device, so a different phone or computer starts empty.</li>' +
+        '<li>The page shows your latest saved answer to each question. If you choose "Start fresh" on a sheet, its answers leave this page too.</li>' +
+        '<li>On Math and Algebra Foundations sheets, each checked answer counts. On Grammar and Reading sheets, the Practice Section counts for now. Lesson questions, quick checks and Exit Tickets on those sheets are not saved yet.</li></ul></div>' +
+        '<div class="card gold"><h3>What the levels mean</h3><ul class="plain">' +
+        '<li>' + chipHtml(0) + ' No saved answers on the skill yet.</li>' +
+        '<li>' + chipHtml(1) + ' Fewer than half of the saved answers are correct.</li>' +
+        '<li>' + chipHtml(2) + ' At least half are correct, but there are fewer than 3 answers, fewer than 4 in 5 are correct, or no medium question is correct yet.</li>' +
+        '<li>' + chipHtml(3) + ' At least 3 answers, at least 4 in 5 correct, and a medium or hard question correct where the sheets have one.</li>' +
+        '<li><span class="chip">Mastered</span> Not available yet. It will come from mastery checks with questions you have not seen before.</li></ul>' +
+        '<p class="lead" style="margin-top:8px;">These levels describe your practice on these sheets. They are a guide for what to study next, not a score prediction.</p></div>' +
+        '<div class="card plain"><h3>How long the results stay</h3><p class="lead">Your answers stay as long as you use the same browser on the same device and do not clear its site data. A private or incognito window does not keep them. To keep a copy, choose Download my progress at the top of the page.</p></div>' +
+        '<div class="card plain"><h3>How skills connect</h3><p class="lead">Each skill lists the skills it builds on and the skills it leads to. When a skill is marked Needs practice, check its "Builds on" list: reviewing an earlier skill is often the quicker way forward.</p></div>';
+}
+
+/* ---------- drawing and events ---------- */
+function render() {
+    renderSummary();
+    var v = document.getElementById('view');
+    v.innerHTML = state.tab === 'map' ? renderMap() : state.tab === 'tree' ? renderTree() : state.tab === 'next' ? renderNext() : state.tab === 'mistakes' ? renderMistakes() : renderHow();
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b) { var on = b.getAttribute('data-tab') === state.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    document.getElementById('foot').textContent = 'Skill map ' + D.map + ' \u00B7 page built ' + D.built;
+}
+function goSkill(id) {
+    var s = SK[id]; if (!s) return;
+    state.tab = 'tree'; state.search = ''; state.sec = s.sec; state.open[s.c] = true; state.openSkill = id;
+    render();
+    var el = document.getElementById('sk-' + id);
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+}
+document.addEventListener('click', function(e) {
+    var g = e.target.closest ? e.target.closest('.tnode') : null;
+    if (g) { pickNode(g.getAttribute('data-node')); return; }
+    var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+    var a = function(n) { return b.getAttribute(n); };
+    if (a('data-tab')) { state.tab = a('data-tab'); render(); }
+    else if (a('data-sec')) { state.sec = a('data-sec'); render(); }
+    else if (a('data-concept')) { state.open[a('data-concept')] = !state.open[a('data-concept')]; render(); }
+    else if (a('data-skill')) { state.openSkill = state.openSkill === a('data-skill') ? null : a('data-skill'); render(); }
+    else if (a('data-jump')) goSkill(a('data-jump'));
+});
+document.addEventListener('input', function(e) {
+    if (e.target.id !== 'search') return;
+    state.search = e.target.value;
+    var pos = e.target.selectionStart;
+    document.getElementById('view').innerHTML = renderTree();
+    var box = document.getElementById('search'); box.focus(); try { box.setSelectionRange(pos, pos); } catch (err) {}
+});
+document.addEventListener('keydown', function(e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tnode')) { e.preventDefault(); pickNode(e.target.getAttribute('data-node')); }
+});
+var resizeT = null, lastW = 0;
+window.addEventListener('resize', function() {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function() { var w = document.getElementById('view').clientWidth; if (state.tab === 'map' && w !== lastW) { lastW = w; render(); } }, 150);
+});
+function recheck() { if (!state.example && refresh()) render(); }
+window.addEventListener('storage', recheck);
+window.addEventListener('focus', recheck);
+if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
+function fromHash() { var id = decodeURIComponent(location.hash.slice(1)); if (SK[id] && state.openSkill !== id) { goSkill(id); return true; } return false; }
+window.addEventListener('hashchange', fromHash);
+refresh();
+if (!fromHash()) render();
+</script>
+</body>
+</html>

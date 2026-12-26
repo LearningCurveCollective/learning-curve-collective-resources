@@ -572,8 +572,9 @@ window.OPEN_LEARNING_CATALOG = {
    "id": "algebra--polynomials-rational-functions-worksheet",
    "path": "algebra/polynomials_rational_functions_worksheet.html",
    "title": "Polynomials & Rational Functions",
-   "description": "Study polynomial functions and rational function asymptote rules with concept summaries, then check your understanding on a set of practice problems.",
+   "description": "Retired on 2026-12-25 and replaced by newer sheets. This address now holds a short forwarding page that links to Asymptotes & Discontinuities, SAT Math 10: Polynomials and Factoring, and ACT Math: Functions and Graphs; the original sheet is kept in retired-sheets/.",
    "subject": "algebra",
+   "hidden": true,
    "topic": "Functions",
    "order": 4,
    "levels": [
@@ -615,7 +616,7 @@ window.OPEN_LEARNING_CATALOG = {
    ],
    "content": "theory",
    "builds_on": [
-    "algebra--polynomials-rational-functions-worksheet"
+    "algebra--factoring-worksheet"
    ]
   },
   {
@@ -687,7 +688,8 @@ window.OPEN_LEARNING_CATALOG = {
    ],
    "content": "theory+practice",
    "builds_on": [
-    "algebra--polynomials-rational-functions-worksheet"
+    "algebra--factoring-worksheet",
+    "algebra--parent-functions-transformations-worksheet"
    ]
   },
   {
@@ -4166,6 +4168,38 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-reading-8-cross-text-connections",
+   "path": "test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html",
+   "title": "SAT Reading 8: Cross-Text Connections",
+   "description": "How to answer SAT Reading questions that give two short texts on one subject and ask how they connect. The method is One Text at a Time: say what Text 1 claims, say what Text 2 claims, name the link (agrees, disagrees, or agrees in part), then match. Lessons cover how the author of Text 2 would respond to a claim in Text 1, what both authors would accept, and how the two texts relate or differ. Each choice that misses carries a label (the other author's view, opposite, too strong, half right and others) with a one-line reason. Includes 24 quick Skill Practice items, a 16-question practice section scored by skill, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "group": "Reading",
+   "order": 10.85,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "reading",
+    "cross-text connections",
+    "paired texts",
+    "two texts",
+    "author's view",
+    "reading comprehension",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-reading-7-inferences"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-desmos-strategies",
    "path": "test-prep/sat/SAT-Desmos-Strategies.html",
    "title": "SAT Math: Desmos Strategies",
@@ -5144,6 +5178,30 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": [
     "test-prep--test-day-playbook-sat-psat-act"
    ]
+  },
+  {
+   "id": "test-prep--sat--sat-skill-tree",
+   "path": "test-prep/sat/SAT-Skill-Tree.html",
+   "title": "SAT Skill Tree",
+   "description": "See your SAT practice skill by skill. This page reads the answers your SAT Math, Grammar and Reading sheets saved in this browser, shows a level for each skill, and points to what to work on next.",
+   "subject": "sat",
+   "hidden": true,
+   "topic": "Take the diagnostic",
+   "order": 36,
+   "levels": [
+    "High School"
+   ],
+   "format": "Organizer",
+   "tags": [
+    "SAT",
+    "skill tree",
+    "progress",
+    "study plan"
+   ],
+   "exams": [
+    "SAT"
+   ],
+   "content": "reference"
   },
   {
    "id": "test-prep--sat--test-day-playbook-sat-psat",
