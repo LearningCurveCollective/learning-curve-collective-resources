@@ -10,8 +10,11 @@ Built so far:
 - `test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html` (SAT Reading 4: Text Structure and Purpose), from
   `content_reading4.py`.
 - `test-prep/sat/SAT-Reading-5-Textual-Evidence.html` (SAT Reading 5: Textual Evidence), from `content_reading5.py`.
+- `test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html` (SAT Reading 6: Quantitative Evidence), from
+  `content_reading6.py`.
+- `test-prep/sat/SAT-Reading-7-Inferences.html` (SAT Reading 7: Inferences), from `content_reading7.py`.
 
-Planned, in this order: Reading 6 Quantitative Evidence, 7 Inferences, 8 Cross-Text Connections, 9 Mixed Review.
+Planned, in this order: Reading 8 Cross-Text Connections, 9 Mixed Review.
 
 ## Tags
 Every question carries a **skill tag**, and every choice that is not the answer carries a **mistake tag** with a
@@ -20,7 +23,8 @@ missed" count on My Answers, and the results a student sends to a tutor.
 
 - Skill ids come from the shared skills map (`skill-map.json`, the micro-skills under each College Board skill).
   Reading 3 uses the 14 ids under `central-ideas`, Reading 4 the 10 under `text-structure`, Reading 5 the 7
-  under `coe-textual`, and Reading 6 the 7 under `coe-quant`. Each sheet's `SKILLS` table maps an id to the name a student sees,
+  under `coe-textual`, Reading 6 the 7 under `coe-quant`, and Reading 7 the 12 under `inferences` (which include the
+  three "logic of claims" skills). Each sheet's `SKILLS` table maps an id to the name a student sees,
   and `TAUGHT` records the tab where the sheet teaches it (both are written to the items file).
 - Mistake tags are in `rlib.MISTAKES`, shared by the whole series: too narrow, too broad, not in the text, opposite,
   too strong, half right, same words with a different claim, does not answer the question, outside knowledge.
@@ -29,7 +33,8 @@ missed" count on My Answers, and the results a student sends to a tutor.
   `use_mistakes()`, so the pages of earlier sheets do not change. Reading 4 adds "different part of the text" (the
   label a student sees does not say "wrong"). Reading 5 adds "on the topic, off the claim" and "half of what the
   question asks". Reading 6 adds two of the list's `data` type: "read a different row, column or line"
-  (`data.other-row-or-column`) and "missed the scale or the units" (`data.scale-missed`).
+  (`data.other-row-or-column`) and "missed the scale or the units" (`data.scale-missed`). Reading 7 adds "if-then
+  reversed" (`text.reversed-if-then`) and "link read as a cause" (`text.link-as-cause`), both already in the list.
 - Mistake ids are the ids of the library's mistake list (`diagnostic-platform/mistakes.json` in the project files,
   type `text`): `text.too-narrow`, `text.reversed`, `text.off-claim` and so on. Each sheet calls `use_guide_ids()`
   after `use_mistakes()`. Reading 3 and 4 were filed with shorter placeholder ids (`too-narrow`, `wrong-part`) and
@@ -50,7 +55,7 @@ source and confirms that every excerpt and every quoted line appears in it; `sou
 author's and stays. Informational texts and all questions are original.
 
 ## Files
-- `content_reading3.py`, `content_reading4.py`, `content_reading5.py`, `content_reading6.py`: all copy, texts,
+- `content_reading3.py`, `content_reading4.py`, `content_reading5.py`, `content_reading6.py`, `content_reading7.py`: all copy, texts,
   tables and graphs, questions, reasons and tags for one sheet each.
   Source of truth. Fix content here and rebuild; do not hand-edit the generated HTML.
 - `rlib.py`: helpers for the series on top of the comma kit's `lib.py`: the question card (`rq`, with a tag and a
@@ -96,8 +101,17 @@ author's and stays. Informational texts and all questions are original.
   shows the table or graph the checker expects, that no label is cut off or printed over another, that a graph
   with two or three things drawn has a key, and that no table needs sideways scrolling; its `--planted` run
   breaks 23 behaviors.
+- `verify_reading7.py`, `test_reading7.py`: the same two checks for Reading 7, with that sheet's own key. The
+  checker's rules for this sheet: a completion question asks "Which choice most logically completes the text?" and
+  its text ends with the one blank; a story question has an introduction, a source and no blank; an if-then question
+  has a choice that turns the rule around, a link question a choice that reads the link as a cause, a "not too
+  strong" question a choice that is too strong or too broad, and a question that turns or rules out an explanation
+  a choice that keeps the side the text sets aside; the two labels of the If-Then Claims tab appear only where that
+  tab's skills are asked. For each "Use the rule" item the checker holds the kind of rule and the fact given and
+  works out by itself whether anything follows. The browser test's `--planted` run breaks 24 behaviors.
 - `write_tags.py`: writes a sheet's tag file from its items file (see Tags).
-- `check_sources.py`, `sources_checked.json`, `reading4_sources_checked.json`, `reading5_sources_checked.json`: the
+- `check_sources.py`, `sources_checked.json`, `reading4_sources_checked.json`, `reading5_sources_checked.json`,
+  `reading7_sources_checked.json`: the
   word-for-word check of the literary texts and quotations, and its record for each sheet. Give `--out` for any
   sheet after Reading 3, or the default name overwrites Reading 3's record. On Reading 5 the things checked are the
   38 quotations (`SNIPPETS`, filled by `qt()` and `quoted()`), since the texts around them are ours.
@@ -150,6 +164,17 @@ For Reading 6 (no source check: every text is ours and nothing is quoted):
     python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html
     python3 test_reading6.py ../../test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html reading6_items.json ../..
     python3 test_reading6.py ../../test-prep/sat/SAT-Reading-6-Quantitative-Evidence.html reading6_items.json --planted
+
+For Reading 7:
+
+    python3 build_reading.py content_reading7 ../grammar-commas ../../test-prep/sat/SAT-Grammar-2-Sentence-Boundaries.html ../../.claude/skills/sat-math-topic-sheet/scripts/results_kit_generic.py ../../test-prep/sat
+    python3 verify_reading7.py ../../test-prep/sat/SAT-Reading-7-Inferences.html reading7_items.json
+    python3 verify_reading7.py ../../test-prep/sat/SAT-Reading-7-Inferences.html reading7_items.json --planted
+    python3 check_sources.py reading7_items.json --out reading7_sources_checked.json
+    python3 ../grammar-commas/wording_check.py ../../test-prep/sat/SAT-Reading-7-Inferences.html
+    python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-7-Inferences.html
+    python3 test_reading7.py ../../test-prep/sat/SAT-Reading-7-Inferences.html reading7_items.json ../..
+    python3 test_reading7.py ../../test-prep/sat/SAT-Reading-7-Inferences.html reading7_items.json --planted
 
 ## Notes
 - The shell, the shared script and the shared styles are read from the comma kit and the live Grammar 2 file each
@@ -265,3 +290,46 @@ For Reading 6 (no source check: every text is ours and nothing is quoted):
 - Phone widths: a wide table scrolls inside its own box (`.rq-body > * { min-width: 0; }` keeps it from widening
   the question), and at 340px and under the tables use smaller type so that none needs to scroll.
 - Storage key: `lcc-rk:sat-reading-6-quantitative-evidence:progress`.
+
+### Reading 7
+- Method: Finish It First. List the facts, finish the text in your own words (the words before the blank say what
+  kind of statement is missing), then keep the choice that the facts make certain. The lesson tabs are Finish the
+  Argument (cause and effect, a turn, ruling out an explanation, a story), Study Results (what a finding shows,
+  explaining a surprise, a conclusion that is not too strong) and If-Then Claims (what an if-then lets you say,
+  only if and requires, a link is not a cause). The Game Plan teaches "must be true, not could be true".
+- Two labels are new on this sheet, "If-then reversed" and "Link read as a cause". The checker allows them only on
+  the questions of the If-Then Claims tab.
+- Skill Practice has four sets: must be true or could be true (three fixed options), finish the thought, use the
+  rule (one option is always "Nothing follows."), and how far the finding goes. The two "after a turn" items ask
+  "Which ending fits the word however?" (or although), because the turning word decides them, not the facts.
+- Two story excerpts are checked against their ebooks by `check_sources.py`: Stevenson's Treasure Island and Wilde's
+  "The Canterville Ghost". The excerpt has to be one unbroken run of the book, so the Wilde text is a single
+  paragraph and the ghost is described in the introduction.
+- Facts in the informational texts were read against sources on 2026-12-25 (mostly Wikipedia pages fetched for this
+  build): the wug test, Tinbergen's beewolf and the ring of cones, the magpie mirror study (two of five birds; a
+  2020 repeat with more magpies did not get the same result, and the answer's reason says so), the Vinland Map ink,
+  Smyrna figs and the wasp brought in 1899, the night-light studies of 1999 and 2000, Tambora and the summer of 1816,
+  Stroop 1935, Goldberger 1914, the Federalist word counts of 1964, coffee rust in Ceylon, the ultimatum game, the
+  silent crickets of Kauai, Betty the crow (nine hooks; the male never bent the wire), the Senate vote of 49 to 35
+  on March 19, 1920, Caro's striped coats on horses, Messerli's chocolate study, Ötzi's pollen, Asch, Sinosauropteryx,
+  trilobites, Linear B, the silent k, and ultramarine.
+- For educator review, not confirmed by a fetched source: Woodward's "200 years" and the wording "fewer stomata"
+  (he measured stomata for a given area of leaf); "most of the children said wugs"; the details of the Wald bomber
+  story, which the text calls "an often-told account"; that the fig trees grew well and came from Turkish
+  cuttings; that growers ripened no figs before 1899 (a few were ripened by hand pollination about 1890); Stroop's
+  "much more slowly"; the year 2012 for Messerli; printers settling spelling in the late 1400s; Roger Payne's
+  first name; "orphanages and hospitals" for Goldberger; that Tambora's haze stayed in the upper air well into
+  1816. The question for a story, "Based on the text, what is most likely true about ...?", is ours. The
+  completion question is the wording College Board uses, but it was not read again from an official test for this
+  build. Every short text in Skill Practice and on the Game Plan tab is invented.
+- A blind solve of all 55 items by a separate solver that saw only the questions matched the key on 2026-12-25.
+  Its notes led to these changes: the map answer now reads "cannot have been drawn before the 1920s"; the crow text
+  no longer says that Betty had never been given wire; the Ceylon text asks what a planter had good reason to do,
+  which the facts support, and no longer what most planters did; answers that were the only cautious choice among
+  flat claims (magpies, night lights, the Federalist, chocolate, Asch, Henrich) now sit beside a choice of the
+  same form; choices that could be ruled out by grammar or that were plainly silly were rewritten; and five
+  quick items lost an unstated assumption.
+- Answer lengths: the practice answer is the longest choice in 2 of 16 questions, with the four length ranks used
+  four times each. The fixed-option set (Must be true, Could be true, Cannot be true) is left out of the length
+  rule.
+- Storage key: `lcc-rk:sat-reading-7-inferences:progress`.

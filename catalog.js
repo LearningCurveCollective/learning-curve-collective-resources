@@ -4135,6 +4135,37 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-reading-7-inferences",
+   "path": "test-prep/sat/SAT-Reading-7-Inferences.html",
+   "title": "SAT Reading 7: Inferences",
+   "description": "How to answer SAT Reading questions that end with a blank and ask which choice most logically completes the text. The method is Finish It First: list the facts, finish the text in your own words, then keep the choice that the facts make certain. Lessons cover arguments (cause and effect, a turn, ruling out an explanation), study results (what a finding shows, and a conclusion that is not too strong), and if-then claims (only if, requires, and why a link is not a cause). Includes 24 quick Skill Practice items, a 16-question practice section with a reason for every choice, and an exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "group": "Reading",
+   "order": 10.8,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "reading",
+    "inferences",
+    "logical completion",
+    "if-then reasoning",
+    "correlation and causation",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-reading-6-quantitative-evidence"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-desmos-strategies",
    "path": "test-prep/sat/SAT-Desmos-Strategies.html",
    "title": "SAT Math: Desmos Strategies",

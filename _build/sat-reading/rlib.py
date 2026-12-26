@@ -45,6 +45,9 @@ MORE_MISTAKES = {
     # added for SAT Reading 6 (tables and graphs); both are named in the library's mistake list under the type "data"
     'row': ('data.other-row-or-column', 'Read a different row, column or line', 'The number is in the table or graph, but it belongs to a different row, column, bar or line.'),
     'scale': ('data.scale-missed', 'Missed the scale or the units', 'It reads the number without the scale or the units that the label gives.'),
+    # added for SAT Reading 7 (inferences); both are named in the library's mistake list and point to a logic-of-claims skill
+    'ifthen': ('text.reversed-if-then', 'If-then reversed', 'It turns an if-then statement around, or treats something that is needed as if it were enough.'),
+    'cause': ('text.link-as-cause', 'Link read as a cause', 'It treats two things that go together as if one of them caused the other.'),
 }
 # The library's mistake list (diagnostic-platform/mistakes.json, 2026-12-25) gave every mistake an id of the form
 # type.name. SAT Reading 3 and 4 were filed with the ids above; the list keeps those as older ids. A sheet built after

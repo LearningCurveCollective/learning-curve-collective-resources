@@ -106,7 +106,7 @@ TAGS = {
     'P11': ('fragment-dependent-word', {'A': FRAG, 'B': FRAG, 'C': ('boundary', 'No comma before which.')}),
     'P12': ('fragment-subject-needs-own-verb', {'A': ('form.no-real-verb', 'Being is not a real verb, so the tower still has no verb.'), 'B': FRAG, 'D': FRAG}),
     'P13': ('period-two-sentences', {'A': ('boundary.transition-with-other-sentence', 'The when part is joined to the first sentence.'),
-            'B': ('unclassified', 'A semicolon also joins these two full sentences; the page keys the period. Flagged for review.'),
+            'B': (EXJ, 'A semicolon and "and" together are one joining word too many.'),
             'D': ('boundary.transition-with-other-sentence', 'The when part is joined to the first sentence with a comma.')}),
     'P14': ('boundary-double-conjunction', {'A': (EXJ, 'Although and but in one sentence.'), 'C': FRAG, 'D': OPN}),
     'P15': ('fragment-dependent-word', {'A': (EXJ, 'And and when in one place.'), 'C': FRAG, 'D': FRAG}),

@@ -19,6 +19,7 @@ SOURCES = {
     'SAT-Reading-4-Text-Structure-and-Purpose.html': 'sat-reading-text-structure',
     'SAT-Reading-5-Textual-Evidence.html': 'sat-reading-textual-evidence',
     'SAT-Reading-6-Quantitative-Evidence.html': 'sat-reading-quantitative-evidence',
+    'SAT-Reading-7-Inferences.html': 'sat-reading-inferences',
 }
 RETIRED = re.compile(r'\b(wrong|wrongly|trap|traps|trick|tricks)\b|!|\u2014|\u2013', re.I)
 RULE_NOTE = (' Difficulty on this file was set by rule when the mistake ids were renamed (worked examples and quick items easy, '
