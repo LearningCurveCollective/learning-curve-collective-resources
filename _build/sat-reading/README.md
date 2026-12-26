@@ -15,8 +15,8 @@ Built so far:
 - `test-prep/sat/SAT-Reading-7-Inferences.html` (SAT Reading 7: Inferences), from `content_reading7.py`.
 - `test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html` (SAT Reading 8: Cross-Text Connections), from
   `content_reading8.py`.
-
-Planned: Reading 9 Mixed Review.
+- `test-prep/sat/SAT-Reading-9-Reading-Skills-Mixed-Review.html` (SAT Reading 9: Reading Skills, Mixed Review),
+  from `content_reading9.py`. It is the last sheet of the series.
 
 ## Tags
 Every question carries a **skill tag**, and every choice that is not the answer carries a **mistake tag** with a
@@ -27,7 +27,9 @@ missed" count on My Answers, and the results a student sends to a tutor.
   Reading 3 uses the 14 ids under `central-ideas`, Reading 4 the 10 under `text-structure`, Reading 5 the 7
   under `coe-textual`, Reading 6 the 7 under `coe-quant`, Reading 7 the 12 under `inferences` (which include the
   three "logic of claims" skills), and Reading 8 the 6 under `cross-text`. Each sheet's `SKILLS` table maps an id to the name a student sees,
-  and `TAUGHT` records the tab where the sheet teaches it (both are written to the items file).
+  and `TAUGHT` records the tab where the sheet teaches it (both are written to the items file). Reading 9 reviews
+  28 of those ids and teaches one new skill, `reading-name-the-question` (name the kind of question before
+  answering it), which the map keeper added to the map for this sheet.
 - Mistake tags are in `rlib.MISTAKES`, shared by the whole series: too narrow, too broad, not in the text, opposite,
   too strong, half right, same words with a different claim, does not answer the question, outside knowledge.
   Student copy says a choice "misses"; it does not use the word "wrong".
@@ -131,9 +133,17 @@ author's and stays. Informational texts and all questions are original.
   without a strong word in no more than a quarter of the questions. No text or choice has two dollar signs and no
   reason has one (see the Reading 8 notes). The browser test checks the two labeled texts of every question at
   every width, and its `--planted` run breaks 30 behaviors.
+- `verify_reading9.py`, `test_reading9.py`: the same two checks for Reading 9, with that sheet's own key. The
+  checker holds its own answer key, its own skill for every question (and the area each skill rolls up to, which
+  is what My Answers counts), its own copy of all eight tables and graphs with a truth test for every choice that
+  cites a number, and for every quick item the answer in words. It knows the stem form of each kind of question,
+  so a question tagged with one kind and worded as another is caught, and it checks that the three pairs of
+  questions on the Same Text tab really share a text. The length rule covers the lesson, practice, exit and
+  quick-question groups. An exclamation point inside a quoted poem or story is the author's and is not counted.
+  Its `--planted` run makes 1,787 errors. The browser test's `--planted` run breaks 37 behaviors.
 - `write_tags.py`: writes a sheet's tag file from its items file (see Tags).
 - `check_sources.py`, `sources_checked.json`, `reading4_sources_checked.json`, `reading5_sources_checked.json`,
-  `reading7_sources_checked.json`: the
+  `reading7_sources_checked.json`, `reading9_sources_checked.json`: the
   word-for-word check of the literary texts and quotations, and its record for each sheet. Give `--out` for any
   sheet after Reading 3, or the default name overwrites Reading 3's record. On Reading 5 the things checked are the
   38 quotations (`SNIPPETS`, filled by `qt()` and `quoted()`), since the texts around them are ours.
@@ -207,6 +217,17 @@ For Reading 8 (no source check: every text is ours and nothing is quoted):
     python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html
     python3 test_reading8.py ../../test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html reading8_items.json ../..
     python3 test_reading8.py ../../test-prep/sat/SAT-Reading-8-Cross-Text-Connections.html reading8_items.json --planted
+
+For Reading 9:
+
+    python3 build_reading.py content_reading9 ../grammar-commas ../../test-prep/sat/SAT-Grammar-2-Sentence-Boundaries.html ../../.claude/skills/sat-math-topic-sheet/scripts/results_kit_generic.py ../../test-prep/sat
+    python3 verify_reading9.py ../../test-prep/sat/SAT-Reading-9-Reading-Skills-Mixed-Review.html reading9_items.json
+    python3 verify_reading9.py ../../test-prep/sat/SAT-Reading-9-Reading-Skills-Mixed-Review.html reading9_items.json --planted
+    python3 check_sources.py reading9_items.json --out reading9_sources_checked.json
+    python3 ../grammar-commas/wording_check.py ../../test-prep/sat/SAT-Reading-9-Reading-Skills-Mixed-Review.html
+    python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-9-Reading-Skills-Mixed-Review.html
+    python3 test_reading9.py ../../test-prep/sat/SAT-Reading-9-Reading-Skills-Mixed-Review.html reading9_items.json ../..
+    python3 test_reading9.py ../../test-prep/sat/SAT-Reading-9-Reading-Skills-Mixed-Review.html reading9_items.json --planted
 
 ## Notes
 - The shell, the shared script and the shared styles are read from the comma kit and the live Grammar 2 file each
@@ -469,3 +490,56 @@ and 7 did not change by a byte, and Reading 5, 6 and 8 gained that one script an
 - Answer lengths: the practice answer is the longest choice in 3 of 16 questions, with the four length ranks used
   four times each. The fixed-option sets of Skill Practice are left out of the length rule.
 - Storage key: `lcc-rk:sat-reading-8-cross-text-connections:progress`.
+
+### Reading 9
+- What it is: a mixed review of the six kinds of reading question taught in Reading 3 to 8 (main idea and
+  details, structure and purpose, textual evidence, tables and graphs, inferences, two texts). Words in Context
+  is left out because it has its own sheets. The one new skill is naming the kind of question before answering
+  it, taught on the Game Plan and the Name the Question tab and drilled in Skill Practice Set A.
+- Tabs: Game Plan, Name the Question (the words in a question that name its kind), Same Text, Different Question
+  (three texts, each asked two ways), Six Methods (one line per method with a link back to its sheet), Skill
+  Practice (26 scored items in four sets: name the kind, answer this question, name the miss, quick questions),
+  Practice Section (22 questions in 28 minutes, mixed in no set order), My Answers (one row for each of the six
+  kinds; each question still carries its own micro-skill in `data-skill` and in the tag file), Strategy Tips and
+  an Exit Ticket of six questions, one of each kind.
+- Keys: practice BDACBADCADBCABDCBADCAB, exit CADBAB. Counts in the practice section: main idea and details 4,
+  structure and purpose 5, textual evidence 3, tables and graphs 4, inferences 4, two texts 2.
+- The Game Plan uses the school garden text of the earlier Game Plans and the soil table of Reading 6 on purpose:
+  the student has met both, so the only new thing on that tab is the habit of naming the question.
+- Literary texts are real public-domain excerpts (Lazarus, "The New Colossus"; Burnett, The Secret Garden;
+  Austen, Pride and Prejudice; Eliot, Silas Marner), confirmed word for word by `check_sources.py` (7 excerpts
+  from 4 sources). Every table, graph and survey is made up for practice, and so are the texts of Skill Practice.
+- Facts in the informational texts were read against sources on 2026-12-25 and 2026-12-26 (27 subjects, mostly
+  Wikipedia pages fetched for this build). College Board's line that questions testing similar skills are grouped
+  together and run from easier to harder was read on its site the same day; the practice intro says only that
+  questions of one kind "tend to come together".
+- For educator review, not confirmed by a fetched source or simplified: Fosbury as an "American jumper"; Perkin as
+  a "chemistry student in London" and the "dark residue"; Lake Missoula "in western Montana" and water that
+  "rushed west across Washington"; the first names of Henry Burridge, Paul Linden, Pam Mueller, Gerald Carter and
+  Gerald Wilkinson; Mpemba "in the 1960s"; that in 1859 the telegraph "was almost the only electrical network in
+  use"; the letter-shape explanation of the bouba and kiki result as worded; Tu Youyou "Around 1970"; the
+  Colossus as "a huge statue from ancient Greece" and the Statue of Liberty as "then being built"; "Each autumn"
+  for the nutcracker; mole-rats "in large colonies", and the fructose sentence, which is a plain-words summary of
+  the 2017 paper; "more than 140 students" in the repeat of the gum study; "an estimated 8,000 soldiers"; "one of
+  the first synthetic dyes ever sold" (often called the first; kept measured). Carried from earlier sheets: "64
+  minutes for 54 questions" and that reading questions take longer than most. "The wording of SAT reading
+  questions tends to repeat" is general knowledge of the test, not a College Board statement. The two question
+  wordings shown in the garden table are ours.
+- A blind solve of all 66 items by a separate solver that saw only the questions (the two graphs as pictures)
+  matched the key on 2026-12-26: 40 of 40 questions and 26 of 26 quick items, with no question it could answer
+  two ways and no error in the data. It also guessed 39 of 40 answers from the choices alone, partly because it
+  knew the studies. What changed after its report: the two exit questions whose answer was the only cautious
+  choice got choices of the same form; four weak choices were replaced with plausible ones (the solar storm, the
+  Seoul stream); the bird feeder question got a reversed twin of its answer; two of the longest answers were
+  trimmed; five facts were tightened (the soldiers, the dye, the star "identified", the size of the gum repeat,
+  the mole-rat sentence); the Bretz and Pardee answer no longer credits Pardee with the dam breaking; three quick
+  items were made literal (the bakery detail, the bike lane view, the trail option). The reworked choices were
+  not sent to a second blind solve (the series uses one per sheet). A strong solver who knows these studies can
+  still guess many answers without the text. That is a limit of using real studies, and it is on the review list.
+- Answer lengths after the fixes: the practice answer is the longest choice in 6 of 22 questions (ranks 5, 6, 5,
+  6 from shortest to longest); the exit answer is never the longest choice (ranks 2, 2, 3, 1, 3, 3); the lesson
+  answers are spread 2, 4, 3, 3.
+- The exit cards of Reading 3 to 8 still point to Reading 2 for mixed practice. Pointing them to this sheet
+  means rebuilding and refiling those six sheets, which was not done here.
+- No text or choice on this sheet has a dollar sign, so the page does not need `report_plain_read.js`.
+- Storage key: `lcc-rk:sat-reading-9-reading-skills-mixed-review:progress`.

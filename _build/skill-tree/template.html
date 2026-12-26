@@ -116,6 +116,7 @@ body.checking #summary, body.checking .tabs, body.checking #banner { display: no
 .treewrap { background: var(--white); border-radius: 10px; padding: 10px 8px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
 .treewrap svg { display: block; width: 100%; }
 .tnode { cursor: pointer; outline: none; }
+.tcheck { cursor: pointer; outline: none; } .tcheck rect { fill: var(--green-light); } .tcheck text { fill: white; font-size: 12.5px; font-weight: 600; } .tcheck:hover rect, .tcheck:focus-visible rect { fill: var(--green-dark); }
 .tnode:focus-visible .tring-bg { stroke: var(--gold); stroke-width: 3; }
 .tnode:hover .tlabel { color: var(--green-light); }
 .tlabel { height: 100%; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.25; color: var(--text-dark); }
@@ -556,8 +557,10 @@ function drawCheck(cid) {
             had[s][list[i].d] = 1; picked.push(list.splice(i, 1)[0]);
         });
     }
-    return { cid: cid, kind: pool.kind, qs: shuffled(picked), picks: [], i: 0, done: false, leaveAsk: false };
+    return { cid: cid, kind: pool.kind, qs: shuffled(picked), picks: [], i: 0, done: false, leaveAsk: false, from: state.tab };
 }
+function checkReady(cid) { return !!CHECKS[cid] && !state.example && checkPool(cid).list.length >= 4; }
+function startCheck(cid) { var c = drawCheck(cid); if (c.qs.length) { state.check = c; render(); window.scrollTo(0, 0); } }
 function checkOffer(cid) {
     if (!CHECKS[cid] || state.example) return '';
     var pool = checkPool(cid);
@@ -616,6 +619,7 @@ function renderCheck() {
 }
 function checkNav(what) {
     var c = state.check; if (!c) return;
+    if (what === 'close' && c.from === 'map') { state.check = null; render(); return; }
     if (what === 'close') { state.check = null; state.tab = 'tree'; state.search = ''; state.sec = SK[D.skills.filter(function(s) { return s.c === c.cid; })[0].id].sec; state.open[c.cid] = true; render(); var el = document.getElementById('con-' + c.cid); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); return; }
     if (what === 'leave') { if (!c.leaveAsk) { c.leaveAsk = true; render(); return; } state.check = null; render(); return; }
     c.leaveAsk = false;
@@ -748,10 +752,11 @@ function renderMap() {
     var W = Math.max(280, Math.floor(document.getElementById('view').clientWidth) - 16), narrow = W < 520;
     var indent = narrow ? 20 : 38, R = [15, 13, 11, 9, 7], x0 = 20, rows = [], y = 8;
     (function walk(n, depth, parent) {
-        var r = R[depth], x = x0 + depth * indent, lw = W - (x + r + 9) - 2;
-        var chars = Math.max(8, Math.floor((lw - 66) / (depth < 2 ? 9.4 : depth < 3 ? 8.8 : 8.2))), lines = Math.ceil(n.label.length / chars + 0.15);
+        var chk = n.concept && checkReady(n.concept) ? 64 : 0;
+        var r = R[depth], x = x0 + depth * indent, lw = W - (x + r + 9) - 2 - chk;
+        var chars = Math.max(8, Math.floor((lw - (chk && narrow ? 0 : 66)) / (depth < 2 ? 9.4 : depth < 3 ? 8.8 : 8.2))), lines = Math.ceil(n.label.length / chars + 0.15);
         var h = Math.max(depth < 2 ? 40 : depth === 2 ? 36 : 30, lines * 18 + 10);
-        var row = { n: n, depth: depth, x: x, y: y + h / 2, r: r, h: h, lw: lw, parent: parent, open: !!state.grow[n.key] && !n.concept };
+        var row = { n: n, depth: depth, x: x, y: y + h / 2, r: r, h: h, lw: lw, chk: chk, parent: parent, open: !!state.grow[n.key] && !n.concept };
         rows.push(row); y += h;
         if (row.open) n.kids.forEach(function(k) { walk(k, depth + 1, row); });
     })(TREE, 0, null);
@@ -769,9 +774,11 @@ function renderMap() {
         nodes += '<g class="tnode" role="button" tabindex="0" data-node="' + esc(n.key) + '" aria-label="' + esc(n.label + ': ' + done + ' of ' + n.ids.length + ' skills practiced, ' + t[3] + ' Proficient. ' + what + '.') + '">' +
             '<rect x="' + (row.x - row.r - 4) + '" y="' + (row.y - row.h / 2) + '" width="' + (W - row.x + row.r + 4) + '" height="' + row.h + '" fill="transparent"/>' +
             ringSvg(row.x, row.y, row.r, t, n.concept ? '' : (row.open ? '\u2212' : '+')) +
-            '<foreignObject x="' + (row.x + row.r + 9) + '" y="' + (row.y - row.h / 2) + '" width="' + row.lw + '" height="' + row.h + '"><div xmlns="http://www.w3.org/1999/xhtml" class="tlabel d' + row.depth + '"><b>' + esc(n.label) + '</b><small>' + done + ' of ' + n.ids.length + '</small></div></foreignObject></g>';
+            '<foreignObject x="' + (row.x + row.r + 9) + '" y="' + (row.y - row.h / 2) + '" width="' + row.lw + '" height="' + row.h + '"><div xmlns="http://www.w3.org/1999/xhtml" class="tlabel d' + row.depth + '"><b>' + esc(n.label) + '</b>' + (row.chk && narrow ? '' : '<small>' + done + ' of ' + n.ids.length + '</small>') + '</div></foreignObject></g>';
+        var bx = narrow ? W - 60 : Math.min(W - 60, Math.round(row.x + row.r + 9 + n.label.length * 7.9 + 76));     /* beside the label on a wide screen */
+        if (row.chk) nodes += '<g class="tcheck" role="button" tabindex="0" data-check="' + esc(n.concept) + '" aria-label="' + esc('Check these skills: ' + n.label) + '"><rect x="' + bx + '" y="' + (row.y - 12) + '" width="58" height="24" rx="12"/><text x="' + (bx + 29) + '" y="' + (row.y + 4.5) + '" text-anchor="middle">Check</text></g>';
     });
-    return '<p class="lead">Select a branch to open it. Each ring shows the skills on that branch: green for Proficient, gold for Developing, red for Needs practice, grey for not practiced yet. Select a topic at the end of a branch to see its skills in the skill list.</p>' +
+    return '<p class="lead">Select a branch to open it. Each ring shows the skills on that branch: green for Proficient, gold for Developing, red for Needs practice, grey for not practiced yet. Select a topic at the end of a branch to see its skills in the skill list.' + (HASCHECKS && !state.example ? ' A topic with a Check button has a skill check ready.' : '') + '</p>' +
         '<div class="treewrap"><svg viewBox="0 0 ' + W + ' ' + H + '" height="' + H + '" role="group" aria-label="Skill tree">' + links + nodes + '</svg></div>';
 }
 function pickNode(key) {
@@ -930,6 +937,8 @@ function goSkill(id) {
     try { history.replaceState(null, '', '#' + id); } catch (e) {}
 }
 document.addEventListener('click', function(e) {
+    var tc = e.target.closest ? e.target.closest('.tcheck') : null;
+    if (tc) { startCheck(tc.getAttribute('data-check')); return; }
     var g = e.target.closest ? e.target.closest('.tnode') : null;
     if (g) { pickNode(g.getAttribute('data-node')); return; }
     var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -939,7 +948,7 @@ document.addEventListener('click', function(e) {
     else if (a('data-concept')) { state.open[a('data-concept')] = !state.open[a('data-concept')]; render(); }
     else if (a('data-skill')) { state.openSkill = state.openSkill === a('data-skill') ? null : a('data-skill'); render(); }
     else if (a('data-jump')) goSkill(a('data-jump'));
-    else if (a('data-check')) { var c = drawCheck(a('data-check')); if (c.qs.length) { state.check = c; render(); window.scrollTo(0, 0); } }
+    else if (a('data-check')) startCheck(a('data-check'));
     else if (a('data-pick') && state.check && !state.check.done) { state.check.picks[state.check.i] = a('data-pick'); state.check.leaveAsk = false; render(); var on = document.querySelector('.cq-choice.on'); if (on) on.focus(); }
     else if (a('data-cnav')) checkNav(a('data-cnav'));
 });
@@ -951,6 +960,7 @@ document.addEventListener('input', function(e) {
     var box = document.getElementById('search'); box.focus(); try { box.setSelectionRange(pos, pos); } catch (err) {}
 });
 document.addEventListener('keydown', function(e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tcheck')) { e.preventDefault(); startCheck(e.target.getAttribute('data-check')); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tnode')) { e.preventDefault(); pickNode(e.target.getAttribute('data-node')); }
 });
 var resizeT = null, lastW = 0;

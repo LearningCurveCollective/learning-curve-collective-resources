@@ -4200,6 +4200,41 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-reading-9-reading-skills-mixed-review",
+   "path": "test-prep/sat/SAT-Reading-9-Reading-Skills-Mixed-Review.html",
+   "title": "SAT Reading 9: Reading Skills, Mixed Review",
+   "description": "A mixed review of the six kinds of SAT Reading question taught in SAT Reading 3 to 8: main idea and details, structure and purpose, textual evidence, tables and graphs, inferences, and two texts. The new habit is to read the question first and name its kind, since the kind tells you which method to use. Lessons cover the words in a question that name its kind, one text asked two different ways, and a one-line reminder of each method with a link back to its sheet. Each choice that misses carries a label with a one-line reason. Includes 26 quick Skill Practice items, a 22-question practice section scored by kind of question, and a six-question exit ticket.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "group": "Reading",
+   "order": 10.9,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "reading",
+    "mixed review",
+    "question types",
+    "main idea",
+    "text structure and purpose",
+    "command of evidence",
+    "inferences",
+    "cross-text connections",
+    "reading comprehension",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-reading-8-cross-text-connections"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-desmos-strategies",
    "path": "test-prep/sat/SAT-Desmos-Strategies.html",
    "title": "SAT Math: Desmos Strategies",
