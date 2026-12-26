@@ -16,6 +16,8 @@ wrong choice carries one mistake from rlib.MISTAKES. Rename a skill or a mistake
 """
 from rlib import *
 
+use_guide_ids()   # the ids of the library's mistake list (diagnostic-platform/mistakes.json), since 2026-12-25
+
 TITLE = 'SAT Reading 3: Main Idea and Details'
 FILE = 'SAT-Reading-3-Main-Idea-and-Details.html'
 SUBTITLE = 'SAT Reading &amp; Writing &bull; Reading Part 3 &bull; Central Ideas and Details'

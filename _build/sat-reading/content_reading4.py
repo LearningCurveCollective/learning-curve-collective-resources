@@ -28,6 +28,7 @@ SUBTITLE = 'SAT Reading &amp; Writing &bull; Reading Part 4 &bull; Text Structur
 TIME = 1200
 
 use_mistakes('part')
+use_guide_ids()   # the ids of the library's mistake list (diagnostic-platform/mistakes.json), since 2026-12-25
 
 # The name a student sees -> the skill id in the skills map. All ten are rows of My Answers.
 PURP, VERB, PLIT = 'Purpose: informational text', 'Purpose: test the verb', 'Purpose: story or poem'

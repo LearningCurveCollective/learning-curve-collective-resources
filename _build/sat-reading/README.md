@@ -9,9 +9,9 @@ Built so far:
   `content_reading3.py`.
 - `test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html` (SAT Reading 4: Text Structure and Purpose), from
   `content_reading4.py`.
+- `test-prep/sat/SAT-Reading-5-Textual-Evidence.html` (SAT Reading 5: Textual Evidence), from `content_reading5.py`.
 
-Planned, in this order: Reading 5 Textual Evidence, 6 Quantitative Evidence, 7 Inferences, 8 Cross-Text Connections,
-9 Mixed Review.
+Planned, in this order: Reading 6 Quantitative Evidence, 7 Inferences, 8 Cross-Text Connections, 9 Mixed Review.
 
 ## Tags
 Every question carries a **skill tag**, and every choice that is not the answer carries a **mistake tag** with a
@@ -19,14 +19,25 @@ one-line reason. The tags feed three things: the label a student sees on a misse
 missed" count on My Answers, and the results a student sends to a tutor.
 
 - Skill ids come from the shared skills map (`skill-map.json`, the micro-skills under each College Board skill).
-  Reading 3 uses the 14 ids under `central-ideas`, and Reading 4 the 10 under `text-structure`. Each sheet's `SKILLS` table maps an id to the name a student sees,
+  Reading 3 uses the 14 ids under `central-ideas`, Reading 4 the 10 under `text-structure`, and Reading 5 the 7
+  under `coe-textual`. Each sheet's `SKILLS` table maps an id to the name a student sees,
   and `TAUGHT` records the tab where the sheet teaches it (both are written to the items file).
 - Mistake tags are in `rlib.MISTAKES`, shared by the whole series: too narrow, too broad, not in the text, opposite,
   too strong, half right, same words with a different claim, does not answer the question, outside knowledge.
   Student copy says a choice "misses"; it does not use the word "wrong".
 - A mistake added after a sheet was filed goes in `rlib.MORE_MISTAKES`, and a sheet that needs it names it with
-  `use_mistakes()`, so the pages of earlier sheets do not change. Reading 4 adds "different part of the text" (id
-  `wrong-part` in the skills map; the label a student sees does not say "wrong").
+  `use_mistakes()`, so the pages of earlier sheets do not change. Reading 4 adds "different part of the text" (the
+  label a student sees does not say "wrong"). Reading 5 adds "on the topic, off the claim" and "half of what the
+  question asks".
+- Mistake ids are the ids of the library's mistake list (`diagnostic-platform/mistakes.json` in the project files,
+  type `text`): `text.too-narrow`, `text.reversed`, `text.off-claim` and so on. Each sheet calls `use_guide_ids()`
+  after `use_mistakes()`. Reading 3 and 4 were filed with shorter placeholder ids (`too-narrow`, `wrong-part`) and
+  were renamed on 2026-12-25 (Torin: "let's just do it now"); `rlib.GUIDE_IDS` is the table. A page keeps the id
+  in `data-m` and the label in `data-lab`. Saved answers hold only which choice was picked, so a rename changes
+  nothing a student saved. A results file downloaded before the rename carries the older ids, which the list still
+  accepts as older ids.
+- `write_tags.py` copies the tags of a built sheet into its tag file for the diagnostic platform
+  (`python3 write_tags.py reading5_items.json <tags folder>`), and `check_tags.py` in that folder checks it.
 
 ## Literary texts
 Stories and poems are real public-domain excerpts, quoted word for word. Each one names its source in the sheet's
@@ -36,7 +47,8 @@ source and confirms that every excerpt and every quoted line appears in it; `sou
 author's and stays. Informational texts and all questions are original.
 
 ## Files
-- `content_reading3.py`, `content_reading4.py`: all copy, texts, questions, reasons and tags for one sheet each.
+- `content_reading3.py`, `content_reading4.py`, `content_reading5.py`: all copy, texts, questions, reasons and tags
+  for one sheet each.
   Source of truth. Fix content here and rebuild; do not hand-edit the generated HTML.
 - `rlib.py`: helpers for the series on top of the comma kit's `lib.py`: the question card (`rq`, with a tag and a
   reason for every choice), lesson, practice and exit versions of it, the own-words box, tap-a-sentence and
@@ -58,9 +70,19 @@ author's and stays. Informational texts and all questions are original.
   question has exactly one underlined part and no other question has any, purpose choices begin "To" and function
   choices begin "It", and a choice tagged "different part of the text" points to words outside the underlined part.
   The browser test checks that the underline is drawn, and its `--planted` run breaks 17 behaviors.
-- `check_sources.py`, `sources_checked.json`, `reading4_sources_checked.json`: the word-for-word check of the
-  literary texts and its record for each sheet. Give `--out` for any sheet after Reading 3, or the default name
-  overwrites Reading 3's record.
+- `verify_reading5.py`, `test_reading5.py`: the same two checks for Reading 5, with that sheet's own key. The
+  checker's rules for evidence questions: the question matches the skill (support, weaken, a statement that
+  illustrates, a quotation that illustrates) and names a claim that is a word of the text; nothing is underlined
+  and no question has a source line, because every text is ours; in a quotation question the text opens with the
+  title, the claim follows "In the novel", "In the story" or "In the poem", and each choice is a quotation that
+  the build recorded for the source check under the work the question names; every question has a choice that is
+  on the topic and off the claim; a "match every part" question has a choice that covers half of the claim. The
+  browser test compares every choice on the page with the items file, and its `--planted` run breaks 21 behaviors.
+- `write_tags.py`: writes a sheet's tag file from its items file (see Tags).
+- `check_sources.py`, `sources_checked.json`, `reading4_sources_checked.json`, `reading5_sources_checked.json`: the
+  word-for-word check of the literary texts and quotations, and its record for each sheet. Give `--out` for any
+  sheet after Reading 3, or the default name overwrites Reading 3's record. On Reading 5 the things checked are the
+  38 quotations (`SNIPPETS`, filled by `qt()` and `quoted()`), since the texts around them are ours.
 
 ## Rebuild
 From this folder:
@@ -89,6 +111,17 @@ For Reading 4, the same steps with its own names:
     python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html
     python3 test_reading4.py ../../test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html reading4_items.json ../..
     python3 test_reading4.py ../../test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html reading4_items.json --planted
+
+For Reading 5:
+
+    python3 build_reading.py content_reading5 ../grammar-commas ../../test-prep/sat/SAT-Grammar-2-Sentence-Boundaries.html ../../.claude/skills/sat-math-topic-sheet/scripts/results_kit_generic.py ../../test-prep/sat
+    python3 verify_reading5.py ../../test-prep/sat/SAT-Reading-5-Textual-Evidence.html reading5_items.json
+    python3 verify_reading5.py ../../test-prep/sat/SAT-Reading-5-Textual-Evidence.html reading5_items.json --planted
+    python3 check_sources.py reading5_items.json --out reading5_sources_checked.json
+    python3 ../grammar-commas/wording_check.py ../../test-prep/sat/SAT-Reading-5-Textual-Evidence.html
+    python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-5-Textual-Evidence.html
+    python3 test_reading5.py ../../test-prep/sat/SAT-Reading-5-Textual-Evidence.html reading5_items.json ../..
+    python3 test_reading5.py ../../test-prep/sat/SAT-Reading-5-Textual-Evidence.html reading5_items.json --planted
 
 ## Notes
 - The shell, the shared script and the shared styles are read from the comma kit and the live Grammar 2 file each
@@ -130,3 +163,34 @@ For Reading 4, the same steps with its own names:
   a separate solver that saw only the questions matched the key. Its doubts about five facts led to softer wording
   (Sequoyah, Leavitt, Eratosthenes, the 2018 marshmallow study, the penny post).
 - Storage key: `lcc-rk:sat-reading-4-text-structure-and-purpose:progress`.
+
+### Reading 5
+- Method: Claim First. Find the claim (often in the last sentence, so the first-and-last habit of Reading 3 still
+  applies), say what would show it, then test each choice as supports, weakens or neither. The lesson tabs are
+  Support and Weaken, Match Every Part, and Quotations.
+- Every text is ours, including the short introductions to stories and poems, so the texts carry no source line.
+  The quotations in the choices are word for word from public-domain works (the `LIT` table), and the footer says
+  so. Quotations avoid lines that an edition prints in capitals or with footnote marks, because the source check
+  compares letter case. Hardy's line "At once a voice outburst among" is the reading of the 1901 edition on Project
+  Gutenberg; most later printings read "arose", so the sheet does not quote that line.
+- Question wording was checked on 2026-12-25 against College Board's practice tests: "Which finding, if true, would
+  most directly support ...?" and "Which quotation from ... most effectively illustrates the claim?" are official
+  wording. No "weaken" question was found in the two tests read that day, so the weaken question is our wording and
+  the sheet makes no statement about how often it appears. For educator review.
+- Facts in the 21 informational texts were checked against sources on 2026-12-25 (Clever Hans, organ donor forms,
+  London taxi drivers, the pitcher plant and tree shrew, the bystander study, The Migration Series, Reiniger,
+  archerfish, Card and Krueger, godwits, the date of Pompeii, Redi, Kuuk Thaayorre, Loftus and Palmer, Nellie Bly,
+  Kon-Tiki, Watanabe's pigeons, Steadman on Vermeer, Chaser, Galton's ox, the moai). The Skill Practice claims
+  (trees, honey, herons, the late start, the two fields, the museum, bees, notes, basil, the speed limit, sparrows)
+  are invented.
+- A blind solve of all 54 items by a separate solver that saw only the questions matched the key on 2026-12-25 and
+  found no question with two defensible answers. Its doubts led to these changes: Lawrence's captions are "short"
+  (some have two sentences); the archerfish answer names new faces of the same brightness; the Kon-Tiki distance was
+  taken out (sources give about 7,000 and about 8,000 kilometers); the godwit text says "many of the bar-tailed
+  godwits that nest in Alaska"; the bystander text says "what seemed to be other students"; the Tom Sawyer
+  question got longer quotations beside its answer.
+- Answer lengths: the practice answer is the longest choice in 3 of 16 questions, with the four length ranks used
+  four times each. The "sort the finding" items (Supports, Weakens, Neither) are left out of the length rule.
+- A tap item whose pieces are not sentences passes `unit='part'` to `tapline`, so a miss reads "Tap a different
+  part."
+- Storage key: `lcc-rk:sat-reading-5-textual-evidence:progress`.

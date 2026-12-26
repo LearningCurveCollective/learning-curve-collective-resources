@@ -48,8 +48,8 @@ STEM_STRUCTURE = 'Which choice best describes the overall structure of the text?
 STEMS = {PURP: {STEM_PURPOSE}, VERB: {STEM_PURPOSE}, PLIT: {STEM_PURPOSE},
          FSEN: {STEM_SENTENCE}, FLINK: {STEM_SENTENCE}, FPHR: {STEM_PORTION}, FDET: {STEM_SENTENCE, STEM_PORTION},
          MOVES: {STEM_STRUCTURE}, SHIFT: {STEM_STRUCTURE}, SPOEM: {STEM_STRUCTURE}}
-MISTAKE_IDS = {'too-narrow', 'too-broad', 'not-in-text', 'reversed', 'too-strong', 'half-right', 'topic-word', 'true-not-answer', 'outside-knowledge', 'wrong-part'}
-NEEDS_CITE = {'too-narrow', 'reversed', 'half-right', 'topic-word', 'true-not-answer', 'wrong-part'}
+MISTAKE_IDS = {'text.too-narrow', 'text.too-broad', 'text.not-in-text', 'text.reversed', 'text.too-strong', 'text.half-right', 'text.same-words', 'text.not-the-answer', 'text.outside-knowledge', 'text.other-part'}
+NEEDS_CITE = {'text.too-narrow', 'text.reversed', 'text.half-right', 'text.same-words', 'text.not-the-answer', 'text.other-part'}
 STRONG = re.compile(r'\b(all|always|never|every|only|none|no|proved|proves|prove|must|entirely|completely|impossible|certain)\b', re.I)
 LITERARY = {'Fiction', 'Poetry'}
 KINDS = {'Science', 'History', 'Social science', 'Arts'} | LITERARY
@@ -150,19 +150,19 @@ def check_question(q, key, skill, out):
             bad('choice %s has an unknown mistake tag %r' % (L, tid))
         if tid in NEEDS_CITE and not cites:
             bad('choice %s (%s) has to point to words in the text' % (L, tid))
-        if tid == 'wrong-part':
+        if tid == 'text.other-part':
             if not under:
                 bad('choice %s is tagged as describing a different part, but nothing is underlined' % L)
             for ci in cites:
                 if any(flat(ci) in flat(u) or flat(u) in flat(ci) for u in under):
                     bad('choice %s is tagged as describing a different part but points to the underlined words' % L)
-        if tid == 'too-strong' and not STRONG.search(c):
+        if tid == 'text.too-strong' and not STRONG.search(c):
             bad('choice %s is tagged too strong but has no strong word' % L)
-        if tid == 'topic-word':
+        if tid == 'text.same-words':
             shared = {x.lower() for x in words(c)} & {x.lower() for x in words(text)} - STOP
             if not shared:
                 bad('choice %s is tagged as reusing words from the text but shares none' % L)
-        if tid == 'not-in-text':
+        if tid == 'text.not-in-text':
             cw = [x.lower() for x in words(c)]
             tw = ' '.join(x.lower() for x in words(text))
             if any(' '.join(cw[j:j + 5]) in tw for j in range(max(0, len(cw) - 4))):
@@ -470,7 +470,7 @@ def planted(page, items):
                 try_items('%s: cite of %s not in text' % (w, 'ABCD'[j]), lambda it, qi=qi, j=j: it['rq'][qi]['cites'][j].__setitem__(0, it['rq'][qi]['cites'][j][0][:-3] + 'xyz'))
                 if q['tag_ids'][j] in NEEDS_CITE:
                     try_items('%s: cite of %s removed' % (w, 'ABCD'[j]), lambda it, qi=qi, j=j: it['rq'][qi]['cites'].__setitem__(j, []))
-            if q['tag_ids'][j] == 'too-strong':
+            if q['tag_ids'][j] == 'text.too-strong':
                 try_items('%s: strong word removed from %s' % (w, 'ABCD'[j]), lambda it, qi=qi, j=j: it['rq'][qi]['choices'].__setitem__(j, STRONG.sub('some', it['rq'][qi]['choices'][j])))
         if q['src']:
             try_items(w + ': source line removed', lambda it, qi=qi: it['rq'][qi].__setitem__('intro', ''))
@@ -481,7 +481,7 @@ def planted(page, items):
             try_items(w + ': second underline', lambda it, qi=qi: it['rq'][qi]['under'].append(it['rq'][qi]['text'].split('. ')[0]))
             try_items(w + ': underlined words not in the text', lambda it, qi=qi: it['rq'][qi]['under'].__setitem__(0, it['rq'][qi]['under'][0][:-4] + 'xyz.'))
             for j in range(4):
-                if q['tag_ids'][j] == 'wrong-part':
+                if q['tag_ids'][j] == 'text.other-part':
                     try_items('%s: choice %s points to the underlined words' % (w, 'ABCD'[j]), lambda it, qi=qi, j=j: it['rq'][qi]['cites'].__setitem__(j, [it['rq'][qi]['under'][0]]))
         else:
             try_items(w + ': underline added', lambda it, qi=qi: it['rq'][qi].__setitem__('under', [it['rq'][qi]['text'].split('. ')[0] + '.']))
@@ -525,7 +525,7 @@ def planted(page, items):
         try_page('page Q%d: skill tag changed' % n, '<div class="q rq" id="q%d" data-skill="%s"' % (n, PRACTICE_SKILL[i]), '<div class="q rq" id="q%d" data-skill="text-structure"' % n)
         mm = re.search(r'<label class="choice" id="c%d_%d" data-m="[^"]*" data-lab="[^"]*">' % (n, o), page)
         try_page('page Q%d: label removed from a choice' % n, mm.group(0) if mm else '\0', '<label class="choice" id="c%d_%d">' % (n, o))
-        try_page('page Q%d: label added to the answer' % n, '<label class="choice" id="c%d_%d">' % (n, a), '<label class="choice" id="c%d_%d" data-m="too-narrow" data-lab="Too narrow">' % (n, a))
+        try_page('page Q%d: label added to the answer' % n, '<label class="choice" id="c%d_%d">' % (n, a), '<label class="choice" id="c%d_%d" data-m="text.too-narrow" data-lab="Too narrow">' % (n, a))
     for m in list(re.finditer(r'<div class="lq rlq(?: sumq)?" data-ans="(\d)"', page)):
         try_page('page lesson: answer changed', m.group(0), m.group(0)[:-2] + '%d"' % ((int(m.group(1)) + 1) % 4))
     for m in list(re.finditer(r'<div class="lq exitq rexit" id="exit\d" data-ans="(\d)"', page)):

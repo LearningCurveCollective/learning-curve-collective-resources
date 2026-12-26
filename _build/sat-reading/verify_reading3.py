@@ -33,8 +33,8 @@ QUICK = {'tiG1': (1, OWN),
          'skB1': (0, WHOLE), 'skB2': (1, WHOLE), 'skB3': (2, WHOLE), 'skB4': (3, WHOLE), 'skB5': (0, WHOLE), 'skB6': (1, WHOLE),
          'skC1': (0, POEM), 'skC2': (1, TURN), 'skC3': (1, POEM), 'skC4': (0, TRUE), 'skC5': (2, NARR), 'skC6': (0, OLD),
          'skD1': (1, FIND), 'skD2': (2, FIND), 'skD3': (2, FIND), 'skD4': (0, PARA), 'skD5': (2, PARA), 'skD6': (1, PARA)}
-MISTAKE_IDS = {'too-narrow', 'too-broad', 'not-in-text', 'reversed', 'too-strong', 'half-right', 'topic-word', 'true-not-answer', 'outside-knowledge'}
-NEEDS_CITE = {'too-narrow', 'reversed', 'half-right', 'topic-word', 'true-not-answer'}
+MISTAKE_IDS = {'text.too-narrow', 'text.too-broad', 'text.not-in-text', 'text.reversed', 'text.too-strong', 'text.half-right', 'text.same-words', 'text.not-the-answer', 'text.outside-knowledge'}
+NEEDS_CITE = {'text.too-narrow', 'text.reversed', 'text.half-right', 'text.same-words', 'text.not-the-answer'}
 STRONG = re.compile(r'\b(all|always|never|every|only|none|no|proved|proves|prove|must|entirely|completely|impossible|certain)\b', re.I)
 LITERARY = {'Fiction', 'Poetry'}
 KINDS = {'Science', 'History', 'Social science', 'Arts'} | LITERARY
@@ -110,13 +110,13 @@ def check_question(q, key, skill, out):
             bad('choice %s has an unknown mistake tag %r' % (L, tid))
         if tid in NEEDS_CITE and not cites:
             bad('choice %s (%s) has to point to words in the text' % (L, tid))
-        if tid == 'too-strong' and not STRONG.search(c):
+        if tid == 'text.too-strong' and not STRONG.search(c):
             bad('choice %s is tagged too strong but has no strong word' % L)
-        if tid == 'topic-word':
+        if tid == 'text.same-words':
             shared = {x.lower() for x in words(c)} & {x.lower() for x in words(text)} - STOP
             if not shared:
                 bad('choice %s is tagged as reusing words from the text but shares none' % L)
-        if tid == 'not-in-text':
+        if tid == 'text.not-in-text':
             cw = [x.lower() for x in words(c)]
             tw = ' '.join(x.lower() for x in words(text))
             if any(' '.join(cw[j:j + 5]) in tw for j in range(max(0, len(cw) - 4))):
@@ -412,7 +412,7 @@ def planted(page, items):
                 try_items('%s: cite of %s not in text' % (w, 'ABCD'[j]), lambda it, qi=qi, j=j: it['rq'][qi]['cites'][j].__setitem__(0, it['rq'][qi]['cites'][j][0][:-3] + 'xyz'))
                 if q['tag_ids'][j] in NEEDS_CITE:
                     try_items('%s: cite of %s removed' % (w, 'ABCD'[j]), lambda it, qi=qi, j=j: it['rq'][qi]['cites'].__setitem__(j, []))
-            if q['tag_ids'][j] == 'too-strong':
+            if q['tag_ids'][j] == 'text.too-strong':
                 try_items('%s: strong word removed from %s' % (w, 'ABCD'[j]), lambda it, qi=qi, j=j: it['rq'][qi]['choices'].__setitem__(j, STRONG.sub('some', it['rq'][qi]['choices'][j])))
         if q['src']:
             try_items(w + ': source line removed', lambda it, qi=qi: it['rq'][qi].__setitem__('intro', ''))
@@ -454,7 +454,7 @@ def planted(page, items):
         try_page('page Q%d: skill tag changed' % n, '<div class="q rq" id="q%d" data-skill="%s"' % (n, PRACTICE_SKILL[i]), '<div class="q rq" id="q%d" data-skill="main-idea"' % n)
         mm = re.search(r'<label class="choice" id="c%d_%d" data-m="[^"]*" data-lab="[^"]*">' % (n, o), page)
         try_page('page Q%d: label removed from a choice' % n, mm.group(0) if mm else '\0', '<label class="choice" id="c%d_%d">' % (n, o))
-        try_page('page Q%d: label added to the answer' % n, '<label class="choice" id="c%d_%d">' % (n, a), '<label class="choice" id="c%d_%d" data-m="too-narrow" data-lab="Too narrow">' % (n, a))
+        try_page('page Q%d: label added to the answer' % n, '<label class="choice" id="c%d_%d">' % (n, a), '<label class="choice" id="c%d_%d" data-m="text.too-narrow" data-lab="Too narrow">' % (n, a))
     for m in list(re.finditer(r'<div class="lq rlq(?: sumq)?" data-ans="(\d)"', page)):
         try_page('page lesson: answer changed', m.group(0), m.group(0)[:-2] + '%d"' % ((int(m.group(1)) + 1) % 4))
     for m in list(re.finditer(r'<div class="lq exitq rexit" id="exit\d" data-ans="(\d)"', page)):

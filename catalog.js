@@ -4032,6 +4032,40 @@ window.OPEN_LEARNING_CATALOG = {
    ]
   },
   {
+   "id": "test-prep--sat--sat-reading-5-textual-evidence",
+   "path": "test-prep/sat/SAT-Reading-5-Textual-Evidence.html",
+   "title": "SAT Reading 5: Textual Evidence",
+   "description": "Teaches SAT Command of Evidence questions that use words alone: find the claim, say what would show it, then test each choice as supports, weakens or neither. Covers findings that support or weaken a hypothesis, claims with more than one part, examples that illustrate a claim, and quotations from stories and poems. Each choice that misses carries a label (on the topic but off the claim, opposite, half of what the question asks and others) with a one-line reason. Includes skill practice on stating the claim, sorting findings and matching every part, a 16-question practice section scored by skill and by type of text, and an exit ticket. The quotations are from public-domain works.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 10.7,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "reading",
+    "command of evidence",
+    "textual evidence",
+    "support a claim",
+    "weaken a claim",
+    "quotations",
+    "literary texts",
+    "poetry",
+    "reading comprehension",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-reading-4-text-structure-and-purpose"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-desmos-strategies",
    "path": "test-prep/sat/SAT-Desmos-Strategies.html",
    "title": "SAT Math: Desmos Strategies",

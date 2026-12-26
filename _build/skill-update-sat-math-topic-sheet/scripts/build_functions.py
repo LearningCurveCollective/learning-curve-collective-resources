@@ -632,3 +632,103 @@ html = replace_once(html, "Step 1 of 9", "Step 1 of %d" % len(STEPS))
 html = series_links.apply(html, os.path.basename(OUT)[:-len('.html')])          # anchors, badges, links between sheets and question tags
 open(OUT, 'w', encoding='utf-8').write(html)
 print('wrote', OUT, len(html), 'bytes;', len(STEPS), 'steps,', sum(len(s['items']) for s in FLUENCY), 'fluency,', len(GAUNTLET), 'gauntlet,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit')
+
+
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-functions'
+TAG_TITLE = 'SAT Math 4: Functions'
+TAG_DIFFICULTY = {
+    'medium': 'Q3 Q4 Q5 Q6 Q7 Q8 Q9 F4 F7 F8 F10 F11 F12 F13 F15 F16 X2',
+}
+_COUNT = 'Counted where a different horizontal line meets the graph, or counted a touching point twice or not at all.'
+TAGS = {
+    'Q1': 'function-evaluate-at-number',
+    'Q2': ('function-evaluate-from-graph', {'A': ('data', 'Counted the crossing and missed the peak that touches y = 2.'),
+            'C': ('data', _COUNT), 'D': ('data', _COUNT)}),
+    'Q3': 'rational-excluded-values',
+    'Q4': ('function-domain', {'A': ('misread.missed-condition', 'Kept the root condition and left out the denominator, x ≠ 5.'),
+            'B': ('misread.missed-condition', 'Kept the denominator condition and left out the root, x ≥ 3.'),
+            'D': ('concept', 'Dropped x = 3. A root of 0 in the numerator is allowed; only a root in the denominator needs >.')}),
+    'Q5': 'function-composition',
+    'Q6': ('function-evaluate-from-graph', {'A': ('data', _COUNT), 'B': ('data', 'Counted the crossings and missed the peak that touches y = 4.'),
+            'D': ('data', _COUNT)}),
+    'Q7': 'identity-match-coefficients',
+    'Q8': 'transformation-effect-on-features',
+    'Q9': 'function-range',
+    'F1': 'function-evaluate-at-number',
+    'F2': 'linear-function-solve-for-input',
+    'F3': 'function-evaluate-from-table',
+    'F4': 'function-composition',
+    'F5': 'rational-excluded-values',
+    'F6': 'radical-function-domain',
+    'F7': ('function-domain', {'A': ('misread.missed-condition', 'Kept the root condition and left out the denominator, x ≠ 4.'),
+            'B': ('misread.missed-condition', 'Kept the denominator condition and left out the root, x ≥ -1.'),
+            'D': ('concept', 'Dropped x = -1. A root of 0 in the numerator is allowed; only a root in the denominator needs >.')}),
+    'F8': 'rational-excluded-values',
+    'F9': 'function-composition',
+    'F10': 'function-composition',
+    'F11': 'identity-match-coefficients',
+    'F12': 'identity-match-coefficients',
+    'F13': 'transformed-function-equation',
+    'F14': 'shift-graph-horizontal',
+    'F15': ('transformation-effect-on-features', {'B': ('signs.read-off-form', 'Took the + inside (x + 1)² as a shift to the right.'),
+            'C': ('concept', 'Read the 2 and the 7 of x² + 2x + 7 as the shifts, without completing the square.', 'gap:quadratic-convert-forms'),
+            'D': ('misread.other-quantity', 'Took the 7, the y-intercept, as the vertical shift. After completing the square the shift is 6.')}),
+    'F16': 'function-range',
+    'P1': ('function-evaluate-at-number', {'A': ('signs.negative-base-power', 'Squared before the sign: -(2 · 2)² + 6 + 1.'),
+            'B': ('signs.product-sign', '-3 times -2 taken as -6: 8 - 6 + 1.'),
+            'C': ('procedure.order-of-operations', 'Squared the 2 with the -2, (2 · -2)² = 16, then 16 - 6 + 1.', 'alt:signs.product-sign')}),
+    'P2': 'linear-function-solve-for-input',
+    'P3': ('function-domain', {'A': ('misread.missed-condition', 'Kept the root condition and left out the denominator, x ≠ 2.'),
+            'B': ('misread.missed-condition', 'Kept the denominator condition and left out the root, x ≥ -6.'),
+            'D': ('concept', 'Dropped x = -6. A root of 0 in the numerator is allowed; only a root in the denominator needs >.')}),
+    'P4': 'function-domain',
+    'P5': ('function-composition', {'B': ('misread.stopped-early', '13 is f(3), a stop on the way to k.'),
+            'C': ('misread.stopped-early', '26 is 2f(3), a stop on the way to k.'),
+            'D': ('signs.moved-term', '26 - k = 19 worked as k = 26 + 19.')}),
+    'P6': 'identity-match-coefficients',
+    'P7': ('function-evaluate-from-graph', {'A': ('data', 'Counted where a different line meets the graph. g(k) = 7 means f(k) = 4.', 'gap:function-composition'),
+            'B': ('data', 'Counted where a different line meets the graph. g(k) = 7 means f(k) = 4.', 'gap:function-composition'),
+            'D': ('data', 'Counted where a different line meets the graph. g(k) = 7 means f(k) = 4.', 'gap:function-composition')}),
+    'P8': ('transformation-effect-on-features', {'B': ('signs.read-off-form', 'A shift right of 3 written as x + 3 inside.'),
+            'C': ('signs', 'Shifted down 2 where the vertex of g is 2 higher.'),
+            'D': ('signs.read-off-form', 'Both shifts with the opposite sign.', 'alt:signs')}),
+    'P9': ('transformation-effect-on-features', {'B': ('signs.read-off-form', '(x - 3)² read as a shift to the left.'),
+            'C': ('misread.other-quantity', 'Took the 11, the y-intercept, as the vertical shift. After completing the square the shift is 2.'),
+            'D': ('concept', 'Read the 6 and the 11 of x² - 6x + 11 as the shifts, without completing the square.', 'gap:quadratic-convert-forms')}),
+    'P10': 'identity-match-coefficients',
+    'C1': ('function-domain', {'A': ('misread.missed-condition', 'The domain of the root alone. A root in the denominator cannot be 0, so x > 3.'),
+            'C': ('misread.missed-condition', 'Kept the zero denominator and left out the root, which needs x - 3 ≥ 0.'),
+            'D': ('concept', 'Gave the numerator a condition. x + 2 accepts every number.')}),
+    'C2': 'function-domain',
+    'C2a': 'rational-excluded-values',
+    'C2b': 'radical-function-domain',
+    'C2c': 'function-domain',
+    'C3': 'transformation-effect-on-features',
+    'C3a': 'shift-graph-horizontal',
+    'C3b': 'shift-graph-vertical',
+    'C3c': 'transformation-effect-on-features',
+    'C4': 'linear-function-from-two-values',
+    'C5': 'function-composition',
+    'C6': 'identity-match-coefficients',
+    'C6a': 'identity-match-coefficients',
+    'C6b': 'identity-match-coefficients',
+    'C6c': 'identity-match-coefficients',
+    'C7': 'quadratic-convert-forms',
+    'C8': 'function-range',
+    'X1': ('function-evaluate-at-number', {'B': ('signs.product-sign', '3 times -2 taken as +6: 4 + 6.'),
+            'C': ('signs', 'The size is right and the sign is not: 4 - 6 is -2.'),
+            'D': ('signs.negative-base-power', '(-2)² taken as -4: -4 - 6.')}),
+    'X2': ('function-domain', {'A': ('solutions.second-solution-missed', 'x² = 16 has two solutions, 4 and -4.'),
+            'C': ('procedure', 'Set x = 16, leaving out the square root.'),
+            'D': ('misread.other-quantity', 'Took the numerator, 7. Only the denominator can make h undefined.')}),
+    'X3': ('shift-graph-horizontal', {'B': ('signs.read-off-form', 'Read + 4 inside the parentheses as a shift to the right.'),
+            'C': ('concept.inside-outside-mixed', 'A change inside the parentheses moves the graph left or right, not up.'),
+            'D': ('concept.inside-outside-mixed', 'A change inside the parentheses moves the graph left or right, not down.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS

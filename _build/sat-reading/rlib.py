@@ -33,11 +33,22 @@ MISTAKES = {
     'noans': ('true-not-answer', 'Does not answer the question', 'The text says it, but it answers a different question.'),
     'outside': ('outside-knowledge', 'Outside knowledge', 'It may be true in the world, but it is not in this text.'),
 }
-NEEDS_CITE = {'narrow', 'opp', 'half', 'words', 'noans', 'part'}   # the reason has to point to words in the text
+NEEDS_CITE = {'narrow', 'opp', 'half', 'words', 'noans', 'part', 'task'}   # the reason has to point to words in the text
 # Mistakes added after SAT Reading 3 was filed. A sheet that needs one names it with use_mistakes(), so the pages of
 # earlier sheets, which print the whole list, do not change when the list grows.
 MORE_MISTAKES = {
     'part': ('wrong-part', 'Different part of the text', 'It is true of another part of the text, not the part the question asks about.'),
+    # added for SAT Reading 5 (evidence questions); these two were named in the library's mistake list from the start
+    'off': ('text.off-claim', 'On the topic, off the claim', 'It is about the same topic, but it does not make the claim more likely or less likely.'),
+    'task': ('text.half-the-task', 'Half of what the question asks', 'It fits one part of the claim and leaves out another part.'),
+}
+# The library's mistake list (diagnostic-platform/mistakes.json, 2026-12-25) gave every mistake an id of the form
+# type.name. SAT Reading 3 and 4 were filed with the ids above; the list keeps those as older ids. A sheet built after
+# the list calls use_guide_ids(), and an earlier sheet starts calling it at its next rebuild.
+GUIDE_IDS = {
+    'too-narrow': 'text.too-narrow', 'too-broad': 'text.too-broad', 'not-in-text': 'text.not-in-text', 'reversed': 'text.reversed',
+    'too-strong': 'text.too-strong', 'half-right': 'text.half-right', 'topic-word': 'text.same-words', 'true-not-answer': 'text.not-the-answer',
+    'outside-knowledge': 'text.outside-knowledge', 'wrong-part': 'text.other-part',
 }
 RQ = []            # one record per reading question, for the checker
 QUICK = []         # one record per quick item (tap the sentence, quick choice), for the checker
@@ -51,6 +62,18 @@ def use_skills(table):
 def use_mistakes(*keys):
     for k in keys:
         MISTAKES[k] = MORE_MISTAKES[k]
+
+
+def use_guide_ids():
+    """Switch every mistake this sheet uses to its id in the library's mistake list. Call it after use_mistakes()."""
+    for k, (i, lab, means) in list(MISTAKES.items()):
+        MISTAKES[k] = (GUIDE_IDS.get(i, i), lab, means)
+
+
+def reword(key, means):
+    """Sharpen what a mistake means on one sheet. The id and the label stay as they are."""
+    i, lab, _ = MISTAKES[key]
+    MISTAKES[key] = (i, lab, means)
 
 
 def mtag(key):
@@ -129,8 +152,9 @@ def text_html(t):
 
 
 # ------------------------------------------------------------------ questions
-def rq(text, stem, choices, skill, kind, proof):
-    """One reading question. `skill` is a label from SKILLS; `kind` is the type of text (for the By text type rows)."""
+def rq(text, stem, choices, skill, kind, proof, diff=None):
+    """One reading question. `skill` is a label from SKILLS; `kind` is the type of text (for the By text type rows).
+    `diff` is the writer's call on difficulty (easy, medium or hard), kept for the sheet's tag file."""
     rows = []
     for c in choices:
         c = tuple(c) + (None,) * (4 - len(c))
@@ -140,8 +164,9 @@ def rq(text, stem, choices, skill, kind, proof):
     for r in rows:
         assert r['tag'] == OK or r['tag'] in MISTAKES, 'unknown mistake tag %r' % r['tag']
     assert skill in SKILLS, 'unknown skill %r' % skill
+    assert diff in (None, 'easy', 'medium', 'hard'), diff
     return {'text': text, 'stem': stem, 'rows': rows, 'ans': keys[0], 'skill': skill, 'kind': kind,
-            'proof': [proof] if isinstance(proof, str) else list(proof)}
+            'proof': [proof] if isinstance(proof, str) else list(proof), 'diff': diff}
 
 
 def _record(where, q, group):
@@ -155,6 +180,8 @@ def _record(where, q, group):
                'reasons': [plain(r['why']) for r in q['rows']], 'cites': [[plain(x) for x in r['cite']] for r in q['rows']],
                'proof': [plain(x) for x in q['proof']], 'skill': q['skill'], 'skill_id': SKILLS[q['skill']], 'kind': q['kind'],
                'under': underlined(t)})
+    if q.get('diff'):
+        RQ[-1]['difficulty'] = q['diff']
 
 
 def _li(q, i, r, onclick):
@@ -215,10 +242,11 @@ def _skilled(block, skill):
     return block.replace('<div class="sk ', '<div data-skill="%s" class="sk ' % SKILLS[skill], 1)
 
 
-def tapline(sid, segs, ans, why, miss, kind, skill, mis, lead=None, scored=False):
+def tapline(sid, segs, ans, why, miss, kind, skill, mis, lead=None, scored=False, unit=None):
     """Tap the sentence that does a job (carries the main point, or answers a question). `segs` are the sentences in
     order, `miss` maps the index of every other sentence to the note shown when it is tapped, and `mis` is the mistake
-    tag those other sentences carry. `lead` is a line printed above the text, such as the question to answer."""
+    tag those other sentences carry. `lead` is a line printed above the text, such as the question to answer. `unit` names
+    what is tapped when it is not a sentence ("part"), for the line shown after a miss ("Tap a different part.")."""
     assert 0 <= ans < len(segs) and set(miss) == set(range(len(segs))) - {ans}, sid
     assert mis in MISTAKES, sid
     full = ' '.join(segs)
@@ -230,8 +258,8 @@ def tapline(sid, segs, ans, why, miss, kind, skill, mis, lead=None, scored=False
     spans = ' '.join('<span role="button" tabindex="0" class="tap-seg"%s data-miss="%s" onclick="tapSeg(this)" onkeydown="skKey(event, this)">%s</span>'
                      % ('' if i == ans else ' data-m="%s"' % MISTAKES[mis][0], attr_html(miss.get(i, '')), ty(s)) for i, s in enumerate(segs))
     head = '<div class="tap-lead">%s</div>' % ty(lead) if lead else ''
-    return ('<div data-skill="%s" class="sk tapq" id="%s" data-ans="%d" data-why="%s">%s<div class="tap-line">%s</div><div class="sk-fb"></div></div>'
-            % (SKILLS[skill], sid, ans, attr_html(why), head, spans))
+    return ('<div data-skill="%s" class="sk tapq" id="%s" data-ans="%d"%s data-why="%s">%s<div class="tap-line">%s</div><div class="sk-fb"></div></div>'
+            % (SKILLS[skill], sid, ans, ' data-unit="%s"' % unit if unit else '', attr_html(why), head, spans))
 
 
 def pick(sid, line, options, key, why, kind, skill, notes=None, scored=False, qtext=None):

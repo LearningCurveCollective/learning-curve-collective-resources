@@ -33,7 +33,7 @@ function tapPaint(box){
   pick = +pick; var ok = pick === +box.dataset.ans;
   segs[pick].classList.add(ok ? 'found' : 'bad');
   if (ok) { fb.className = 'sk-fb fb-ok'; fb.innerHTML = '<strong>Correct.</strong> ' + box.dataset.why; }
-  else { fb.className = 'sk-fb fb-bad'; fb.innerHTML = '<strong>Not quite.</strong> ' + (segs[pick].dataset.miss || '') + ' Tap a different sentence.'; }
+  else { fb.className = 'sk-fb fb-bad'; fb.innerHTML = '<strong>Not quite.</strong> ' + (segs[pick].dataset.miss || '') + ' Tap a different ' + (box.dataset.unit || 'sentence') + '.'; }
 }
 var _skPaintRead = skPaint;
 skPaint = function(box){ if (box.classList.contains('tapq')) return tapPaint(box); _skPaintRead(box); };

@@ -182,7 +182,7 @@ def run(path, items, root=None, quiet=False):
         col = pg.evaluate("() => { var c = RK_ADAPTER.collect(), out = {}; c.sections.forEach(s => out[s.key] = s.items.map(i => ({n: i.n, label: i.label, skill: i.skill, mistake: i.mistake, yours: i.yours, note: i.note, ok: i.ok}))); return out; }")
         pr = col.get('practice', [])
         ok(len(pr) == 16 and [x['skill'] for x in pr] == V.PRACTICE_SKILL, 'results: each practice question carries its skill id')
-        ok(pr[0].get('mistake') == 'too-narrow' and '[Too narrow]' in pr[0]['yours'] and 'The choice picked' in pr[0]['note'], 'results: a missed question carries its mistake id, label and both reasons')
+        ok(pr[0].get('mistake') == 'text.too-narrow' and '[Too narrow]' in pr[0]['yours'] and 'The choice picked' in pr[0]['note'], 'results: a missed question carries its mistake id, label and both reasons')
         ok(pr[1].get('mistake') is None and pr[15].get('mistake') is None, 'results: no mistake id on a correct or blank question')
         ok([x['skill'] for x in col.get('skill', [])] == [V.QUICK[k][1] for k in sorted(V.QUICK) if k.startswith('sk')], 'results: each Skill Practice item carries its skill id')
 
@@ -244,7 +244,7 @@ PLANTS = [
     ('the reasons never shown after scoring', 'if (!was && submitted) readAfterSubmit();', ''),
     ('the meaning of a label removed', '"Too narrow": "True, but it covers only one part of the text."', '"Too narrow": ""'),
     ('a lesson question checks the other choice', '<div class="lq rlq" data-ans="1" data-skill="main-idea-informational">', '<div class="lq rlq" data-ans="2" data-skill="main-idea-informational">'),
-    ('the label taken off a choice of question 1', '<label class="choice" id="c1_0" data-m="too-narrow" data-lab="Too narrow">', '<label class="choice" id="c1_0">'),
+    ('the label taken off a choice of question 1', '<label class="choice" id="c1_0" data-m="text.too-narrow" data-lab="Too narrow">', '<label class="choice" id="c1_0">'),
     ('the own-words button does nothing', 'function sumShow(el){', 'function sumShow(el){ return;'),
     ('tapping a sentence does nothing', 'function tapSeg(el){', 'function tapSeg(el){ return;'),
     ('the exit ticket drops the label on a miss', "if (!lq.classList.contains('rexit') || lq.dataset.done !== '1') return;", 'return;'),
