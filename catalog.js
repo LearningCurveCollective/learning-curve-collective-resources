@@ -6308,6 +6308,49 @@ window.OPEN_LEARNING_CATALOG = {
    ],
    "content": "theory+practice",
    "builds_on": []
+  },
+  {
+   "id": "algebra-foundations--algebra-foundations-2-fraction-operations",
+   "path": "algebra-foundations/Algebra-Foundations-2-Fraction-Operations.html",
+   "title": "Algebra Foundations 2: Fraction Operations",
+   "description": "Simplify fractions, multiply and divide them, add and subtract them with a common denominator, and work with negative fractions. Each skill has worked examples with one step per line, then 25 practice problems that check your answers, a mixed set, Find the Mistake, optional word problems, and an Exit Ticket.",
+   "subject": "algebra-foundations",
+   "topic": "Numbers Algebra Runs On",
+   "order": 2,
+   "levels": [
+    "Foundations",
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "algebra foundations",
+    "pre-algebra",
+    "algebra 1",
+    "fractions",
+    "fraction operations",
+    "equivalent fractions",
+    "simplifying fractions",
+    "simplest form",
+    "greatest common factor",
+    "GCF",
+    "multiplying fractions",
+    "dividing fractions",
+    "reciprocal",
+    "adding fractions",
+    "subtracting fractions",
+    "common denominator",
+    "least common multiple",
+    "LCM",
+    "least common denominator",
+    "negative fractions",
+    "fraction bars",
+    "find the mistake",
+    "word problems"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "algebra-foundations--algebra-foundations-1-signed-numbers-and-order-of-operations"
+   ]
   }
  ],
  "content_types": [

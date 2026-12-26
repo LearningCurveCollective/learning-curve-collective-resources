@@ -202,17 +202,101 @@ with sync_playwright() as pw:
     t.click('#exBtn')
     check('back to own answers', t.evaluate('state.attempts.length') == total_math + 6 + 2 and t.inner_text('#banner') == '', t.evaluate('state.attempts.length'))
 
-    # 8. a sheet cleared by "Start fresh" leaves the tree
+    # 8. the dated history: a sheet cleared by "Start fresh" keeps its answers here
+    n_all = total_math + 8
+    log = t.evaluate("JSON.parse(localStorage.getItem(LOGKEY))")
+    check('history: one dated event for each saved answer', log['v'] == 1 and len(log['ev']) == n_all and all(e['k'] == 'p' and e['t'] > 1e12 for e in log['ev']), len(log['ev']))
     t.evaluate("localStorage.removeItem('sat-polynomials-sheet:progress')")
     t.evaluate("window.dispatchEvent(new Event('focus'))")
-    check('clearing a sheet removes its answers here', t.evaluate('state.attempts.length') == 8)
+    check('history: clearing a sheet keeps its answers here', t.evaluate('state.attempts.length') == n_all and t.evaluate('state.events') == n_all, t.evaluate('state.attempts.length'))
+    t.reload(wait_until='domcontentloaded')
+    check('history: opening the page again adds nothing', t.evaluate('state.events') == n_all)
+
+    # 8b. a wrong answer corrected later on the sheet: two events, the right one counts half
+    gq = tags('sat-grammar-verbs-agreement-and-tense')['practice-02']
+    before = t.evaluate("id => state.by[id].filter(a => String(a.loc) === '2' && a.src.src.indexOf('verbs') > -1)[0]", gq['skill'])
+    t.evaluate("""() => { var k = 'lcc-rk:' + Object.keys(localStorage).filter(k => k.indexOf('verbs') > -1)[0].split(':')[1] + ':progress';
+        var o = JSON.parse(localStorage.getItem(k)); o.s.ans['2'] = %d; localStorage.setItem(k, JSON.stringify(o)); window.dispatchEvent(new Event('focus')); }""" % 'ABCD'.index(gq['answer']))
+    after = t.evaluate("id => state.by[id].filter(a => String(a.loc) === '2' && a.src.src.indexOf('verbs') > -1)[0]", gq['skill'])
+    check('history: a corrected answer is a second event and counts half', (not before['ok']) and after['ok'] and after['corrected'] and after['tries'] == 2 and t.evaluate('state.events') == n_all + 1 and abs(after['w'] - 0.5) < 0.01, after)
+    t.evaluate("goSkill('%s')" % gq['skill'])
+    check('history: the skill says a correct answer fixes an earlier miss', 'fixes an earlier miss' in t.inner_text('#sk-' + gq['skill'] + ' .detail') and 'Last practiced' in t.inner_text('#sk-' + gq['skill'] + ' .detail'))
+
+    # 8c. the rule on made-up histories: recency, check weight, Mastered, due for review, a miss that points back
+    r = t.evaluate("""() => { var now = Date.now(), q = Object.keys(QIDX), sk = QIDX[q[0]].q.s;
+        var same = q.filter(k => QIDX[k].q.s === sk), e = (i, days, ok, k) => ({ t: now - days * DAY, q: same[i], ok: ok, mk: '', gp: '', k: k || 'p' });
+        var w = evs => tallySkills(evs, now)[sk].map(a => Math.round(a.w * 1000) / 1000);
+        var gapQ = null; D.sources.forEach(src => Object.keys(src.q).forEach(loc => { var x = src.q[loc]; if (!gapQ && x.g) { var i = Object.keys(x.g)[0]; if (x.g[i] !== x.s) gapQ = { q: src.src + '|' + loc, to: x.g[i], s: x.s }; } }));
+        return { n: same.length, today: w([e(0, 0, 1)]), d45: w([e(0, 45, 1)]), d400: w([e(0, 400, 1)]), check: w([e(0, 0, 1, 'c')]), latest: tallySkills([e(0, 3, 1), e(0, 1, 0)], now)[sk].map(a => [a.ok, a.w, a.tries]),
+            mast: [levelOf([{ok:1,d:1,k:'p'},{ok:1,d:0,k:'p'},{ok:1,d:0,k:'p'},{ok:1,d:2,k:'m',w:2},{ok:1,d:1,k:'m',w:2},{ok:1,d:1,k:'m',w:2}], '__x'),
+                   levelOf([{ok:1,d:1,k:'p'},{ok:1,d:0,k:'p'},{ok:1,d:0,k:'p'},{ok:1,d:1,k:'m',w:2},{ok:1,d:1,k:'m',w:2},{ok:1,d:1,k:'m',w:2}], '__x'),
+                   levelOf([{ok:1,d:1,k:'c',w:2},{ok:1,d:2,k:'c',w:2},{ok:1,d:2,k:'c',w:2}], '__x'),
+                   levelOf([{ok:1,d:1,w:0.25},{ok:1,d:0,w:0.25},{ok:1,d:0,w:0.25},{ok:0,d:0,w:1}], '__x'), levelOf([{ok:1,d:1,w:1},{ok:1,d:0,w:1},{ok:1,d:0,w:1},{ok:0,d:0,w:0.25}], '__x')],
+            gapQ: gapQ, mp: Object.keys(D.mistakes).filter(k => D.mistakes[k].p).length }; }""")
+    check('rule: an answer today counts 1, after 45 days a half, after 400 days a quarter', r['today'] == [1] and r['d45'] == [0.5] and r['d400'] == [0.25], r)
+    check('rule: a check answer counts double', r['check'] == [2], r['check'])
+    check('rule: the latest answer to a question is the one that counts', r['latest'] == [[False, 1, 2]] or (len(r['latest']) == 1 and r['latest'][0][0] is False and abs(r['latest'][0][1] - 0.985) < 0.02), r['latest'])
+    check('rule: Mastered needs three mastery answers with a hard one right', r['mast'][:3] == [4, 3, 3], r['mast'])
+    check('rule: old right answers weigh less than a new miss', r['mast'][3:] == [1, 3], r['mast'])
+    check('builder: mistakes carry the earlier skill they point to (%d)' % r['mp'], r['mp'] > 20 and r['gapQ'] is not None, r['gapQ'])
+
+    # a made-up store: three right answers 40 days ago on one skill (due for review), one miss whose choice points to an earlier skill
+    h = ctx.new_page()
+    h.on('pageerror', lambda e: errors.append('store: %s' % e))
+    h.add_init_script("""window.__mem = {}; window.LCC_SKILL_TREE_STORE = { read: function(k) { return window.__mem[k] || null; }, write: function(k, v) { if (v == null) delete window.__mem[k]; else window.__mem[k] = v; return true; } };""")
+    h.goto(BASE + TREE, wait_until='domcontentloaded')
+    made = h.evaluate("""() => { var now = Date.now(), best = null, per = {};
+        Object.keys(QIDX).forEach(k => { var s = QIDX[k].q.s; (per[s] = per[s] || []).push(k); });
+        Object.keys(per).forEach(s => { if (!best && per[s].length >= 3 && (!HASMED[s] || per[s].some(k => QIDX[k].q.d > 0))) best = s; });
+        var qs = per[best].slice().sort((a, b) => QIDX[b].q.d - QIDX[a].q.d).slice(0, 3);
+        var ev = qs.map((q, i) => ({ t: now - 40 * DAY - i, q: q, ok: 1, mk: '', gp: '', k: 'p' }));
+        var gq = null; Object.keys(QIDX).forEach(k => { var x = QIDX[k].q; if (!gq && x.g) { var i = Object.keys(x.g)[0]; if (x.g[i] !== x.s && x.g[i] !== best && SK[x.g[i]]) gq = { q: k, to: x.g[i], from: x.s, mk: x.m[i] }; } });
+        ev.push({ t: now - DAY, q: gq.q, ok: 0, mk: gq.mk, gp: gq.to, k: 'p' });
+        ev.push({ t: now, q: 'no-such-sheet|practice-01', ok: 1, mk: '', gp: '', k: 'p' });
+        return { due: best, gq: gq, text: JSON.stringify({ kit: 'lcc-skill-tree', version: 2, events: ev }) }; }""")
+    h.evaluate("t => loadText(t)", made['text'])
+    check('load a progress file: four answers added, one left out', 'Added 4 answers' in h.inner_text('#note') and '1 entry was left out' in h.inner_text('#note') and h.evaluate('state.events') == 4, h.inner_text('#note'))
+    check('due for review: Proficient with no answer in 30 days', h.evaluate("id => [state.lv[id], !!state.due[id]]", made['due']) == [3, True] and h.evaluate('Object.keys(state.due).length') == 1)
+    check('a miss points to the earlier skill', h.evaluate("id => state.flag[id]", made['gq']['to']) == [made['gq']['from']], h.evaluate('state.flag'))
+    h.click('.tab[data-tab=next]')
+    nx = h.inner_text('#view').lower()
+    check('What to work on next lists both', 'review to keep' in nx and 'earlier skills a miss points to' in nx and 'last practiced' in nx)
+    h.evaluate("goSkill('%s')" % made['gq']['to'])
+    check('the earlier skill shows the mark and why', h.locator('#sk-%s .chip.flag' % made['gq']['to']).count() >= 1 and 'A miss points here' in h.inner_text('#sk-%s .detail' % made['gq']['to']))
+    h.evaluate("goSkill('%s')" % made['due'])
+    check('the due skill shows the mark', h.locator('#sk-%s .chip.due' % made['due']).count() >= 1 and 'more than 30 days' in h.inner_text('#sk-%s .detail' % made['due']))
+    h.evaluate("t => loadText(t)", made['text'])
+    check('loading the same file twice adds nothing', 'already here' in h.inner_text('#note') and h.evaluate('state.events') == 4, h.inner_text('#note'))
+    h.evaluate("loadText('{\"hello\": 1}')")
+    check('a file of another kind is refused with a plain message', 'not a Skill Tree progress file' in h.inner_text('#note') and h.evaluate('state.events') == 4)
+    with h.expect_download() as dl:
+        h.click('#dlBtn')
+    saved = json.load(open(dl.value.path(), encoding='utf-8'))
+    check('save my progress: the file holds the history', saved['kit'] == 'lcc-skill-tree' and saved['version'] == 2 and len(saved['events']) == 4 and len(saved['skills']) >= 2, list(saved))
+    h.set_input_files('#upFile', dl.value.path())
+    h.wait_for_function("state.note.indexOf('already here') > -1")
+    check('load a progress file through the button', True)
+    h.click('#clBtn')
+    check('clear my history asks a second time', 'Select again' in h.inner_text('#clBtn') and h.evaluate('state.events') == 4)
+    h.click('#clBtn')
+    check('clear my history empties the tree', h.evaluate('state.events') == 0 and h.evaluate("window.__mem[LOGKEY] === undefined") and 'History cleared' in h.inner_text('#note'))
+    # the saved file brings it back on a fresh store (another device)
+    h.set_input_files('#upFile', dl.value.path())
+    h.wait_for_function("state.events === 4")
+    check('the saved file restores the history on an empty store', h.evaluate("id => state.lv[id]", made['due']) == 3)
+    # a mastery check event from a hub lifts the skill to Mastered
+    h.evaluate("""id => { var now = Date.now(), qs = Object.keys(QIDX).filter(k => QIDX[k].q.s === id).sort((a, b) => QIDX[b].q.d - QIDX[a].q.d).slice(0, 3);
+        var log = JSON.parse(window.__mem[LOGKEY]); qs.forEach((q, i) => log.ev.push({ t: now - i, q: q, ok: 1, mk: '', gp: '', k: 'm' })); window.__mem[LOGKEY] = JSON.stringify(log); window.dispatchEvent(new Event('focus')); }""", made['due'])
+    hard = h.evaluate("id => Object.keys(QIDX).some(k => QIDX[k].q.s === id && QIDX[k].q.d > 1)", made['due'])
+    check('hub events: mastery answers in the same history set the level (%s)' % ('Mastered' if hard else 'stays Proficient without a hard one'), h.evaluate("id => state.lv[id]", made['due']) == (4 if hard else 3) and not h.evaluate("id => !!state.due[id]", made['due']))
+    h.close()
     t.close()
 
     # 9. hub hooks: another store, and the embedded view
     h = ctx.new_page()
     h.add_init_script("window.LCC_SKILL_TREE_STORE = { read: function(k) { return k === 'lcc-rk:sat-grammar-1-transitions:progress' ? JSON.stringify({v: 1, t: 1, s: {ans: {1: 0, 2: 1, 3: 2, 4: 3}}}) : null; } };")
     h.goto(BASE + TREE + '?embed=1', wait_until='domcontentloaded')
-    check('hub store: answers come from the store the hub gives', h.evaluate('state.attempts.length') == 4)
+    check('hub store: answers come from the store the hub gives, and a store that cannot be written still works', h.evaluate('state.attempts.length') == 4 and h.evaluate('state.events') == 4)
     check('embedded view hides the page header', not h.is_visible('.header'))
     h.close()
 
@@ -222,7 +306,11 @@ with sync_playwright() as pw:
     p = ph.new_page()
     p.on('pageerror', lambda e: errors.append('phone: %s' % e))
     p.goto(BASE + TREE, wait_until='domcontentloaded')
+    p.evaluate("state.note = 'This removes the dated history kept by this page. Answers still saved on your sheets are read again as new.'; render();")
+    o0 = p.evaluate("[document.documentElement.scrollWidth - document.documentElement.clientWidth]")
+    check('phone 320 px: the buttons and the note at the top fit', o0[0] <= 0, o0)
     p.click('#exBtn')
+    check('example: some skills are due for review and some are pointed to by a miss', p.evaluate('Object.keys(state.due).length') >= 3 and p.evaluate('Object.keys(state.flag).length') >= 3, p.evaluate('[Object.keys(state.due).length, Object.keys(state.flag).length]'))
     worst = p.evaluate("""() => { var long = D.skills.slice().sort((a, b) => b.n.length - a.n.length)[0]; goSkill(long.id); return long.id; }""")
     over = lambda: p.evaluate("""() => { var w = document.documentElement.clientWidth, bad = [];
         document.querySelectorAll('body *').forEach(function(e) { var r = e.getBoundingClientRect(); if (r.width && (r.right > w + 0.5 || r.left < -0.5)) bad.push(e.className + ':' + Math.round(r.right)); });

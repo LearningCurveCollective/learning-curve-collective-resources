@@ -23,7 +23,7 @@ UNITS = [
 # number: (unit, title, built)
 SHEETS = {
     1: ('A', 'Signed Numbers and Order of Operations', True),
-    2: ('A', 'Fraction Operations', False),
+    2: ('A', 'Fraction Operations', True),
     3: ('B', 'Expressions: Evaluate, Combine, Distribute', False),
     4: ('B', 'One- and Two-Step Equations', False),
     5: ('B', 'Multi-Step Equations', True),

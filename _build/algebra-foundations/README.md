@@ -2,7 +2,7 @@
 
 This folder builds every sheet of the Algebra Foundations series (21 sheets, procedure first). Sheet 5,
 Multi-Step Equations, is the pilot. Sheet 1, Signed Numbers and Order of Operations, is the second sheet and
-the first on a model of its own. The plan for the series is the Claude doc "Algebra Foundations: series plan";
+the first on a model of its own. Sheet 2, Fraction Operations, is the third sheet and has the third model. The plan for the series is the Claude doc "Algebra Foundations: series plan";
 this file says how the builder is laid out and how to start the next sheet.
 
 ## What is here
@@ -13,21 +13,26 @@ this file says how the builder is laid out and how to start the next sheet.
 | `build.py` | Turns a sheet's `content.py` into one self-contained page in `out/`. Also writes `out/sheet-NN-data.json`. |
 | `verify.py` | The checker (see "The checks"). It checks a sheet of linear equations itself and hands any other sheet to `verify_<model>.py`. |
 | `verify_signed.py` | The checker for a sheet on the signed-number model (Sheet 1), with its own second model. |
+| `verify_frac.py` | The checker for a sheet on the fraction model (Sheet 2), with its own second model. |
 | `shell/base.css` | The look, shared by every sheet. |
 | `shell/core.js` | Exact fractions, the reader for typed answers, answer matching. |
 | `shell/linear.js` | The model for linear equations: reads a problem written as text, solves it one move per line, and works out the answer each named mistake produces. |
 | `shell/linear_gen.js` | The problem makers for More Practice, Try a similar one and new Exit Tickets (53 patterns). |
 | `shell/signed.js` | The model for arithmetic with signed numbers: reads an expression written as text, works it out one operation per line, and works out the answer each named mistake produces. |
 | `shell/signed_gen.js` | The problem makers for the signed-number model (40 patterns). |
+| `shell/frac.js` | The model for arithmetic with fractions: values to work out ('3/8 : 3/4', a colon is a division), a missing number ('2/3 = ?/12'), `gcf(12, 18)`, `lcm(4, 6)` and `rec(3/4)`. One move per line, and the answer each named mistake produces. |
+| `shell/frac_gen.js` | The problem makers for the fraction model (38 patterns). |
 | `shell/engine.js` | The page engine: chains, blanks, practice cards, Find the Mistake, Exit Ticket, Results, printing. It works with whichever model the sheet names (see "A sheet on another model"). |
 | `sheet-01/content.py`, `numberline.js`, `reviewed_text.txt` | Sheet 1: what it says and asks, its See It figure (a number line with a dot to move by button, tap or drag), and its text as last read. |
+| `sheet-02/content.py`, `bars.js`, `reviewed_text.txt` | Sheet 2: what it says and asks, its See It figure (two fraction bars to cut, with shaded pieces to drag from one bar to the other), and its text as last read. |
 | `sheet-05/content.py` | Everything Sheet 5 says and asks, and the tag table. |
 | `sheet-05/scale.js` | Sheet 5's See It figure: the balance scale, worked by button or by dragging (see "A See It figure a student can drag"). |
 | `sheet-05/reviewed_text.txt` | The page's text as it was last read in full. `verify.py --pin` rewrites it. |
-| `tools/` | `dump.js` (what the model says about every problem, for the checker), `smoke.js`, `draft_sets.js` (drafts practice sets from the makers), `show.js` (prints a problem's chain with every place a blank can sit, for writing Quick Checks). `dump_signed.js`, `draft_signed.js` and `show_signed.js` do the same for the signed-number model. |
-| `tests/` | `t_sheet.py` and `t_signed.py` (browser tests), `plant.py` and `plant_signed.py` (planted errors), `wording_check.py`, `browser.py` (the browser set-up and the page-reading helper both tests share). Kept in the project files, not in the library. |
+| `tools/` | `dump.js` (what the model says about every problem, for the checker), `smoke.js`, `draft_sets.js` (drafts practice sets from the makers), `show.js` (prints a problem's chain with every place a blank can sit, for writing Quick Checks). `dump_signed.js`, `draft_signed.js` and `show_signed.js` do the same for the signed-number model. `dump_frac.js`, `draft_frac.js` and `show_frac.js` do it for the fraction model. |
+| `tests/` | `t_sheet.py`, `t_signed.py` and `t_frac.py` (browser tests), `plant.py`, `plant_signed.py` and `plant_frac.py` (planted errors; `plant.py` is also the runner the other two use), `wording_check.py`, `browser.py` (the browser set-up and the page-reading helper both tests share). Kept in the project files, not in the library. |
 | `filing/file_sheet.py` | The catalog step for filing a sheet in the library. |
 | `filing/write_tags_signed.py` | Writes a signed-number sheet's tag file for the diagnostic platform (see "Tags"). |
+| `filing/write_tags_frac.py` | The same for a sheet on the fraction model. |
 
 ## Commands
 
@@ -42,6 +47,11 @@ python3 tests/plant.py sheet-05 --jobs 3      # planted errors; resumable
 Sheet 1 uses the same `build.py`, `verify.py` and `wording_check.py`, then `python3 tests/t_signed.py sheet-01`
 (about 5 minutes), `python3 tests/plant_signed.py sheet-01 --jobs 3` (about 9 minutes) and
 `python3 filing/write_tags_signed.py sheet-01` (the tag file, written to `out/`).
+
+Sheet 2: `python3 tests/t_frac.py sheet-02` (about 5 minutes), `python3 tests/plant_frac.py sheet-02 --jobs 3`
+(about 12 minutes) and `python3 filing/write_tags_frac.py sheet-02`. Each list of planted errors takes `--apply`,
+which only checks that every plant still finds the text it changes. Run it after a change to a shared file,
+before the long run.
 
 The checker needs Python 3 with sympy, and Node (set `AF_NODE` if `node` is not on the path). The browser
 test needs Chrome, Python playwright and a local copy of MathJax 3 (`npm install mathjax@3`, then set
@@ -120,6 +130,20 @@ the length is off and sends the dot back. Two things it taught:
   not a copy of the figure's own rule for which size to use. It also lets the finger stray up and down during
   a drag and checks that the page stays where it is.
 
+Sheet 2's fraction bars are the third pattern: two bars of the same length, each with its own row of cut
+buttons, "Show a common denominator", Add and Start over, and the shaded pieces of the bottom bar can be dragged
+onto the top bar. Pieces of different sizes are not added: the figure says which piece is larger. What it added
+to the pattern:
+
+- The pad sits over the bottom bar only (the pieces a student picks up), not over the whole drawing, so the
+  rest of the figure still scrolls the page under a finger.
+- The pieces in the hand stay on the bar: the drag is clamped sideways to the bar's length and upward to the top
+  bar. The test drags past each limit (to the left, past the right end, above the top bar) and reads where the
+  pieces are drawn. A stray drag that stays inside the limits tests nothing.
+- Letting go nearer the top bar than the bottom bar adds the pieces; letting go lower says where to drop them;
+  a drag the phone takes back (`pointercancel`) changes nothing; nothing can be picked up after the sum.
+- A bar holds 24 pieces at most, so a cut that would make more is turned off, and the test walks to that limit.
+
 ## A sheet on another model
 
 Sheet 1's problems are expressions to work out, not equations to solve, so it has a model of its own
@@ -140,6 +164,21 @@ names the model; `build.py` loads `shell/<kind>.js` and `shell/<kind>_gen.js`, a
 - A parenthesis that only a negative number needs is marked `soft` and is dropped beside a blank or an echo, so
   that it does not give the sign away. A blank that is the base of a power keeps its parentheses.
 
+Sheet 2's model (`shell/frac.js`, `AF.frac`) added these, and the other two sheets are unchanged by them:
+
+- `prompt(prob)`: a line over a problem that needs one ("Simplify." over a bare fraction).
+- `label(prob)`: the name beside the answer box ("? =" for a missing number).
+- A line may have `noEq` (no equals sign in front: the lists of factors and multiples) and a right side `R`
+  (the first line of '2/3 = ?/12').
+- The pieces of a fraction are marked `fr` ('open', 'mid', 'close') with `part` ('n', 'd', 'w') on its numbers.
+  A fraction with no blank is typeset as usual. A fraction that holds a blank or an echo is drawn by the engine
+  as a top over a bar over a bottom (`.af-fr`), so the blank can sit on either one.
+- A soft piece can name the number it belongs to with `own` (the sign in front of a fraction belongs to its
+  numerator), and is dropped when that number is a blank.
+- An item of a faded example or a Quick Check can set `work` (show the line of arithmetic or not).
+- The reader refuses what the sheet does not take, with a sentence that says so: a decimal, a mixed number
+  typed as "1 1/2" (which must not be read as 11/2), a fraction over zero.
+
 `content.py` can also set `TEXT` (lines of the shared tabs this sheet words its own way), `SHEET['exit_mode']`
 (`'one'`: every Exit Ticket answer is a number), `NEW_MISTAKES` and `NEW_MISTAKE_TEXT` (mistake ids the shared
 list does not have yet, and how the tag file proposes them), and `SIGN_RULES` (see "The checks").
@@ -157,12 +196,14 @@ none is recorded as `unclassified`. Results for Your Tutor shows the skill tags 
 
 When a sheet is filed, its tag file goes to the project files, `diagnostic-platform/tags/<source>.json`, where
 the source is named for the topic (`algebra-foundations-signed-numbers-and-order-of-operations`).
-`filing/write_tags_signed.py` writes Sheet 1's from the built page: one entry per question with its skill, its
+`filing/write_tags_signed.py` writes Sheet 1's and `filing/write_tags_frac.py` writes Sheet 2's from the built page: one entry per question with its skill, its
 answer and each wrong answer the page recognizes with the mistake it names; a faded example or a Quick Check is
 one question whose wrong entries name their blank; Find the Mistake carries `shows`. Check the file with
 `python3 <project files>/diagnostic-platform/check_tags.py <file>` until it reads "clean". A mistake the shared
 list lacks is proposed in the file's `new_mistakes`; never edit `mistakes.json` or `skill-map.json` from here.
-Sheet 5 has no tag file yet, and the linear model has no writer.
+A proposal can carry `gap`, the skill the mistake points to. A slip that carries a type only and comes back on
+three or more questions is worth a name of its own (the shared checker says so): Sheet 2 proposed one for a
+multiple given where a factor is asked for. Sheet 5 has no tag file yet, and the linear model has no writer.
 
 ## The checks
 
@@ -199,6 +240,49 @@ and `tests/plant_signed.py` (121 wrong changes). `verify_signed.py` adds three r
 - A problem counts for a signed-number skill only if it holds a negative number or needs one on the way
   ($7 - 12$ does, $12 - 7$ does not), whatever its pattern is called. This holds for the printed sets and for
   every fresh problem.
+
+For Sheet 2 the four are `verify.py` (which runs `verify_frac.py`), the wording check, `tests/t_frac.py` and
+`tests/plant_frac.py` (178 wrong changes). What `verify_frac.py` adds:
+
+- Every line is read back from the page as numbers, and its value is compared with the line above it: a chain
+  of fractions keeps one value from the first line to the last (a reciprocal changes it once, at the flip).
+- `TYPED_GRADES` is a table, written by hand, of typed answers and how each is graded: the right answer, each
+  named mistake's answer, the answer left unsimplified, a common factor that is not the greatest. Both models
+  have to agree with the table.
+- `GOOD_TEXTS` lists every form of the short text, and both models work each one out in full, the forms no
+  printed problem uses included (the reciprocal of a negative number, a whole number divided by a fraction).
+  A sentence that only such a form reaches is checked there.
+- The checker holds its own bound on the numbers of a new problem (`MOST`, 150). It had read the bound from the
+  page, so a page that dropped the bound would have passed.
+- In Find the Mistake the wrong lines sit in at least three different places across the five items.
+
+Results for Sheet 2 as first filed (2026-12-25, late night, Pacific): the checker passes (203 printed problems
+and 415 lines read back and compared with a second model, 429 chains with one named mistake, 1,027 typed
+answers graded, 124 blanks and 59 places that repeat a blank as the student's own entry, 1,520 fresh problems
+in full and 76,000 more by answer, 191 questions tagged, 8 word problems, 79 statements of `IDENTITIES`, 15
+sentences about signs, the bars walked through 1,006 presses and drags with 20 sums added); the wording check
+has 9 lines to reread and no em dash; the browser test passes 10,490 checks at six widths, with finger drags at
+480 px and below; all 178 planted errors are caught (126 by the checker, 52 by the browser test). The first
+planted run of 180 missed 5. Two of those plants were not mistakes a student would see and were taken out, and
+one was reworked. The other two led to the full check of every form in `GOOD_TEXTS` and to the checker's own
+bound `MOST`. Sheets 1 and 5 were rebuilt on the changed engine and styles the same night, and each passed its
+checker, its browser test and its planted errors again.
+
+Before the planted errors, the checks and the reading of the page had already found these on Sheet 2: "1 1/2"
+typed as an answer was read as 11/2; a label of a Quick Check named the 1 that was a blank; one named mistake
+could not be reached by any pattern; and a feedback line said "numerators" under an opening question that has
+whole numbers (found while reading the tag file).
+
+Lessons from Sheet 2:
+- Stacked fractions are tall. The browser test checks that no line of math touches the line under it, and that
+  a drawn fraction has its bar, with the top above it and the bottom under it.
+- A sentence shared by two kinds of question has to fit both. Read the tag file: it puts each mistake's
+  sentence beside every question that can show it.
+- A size limit in a test that equals the size the styles set (a 30 px button, "at least 30") fails now and
+  then, because a button measured while its tab slides in reads 29.99999. The fit check allows half a pixel.
+- A test that stops on a missing part of the page reads as "caught" in a planted run. Make it a named failure
+  first (the figure reader now lists what is missing).
+- A check that takes its limit from the page it checks does not check the limit.
 
 Results for Sheet 5 as first filed (2026-12-25, 3:36 PM Pacific): the checker passed (173 printed problems, 71
 blanks, 163 questions tagged); the browser test passed 5,245 checks; all 117 planted errors were caught. The
@@ -268,13 +352,13 @@ Lessons for the next sheet:
 ## Starting Sheet N
 
 1. Copy the sheet whose problems are most like the new one's (`sheet-05/` for equations, `sheet-01/` for
-   expressions to work out) to `sheet-NN/`. Rewrite `content.py`: the tag table first, then Start, Learn (eight
+   expressions to work out, `sheet-02/` for arithmetic with fractions) to `sheet-NN/`. Rewrite `content.py`: the tag table first, then Start, Learn (eight
    Quick Check questions per tab), the practice sets, Find the Mistake, the word problems (two per skill tab),
    the Exit Ticket, and the `FORMULAS` and `IDENTITIES` the lesson text uses.
-2. If neither model fits the sheet's problems, add one beside `linear.js` and `signed.js` with the same functions
+2. If no model fits the sheet's problems, add one beside `linear.js`, `signed.js` and `frac.js` with the same functions
    (see "A sheet on another model") and a file of makers, name it in `SHEET['kinds']`, and write
    `verify_<kind>.py` with a second model for it, `tools/dump_<kind>.js` for the checker to read, a browser
-   test and a list of planted errors. Sheet 1's files are the pattern. That is most of the work of a sheet.
+   test and a list of planted errors. The files of Sheets 1 and 2 are the pattern. That is most of the work of a sheet.
 3. Write the sheet's See It figure as a model with pure functions (so `dump.js` can walk it) and a `mount`.
    Where the idea can be done by hand, let the student drag it (see "A See It figure a student can drag").
 4. Build, run the four checks, read the page and the transcript (`t_sheet.py --transcript`), then `--pin`.

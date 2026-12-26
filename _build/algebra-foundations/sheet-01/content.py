@@ -87,17 +87,10 @@ MISTAKES = {
 
 # The mistake ids above that are not in the shared list yet.  The sheet's tag file proposes them (new_mistakes),
 # and the diagnostic thread merges them; take an id out of this list once it is in mistakes.json.
-NEW_MISTAKES = ['signs.two-negatives-added-as-positive', 'concept.exponent-as-multiplier', 'concept.negative-order-by-size']
+NEW_MISTAKES = []         # the three this sheet proposed were merged into mistakes.json on 2026-12-25
 
 # How the tag file proposes each of them to the shared list: id: (label, what happened).  The "Check ..." line is the one in the table above.
-NEW_MISTAKE_TEXT = {
-    'signs.two-negatives-added-as-positive': ('Added two negatives and got a positive',
-        'Two negative numbers were added and the sum was given as positive, as if the rule for multiplying two negatives applied.'),
-    'concept.exponent-as-multiplier': ('Multiplied the base by the exponent',
-        'A power was worked as the base times the exponent, so 3^2 came out as 6.'),
-    'concept.negative-order-by-size': ('Ordered negative numbers by size',
-        'Of two negative numbers, the one further from zero was taken as the greater one.'),
-}
+NEW_MISTAKE_TEXT = {}
 
 # Which skill a problem pattern practices (patterns are named in shell/signed_gen.js; the first two letters decide).
 PATTERN_SKILL = {'op': 'opp', 'ad': 'add', 'sb': 'sub', 'sn': 'subneg', 'ch': 'chain', 'md': 'muldiv', 'sv': 'several',

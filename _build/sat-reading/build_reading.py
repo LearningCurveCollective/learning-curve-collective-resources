@@ -9,6 +9,10 @@ The assembly is the comma series' build_sheet.py, as build_wic.py uses it, with 
 and the reading series' own parts (rlib.py, engine_read.js, extra_read.css, kit_ext_read.js) are read from this
 folder and added after them. The build also writes <name>_items.json beside the builder: every question with its
 key, its skill tag, the mistake tag and reason of every choice, and the words in the text each one points to.
+
+A sheet with a dollar sign anywhere in its tabs or its Skill Practice items also gets report_plain_read.js, which
+writes the results report for a tutor without the math renderer (two dollar amounts in one line would otherwise
+be shown as a formula). A sheet without a dollar sign is built exactly as before.
 """
 import importlib, importlib.util, json, os, re, sys
 
@@ -77,7 +81,10 @@ def main(module, commas_dir, shell_path, kit_path, out_dir):
             + panes + '</div>\n' + footer + '<script>\n' + js + '\n</script>\n</body>\n</html>\n')
     html = kit.inject(html, path=C.FILE)
     j = html.rindex('</body>')
-    html = html[:j] + '<script>\n' + shared('kit_ext.js') + '</script>\n<script>\n' + own('kit_ext_read.js') + '</script>\n' + html[j:]
+    money = any('$' in t for t in tabs.values()) or '$' in json.dumps(skq, ensure_ascii=False)
+    plain = '<script>\n' + own('report_plain_read.js') + '</script>\n' if money else ''
+    assert not money or ('window.MathJax = ' in html and '<body><div class="wrap">' in html), 'the results kit writes its report another way now: check report_plain_read.js'
+    html = html[:j] + '<script>\n' + shared('kit_ext.js') + '</script>\n<script>\n' + own('kit_ext_read.js') + '</script>\n' + plain + html[j:]
 
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, C.FILE)
@@ -86,7 +93,8 @@ def main(module, commas_dir, shell_path, kit_path, out_dir):
                    'taught': {rlib.SKILLS[k]: {'tab': v[0], 'tab_name': v[1], 'label': k} for k, v in getattr(C, 'TAUGHT', {}).items()},
                    'skill_order': C.SKILL_ORDER, 'file': C.FILE, 'title': C.TITLE})
     print('built', out, len(html), 'bytes;', len(key), 'practice questions;', len(lib.SKILL), 'skill items;',
-          len(rlib.RQ), 'questions with a reason for every choice;', len(rlib.QUICK), 'quick items')
+          len(rlib.RQ), 'questions with a reason for every choice;', len(rlib.QUICK), 'quick items;',
+          'plain results report (the sheet has dollar signs)' if money else 'results report as the kit writes it')
 
 
 if __name__ == '__main__':

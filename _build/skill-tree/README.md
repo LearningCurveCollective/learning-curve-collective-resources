@@ -3,7 +3,7 @@
 `test-prep/sat/SAT-Skill-Tree.html` is written by `build_skill_tree.py`. Do not edit the page by hand.
 
     python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data      (from the library root)
-    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 61 checks)
+    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 87 checks)
 
 - `template.html` is the page (styles, wording, script). The builder drops the data and the logo into it.
 - `data/` is a copy of the diagnostic platform's `skill-map.json`, `mistakes.json` and `tags/` (the working copies
@@ -16,5 +16,10 @@
 - A student hub can show the same page: add `?embed=1` to hide the header, and set
   `window.LCC_SKILL_TREE_STORE = { read: function(key) { ... } }` before the page's script to supply the saved
   answers from the hub's own record.
-- Levels: Not tested, Needs practice, Developing, Proficient. Mastered is held back for mastery checks.
+- Levels: Not tested, Needs practice, Developing, Proficient. Mastered needs mastery-check events (kind 'm'), which only a hub can add.
+- History: the page keeps a dated event for each new or changed answer under the storage entry `lcc-skill-tree:events:v1`
+  (`{v:1, last:{question: signature}, ev:[{t, q:'source|question', ok, mk, gp, k:'p'|'c'|'m'}]}`). Levels come from that history:
+  the latest answer to each question, recent answers weighted more, a corrected retry at half. The numbers are in `RULE` in template.html.
+  Spec: https://claude.ai/artifact/4AZR71GduBCtvq5S2u8wsX
+- A hub store needs `read(key)` and `write(key, value)`; without `write` the history lasts for the visit only.
   The rule is `levelOf` in `template.html` and is explained on the page's "How this works" tab.

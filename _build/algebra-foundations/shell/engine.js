@@ -111,22 +111,43 @@ function runTex(run, startIdx) {
     if (startIdx > 0) t = (run[0].s < 0 ? '{}' : '{} + ') + t;      /* a run in the middle of a side keeps its sign in front */
     return t;
 }
-function sideHtml(ps, blankAt) {
-    var out = '', run = [], start = 0, at = ps.map(function (p, i) { return blankAt ? blankAt(i) : null; });
+/* A soft piece (a parenthesis or a sign that only a negative number needs) is left out beside a blank or a copy
+   of one, where it would give the sign away.  It belongs to the number next to it, or to the one it names. */
+function softGone(ps, at, i) {
+    var p = ps[i];
+    return !!p.soft && !!at[p.own != null ? i + p.own : (p.tex === '(' ? i + 1 : i - 1)];
+}
+/* the pieces from a up to b: math in runs, with each blank in its place.  A fraction that holds a blank is
+   drawn as a top over a bottom, so that the blank can sit on either one. */
+function spanHtml(ps, at, a, b) {
+    var out = '', run = [], start = a, i = a, j, mid, any, p;
     function flush() { if (run.length) { out += M(runTex(run, start)); run = []; } }
-    ps.forEach(function (p, i) {
-        if (at[i]) { flush(); out += at[i]; return; }
-        if (p.soft && (p.tex === '(' ? at[i + 1] : at[i - 1])) return;      /* parentheses that only a negative number needs would give a blank's sign away */
+    while (i < b) {
+        p = ps[i];
+        if (at[i]) { flush(); out += at[i]; i++; continue; }
+        if (softGone(ps, at, i)) { i++; continue; }
+        if (p.fr === 'open') {
+            for (j = i + 1, mid = -1, any = false; ps[j].fr !== 'close'; j++) { if (ps[j].fr === 'mid') mid = j; else if (at[j]) any = true; }
+            if (any) {
+                flush();
+                out += '<span class="af-fr"><span class="af-fr-t">' + spanHtml(ps, at, i + 1, mid) + '</span><span class="af-fr-b">' + spanHtml(ps, at, mid + 1, j) + '</span></span>';
+                i = j + 1; continue;
+            }
+        }
         if (!run.length) start = i;
-        run.push(p);
-    });
+        run.push(p); i++;
+    }
     flush();
-    return out || M('0');
+    return out;
+}
+function sideHtml(ps, blankAt) {
+    var at = ps.map(function (p, i) { return blankAt ? blankAt(i) : null; });
+    return spanHtml(ps, at, 0, ps.length) || M('0');
 }
 function rowHtml(row, cls, blankFn, first) {
     var c = cls ? ' ' + cls : '';
     function side(ps, name) { return sideHtml(ps, blankFn ? function (i) { return blankFn(name, i); } : null); }
-    if (!row.R) return '<div class="ch-l' + c + '"></div><div class="ch-e' + c + '">' + (first ? '' : M('=')) + '</div><div class="ch-r' + c + '">' + side(row.L, 'L') + '</div>';
+    if (!row.R) return '<div class="ch-l' + c + '"></div><div class="ch-e' + c + '">' + (first || row.noEq ? '' : M('=')) + '</div><div class="ch-r' + c + '">' + side(row.L, 'L') + '</div>';
     return '<div class="ch-l' + c + '">' + side(row.L, 'L') + '</div><div class="ch-e' + c + '">' + M('=') + '</div><div class="ch-r' + c + '">' + side(row.R, 'R') + '</div>';
 }
 function conclHtml(prob, res) {
@@ -227,7 +248,8 @@ function cardHtml(q, badge, mode, opt) {
     var expr = prob && prob.kind === 'expr', word = q.kind === 'word';
     var stem = q.kind === 'num' ? q.tex : L.stem(prob);
     var h = '<div class="af-card" data-qid="' + (q.id || '') + '"><div class="af-qhead"><div class="af-num' + (q.fresh ? ' fresh' : '') + '">' + badge + '</div><div class="af-qbody">';
-    if (q.prompt) h += '<div class="af-prompt">' + q.prompt + '</div>';
+    var prompt = q.prompt || (prob && L.prompt ? L.prompt(prob) : '');       /* a model may say what a bare problem asks for */
+    if (prompt) h += '<div class="af-prompt">' + prompt + '</div>';
     h += (word ? '<div class="af-story">' + q.story + '</div>' : '<div class="af-stem">' + M(stem) + '</div>') + '<div class="af-ans">';
     if (word) h += '<label for="' + id + '">' + esc(q.label) + ':</label>';             /* a word problem asks for a quantity by name */
     else if (prob && !expr) h += '<label for="' + id + '">' + M(L.label ? L.label(prob) : prob.v + ' =') + '</label>';

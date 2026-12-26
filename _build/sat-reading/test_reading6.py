@@ -259,6 +259,21 @@ def run(path, items, root=None, quiet=False, stop=False):
         ok(all(not x.get('mistake') or x['mistake'] in V.MISTAKE_IDS for x in sk_col + pr), 'results: every mistake id is in the list')
         ok([x['skill'] for x in col.get('skill', [])] == [V.QUICK[k][1] for k in sorted(V.QUICK) if k.startswith('sk')], 'results: each Skill Practice item carries its skill id')
 
+        # ---- the results report prints dollar amounts as written: no math renderer in it (report_plain_read.js)
+        rep, money = pg.evaluate("""() => { var d = rkgData(), money = [];
+            d.sections.forEach(function(s){ s.items.forEach(function(i){
+                [i.q, i.yours, i.correct].forEach(function(t){ if (t && t.indexOf('$') >= 0 && money.indexOf(t) < 0) money.push(t); });
+                if (i.q && i.q.indexOf('$') >= 0) { i.ok = false; i.answered = true; }      // so that the report prints this text too
+            }); });
+            return [rkgReportHtml(d), money]; }""")
+        esc = lambda t: t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        ok('window.MathJax' not in rep and not re.search(r'<script[^>]*\ssrc=', rep), 'results report: no math renderer is loaded, so two dollar amounts in one line are not read as a formula')
+        ok('<body class="mathjax_ignore tex2jax_ignore">' in rep, 'results report: its body is marked for a math renderer to skip')
+        ok(any(t.count('$') >= 2 for t in money) and all(esc(t) in rep for t in money), 'results report: every line with a dollar amount is in it as written (%d lines, %d with two amounts)' % (len(money), sum(t.count('$') >= 2 for t in money)))
+        data = re.search(r'<script type="application/json" id="lcc-results">(.*?)</script>', rep, re.S)
+        ok(bool(data) and len(json.loads(data.group(1))['sections']) == 3, 'results report: the data for import is still in it')
+
+
         # ---- saved work survives a reload, and the labels are not doubled
         pg.reload()
         pg.wait_for_timeout(900)
@@ -322,6 +337,8 @@ PLANTS = [
     ('the own-words button does nothing', 'function sumShow(el){', 'function sumShow(el){ return;'),
     ('the exit ticket drops the label on a miss', "if (!lq.classList.contains('rexit') || lq.dataset.done !== '1') return;", 'return;'),
     ('the results lose the skill and mistake tags', 'RK_ADAPTER.__read = true;', 'RK_ADAPTER.__read = true; return;'),
+    ('the results report loads the math renderer again', 'rkgReportHtml = function(d){', 'var rkgReportOff = function(d){'),
+    ('the results report loses its mark for a math renderer to skip', """.replace('<body>', '<body class="mathjax_ignore tex2jax_ignore">');""", ';'),
     ('the table and question stay side by side on a phone', '@media (max-width: 860px) { .rq-body { grid-template-columns: 1fr; }', '@media (max-width: 1px) { .rq-body { grid-template-columns: 1fr; }'),
     ('the skill id of question 3 changed', '<div class="q rq" id="q3" data-skill="quant-table-complete-claim">', '<div class="q rq" id="q3" data-skill="quant-table-compare">'),
     ('an underline added to question 1', P1_WORDS, '<u>' + P1_WORDS + '</u>'),

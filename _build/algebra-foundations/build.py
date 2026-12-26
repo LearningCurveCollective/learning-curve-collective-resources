@@ -69,7 +69,7 @@ def make_data(C):
             for j, it in enumerate(ln[kind]):
                 out.append({'id': '%s-%s%d' % (ln['tab'], short, j + 1), 'src': it['src'], 'skill': it.get('skill', ln['skill']),
                             'blanks': [b if b == 'concl' else list(b) for b in it['blanks']],
-                            'mode': kind, 'work': kind == 'faded' and j == 0})
+                            'mode': kind, 'work': it.get('work', kind == 'faded' and j == 0)})
             return out
         learn.append({'tab': ln['tab'], 'skill': ln['skill'], 'label': 'Skill %d' % (i + 1), 'title': ln['title'],
                       'worked': [w['src'] for w in ln['worked']], 'faded': items('faded', 'f'), 'quick': items('quick', 'q')})

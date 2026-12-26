@@ -74,6 +74,9 @@ author's and stays. Informational texts and all questions are original.
 - `engine_read.js`, `extra_read.css`: the reading interactions and their styles (lesson questions that allow another
   try, the own-words box, reasons for every choice after scoring, the count of labels on My Answers).
 - `kit_ext_read.js`: adds the skill id and, on a miss, the mistake id and label to the results for a tutor.
+- `report_plain_read.js`: writes the results report for a tutor without the math renderer. The build adds it only
+  to a sheet that has a dollar sign in its tabs or its Skill Practice items (Reading 5, 6 and 8 so far); see
+  "Dollar signs and the results report" in the Notes.
 - `build_reading.py`: assembles a sheet. Shared parts are read from `../grammar-commas/` (`lib.py`, `engine.js`,
   `engine_choose.js`, `extra.css`, `extra_choose.css`, `kit_ext.js`), the shell from the live SAT Grammar 2 file, and
   the results kit from the SAT math skill folder.
@@ -95,7 +98,7 @@ author's and stays. Informational texts and all questions are original.
   title, the claim follows "In the novel", "In the story" or "In the poem", and each choice is a quotation that
   the build recorded for the source check under the work the question names; every question has a choice that is
   on the topic and off the claim; a "match every part" question has a choice that covers half of the claim. The
-  browser test compares every choice on the page with the items file, and its `--planted` run breaks 21 behaviors.
+  browser test compares every choice on the page with the items file, and its `--planted` run breaks 23 behaviors.
 - `verify_reading6.py`, `test_reading6.py`: the same two checks for Reading 6, with that sheet's own key and its
   own copy of every table and graph. For each choice the checker holds a short test written against its own copy
   of the data, and it works out from the test whether the choice is true: the answer has to be true, a choice
@@ -106,7 +109,7 @@ author's and stays. Informational texts and all questions are original.
   series rules on answer letters and answer lengths. The browser test checks at every width that each question
   shows the table or graph the checker expects, that no label is cut off or printed over another, that a graph
   with two or three things drawn has a key, and that no table needs sideways scrolling; its `--planted` run
-  breaks 23 behaviors.
+  breaks 25 behaviors.
 - `verify_reading7.py`, `test_reading7.py`: the same two checks for Reading 7, with that sheet's own key. The
   checker's rules for this sheet: a completion question asks "Which choice most logically completes the text?" and
   its text ends with the one blank; a story question has an introduction, a source and no blank; an if-then question
@@ -127,7 +130,7 @@ author's and stays. Informational texts and all questions are original.
   word, at least three answers use a strong word that the texts support, and the answer is the only choice
   without a strong word in no more than a quarter of the questions. No text or choice has two dollar signs and no
   reason has one (see the Reading 8 notes). The browser test checks the two labeled texts of every question at
-  every width, and its `--planted` run breaks 28 behaviors.
+  every width, and its `--planted` run breaks 30 behaviors.
 - `write_tags.py`: writes a sheet's tag file from its items file (see Tags).
 - `check_sources.py`, `sources_checked.json`, `reading4_sources_checked.json`, `reading5_sources_checked.json`,
   `reading7_sources_checked.json`: the
@@ -230,6 +233,36 @@ For Reading 8 (no source check: every text is ours and nothing is quoted):
 - A blind solve of all 54 items by a separate solver that saw only the questions matched the key on 2026-12-25.
 - Storage key: `lcc-rk:sat-reading-3-main-idea-and-details:progress`.
 
+### Dollar signs and the results report
+The results report that a student downloads for a tutor is written by the shared results kit (`rkgReportHtml`). It
+loads a math renderer (MathJax, with `$` as the mark for a formula), because the math sheets need it. In that
+report everything between two dollar signs in one run of text was shown as a formula: "the Core costs $500 and
+runs for 11 hours, while the Bolt costs $650" lost both dollar signs and the spaces between them. The pages
+themselves were never affected, because a reading sheet does not load the renderer. A run of text in the report
+is one choice, one reason, or one question with its text or texts, so one amount in each of the two texts of a
+Reading 8 pair was enough.
+
+Fixed on 2026-12-25 in this kit, not in the shared results kit: `build_reading.py` adds `report_plain_read.js` to
+every sheet that has a dollar sign in its tabs or its Skill Practice items. That script takes the renderer out of
+the report and marks the report's body for a renderer to skip, so every amount prints as written. No sheet of this
+series has typeset math, so nothing is lost. A sheet without a dollar sign is built exactly as before: Reading 3, 4
+and 7 did not change by a byte, and Reading 5, 6 and 8 gained that one script and nothing else.
+
+- The browser tests of Reading 5, 6 and 8 check the report: no renderer in it, the skip mark on its body, every
+  line with a dollar amount in it as written, and the data for import still in it. Two planted errors take the fix
+  out, one half at a time.
+- Checked once by eye and by count with a local copy of MathJax 3.2.2, with every question missed in each of the
+  three possible ways: 23 formulas in the reports of the three sheets before the fix, none after, and every dollar
+  sign shown. The skip mark alone also stops the renderer (the class MathJax 3 skips is `mathjax_ignore`;
+  `tex2jax_ignore` is the MathJax 2 name and does nothing in version 3).
+- A student who types two dollar amounts in the takeaway box of a sheet without a dollar sign (Reading 3, 4, 7)
+  would still see them as a formula in the report. Left as it is, because those sheets have no amounts to write
+  about.
+- `verify_reading8.py` still holds the rule of one dollar sign in a text or a choice and none in a reason. It is no
+  longer needed. Leave it out of the checker of a later sheet.
+- Sheets built with other kits (the grammar series, Words in Context) use the same results kit and are not covered
+  by this fix.
+
 ### Reading 4
 - Before drafting a sheet, search the library for each subject. Seven texts of the first draft of Reading 4 reused
   subjects from earlier sheets and were replaced; `USED_BEFORE` in `verify_reading4.py` now lists them.
@@ -275,6 +308,10 @@ For Reading 8 (no source check: every text is ours and nothing is quoted):
   four times each. The "sort the finding" items (Supports, Weakens, Neither) are left out of the length rule.
 - A tap item whose pieces are not sentences passes `unit='part'` to `tapline`, so a miss reads "Tap a different
   part."
+- Refiled on 2026-12-25 with `report_plain_read.js` added and nothing else changed: the minimum wage text ("from
+  $4.25 to $5.05") was shown as a formula in the results report for a tutor when that question was missed. See
+  "Dollar signs and the results report" in the Notes. The browser test now runs 235 checks and its `--planted` run
+  breaks 23 behaviors.
 - Storage key: `lcc-rk:sat-reading-5-textual-evidence:progress`.
 
 ### Reading 6
@@ -318,6 +355,10 @@ For Reading 8 (no source check: every text is ours and nothing is quoted):
   length rule.
 - Phone widths: a wide table scrolls inside its own box (`.rq-body > * { min-width: 0; }` keeps it from widening
   the question), and at 340px and under the tables use smaller type so that none needs to scroll.
+- Refiled on 2026-12-25 with `report_plain_read.js` added and nothing else changed: choices and texts with two
+  dollar amounts ("the Core costs $500 ... the Bolt costs $650", "from $2.00 to $1.50") were shown as formulas in
+  the results report for a tutor. See "Dollar signs and the results report" in the Notes. The browser test now
+  runs 335 checks and its `--planted` run breaks 25 behaviors.
 - Storage key: `lcc-rk:sat-reading-6-quantitative-evidence:progress`.
 
 ### Reading 7
@@ -421,8 +462,10 @@ For Reading 8 (no source check: every text is ours and nothing is quoted):
   partial. Run the subject search on the Mac before drafting.
 - Dollar signs: the results report for a tutor (built by the shared results kit) loads a math renderer that reads
   two dollar signs in one line as a formula. This sheet keeps to one in a text or a choice and none in a reason,
-  and the checker enforces it. Reading 5 and 6, filed earlier, have a few lines with two dollar amounts, which
-  would show as a formula in that report; not changed here.
+  and the checker enforces it. That was not enough: the report prints a question with both of its texts as one
+  line, so the pair with "$75,000" in each text still became a formula when that question was missed. Fixed for
+  Reading 5, 6 and 8 on 2026-12-25 with `report_plain_read.js` (see "Dollar signs and the results report" in the
+  Notes). The page was refiled with that one script added; nothing else in it changed.
 - Answer lengths: the practice answer is the longest choice in 3 of 16 questions, with the four length ranks used
   four times each. The fixed-option sets of Skill Practice are left out of the length rule.
 - Storage key: `lcc-rk:sat-reading-8-cross-text-connections:progress`.

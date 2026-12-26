@@ -19,6 +19,11 @@ sits in that sheet's saved state:
              questions, quick items and the Exit Ticket are not saved by the sheet, so the tree cannot see them.
   AF kit     key  lcc:algebra-foundations-N:v1   a[id] = {ok, ...} for each numbered question
 
+The page keeps its own dated history under the key lcc-skill-tree:events:v1: each time it opens it compares the
+sheets' saved answers with what it saw last time and records every new or changed answer as an event. Levels are
+worked out from those events (the rule is levelOf and tallySkills in template.html, and the spec is
+https://claude.ai/artifact/4AZR71GduBCtvq5S2u8wsX).
+
 A sheet whose questions do not line up with its tag file stops the build with a message.
 """
 import glob, json, os, re, sys, datetime
@@ -54,10 +59,13 @@ def qrec(q, n_choices=None, correct=None):
         idx = (lambda k: int(k) - 1) if num else (lambda k: LETTERS.index(k))
         r['c'] = idx(ans)
         r['m'] = {str(idx(k)): mistake_of(v) for k, v in q.get('choices', {}).items()}
+        gaps = {str(idx(k)): v['gap'] for k, v in q.get('choices', {}).items() if isinstance(v, dict) and v.get('gap')}
+        if gaps:
+            r['g'] = gaps
         if correct is not None and correct != r['c']:
             die('%s: the tag file says choice %s is correct, the page says %s' % (q['id'], r['c'], correct))
     elif q.get('wrong'):
-        r['w'] = [[str(w['value']), w.get('mistake', 'unclassified')] for w in q['wrong']]
+        r['w'] = [[str(w['value']), w.get('mistake', 'unclassified')] + ([w['gap']] if w.get('gap') else []) for w in q['wrong']]
     return r
 
 
@@ -187,6 +195,16 @@ def build(lib, platform):
     for m in mk['mistakes']:
         if m['id'] in used:
             mistakes[m['id']] = {'l': m['label'], 'c': m.get('check', '')}
+            if m.get('points_to') in skill_ids:
+                mistakes[m['id']]['p'] = m['points_to']
+    for s in sources:
+        for r in s['q'].values():
+            for k, g in list(r.get('g', {}).items()):
+                if g not in skill_ids:
+                    del r['g'][k]
+            for w in r.get('w', []):
+                if len(w) > 2 and w[2] not in skill_ids:
+                    del w[2]
     u = mk['unclassified']
     mistakes['unclassified'] = {'l': u['label'], 'c': u.get('check', '')}
     unknown = sorted(x for x in used if x not in mistakes and x.split('.')[0] not in mistakes)
