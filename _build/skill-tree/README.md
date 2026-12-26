@@ -3,7 +3,7 @@
 `test-prep/sat/SAT-Skill-Tree.html` is written by `build_skill_tree.py`. Do not edit the page by hand.
 
     python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data      (from the library root)
-    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 87 checks)
+    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 106 checks)
 
 - `template.html` is the page (styles, wording, script). The builder drops the data and the logo into it.
 - `data/` is a copy of the diagnostic platform's `skill-map.json`, `mistakes.json` and `tags/` (the working copies
@@ -23,3 +23,11 @@
   Spec: https://claude.ai/artifact/4AZR71GduBCtvq5S2u8wsX
 - A hub store needs `read(key)` and `write(key, value)`; without `write` the history lasts for the visit only.
   The rule is `levelOf` in `template.html` and is explained on the page's "How this works" tab.
+
+## Skill checks
+- The public page holds no check questions and shows no check button. A hub (or a private copy) sets `window.LCC_SKILL_TREE_CHECKS`
+  (shape in the comment above `CHECKSRC` in template.html) before the page's script. An open topic in the skill list then offers
+  "Check these skills": 8 to 12 unseen questions, no feedback until the end, then one event per answer (kind 'c', or 'm' for a mastery
+  check, which is offered once every skill of the topic with questions is Proficient) and a `seen` list in the same history entry.
+- A private copy with a pack inside, for trying checks. It refuses to write inside the library, which is a public repository:
+    python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data --checks PACK.json --out /path/outside/the/library/SAT-Skill-Tree-with-checks.html

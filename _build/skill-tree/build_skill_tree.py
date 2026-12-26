@@ -244,6 +244,13 @@ def main(argv):
     if tpl.count('/*DATA*/null') != 1 or tpl.count('LOGO_SRC') != 1:
         die('template.html needs one /*DATA*/null and one LOGO_SRC')
     page = tpl.replace('/*DATA*/null', blob).replace('LOGO_SRC', logo)
+    checks = opt('--checks', '')
+    if checks:
+        # a private copy with unpublished check questions inside: never written into the library
+        if '--out' not in argv or os.path.abspath(out).startswith(os.path.abspath(lib) + os.sep):
+            die('--checks writes a private copy: give --out a path outside the library')
+        pack = json.load(open(checks, encoding='utf-8'))
+        page = page.replace('var D = ', 'window.LCC_SKILL_TREE_CHECKS = %s;\nvar D = ' % json.dumps(pack, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), 1)
     print('%d sheets, %d tagged questions, %d the tree can see, %d of %d skills have a question the tree can see'
           % (stats['sheets'], stats['tagged'], stats['seen'], stats['skills_seen'], stats['skills']))
     for p in stats['problems']:

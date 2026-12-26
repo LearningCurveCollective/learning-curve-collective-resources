@@ -292,6 +292,73 @@ with sync_playwright() as pw:
     h.close()
     t.close()
 
+    # 8d. skill checks: questions come from a private pack, never from the page
+    smap = json.load(open(os.path.join(PLAT, 'skill-map.json'), encoding='utf-8'))
+    cid = next(k for k, v in smap['concepts'].items() if 3 <= len(v['microskills']) <= 6)
+    msk = smap['concepts'][cid]['microskills']
+    pq = []
+    for n in range(14):
+        pq.append({'id': 'tq%02d' % n, 'skill': msk[n % len(msk)], 'difficulty': ['easy', 'medium', 'hard'][n % 3], 'set': 'diagnostic', 'text': 'A short text for question %d.\nSecond paragraph <b>not bold</b>.' % n,
+                   'stem': 'Which choice completes the text?', 'answer': 'B', 'why': 'B fits the text.',
+                   'choices': [{'key': 'A', 'text': 'first', 'mistake': 'unclassified', 'note': 'A does not fit.'}, {'key': 'B', 'text': 'second'}, {'key': 'C', 'text': 'third', 'mistake': 'unclassified'}, {'key': 'D', 'text': 'a long fourth choice that keeps going so that it has to wrap on a small phone screen', 'mistake': 'unclassified'}]})
+    for n in range(6):
+        pq.append(dict(pq[n], id='tm%02d' % n, set='mastery', difficulty='hard'))
+    pq.append(dict(pq[0], id='bad1', skill='no-such-skill'))
+    pack = {'v': 1, 'concepts': {cid: {'questions': pq}, 'no-such-concept': {'questions': pq}}}
+    k = ctx.new_page()
+    k.on('pageerror', lambda e: errors.append('check: %s' % e))
+    k.add_init_script("window.__mem = {}; window.LCC_SKILL_TREE_STORE = { read: function(k) { return window.__mem[k] || null; }, write: function(k, v) { if (v == null) delete window.__mem[k]; else window.__mem[k] = v; return true; } }; window.LCC_SKILL_TREE_CHECKS = %s;" % json.dumps(pack))
+    k.goto(BASE + TREE, wait_until='domcontentloaded')
+    check('checks: the pack is read, questions outside the map are skipped', k.evaluate('[HASCHECKS, Object.keys(CHECKS).length, CHECKS[%s].length]' % json.dumps(cid)) == [True, 1, 20])
+    k.evaluate("id => { state.tab = 'tree'; state.sec = D.skills.filter(s => s.c === id)[0].sec; state.open[id] = true; render(); }", cid)
+    check('checks: an open topic offers a check', k.locator('[data-check]').count() == 1 and 'Check these skills' in k.inner_text('[data-check]'))
+    k.click('[data-check]')
+    nq = k.evaluate('state.check.qs.length')
+    check('checks: draws 8 to 12 unseen questions, each skill at least once', 8 <= nq <= 12 and k.evaluate('new Set(state.check.qs.map(q => q.s)).size') == len(msk) and k.evaluate("state.check.kind") == 'c', nq)
+    check('checks: the question shows as plain text and the tabs are hidden', '<b>not bold</b>' in k.inner_text('.cq-text') and not k.is_visible('.tabs') and k.locator('.cq-text b').count() == 0)
+    check('checks: Next waits for an answer', k.locator('[data-cnav=next]').is_disabled())
+    for i in range(nq):
+        k.click('[data-pick=%s]' % ('A' if i == 0 else 'B'))
+        check_no = 'Correct' not in k.inner_text('#view') and 'Not quite' not in k.inner_text('#view')
+        if i == 0:
+            check('checks: no feedback while the check is running', check_no)
+        k.click('[data-cnav=%s]' % ('finish' if i == nq - 1 else 'next'))
+    res = k.inner_text('#view')
+    check('checks: results show the score and a review', 'You answered %d of %d correctly' % (nq - 1, nq) in res and 'Not quite' in res and 'B fits the text.' in res and 'A does not fit.' in res, res[:200])
+    lg = k.evaluate('JSON.parse(window.__mem[LOGKEY])')
+    check('checks: one check event for each answer, and the questions are marked seen', len(lg['ev']) == nq and all(e['k'] == 'c' and e['q'].startswith('diagnostic|') and e['s'] in msk for e in lg['ev']) and len(lg['seen']) == nq, lg['ev'][:1])
+    check('checks: answers count double', k.evaluate("id => state.by[id].every(a => Math.abs(a.w - 2) < 0.01)", msk[1]))
+    k.click('[data-cnav=close]')
+    check('checks: back in the skill list with the topic open', k.locator('#con-%s.open' % cid).count() == 1 and k.is_visible('.tabs'))
+    left = 14 - nq
+    check('checks: seen questions are not offered again', (k.locator('[data-check]').count() == 0 and 'You have seen' in k.inner_text('.checkrow')) if left < 4 else k.evaluate('checkPool(%s).list.length' % json.dumps(cid)) == left)
+    k.evaluate("""ids => { var log = JSON.parse(window.__mem[LOGKEY]), now = Date.now(); Object.keys(QIDX).filter(q => q.indexOf('diagnostic|tq') === 0).forEach((q, i) => { log.ev.push({ t: now + 100 + i, q: q, ok: 1, mk: '', gp: '', k: 'c', s: QIDX[q].q.s, d: QIDX[q].q.d }); });
+        window.__mem[LOGKEY] = JSON.stringify(log); refresh(); render(); }""", msk)
+    check('checks: once every skill is Proficient the mastery check is offered', 'Take the mastery check' in k.inner_text('[data-check]') and all(v == 3 for v in k.evaluate('ids => ids.map(i => state.lv[i])', msk)), k.evaluate('ids => ids.map(i => state.lv[i])', msk))
+    k.click('[data-check]')
+    nm = k.evaluate('state.check.qs.length')
+    for i in range(nm):
+        k.click('[data-pick=B]'); k.click('[data-cnav=%s]' % ('finish' if i == nm - 1 else 'next'))
+    lvm = k.evaluate('ids => ids.map(i => state.lv[i])', msk)
+    check('checks: a mastery check writes mastery events (levels now %s)' % lvm, k.evaluate("JSON.parse(window.__mem[LOGKEY]).ev.filter(e => e.k === 'm').length") == nm and 'Mastery check' in k.inner_text('#view'))
+    k.click('[data-cnav=close]')
+    k.click('[data-check]') if k.locator('[data-check]').count() else None
+    if k.evaluate('!!state.check'):
+        k.click('[data-cnav=leave]')
+        asked = 'Select again' in k.inner_text('[data-cnav=leave]')
+        k.click('[data-cnav=leave]')
+        check('checks: leaving asks twice and saves nothing', asked and k.evaluate('!state.check'))
+    k.click('#clBtn'); k.click('#clBtn')
+    check('checks: clearing the history keeps the seen marks', k.evaluate('state.events') == 0 and len(k.evaluate('JSON.parse(window.__mem[LOGKEY]).seen')) >= nq + nm)
+    k.close()
+    # the same history on a page without the pack: check answers still count, no button
+    n2 = ctx.new_page()
+    n2.add_init_script("window.__mem = {}; window.__mem['lcc-skill-tree:events:v1'] = %s; window.LCC_SKILL_TREE_STORE = { read: function(k) { return window.__mem[k] || null; }, write: function(k, v) { window.__mem[k] = v; return true; } };" % json.dumps(json.dumps({'v': 1, 'last': {}, 'ev': lg['ev']})))
+    n2.goto(BASE + TREE, wait_until='domcontentloaded')
+    n2.evaluate("id => { state.tab = 'tree'; state.sec = D.skills.filter(s => s.c === id)[0].sec; state.open[id] = true; state.openSkill = %s; render(); }" % json.dumps(msk[1]), cid)
+    check('checks: without the pack there is no button, and earlier check answers still count', n2.locator('[data-check]').count() == 0 and n2.evaluate('state.events') == nq and 'skill checks' in n2.inner_text('#sk-%s .detail' % msk[1]), n2.evaluate('state.events'))
+    n2.close()
+
     # 9. hub hooks: another store, and the embedded view
     h = ctx.new_page()
     h.add_init_script("window.LCC_SKILL_TREE_STORE = { read: function(k) { return k === 'lcc-rk:sat-grammar-1-transitions:progress' ? JSON.stringify({v: 1, t: 1, s: {ans: {1: 0, 2: 1, 3: 2, 4: 3}}}) : null; } };")
@@ -332,6 +399,19 @@ with sync_playwright() as pw:
         o = over()
         check('phone 320 px: section %s with topics open' % sec, o[0] <= 0 and not o[1], o)
     p.screenshot(path='/tmp/skill-tree-phone.png', full_page=False)
+    p2 = ph.new_page()
+    p2.on('pageerror', lambda e: errors.append('phone check: %s' % e))
+    p2.add_init_script("window.LCC_SKILL_TREE_CHECKS = %s;" % json.dumps(pack))
+    p2.goto(BASE + TREE, wait_until='domcontentloaded')
+    p2.evaluate("id => { state.tab = 'tree'; state.sec = D.skills.filter(s => s.c === id)[0].sec; state.open[id] = true; render(); }", cid)
+    over2 = lambda: p2.evaluate("() => { var w = document.documentElement.clientWidth, bad = []; document.querySelectorAll('body *').forEach(function(e) { var r = e.getBoundingClientRect(); if (r.width && (r.right > w + 0.5 || r.left < -0.5)) bad.push(e.className + ':' + Math.round(r.right)); }); return [document.documentElement.scrollWidth - w, bad.slice(0, 5)]; }")
+    o = over2(); check('phone 320 px: the check offer fits', o[0] <= 0 and not o[1], o)
+    p2.click('[data-check]'); p2.click('[data-pick=D]')
+    o = over2(); check('phone 320 px: a check question fits', o[0] <= 0 and not o[1], o)
+    p2.screenshot(path='/tmp/skill-tree-check-phone.png', full_page=True)
+    for i in range(p2.evaluate('state.check.qs.length')):
+        p2.click('[data-pick=D]'); p2.click('.btn[data-cnav=next], .btn[data-cnav=finish]')
+    o = over2(); check('phone 320 px: the check results fit', o[0] <= 0 and not o[1] and p2.evaluate('state.check.done'), o)
     ph.close()
 
     # 11. every link the page can show points at a file in the library
