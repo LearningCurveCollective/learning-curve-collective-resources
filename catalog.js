@@ -276,7 +276,21 @@ window.OPEN_LEARNING_CATALOG = {
     },
     {
      "name": "Reading & Writing",
-     "blurb": "One question type per sheet: learn the method, then practice it with instant checking."
+     "blurb": "One question type per sheet: learn the method, then practice it with instant checking.",
+     "groups": [
+      {
+       "name": "Grammar",
+       "blurb": "Transitions, punctuation, verbs, pronouns and modifiers, with two mixed reviews along the way."
+      },
+      {
+       "name": "Reading",
+       "blurb": "Reading skills: student notes, main idea, text structure and purpose, and evidence, with a mixed review."
+      },
+      {
+       "name": "Words in Context",
+       "blurb": "The five-step method, then three sets of 40 vocabulary words with practice questions."
+      }
+     ]
     },
     {
      "name": "Math",
@@ -3460,6 +3474,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches the SCORE method for Student Notes questions on SAT Reading & Writing, with a game plan, timed sprint, practice section, and answers.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Reading",
    "order": 2,
    "levels": [
     "High School"
@@ -3486,6 +3501,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches the LINK method for transition questions on SAT Reading & Writing, with a game plan, practice section, flashcards, and strategy tips.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 3,
    "levels": [
     "High School"
@@ -3512,6 +3528,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches how to choose the right punctuation between sentence parts on the SAT, with fragment checks, eliminating twins, three boundary patterns, and practice.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 4,
    "levels": [
     "High School"
@@ -3541,6 +3558,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches the lift-out test for commas, dashes, and parentheses around extra information on the SAT, with tap-to-lift skill practice, a 20-question practice section, and an exit ticket.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 5,
    "levels": [
     "High School"
@@ -3571,6 +3589,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches when a name, a title, or a part that starts with that, which or who takes commas on the SAT, and how to punctuate however between two sentences, with quick-choice skill practice, a 20-question practice section, and an exit ticket.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 6,
    "levels": [
     "High School"
@@ -3601,6 +3620,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches the commas in lists, between describing words, and after openers on the SAT, the places where a comma does not belong, and a five-job check that reviews the whole comma series, with find-the-extra-comma skill practice, a 20-question practice section, and an exit ticket.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 7,
    "levels": [
     "High School"
@@ -3631,6 +3651,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches when a noun takes an apostrophe on the SAT and where the apostrophe goes, using a two-question decision tree: one owner or more than one, then whether the owner word ends in s. Covers plural or possessive, two nouns in a row, and its, their and whose against it's, they're and who's, with walk-the-tree and find-the-extra-apostrophe skill practice, a 20-question practice section, and an exit ticket.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 7.25,
    "levels": [
     "High School"
@@ -3665,6 +3686,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "A cumulative review of SAT Grammar 1 to 6: transitions, sentence boundaries, commas and apostrophes mixed together as they are on the test. Practices reading the answer choices to name the question type, with a one-page table of the main check from each sheet, quick-choice skill practice, a 22-question practice section scored by sheet, and an exit ticket.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 7.3,
    "levels": [
     "High School"
@@ -3698,6 +3720,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches SAT verb questions as three checks: does the verb agree with its subject, does it match the time, and is it a real verb. Most of the sheet is subject-verb agreement: finding the subject behind a phrase, a pair of commas or a that piece, and subjects that only look plural. Tense is taught by time clues, with no tense names, and summed up on a timeline. Includes tap-the-subject skill practice, a 20-question practice section, and an exit ticket.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 7.35,
    "levels": [
     "High School"
@@ -3731,6 +3754,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches SAT pronoun questions with one method: read the choices, find the noun the pronoun stands for and count it, then match and put the noun back. Most of the sheet is agreement: finding the noun in the sentence before, past a nearer noun or inside a phrase, and choosing it or they, its or their. Also covers the questions where a pronoun is not clear and the answer names the noun, and has a short section on who, whom and which. Includes tap-the-noun skill practice, a 20-question practice section, and an exit ticket.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 7.4,
    "levels": [
     "High School"
@@ -3764,6 +3788,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches three SAT sentence-structure topics with one method: find the partner and check that the two match. Modifiers: an opening phrase describes the noun right after the comma, and a describing piece sits next to its noun. Parallel structure: the items in a list or a pair take the same form. Comparisons: compare like with like, using that of and those of. Includes tap-what-it-describes skill practice, a 20-question practice section, and an exit ticket.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 7.45,
    "levels": [
     "High School"
@@ -3797,6 +3822,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "A cumulative review of SAT Grammar 8 to 10: verbs, pronouns, modifiers, parallel structure and comparisons mixed together as they are on the test. Practices reading the answer choices to name the question type, with a one-page table of the main checks from the three sheets, quick-choice skill practice, a 22-question practice section scored by skill, and an exit ticket.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Grammar",
    "order": 7.47,
    "levels": [
     "High School"
@@ -3833,6 +3859,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches a five-step method for SAT Words in Context questions: cover the choices, find the clue, say your own word, match, and reread. Covers Same, So and Switch clues, choices you do not know, and familiar words with a second meaning, with tap-the-clue and type-your-own-word skill practice, a 20-question practice section, and an exit ticket. Every answer choice is a different word from the 120 study words in the three Words in Context sets.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Words in Context",
    "order": 7.5,
    "levels": [
     "High School"
@@ -3860,6 +3887,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Forty SAT vocabulary words with flashcards you can hide to quiz yourself, strategy tips, and 40 practice questions that test each word in context.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Words in Context",
    "order": 8,
    "levels": [
     "High School"
@@ -3885,6 +3913,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Forty more SAT vocabulary words with hideable flashcards for self-quizzing, strategy tips, and 40 practice questions that test each word in context.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Words in Context",
    "order": 9,
    "levels": [
     "High School"
@@ -3912,6 +3941,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Another forty SAT vocabulary words with hideable flashcards for self-quizzing, strategy tips, and 40 practice questions that test each word in context.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Words in Context",
    "order": 10,
    "levels": [
     "High School"
@@ -3939,6 +3969,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "A mixed review of SAT Reading and Writing: 12 short SAT-style texts with one question each, covering words in context, purpose, main idea, evidence, inference, sentence boundaries, commas, transitions, and student notes. The same 12 questions appear on three strategy tabs (Text First, Question First, Check Each Choice). On each question you tap the proof and compare it with the model highlight, and a Compare tab shows which strategy suited you on each question type.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Reading",
    "order": 10.5,
    "levels": [
     "High School"
@@ -3975,6 +4006,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches SAT Central Ideas and Details questions on short texts: say the main idea in your own words before you read the choices, find the line that answers a detail question, and read stories, poems and older language. Each choice that misses carries a label (too narrow, too broad, not in the text and others) with a one-line reason. Includes tap-the-claim and quick-choice skill practice, a 16-question practice section scored by skill and by type of text, and an exit ticket. The stories and poems are public-domain excerpts.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Reading",
    "order": 10.6,
    "levels": [
     "High School"
@@ -4005,6 +4037,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches SAT Text Structure and Purpose questions on short texts: say what a text does before you read the choices, test the verb of each purpose choice, read the sentences around an underlined part to find its job, and split a text into two moves to describe its structure. Each choice that misses carries a label (half right, different part of the text, not in the text and others) with a one-line reason. Includes skill practice on naming the verb, sentence jobs and finding the shift, a 16-question practice section scored by skill and by type of text, and an exit ticket. The stories and poems are public-domain excerpts.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Reading",
    "order": 10.65,
    "levels": [
     "High School"
@@ -4038,6 +4071,7 @@ window.OPEN_LEARNING_CATALOG = {
    "description": "Teaches SAT Command of Evidence questions that use words alone: find the claim, say what would show it, then test each choice as supports, weakens or neither. Covers findings that support or weaken a hypothesis, claims with more than one part, examples that illustrate a claim, and quotations from stories and poems. Each choice that misses carries a label (on the topic but off the claim, opposite, half of what the question asks and others) with a one-line reason. Includes skill practice on stating the claim, sorting findings and matching every part, a 16-question practice section scored by skill and by type of text, and an exit ticket. The quotations are from public-domain works.",
    "subject": "sat",
    "topic": "Reading & Writing",
+   "group": "Reading",
    "order": 10.7,
    "levels": [
     "High School"

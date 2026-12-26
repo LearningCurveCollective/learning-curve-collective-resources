@@ -914,5 +914,108 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', len(FIGS), 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-triangles'
+TAG_TITLE = 'SAT Math 12: Triangles'
+TAG_DIFFICULTY = {
+    'medium': 'Q1 Q6 Q7 Q8 Q9 F2 F7 F8 F11 F12 F13 F14 F15 F16 X2',
+}
+TAGS = {
+    'Q1': 'angles-solve-with-expressions',
+    'Q2': 'angle-exterior-triangle',
+    'Q3': 'isosceles-base-angles',
+    'Q4': 'pythagorean-find-leg',
+    'Q5': 'special-30-60-90',
+    'Q6': 'special-45-45-90',
+    'Q7': ('triangle-inequality', {'A': ('solutions.boundary-value-counted', '4 + 5 equals 9. The sum has to be greater than the longest side.'),
+            'B': ('concept', '3 + 8 is less than 12, so the sides cannot meet.'),
+            'D': ('concept', '2 + 10 is less than 13, so the sides cannot meet.')}),
+    'Q8': 'triangles-shared-height',
+    'Q9': 'right-triangle-altitude',
+    'F1': 'parallel-lines-angle-pairs',
+    'F2': 'angles-solve-with-expressions',
+    'F3': 'triangle-angle-sum',
+    'F4': 'isosceles-base-angles',
+    'F5': 'pythagorean-find-hypotenuse',
+    'F6': 'pythagorean-find-leg',
+    'F7': 'pythagorean-in-a-figure',
+    'F8': 'pythagorean-find-hypotenuse',
+    'F9': ('special-45-45-90', {'B': ('formula.special-triangle-sides-misplaced', 'Used √3, the 30-60-90 factor.'),
+            'C': ('formula.special-triangle-sides-misplaced', 'Doubled the leg, the 30-60-90 rule for the hypotenuse.'),
+            'D': ('procedure.multiply-divide-reversed', 'Divided by √2 where the step multiplies.')}),
+    'F10': 'special-30-60-90',
+    'F11': ('special-30-60-90', {'B': ('procedure.multiply-divide-reversed', 'Multiplied by √3 where the step divides.'),
+            'C': ('formula.special-triangle-sides-misplaced', 'Halved 9 as if it were the hypotenuse.'),
+            'D': ('formula.special-triangle-sides-misplaced', 'Doubled 9, the rule for the hypotenuse.')}),
+    'F12': 'special-30-60-90',
+    'F13': 'triangle-inequality',
+    'F14': ('triangle-side-angle-order', {'B': ('concept', 'The side across from angle A, the smallest angle.'),
+            'C': ('concept', 'The side across from angle B, not the largest angle.'),
+            'D': ('concept', 'The angles decide it: the longest side faces the largest angle.')}),
+    'F15': 'triangles-shared-height',
+    'F16': 'right-triangle-altitude',
+    'P1': ('parallel-lines-angle-pairs', {'A': ('formula', 'Used 90 where 180 belongs: 124 - 90.'),
+            'C': ('unclassified', 'No one slip clearly gives 66.'),
+            'D': ('formula.same-side-angles-equal', 'Set the two angles equal. They are not a matching pair: they add to 180.')}),
+    'P2': 'triangle-angle-sum',
+    'P3': ('pythagorean-in-a-figure', {'A': ('procedure.power-over-sum', 'Subtracted the lengths without squaring: 37 - 12.'),
+            'C': ('formula.leg-treated-as-hypotenuse', 'Added the squares, treating the cable as a leg.'),
+            'D': ('procedure.power-over-sum', 'Added the lengths without squaring: 37 + 12.', 'alt:formula.leg-treated-as-hypotenuse')}),
+    'P4': 'angles-vertical-straight-line',
+    'P5': ('special-30-60-90', {'A': ('misread.stopped-early', 'The short leg, half of a side. The height is that times √3.'),
+            'B': ('formula.special-triangle-sides-misplaced', 'Used √2, the 45-45-90 factor.'),
+            'D': ('formula', 'Multiplied the whole side by √3, where the height is half the side times √3.')}),
+    'P6': 'triangle-inequality',
+    'P7': ('parallel-lines-angle-chase', {'A': ('setup', 'Subtracted the two angles.'),
+            'C': ('concept', 'Treated the three marked angles as the angles of a triangle. No triangle is drawn.'),
+            'D': ('unclassified', 'No one slip clearly gives 162.')}),
+    'P8': ('pythagorean-in-a-figure', {'A': ('unclassified', 'No one slip clearly gives 16.'),
+            'C': ('misread.stopped-early', 'AC, the hypotenuse of the first triangle, one step before CD.'),
+            'D': ('formula.leg-treated-as-hypotenuse', 'Added the squares in the second triangle, where AC is its hypotenuse.')}),
+    'P9': ('triangles-shared-height', {'A': ('misread.stopped-early', 'The area of triangle PRS, half of the rectangle.'),
+            'B': ('unclassified', 'No one slip clearly gives 49.'),
+            'C': ('unclassified', 'No one slip clearly gives 56.')}),
+    'P10': 'special-30-60-90',
+    'C1': ('parallel-lines-angle-pairs', {'A': ('misread.missed-condition', 'Left out III, which the parallel lines do give.'),
+            'B': ('misread.missed-condition', 'Left out II, a straight-line pair.'),
+            'D': ('formula.condition-not-checked', 'Related angles on two transversals that are not known to be parallel.')}),
+    'C2': 'parallel-lines-angle-chase',
+    'C2a': 'isosceles-base-angles',
+    'C2b': 'parallel-lines-angle-chase',
+    'C2c': 'parallel-lines-angle-chase',
+    'C3': ('special-30-60-90', {'A': ('setup', 'Counted only one of the two equal sides of the triangle.'),
+            'C': ('procedure.multiply-divide-reversed', 'Multiplied the long leg by √3 where the step divides.'),
+            'D': ('setup', 'Counted EC, an inside edge, in the perimeter.')}),
+    'C3a': 'special-45-45-90',
+    'C3b': 'special-30-60-90',
+    'C3c': 'special-30-60-90',
+    'C4': ('triangle-inequality', {'A': ('misread.missed-condition', 'Fits triangle JKM but not triangle KLM.'),
+            'B': ('solutions.boundary-value-counted', '6 is an endpoint, and the endpoints are not included.'),
+            'D': ('solutions.boundary-value-counted', '14 is an endpoint, and the endpoints are not included.')}),
+    'C5': 'special-30-60-90',
+    'C6': 'right-triangle-altitude',
+    'C6a': 'right-triangle-altitude',
+    'C6b': 'right-triangle-altitude',
+    'C6c': 'right-triangle-altitude',
+    'C7': 'pythagorean-in-a-figure',
+    'C8': 'pythagorean-in-a-figure',
+    'X1': ('parallel-lines-angle-pairs', {'A': ('formula.same-side-angles-equal', 'Set same-side interior angles equal. They add to 180°.'),
+            'C': ('formula', 'Used 90 where 180 belongs.'),
+            'D': ('formula', 'Used 360 where 180 belongs.')}),
+    'X2': ('special-30-60-90', {'A': ('formula.special-triangle-sides-misplaced', 'Used √2, the 45-45-90 factor.'),
+            'C': ('formula.special-triangle-sides-misplaced', '22 is the hypotenuse, the side that doubles.'),
+            'D': ('procedure.multiply-divide-reversed', 'Divided by √3 where the step multiplies.')}),
+    'X3': ('pythagorean-find-hypotenuse', {'B': ('procedure.power-over-sum', 'Added the legs without squaring.'),
+            'C': ('formula.leg-treated-as-hypotenuse', 'Subtracted the squares as if 16 were the hypotenuse.'),
+            'D': ('misread.stopped-early', '400 is the square of the hypotenuse, before the root.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)

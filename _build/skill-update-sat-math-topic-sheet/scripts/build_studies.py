@@ -605,5 +605,125 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', N_FIGS, 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-studies-and-margin-of-error'
+TAG_TITLE = 'SAT Math 21: Studies and Margin of Error'
+TAG_DIFFICULTY = {
+    'medium': 'Q3 Q4 Q6 F14 F15 F20 F22 F25 F26 F28 F29 F30 F31',
+}
+_CAUSE = 'concept.association-as-cause'
+_BEYOND = 'concept.beyond-the-sample'
+_PARAM = 'Mixed up a statistic (from a sample) and a parameter (from the whole population).'
+_EASY = 'Chose a method because it is easy to carry out. Some members have no chance of being asked.'
+TAGS = {
+    'Q1': ('sample-population-vocabulary', {'A': ('concept', _PARAM)}),
+    'Q2': ('sample-generalize-scope', {'A': (_BEYOND, 'Stretched the result to every high school student in the state.'),
+            'B': (_BEYOND, 'Stretched the result to every student at the school. Only 11th graders were sampled.'),
+            'D': ('concept', 'Thought a random sample speaks only for the people asked.')}),
+    'Q3': 'sample-estimate-population-count',
+    'Q4': 'margin-of-error-from-interval',
+    'Q5': ('association-not-causation', {'A': (_CAUSE, 'No treatment was assigned, so the study shows an association only.')}),
+    'Q6': 'sampling-method-names',
+    'F1': ('sample-population-vocabulary', {'A': ('concept', 'Called the group that was asked the population.')}),
+    'F2': ('sample-population-vocabulary', {'B': ('concept', _PARAM)}),
+    'F3': ('sample-population-vocabulary', {'A': ('concept', _PARAM)}),
+    'F4': ('sample-population-vocabulary', {'A': ('concept', 'Called the sample the population.'),
+            'C': (_BEYOND, 'Took a larger group than the one the farmer wants to know about.')}),
+    'F5': ('sample-population-vocabulary', {'B': ('concept', 'Called a count of everyone a sample.'),
+            'C': ('concept', 'Took a number for the data-collecting method.')}),
+    'F6': ('sampling-random-vs-biased', {'A': ('concept', 'Called a sample of whoever is easy to reach random.')}),
+    'F7': ('sample-generalize-scope', {'B': (_BEYOND, 'Stretched the result to every worker in the city.'),
+            'C': ('concept', 'Thought a random sample speaks only for the people asked.')}),
+    'F8': ('sample-size-vs-randomness', {'A': ('concept.large-sample-trusted', 'The callers chose themselves, and size does not repair that.')}),
+    'F9': ('sample-generalize-scope', {'A': (_BEYOND, 'Stretched the result to all hikers.'),
+            'C': (_BEYOND, 'Stretched the result to the members of all hiking clubs.')}),
+    'F10': ('sampling-random-vs-biased', {'A': ('concept', _EASY),
+            'C': ('concept', 'Chose a voluntary response sample. People choose themselves.'),
+            'D': ('concept', _EASY)}),
+    'F11': 'sample-estimate-population-count',
+    'F12': 'sample-estimate-population-count',
+    'F13': 'sample-estimate-population-count',
+    'F14': 'sample-estimate-population-count',
+    'F15': 'sample-estimate-population-count',
+    'F16': 'margin-of-error-interval',
+    'F17': 'margin-of-error-interval',
+    'F18': 'margin-of-error-interval',
+    'F19': 'margin-of-error-from-interval',
+    'F20': 'margin-of-error-from-interval',
+    'F21': ('margin-of-error-sample-size', {'A': ('concept', 'Thought a smaller sample gives a smaller margin of error.')}),
+    'F22': ('margin-of-error-interpret', {'A': ('concept.range-for-individuals', 'The range describes the population mean, not each member.')}),
+    'F23': ('observational-vs-experiment', {'B': ('concept', 'Called a study with no assigned treatment an experiment.')}),
+    'F24': ('observational-vs-experiment', {'A': ('concept', 'Called a study with an assigned treatment observational.')}),
+    'F25': ('random-assignment-causation', {'A': ('concept.large-sample-trusted', 'Size does not make the groups alike at the start.'),
+            'C': ('concept', 'Took the number of survey questions as what supports a cause.')}),
+    'F26': ('sample-generalize-scope', {'A': ('concept', 'Mixed up random assignment (for a cause) with random sampling (to generalize).'),
+            'C': ('concept', 'Took a control group as what lets a result be generalized.')}),
+    'F27': ('association-not-causation', {'A': (_CAUSE, 'The people chose for themselves whether to own a dog.')}),
+    'F28': 'sampling-method-names',
+    'F29': ('sampling-method-names', {'A': ('concept', 'Called a random sample from each group a cluster sample.'),
+            'C': ('concept', 'Called a random sample from each group a systematic sample.'),
+            'D': ('concept', 'Called a random sample a convenience sample.')}),
+    'F30': ('sampling-method-names', {'B': ('concept', 'Called whole groups chosen at random a stratified sample.'),
+            'C': ('concept', 'Called whole groups chosen at random a systematic sample.'),
+            'D': ('concept', 'Called whole groups chosen at random a simple random sample.')}),
+    'F31': ('sampling-method-names', {'A': ('concept', 'Called a fixed interval a cluster sample.'),
+            'B': ('concept', 'Called a fixed interval a stratified sample.'),
+            'D': ('concept', 'Called a sample the store picks a voluntary response sample.')}),
+    'P1': ('sample-estimate-population-count', {'A': ('misread.other-quantity', 'Gave the count in the sample.'),
+            'B': ('arithmetic.decimal-point', 'Off by a factor of 10: 0.017 x 20,000.'),
+            'D': ('misread.other-quantity', 'Gave the estimate for the households without a panel.')}),
+    'P2': ('sample-generalize-scope', {'A': (_BEYOND, 'Named the group the researcher wanted, not the one sampled.'),
+            'C': (_BEYOND, 'Stretched the result to all college students in the country.'),
+            'D': ('concept', 'Thought a random sample speaks only for the people asked.')}),
+    'P3': 'margin-of-error-interval',
+    'P4': ('margin-of-error-interpret', {'A': ('concept.range-for-individuals', 'Took the range as a range for each turtle on the beach.'),
+            'B': ('concept.plausible-as-certain', 'Took the estimate as the true mean.'),
+            'D': ('concept.range-for-individuals', 'Took the range as a range for each turtle in the sample.')}),
+    'P5': ('study-conclusion-choose', {'A': (_CAUSE, 'Read a cause into an observational study.', 'gap:association-not-causation'),
+            'C': (_BEYOND, 'Applied the result to all adults, not the adults of the city.', 'gap:sample-generalize-scope'),
+            'D': ('concept', 'Thought an observational study supports no conclusion. It supports an association.')}),
+    'P6': 'margin-of-error-from-interval',
+    'P7': ('sampling-random-vs-biased', {'A': ('concept', 'Asked the members already at the pool at 6 a.m., who are the likely yes answers.'),
+            'B': ('concept', 'Chose a voluntary response sample. Members choose themselves.'),
+            'C': ('concept', 'Chose one group of members, the swim team, who are not like the rest.')}),
+    'P8': ('study-conclusion-choose', {'B': (_BEYOND, 'Stretched the result to all middle school students.', 'gap:sample-generalize-scope'),
+            'C': (_BEYOND, 'Stretched the result to anyone who uses the app.', 'gap:sample-generalize-scope'),
+            'D': ('concept', 'Thought 100 students is too few for any conclusion. The sample and the assignment are random.')}),
+    'P9': ('margin-of-error-sample-size', {'A': ('concept', 'Chose a smaller sample. A smaller sample gives a larger margin of error.'),
+            'B': ('concept', 'Kept the size and gave up the random sample. Adults at bus stops are more likely to ride.', 'gap:sampling-random-vs-biased'),
+            'D': ('concept', 'Asking the same people again does not make the sample larger.')}),
+    'P10': 'sampling-method-names',
+    'P11': ('margin-of-error-interval', {'A': ('unclassified', 'A count below the plausible range (35% of 3,200).'),
+            'C': ('unclassified', 'A count above the plausible range (46% of 3,200).'),
+            'D': ('unclassified', 'A count above the plausible range (50% of 3,200).')}),
+    'C1': ('study-conclusion-choose', {'A': (_BEYOND, 'Stretched the result to all runners. The volunteers were not a random sample.', 'gap:sample-generalize-scope'),
+            'C': ('concept', 'Overlooked the random assignment, which supports a cause.', 'gap:random-assignment-causation'),
+            'D': ('concept', 'Overlooked the random assignment, which supports a conclusion about the subjects.', 'gap:random-assignment-causation')}),
+    'C2': 'sample-estimate-population-count',
+    'C3': ('margin-of-error-interpret', {'A': ('concept.plausible-as-certain', 'Took 53% as certain. Values below 50% are plausible too.'),
+            'B': ('concept', 'Took the range as a range for the sample, where the percent is known.'),
+            'C': ('concept.plausible-as-certain', 'Took the estimate as the true percent.')}),
+    'C4': 'margin-of-error-interval',
+    'C5': ('margin-of-error-sample-size', {'B': ('concept', 'Thought two random samples give the same mean.'),
+            'C': ('concept.large-sample-trusted', 'Took a large sample as a census.'),
+            'D': ('concept', 'Thought a smaller sample gives a smaller margin of error.')}),
+    'X1': ('sample-estimate-population-count', {'A': ('misread.other-quantity', 'Gave the count in the sample.'),
+            'B': ('unclassified', 'No common path to 375 found.'),
+            'D': ('misread.other-quantity', 'Gave the estimate for the books that are not damaged.')}),
+    'X2': ('margin-of-error-interpret', {'A': ('concept.plausible-as-certain', 'Took the estimate as exact.'),
+            'C': ('concept', 'Took the range as a range for the sample.'),
+            'D': ('concept', 'Took the top of the range as a floor.')}),
+    'X3': ('random-assignment-causation', {'A': ('concept', 'Took a random sample as what supports a cause.'),
+            'B': ('concept.large-sample-trusted', 'Size does not make the groups alike at the start.'),
+            'D': ('concept', 'Took a census as what supports a cause.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)

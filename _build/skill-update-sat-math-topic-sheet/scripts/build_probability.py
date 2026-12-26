@@ -806,5 +806,102 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', N_FIGS, 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-probability-and-two-way-tables'
+TAG_TITLE = 'SAT Math 19: Probability and Two-Way Tables'
+TAG_DIFFICULTY = {
+    'medium': 'Q3 Q4 Q5 F8 F11 F13 F15 F18 F20 F21 F22 F24 F26',
+}
+_GRAND = 'Divided by the grand total. The words name a smaller group.'
+_REV = 'Chose from the other group: the condition is the wrong way round.'
+_GIVEN = 'gap:conditional-probability-given'
+TAGS = {
+    'Q1': 'probability-complement',
+    'Q2': 'two-way-table-read',
+    'Q3': 'conditional-probability-given',
+    'Q4': 'probability-or-overlap',
+    'Q5': 'two-way-table-build',
+    'Q6': 'probability-two-picks',
+    'Q7': 'probability-from-area',
+    'F1': 'probability-part-over-whole',
+    'F2': 'probability-complement',
+    'F3': 'probability-part-over-whole',
+    'F4': ('probability-part-over-whole', {'A': ('concept', 'Thought 0 cannot be a probability. An event that cannot happen has probability 0.'),
+            'B': ('concept', 'Thought a small decimal cannot be a probability.'),
+            'C': ('concept', 'Thought a fraction cannot be a probability.')}),
+    'F5': 'two-way-table-read',
+    'F6': 'two-way-table-read',
+    'F7': 'two-way-table-probability',
+    'F8': 'two-way-table-probability',
+    'F9': 'two-way-table-probability',
+    'F10': 'conditional-probability-given',
+    'F11': 'conditional-probability-given',
+    'F12': 'conditional-probability-given',
+    'F13': 'conditional-probability-given',
+    'F14': ('conditional-probability-given', {'A': ('setup', 'Took the cell, 24, as the denominator.'),
+            'C': ('setup.other-total', 'Divided by the Large column total. The group named is tea.'),
+            'D': ('setup.other-total', _GRAND)}),
+    'F15': 'conditional-probability-from-percents',
+    'F16': 'probability-or-overlap',
+    'F17': 'probability-or-overlap',
+    'F18': 'probability-or-overlap',
+    'F19': 'probability-or-overlap',
+    'F20': 'probability-or-overlap',
+    'F21': 'two-way-table-build',
+    'F22': 'two-way-table-build',
+    'F23': 'probability-two-picks',
+    'F24': 'probability-two-picks',
+    'F25': 'probability-from-area',
+    'F26': 'probability-from-area',
+    'P1': ('two-way-table-probability', {'A': ('setup.other-total', 'Divided by the 55 succulents, as for a "given" question.'),
+            'B': ('setup.other-total', 'Divided by the 60 small pots, as for a "given" question.'),
+            'D': ('misread.other-quantity', 'Gave the probability of a succulent in any pot.')}),
+    'P2': 'probability-complement',
+    'P3': ('conditional-probability-given', {'A': ('setup.other-total', _GRAND),
+            'B': ('misread.other-quantity', 'Gave the fraction of employees in Support, 50/110.'),
+            'D': ('setup.other-total', 'Divided by the remote employees, 30/48. ' + _REV)}),
+    'P4': ('conditional-probability-direction', {'A': ('setup.other-total', 'Divided by the 75 cats. ' + _REV),
+            'C': ('setup.other-total', _GRAND, _GIVEN),
+            'D': ('misread.other-quantity', 'Gave the fraction of the animals that are cats.')}),
+    'P5': 'probability-or-overlap',
+    'P6': ('conditional-probability-from-percents', {'A': ('setup.other-total', 'Read the 25% cell alone, out of all the respondents.', _GIVEN),
+            'B': ('misread.other-quantity', 'Gave the Yes total, 45%.'),
+            'D': ('setup.other-total', 'Divided by the under-30 total, 25/40. ' + _REV)}),
+    'P7': 'conditional-probability-given',
+    'P8': ('probability-two-picks', {'A': ('unclassified', 'Possibly 1 - 0.9, the chance of failing the first test.'),
+            'C': ('setup', 'Averaged the two probabilities.'),
+            'D': ('concept', 'Found the chance of passing at least one test. "Both" means "and", so multiply.')}),
+    'P9': 'probability-two-picks',
+    'P10': ('conditional-probability-given', {'A': ('misread.missed-condition', 'Used only the "6 to 8" column. "At least 6" also takes in more than 8.'),
+            'C': ('setup.other-total', 'Divided by the grade 11 students, 75/90. ' + _REV),
+            'D': ('setup.other-total', _GRAND)}),
+    'P11': 'conditional-probability-from-percents',
+    'P12': ('probability-from-area', {'A': ('misread.other-quantity', 'Gave the chance the point is in the sandbox, 36/120.', 'gap:probability-complement'),
+            'B': ('concept.perimeter-area-volume-mixed', 'Compared lengths, 6/15, not areas.'),
+            'D': ('unclassified', 'No common path to 3/4 found.')}),
+    'C1': 'conditional-probability-given',
+    'C2': 'conditional-probability-given',
+    'C3': 'conditional-probability-from-percents',
+    'C4': 'probability-two-picks',
+    'C5': 'conditional-probability-from-percents',
+    'C6': 'probability-from-area',
+    'X1': ('conditional-probability-given', {'A': ('setup.other-total', _GRAND),
+            'C': ('setup.other-total', 'Divided by the morning total, 30/74. ' + _REV),
+            'D': ('misread.other-quantity', 'Gave the fraction of the visitors who are guests.')}),
+    'X2': ('probability-or-overlap', {'A': ('setup.overlap-counted-twice', 'Added the two probabilities without taking off the overlap.'),
+            'B': ('procedure', 'Added the overlap where it is subtracted.'),
+            'D': ('concept', 'Multiplied the probabilities, as for "and".')}),
+    'X3': ('conditional-probability-given', {'B': ('setup.other-total', _GRAND),
+            'C': ('setup', 'Took the cell as the denominator.'),
+            'D': ('setup.other-total', 'Took the total of the students who do not ride the bus.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)

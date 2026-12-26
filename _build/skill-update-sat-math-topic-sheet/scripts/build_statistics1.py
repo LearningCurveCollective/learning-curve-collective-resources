@@ -710,5 +710,107 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', N_FIGS, 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-center-spread-and-data-displays'
+TAG_TITLE = 'SAT Math 11: Center, Spread and Data Displays'
+TAG_DIFFICULTY = {
+    'medium': 'Q2 Q3 Q6 F6 F9 F10 F11 F12 F13 F16 F17 F22 F26 F27 F28 F29 X1',
+}
+_FAR = 'Its values sit closer to the mean than 1, 5, 5, 9 do.'
+TAGS = {
+    'Q1': 'mean-from-total',
+    'Q2': 'mean-from-frequency-table',
+    'Q3': 'mean-from-total',
+    'Q4': 'standard-deviation-effect-of-change',
+    'Q5': 'box-plot-read',
+    'Q6': 'outlier-check',
+    'F1': 'mean-compute',
+    'F2': 'median-compute',
+    'F3': 'median-compute',
+    'F4': 'mode-compute',
+    'F5': 'mean-from-total',
+    'F6': 'mean-from-total',
+    'F7': 'dot-plot-read',
+    'F8': 'dot-plot-read',
+    'F9': 'dot-plot-read',
+    'F10': 'mean-from-frequency-table',
+    'F11': 'median-from-frequency-table',
+    'F12': ('histogram-read', {'A': ('data', 'Took the first interval without counting to the 11th value.'),
+            'C': ('data', 'Took the middle of the axis, not the interval that holds the 11th value.'),
+            'D': ('data', 'Took the last interval without counting to the 11th value.')}),
+    'F13': ('outlier-effect-mean-median', {'B': ('concept.median-follows-outlier', 'Expected the median to move and the mean to stay.'),
+            'C': ('concept.median-follows-outlier', 'Expected the median to move with the greatest value.'),
+            'D': ('concept', 'The mean uses every value, so a larger greatest value raises it.')}),
+    'F14': 'change-every-value-effect',
+    'F15': 'change-every-value-effect',
+    'F16': 'outlier-effect-mean-median',
+    'F17': 'mean-from-total',
+    'F18': 'range-compute',
+    'F19': ('standard-deviation-compare', {'A': ('concept', 'All values equal: no spread, the smallest standard deviation.'),
+            'B': ('concept', _FAR), 'D': ('concept', _FAR)}),
+    'F20': 'standard-deviation-compare',
+    'F21': 'change-every-value-effect',
+    'F22': ('standard-deviation-effect-of-change', {'A': ('concept', 'Took larger values as more spread out. Adding 100 to each value slides the set.'),
+            'B': ('concept', 'Expected the smaller values to spread more. Adding 100 to each value slides the set.'),
+            'D': ('concept', 'Adding 100 to each value moves the mean by 100.')}),
+    'F23': 'box-plot-read',
+    'F24': 'box-plot-read',
+    'F25': 'box-plot-read',
+    'F26': ('box-plot-read', {'A': ('data.count-read-as-value', 'Used the value 21 as the percent.'),
+            'C': ('data', 'Read 21 as the median. It is the third quartile.'),
+            'D': ('data', 'About 75% of the values are below the third quartile, not above it.')}),
+    'F27': 'quartiles-iqr',
+    'F28': 'quartiles-iqr',
+    'F29': 'outlier-check',
+    'P1': 'mean-from-total',
+    'P2': ('dot-plot-read', {'B': ('data', 'Averaged a pair of values that are not the two middle ones.'),
+            'C': ('data', 'The middle of the number line, not of the data.'),
+            'D': ('misread.other-quantity', 'The greatest value.')}),
+    'P3': ('outlier-effect-mean-median', {'A': ('concept', 'The mean uses every value, so a change of 50 in one value moves it.'),
+            'C': ('concept', 'The range uses the greatest value, so it grows by 50.'),
+            'D': ('concept', 'Moving a value farther from the mean raises the standard deviation.')}),
+    'P4': 'mean-from-frequency-table',
+    'P5': ('box-plot-compare', {'B': ('data', 'Compared the boxes by position. Team X has the longer box, so the greater interquartile range.'),
+            'C': ('data', 'The medians are not equal.'),
+            'D': ('data', 'Team Y has the greater median, and the ranges are equal.')}),
+    'P6': ('standard-deviation-compare', {'B': ('concept', 'Set A has more values near the mean, so the smaller standard deviation.'),
+            'C': ('concept', 'The means are equal.'),
+            'D': ('concept.spread-judged-by-range', 'Equal ranges, but Set A has more values near the mean.')}),
+    'P7': 'mean-from-total',
+    'P8': ('histogram-read', {'A': ('data', 'Not in the interval that holds the 13th value.'),
+            'C': ('data', 'Not in the interval that holds the 13th value.'),
+            'D': ('data', 'Not in the interval that holds the 13th value.')}),
+    'P9': 'mean-from-total',
+    'P10': ('outlier-effect-mean-median', {'B': ('concept', 'Expected the median to stay. Adding a value moves the middle position.'),
+            'C': ('misread', 'Swapped the changes of the mean and the median.'),
+            'D': ('concept.median-follows-outlier', 'Expected the median to rise as much as the mean.')}),
+    'P11': 'outlier-check',
+    'C1': 'mean-from-frequency-table',
+    'C2': ('median-from-frequency-table', {'A': ('concept', 'Treated "4 or more" as 4, so the mean looked possible; the median can be found.'),
+            'C': ('concept', 'Treated "4 or more" as 4, so the mean looked possible.'),
+            'D': ('concept', 'Treated "4 or more" as 4, so the range looked possible.')}),
+    'C3': 'mean-from-total',
+    'C4': ('histogram-read', {'A': ('concept', 'Kept the interval of the old median. The new values are all above it, so the middle moves right.'),
+            'C': ('data', 'Counted past the middle position of the 26 values.'),
+            'D': ('data', 'Took the interval of the new values.')}),
+    'C5': 'standard-deviation-effect-of-change',
+    'X1': ('mean-from-total', {'A': ('unclassified', 'No one slip clearly gives 32.'),
+            'C': ('setup', 'Averaged 30 and 50 as if the old mean were one value.'),
+            'D': ('setup.other-total', 'Divided the new total by 4, the old count.')}),
+    'X2': ('box-plot-read', {'A': ('misread.other-quantity', 'Q1 minus the minimum.'),
+            'C': ('misread.other-quantity', 'The median.'),
+            'D': ('misread.other-quantity', 'The range, 41 - 8.')}),
+    'X3': ('standard-deviation-compare', {'A': ('concept', 'Its values sit farther from 9.'),
+            'C': ('concept', 'Its values sit the farthest from 9: the greatest standard deviation.'),
+            'D': ('concept', 'Its values sit farther from 9 than 8, 9, 10 do.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)

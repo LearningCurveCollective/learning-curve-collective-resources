@@ -763,5 +763,107 @@ def build(out=OUT):
           len(GAUNTLET), 'practice,', len(CHALLENGE), 'challenge,', len(EXIT), 'exit,', len(FIGS), 'figures')
 
 
+# ---------------------------------------------------------------- SKILL AND MISTAKE TAGS
+# Torin, 2026-12-25 and 12-26: every question carries a skill tag (an id of the SAT skills map, skill-map.json) and every
+# wrong choice a mistake tag (an id of the shared mistake list, mistakes.json), for the question bank, the skill tree and
+# the diagnostic. The rules are in the tagging guide (https://claude.ai/artifact/KXgEFukJtwT8Emg8gyfhD7); the format of
+# this table, and the command that prints the sheet's tag file, are in sat_tags.py. The table is data only: the page this
+# builder writes does not change with it. Tagged by Opus 5.5 (high effort) on 2026-12-26, after the sheet was built.
+TAG_SOURCE = 'sat-math-ratios-rates-proportions'
+TAG_TITLE = 'SAT Math 5: Ratios, Rates and Proportions'
+TAG_DIFFICULTY = {
+    'medium': 'Q3 Q4 Q5 Q6 F14 F15 F17 F18 F19 F20 F22 F23 F24 X3',
+}
+_AVG = 'Averaged the two speeds, as if equal times were spent at each.'
+TAGS = {
+    'Q1': 'ratio-part-part-part-whole',
+    'Q2': 'unit-rate-use',
+    'Q3': 'direct-variation',
+    'Q4': 'average-speed',
+    'Q5': 'inverse-variation',
+    'Q6': 'combined-work-rate',
+    'F1': 'ratio-part-part-part-whole',
+    'F2': 'ratio-divide-total',
+    'F3': 'ratio-divide-total',
+    'F4': 'proportion-set-up-solve',
+    'F5': 'ratio-divide-total',
+    'F6': 'solve-proportion-equation',
+    'F7': 'unit-rate-use',
+    'F8': 'unit-rate-use',
+    'F9': 'ratio-scale-drawing',
+    'F10': 'unit-rate-use',
+    'F11': 'direct-variation',
+    'F12': 'direct-variation',
+    'F13': ('proportional-identify', {'A': ('concept.line-called-proportional', 'Something is added to x, so the line misses the origin.'),
+            'B': ('concept', 'Took inverse variation, y = 4/x, as direct variation.', 'gap:inverse-variation'),
+            'D': 'concept.line-called-proportional'}),
+    'F14': 'direct-variation',
+    'F15': 'direct-variation',
+    'F16': 'rate-distance-time',
+    'F17': 'average-speed',
+    'F18': 'average-speed',
+    'F19': 'unit-conversion-chain',
+    'F20': ('average-speed', {'B': ('setup.averaged-rates', _AVG),
+            'C': ('concept', 'Thought the faster half pulls the average up. More time is spent on the slower half.'),
+            'D': ('concept', 'Thought the distance is needed. Any distance gives the same average, so pick one.')}),
+    'F21': 'inverse-variation',
+    'F22': 'inverse-variation',
+    'F23': 'combined-work-rate',
+    'F24': 'combined-work-rate',
+    'P1': ('unit-rate-use', {'A': ('setup', 'Tripled the charge, as if 50 pages were three times 14 pages.', 'gap:unit-rate-find'),
+            'B': ('arithmetic', 'Took the price per page as 14 cents, not 15.'),
+            'D': ('setup', 'Scaled by 4, rounding 50/14 up to a whole number.', 'gap:unit-rate-find')}),
+    'P2': 'ratio-divide-total',
+    'P3': ('direct-variation', {'A': ('misread.missed-condition', 'y = x + 5 fits the first pair only.'),
+            'B': ('setup.words-order-reversed', 'Took k as x/y. The constant is y/x.'),
+            'D': ('setup', 'Took the first y-value, 7, as the constant k.')}),
+    'P4': ('proportional-identify', {'A': ('concept', 'Chose a curve through the origin. y = kx^2 is not proportional.'),
+            'B': ('concept.line-called-proportional', 'Chose a rising line that crosses the y-axis below the origin.'),
+            'C': ('concept', 'Chose a horizontal line. y does not change with x, so it is not y = kx.')}),
+    'P5': 'average-speed',
+    'P6': ('unit-conversion-one-step', {'A': ('setup.units-misaligned', 'Used 6 minutes where 360 seconds belongs: 45/20 x 6.'),
+            'B': ('setup.units-misaligned', 'Took 45 liters as the amount per minute: 45 x 6.'),
+            'D': ('procedure', 'Multiplied 45 by 360 seconds without dividing by the 20 seconds.', 'gap:unit-rate-find')}),
+    'P7': 'ratio-divide-total',
+    'P8': ('inverse-variation', {'A': ('misread.other-quantity', 'Gave b alone.'),
+            'C': ('misread.other-quantity', 'Gave a alone.'),
+            'D': ('misread.other-quantity', 'Gave a + b where a - b is asked.')}),
+    'P9': ('rate-distance-time', {'B': ('setup.averaged-rates', 'Averaged the speeds to 16: 16 x 4 = 64, then halved.', 'gap:average-speed'),
+            'C': ('misread.other-quantity', 'Gave the round trip, not one way.'),
+            'D': ('setup.averaged-rates', 'Averaged the speeds and gave the round trip: 16 x 4.', 'gap:average-speed')}),
+    'P10': 'combined-work-rate',
+    'C1': ('ratio-part-part-part-whole', {'A': ('unclassified', 'No common path to 3/10 found.'),
+            'C': ('setup', 'Added the parts of the two mixes: 3 raisin parts out of 9. The parts are different sizes.'),
+            'D': ('procedure', 'Added the two raisin fractions, 2/5 + 1/4, without dividing by 2.')}),
+    'C1a': 'ratio-part-part-part-whole',
+    'C1b': 'ratio-part-part-part-whole',
+    'C1c': 'ratio-part-part-part-whole',
+    'C2': 'direct-variation',
+    'C3': 'similar-find-side',
+    'C4': ('average-speed', {'B': ('unclassified', 'No common path to 42 found.'),
+            'C': ('setup.averaged-rates', _AVG),
+            'D': ('unclassified', 'No common path to 56 found.')}),
+    'C4a': 'average-speed',
+    'C4b': 'average-speed',
+    'C4c': 'average-speed',
+    'C5': 'proportion-set-up-solve',
+    'C6': 'proportion-set-up-solve',
+    'C7': 'combined-work-rate',
+    'C8': ('unit-rate-use', {'A': ('setup.direct-for-inverse', 'Scaled the time up for the larger crew, and left out the sheds: 8 x 9/6.', 'gap:inverse-variation'),
+            'C': ('formula.left-out-factor', 'Scaled for the sheds only: 8 x 15/4. The larger crew was left out.'),
+            'D': ('setup.direct-for-inverse', 'Multiplied by both factors. More workers means less time.', 'gap:inverse-variation')}),
+    'X1': ('ratio-part-part-part-whole', {'A': ('misread.other-quantity', 'Gave the fraction that is blue.'),
+            'B': ('setup.part-to-part-as-fraction', 'Took blue : green, 2 : 5, as a fraction of the tiles.'),
+            'D': ('setup.part-to-part-as-fraction', 'Took green : blue, 5 : 2, as a fraction of the tiles.')}),
+    'X2': ('direct-variation', {'A': ('setup.added-for-multiplied', 'Added 6 to y because 6 was added to x.'),
+            'C': ('arithmetic', 'Rounded k = 8/3 to 3: 3 x 15 = 45.'),
+            'D': ('unclassified', 'No common path to 54 found.')}),
+    'X3': ('average-speed', {'B': ('setup.averaged-rates', _AVG),
+            'C': ('unclassified', 'No common path to 30 found.'),
+            'D': ('setup.averaged-rates', 'Added the two speeds.')}),
+}
+# ---------------------------------------------------------------- END OF TAGS
+
+
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else OUT)
