@@ -7,7 +7,8 @@ For each row of the sheet's LIT table the script reads the Project Gutenberg ebo
 (https://raw.githubusercontent.com/GITenberg/<repo>/master/<file>; with --cache DIR it reads DIR/<gut>.txt when that
 file exists, and saves what it downloads there). It then checks that each literary text in the items file, and each
 short line recorded in SNIPPETS, appears in its source. The comparison ignores only layout: line breaks and
-indentation, straight against curly quotation marks, and "--" against a dash. It writes a record with the address
+indentation, line numbers printed in the right margin of a poem, straight against curly quotation marks, and "--"
+against a dash. It writes a record with the address
 and the SHA-256 of each source file and the result for each excerpt, and exits with status 1 if any excerpt differs.
 """
 import hashlib, json, os, re, sys, urllib.request
@@ -33,6 +34,8 @@ def load(src, row, cache):
         text = raw.decode('utf-8')
     except UnicodeDecodeError:
         text = raw.decode('latin-1')
+    # some ebooks of poems print a line number in the right margin every tenth line: layout, not words
+    text = re.sub(r'[ \t]{4,}\d+[ \t]*(?=\r?\n)', '', text)
     return url, hashlib.sha256(raw).hexdigest(), norm(text)
 
 

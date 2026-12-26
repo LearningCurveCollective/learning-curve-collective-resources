@@ -3999,6 +3999,39 @@ window.OPEN_LEARNING_CATALOG = {
    "builds_on": []
   },
   {
+   "id": "test-prep--sat--sat-reading-4-text-structure-and-purpose",
+   "path": "test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html",
+   "title": "SAT Reading 4: Text Structure and Purpose",
+   "description": "Teaches SAT Text Structure and Purpose questions on short texts: say what a text does before you read the choices, test the verb of each purpose choice, read the sentences around an underlined part to find its job, and split a text into two moves to describe its structure. Each choice that misses carries a label (half right, different part of the text, not in the text and others) with a one-line reason. Includes skill practice on naming the verb, sentence jobs and finding the shift, a 16-question practice section scored by skill and by type of text, and an exit ticket. The stories and poems are public-domain excerpts.",
+   "subject": "sat",
+   "topic": "Reading & Writing",
+   "order": 10.65,
+   "levels": [
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "SAT",
+    "reading",
+    "purpose",
+    "text structure and purpose",
+    "function of a sentence",
+    "text structure",
+    "literary texts",
+    "poetry",
+    "reading comprehension",
+    "reading & writing"
+   ],
+   "difficulty": "Core",
+   "exams": [
+    "SAT"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "test-prep--sat--sat-reading-3-main-idea-and-details"
+   ]
+  },
+  {
    "id": "test-prep--sat--sat-desmos-strategies",
    "path": "test-prep/sat/SAT-Desmos-Strategies.html",
    "title": "SAT Math: Desmos Strategies",

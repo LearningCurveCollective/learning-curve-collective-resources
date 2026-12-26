@@ -33,7 +33,12 @@ MISTAKES = {
     'noans': ('true-not-answer', 'Does not answer the question', 'The text says it, but it answers a different question.'),
     'outside': ('outside-knowledge', 'Outside knowledge', 'It may be true in the world, but it is not in this text.'),
 }
-NEEDS_CITE = {'narrow', 'opp', 'half', 'words', 'noans'}   # the reason has to point to words in the text
+NEEDS_CITE = {'narrow', 'opp', 'half', 'words', 'noans', 'part'}   # the reason has to point to words in the text
+# Mistakes added after SAT Reading 3 was filed. A sheet that needs one names it with use_mistakes(), so the pages of
+# earlier sheets, which print the whole list, do not change when the list grows.
+MORE_MISTAKES = {
+    'part': ('wrong-part', 'Different part of the text', 'It is true of another part of the text, not the part the question asks about.'),
+}
 RQ = []            # one record per reading question, for the checker
 QUICK = []         # one record per quick item (tap the sentence, quick choice), for the checker
 SKILLS = {}        # label -> skill id; filled by the content file with use_skills()
@@ -41,6 +46,11 @@ SKILLS = {}        # label -> skill id; filled by the content file with use_skil
 
 def use_skills(table):
     SKILLS.update(table)
+
+
+def use_mistakes(*keys):
+    for k in keys:
+        MISTAKES[k] = MORE_MISTAKES[k]
 
 
 def mtag(key):
@@ -103,6 +113,12 @@ def text_plain(t):
     return plain(' '.join(t['paras']))
 
 
+def underlined(t):
+    """The underlined words of a text, in order: what a function question points to."""
+    raw = ' '.join(' '.join(st) for st in t['stanzas']) if t['kind'] == 'poem' else ' '.join(t['paras'])
+    return [plain(x) for x in re.findall(r'<u>(.*?)</u>', raw, flags=re.S)]
+
+
 def text_html(t):
     intro = '<p class="rq-intro">%s</p>' % ty(t['intro']) if t.get('intro') else ''
     if t['kind'] == 'poem':
@@ -137,7 +153,8 @@ def _record(where, q, group):
                'stem': plain(q['stem']), 'choices': [plain(r['c']) for r in q['rows']], 'ans': q['ans'],
                'tags': [r['tag'] for r in q['rows']], 'tag_ids': [OK if r['tag'] == OK else MISTAKES[r['tag']][0] for r in q['rows']],
                'reasons': [plain(r['why']) for r in q['rows']], 'cites': [[plain(x) for x in r['cite']] for r in q['rows']],
-               'proof': [plain(x) for x in q['proof']], 'skill': q['skill'], 'skill_id': SKILLS[q['skill']], 'kind': q['kind']})
+               'proof': [plain(x) for x in q['proof']], 'skill': q['skill'], 'skill_id': SKILLS[q['skill']], 'kind': q['kind'],
+               'under': underlined(t)})
 
 
 def _li(q, i, r, onclick):
@@ -146,17 +163,18 @@ def _li(q, i, r, onclick):
             % (lab, attr_html(r['why']), onclick, 'ABCD'[i], ty(r['c'])))
 
 
-def rlesson(q, where, first=False):
+def rlesson(q, where, first=False, ask='This text says that &hellip;'):
     """A question inside a lesson: feedback on every pick, with the reason for that choice, and another try after a miss.
-    With first=True the choices stay covered until the student has said the answer in their own words."""
+    With first=True the choices stay covered until the student has said the answer in their own words; `ask` is the
+    hint printed in that box."""
     _record(where, q, 'lesson')
     lis = ''.join(_li(q, i, r, 'readPick') for i, r in enumerate(q['rows']))
     own = ''
     if first:
         n = sum(1 for x in RQ if x['group'] == 'lesson')
         own = ('<div class="sum-row"><label class="sum-lab" for="sum%d">In your own words first</label>'
-               '<input type="text" class="sum-in" id="sum%d" autocomplete="off" maxlength="160" placeholder="This text says that &hellip;" onkeydown="sumKey(event, this)">'
-               '<button type="button" class="btn btn-green sum-go" onclick="sumShow(this)">Show the choices</button></div><div class="sum-note"></div>' % (n, n))
+               '<input type="text" class="sum-in" id="sum%d" autocomplete="off" maxlength="160" placeholder="%s" onkeydown="sumKey(event, this)">'
+               '<button type="button" class="btn btn-green sum-go" onclick="sumShow(this)">Show the choices</button></div><div class="sum-note"></div>' % (n, n, ask))
     return ('<div class="lq rlq%s" data-ans="%d" data-skill="%s">%s<p class="lq-stem">%s</p>%s<ol class="lq-choices">%s</ol><div class="lq-fb"></div></div>'
             % (' sumq' if first else '', q['ans'], SKILLS[q['skill']], text_html(q['text']), ty(q['stem']), own, lis))
 

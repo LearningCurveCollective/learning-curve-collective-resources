@@ -7,9 +7,11 @@ Built so far:
 
 - `test-prep/sat/SAT-Reading-3-Main-Idea-and-Details.html` (SAT Reading 3: Main Idea and Details), from
   `content_reading3.py`.
+- `test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html` (SAT Reading 4: Text Structure and Purpose), from
+  `content_reading4.py`.
 
-Planned, in this order: Reading 4 Text Structure and Purpose, 5 Textual Evidence, 6 Quantitative Evidence,
-7 Inferences, 8 Cross-Text Connections, 9 Mixed Review.
+Planned, in this order: Reading 5 Textual Evidence, 6 Quantitative Evidence, 7 Inferences, 8 Cross-Text Connections,
+9 Mixed Review.
 
 ## Tags
 Every question carries a **skill tag**, and every choice that is not the answer carries a **mistake tag** with a
@@ -17,11 +19,14 @@ one-line reason. The tags feed three things: the label a student sees on a misse
 missed" count on My Answers, and the results a student sends to a tutor.
 
 - Skill ids come from the shared skills map (`skill-map.json`, the micro-skills under each College Board skill).
-  Reading 3 uses the 14 ids under `central-ideas`. Each sheet's `SKILLS` table maps an id to the name a student sees,
+  Reading 3 uses the 14 ids under `central-ideas`, and Reading 4 the 10 under `text-structure`. Each sheet's `SKILLS` table maps an id to the name a student sees,
   and `TAUGHT` records the tab where the sheet teaches it (both are written to the items file).
 - Mistake tags are in `rlib.MISTAKES`, shared by the whole series: too narrow, too broad, not in the text, opposite,
   too strong, half right, same words with a different claim, does not answer the question, outside knowledge.
   Student copy says a choice "misses"; it does not use the word "wrong".
+- A mistake added after a sheet was filed goes in `rlib.MORE_MISTAKES`, and a sheet that needs it names it with
+  `use_mistakes()`, so the pages of earlier sheets do not change. Reading 4 adds "different part of the text" (id
+  `wrong-part` in the skills map; the label a student sees does not say "wrong").
 
 ## Literary texts
 Stories and poems are real public-domain excerpts, quoted word for word. Each one names its source in the sheet's
@@ -31,8 +36,8 @@ source and confirms that every excerpt and every quoted line appears in it; `sou
 author's and stays. Informational texts and all questions are original.
 
 ## Files
-- `content_reading3.py`: all copy, texts, questions, reasons and tags for Reading 3. Source of truth. Fix content here
-  and rebuild; do not hand-edit the generated HTML.
+- `content_reading3.py`, `content_reading4.py`: all copy, texts, questions, reasons and tags for one sheet each.
+  Source of truth. Fix content here and rebuild; do not hand-edit the generated HTML.
 - `rlib.py`: helpers for the series on top of the comma kit's `lib.py`: the question card (`rq`, with a tag and a
   reason for every choice), lesson, practice and exit versions of it, the own-words box, tap-a-sentence and
   quick-choice items, the mistake tags, and the items file.
@@ -48,7 +53,14 @@ author's and stays. Informational texts and all questions are original.
 - `test_reading3.py`: browser checks, including phone widths of 390, 360 and 320px before and after the practice
   section is scored (needs Python Playwright and Chrome at `/usr/bin/google-chrome`). `--planted` breaks 14
   behaviors of the page in a temporary folder and expects the test to fail each time.
-- `check_sources.py`, `sources_checked.json`: the word-for-word check of the literary texts and its record.
+- `verify_reading4.py`, `test_reading4.py`: the same two checks for Reading 4, with that sheet's own key. The checker
+  adds rules for this kind of question: the question matches the skill (purpose, function or structure), a function
+  question has exactly one underlined part and no other question has any, purpose choices begin "To" and function
+  choices begin "It", and a choice tagged "different part of the text" points to words outside the underlined part.
+  The browser test checks that the underline is drawn, and its `--planted` run breaks 17 behaviors.
+- `check_sources.py`, `sources_checked.json`, `reading4_sources_checked.json`: the word-for-word check of the
+  literary texts and its record for each sheet. Give `--out` for any sheet after Reading 3, or the default name
+  overwrites Reading 3's record.
 
 ## Rebuild
 From this folder:
@@ -66,6 +78,17 @@ with its key, tags, reasons and the words each reason points to; git ignores it)
     python3 test_reading3.py ../../test-prep/sat/SAT-Reading-3-Main-Idea-and-Details.html reading3_items.json ../..
     python3 test_reading3.py ../../test-prep/sat/SAT-Reading-3-Main-Idea-and-Details.html reading3_items.json --planted
     python3 ../add_library_links.py --check
+
+For Reading 4, the same steps with its own names:
+
+    python3 build_reading.py content_reading4 ../grammar-commas ../../test-prep/sat/SAT-Grammar-2-Sentence-Boundaries.html ../../.claude/skills/sat-math-topic-sheet/scripts/results_kit_generic.py ../../test-prep/sat
+    python3 verify_reading4.py ../../test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html reading4_items.json
+    python3 verify_reading4.py ../../test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html reading4_items.json --planted
+    python3 check_sources.py reading4_items.json --out reading4_sources_checked.json
+    python3 ../grammar-commas/wording_check.py ../../test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html
+    python3 ../grammar-commas/test_phone.py ../../test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html
+    python3 test_reading4.py ../../test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html reading4_items.json ../..
+    python3 test_reading4.py ../../test-prep/sat/SAT-Reading-4-Text-Structure-and-Purpose.html reading4_items.json --planted
 
 ## Notes
 - The shell, the shared script and the shared styles are read from the comma kit and the live Grammar 2 file each
@@ -91,3 +114,19 @@ with its key, tags, reasons and the words each reason points to; git ignores it)
   in 64 minutes, and texts run 25 to 150 words. Recheck them if the test changes.
 - A blind solve of all 54 items by a separate solver that saw only the questions matched the key on 2026-12-25.
 - Storage key: `lcc-rk:sat-reading-3-main-idea-and-details:progress`.
+
+### Reading 4
+- Before drafting a sheet, search the library for each subject. Seven texts of the first draft of Reading 4 reused
+  subjects from earlier sheets and were replaced; `USED_BEFORE` in `verify_reading4.py` now lists them.
+- The method refers back to Reading 3 (first and last sentences for the main idea), then adds "say what it does":
+  start with a verb, match the verb of each choice, then the rest.
+- Question wording: the purpose question and the underlined-sentence question were checked against College Board's
+  sample questions on 2026-12-25. "The underlined portion" and "the overall structure of the text" were not found in
+  an official source that day, so the copy describes structure questions in general words.
+- Answer lengths: the practice answer is the longest choice in 3 of 16 questions, with the four length ranks used
+  four times each. The fixed four-option items of Skill Practice (Name the verb, Sentence job) are left out of the
+  length rule, since every item has the same options.
+- Facts in the informational texts were checked against sources on 2026-12-25, and a blind solve of all 55 items by
+  a separate solver that saw only the questions matched the key. Its doubts about five facts led to softer wording
+  (Sequoyah, Leavitt, Eratosthenes, the 2018 marshmallow study, the penny post).
+- Storage key: `lcc-rk:sat-reading-4-text-structure-and-purpose:progress`.
