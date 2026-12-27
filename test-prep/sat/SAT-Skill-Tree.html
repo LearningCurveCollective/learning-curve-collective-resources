@@ -97,7 +97,7 @@ a { color: #2C6E3F; }
 .cq-typed { display: grid; gap: 6px; font-weight: 600; font-size: 14.5px; } .cq-typed input { font: inherit; font-size: 17px; padding: 9px 12px; border: 1.5px solid var(--green-dark); border-radius: 8px; width: 100%; max-width: 220px; } .cq-typed small { font-weight: 400; color: var(--text-medium); font-size: 13px; }
 .nw { white-space: nowrap; }
 .verse span { display: block; padding-left: 1.4em; text-indent: -1.4em; }
-.tlabel { margin-bottom: 0.15em; }
+.cq-text p.textlabel { margin-bottom: 0.15em; }
 .cq u { text-decoration: underline solid 1.5px; text-underline-offset: 3px; text-decoration-color: var(--green-dark); }
 .cq-choices { display: grid; gap: 8px; }
 .cq-choice { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; background: white; border: 1.5px solid var(--cream-dark); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 15px; color: var(--text-dark); cursor: pointer; overflow-wrap: anywhere; }
@@ -192,6 +192,15 @@ var STORE = window.LCC_SKILL_TREE_STORE || {
     write: function(key, value) { try { if (value == null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, value); return true; } catch (e) { return false; } }
 };
 var LOGKEY = 'lcc-skill-tree:events:v1', DAY = 86400000;
+/* Study Hub mode. A hub page sets window.LCC_SKILL_TREE_HUB = { v: 1, name: 'First name', readOnly: false } before this script,
+   together with LCC_SKILL_TREE_STORE and the check pack. The hub's store holds the history in the student's account and cannot
+   see the answers saved on library sheets, so the wording speaks of skill checks and the account instead of sheets and this
+   browser. readOnly: true is a tutor looking at a student's tree: nothing is written, and loading a file and clearing the
+   history are not offered. Without the setting, nothing on the page changes. */
+var HUB = (function() {
+    var h = window.LCC_SKILL_TREE_HUB;
+    return h && typeof h === 'object' ? { name: typeof h.name === 'string' ? h.name.trim().slice(0, 40) : '', ro: h.readOnly === true } : null;
+})();
 /* first settings of the level rule: see the How this works tab */
 var RULE = { weight: { p: 1, c: 2, m: 2, d: 1 }, corrected: 0.5, halfLife: 45, floor: 0.25, minQuestions: 3, proficient: 0.8, needs: 0.5, dueDays: 30 };
 
@@ -333,6 +342,7 @@ function loadLog() {
 }
 function saveLog(log) {
     if (log.ev.length > 20000) log.ev = log.ev.slice(-20000);
+    if (HUB && HUB.ro) return;          /* a tutor's view writes nothing */
     var ok = false;
     try { ok = STORE.write ? STORE.write(LOGKEY, JSON.stringify(log)) !== false : false; } catch (e) {}
     memoryLog = ok ? null : log;       /* a store that cannot be written to (a private window) keeps the history for this visit */
@@ -480,8 +490,12 @@ function renderSummary() {
     var ids = D.skills.map(function(s) { return s.id; }), t = tally(ids);
     var sheets = {}; state.attempts.forEach(function(a) { sheets[a.src.src] = 1; });
     var right = state.attempts.filter(function(a) { return a.ok; }).length;
-    var h = '<h2>Your skills at a glance</h2>';
-    if (!state.attempts.length) {
+    var h = '<h2>' + (HUB && HUB.ro && HUB.name ? esc(HUB.name) + ': skills at a glance' : 'Your skills at a glance') + '</h2>';
+    if (HUB && !state.example) {
+        if (HUB.ro) h += '<p class="lead">' + (state.attempts.length ? 'This is the student\'s tree as saved to their Study Hub account: the dated history of their skill check answers, and of any progress file they loaded, grouped by skill.' : 'No answers are saved to this student\'s Study Hub account yet. The tree fills in as they take skill checks.') + ' You can try a skill check from here. Nothing you do in this view is saved, so the student\'s tree stays as it is.</p>';
+        else if (!state.attempts.length) h += '<p class="lead">No answers are saved to your Study Hub account yet. Open a topic and choose <strong>Check these skills</strong>: this page fills in as you finish checks. If you have a progress file from the Skill Tree in the free library, choose <strong>Load a progress file</strong> to bring it in. To see what a filled-in tree looks like, choose <strong>Show an example</strong>.</p>';
+        else h += '<p class="lead">This page keeps a dated history of your skill check answers, and of any progress file you loaded, in your Study Hub account and groups them by skill. Select a branch of the tree to open it, or use the skill list to see what each skill builds on and to take a check.</p>';
+    } else if (!state.attempts.length) {
         h += '<p class="lead">No saved answers were found in this browser yet. Work through an SAT Math, Grammar or Reading sheet in the library, then come back: this page fills in as you practice. To see what a filled-in tree looks like, choose <strong>Show an example</strong>.</p>';
     } else {
         h += '<p class="lead">This page reads the answers your SAT sheets saved in this browser, keeps a dated history of them, and groups them by skill. Select a branch of the tree to open it, or use the skill list to see what each skill builds on and where to practice it.</p>';
@@ -497,12 +511,12 @@ function renderSummary() {
         '<span><span class="dot none"></span> No linked questions yet</span></div>';
     var nDue = Object.keys(state.due).length, nFlag = Object.keys(state.flag).length;
     var nFirst = Object.keys(state.first).length;
-    if (nFirst) h += '<p class="note">' + plural(nFirst, 'skill shows', 'skills show') + ' a first read from the SAT/PSAT Diagnostic. Practice on the sheets firms up those levels.</p>';
+    if (nFirst) h += '<p class="note">' + plural(nFirst, 'skill shows', 'skills show') + ' a first read from the SAT/PSAT Diagnostic. ' + (HUB ? 'A skill check firms up those levels.' : 'Practice on the sheets firms up those levels.') + '</p>';
     if (nDue || nFlag) h += '<p class="note">' + (nDue ? plural(nDue, 'skill is', 'skills are') + ' due for review. ' : '') + (nFlag ? plural(nFlag, 'earlier skill is', 'earlier skills are') + ' pointed to by a miss. ' : '') + 'Both are listed under What to work on next.</p>';
     h += '<div class="links" style="margin-top:14px;"><button class="btn ghost" id="exBtn">' + (state.example ? 'Back to my own answers' : 'Show an example') + '</button>' +
         (state.example ? '' : (state.events ? '<button class="btn ghost" id="dlBtn">Save my progress to a file</button>' : '') +
-            '<button class="btn ghost" id="upBtn">Load a progress file</button><input type="file" id="upFile" accept=".json,application/json" hidden>' +
-            (state.events ? '<button class="btn ghost" id="clBtn">' + (state.clearAsk ? 'Select again to clear my history' : 'Clear my history') + '</button>' : '')) + '</div>';
+            (HUB && HUB.ro ? '' : '<button class="btn ghost" id="upBtn">Load a progress file</button><input type="file" id="upFile" accept=".json,application/json" hidden>') +
+            (state.events && !(HUB && HUB.ro) ? '<button class="btn ghost" id="clBtn">' + (state.clearAsk ? 'Select again to clear my history' : 'Clear my history') + '</button>' : '')) + '</div>';
     if (state.note) h += '<p class="note" id="note" role="status">' + esc(state.note) + '</p>';
     document.getElementById('summary').innerHTML = h;
     document.getElementById('banner').innerHTML = state.example ? '<div class="banner"><strong>Example student.</strong> These results are made up to show how the page works. They are not your answers.</div>' : '';
@@ -512,7 +526,7 @@ function renderSummary() {
     if (up) { up.onclick = function() { file.click(); }; file.onchange = function() { if (file.files[0]) loadFile(file.files[0]); }; }
     var cl = document.getElementById('clBtn');
     if (cl) cl.onclick = function() {
-        if (!state.clearAsk) { state.clearAsk = true; state.note = 'This removes the dated history kept by this page. Answers still saved on your sheets are read again as new.' + (HASCHECKS ? ' Check questions you have seen stay marked as seen.' : ''); render(); return; }
+        if (!state.clearAsk) { state.clearAsk = true; state.note = (HUB ? 'This removes the dated history saved to your Study Hub account.' : 'This removes the dated history kept by this page. Answers still saved on your sheets are read again as new.') + (HASCHECKS ? ' Check questions you have seen stay marked as seen.' : ''); render(); return; }
         state.clearAsk = false;
         var seenKeep = loadLog().seen || {}; memoryLog = null;
         try { if (STORE.write) STORE.write(LOGKEY, Object.keys(seenKeep).length ? JSON.stringify({ v: 1, last: {}, ev: [], seen: seenKeep }) : null); } catch (e) {}
@@ -570,7 +584,7 @@ function figureHtml(svg, alt) {
     root.removeAttribute('width'); root.removeAttribute('height'); root.setAttribute('role', 'img'); root.setAttribute('aria-label', typeof alt === 'string' && alt ? alt : 'Figure for this question');
     return '<div class="cq-fig" style="max-width:' + Math.min(520, Math.max(120, Math.round(w))) + 'px;">' + new XMLSerializer().serializeToString(root) + '</div>';
 }
-var CHECKSRC = { src: 'diagnostic', t: 'Skill checks', h: '' }, CHECKS = {}, HASCHECKS = false;
+var CHECKSRC = { src: 'diagnostic', t: 'Skill checks', h: '' }, CHECKS = {}, HASCHECKS = false, HASMASTERY = false;
 (function() {
     var pack = window.LCC_SKILL_TREE_CHECKS, dnum = { easy: 0, medium: 1, hard: 2 };
     if (!pack || typeof pack.concepts !== 'object' || !pack.concepts) return;
@@ -593,7 +607,7 @@ var CHECKSRC = { src: 'diagnostic', t: 'Skill checks', h: '' }, CHECKS = {}, HAS
             var rec = { id: q.id, s: q.skill, d: dnum[q.difficulty] == null ? 1 : dnum[q.difficulty], set: q.set === 'mastery' ? 'm' : 'c', text: q.text || '', stem: q.stem || '', choices: typed ? [] : q.choices, answer: q.answer, why: q.why || '', typed: typed, accept: typed ? q.accept.map(String) : [], wrong: Array.isArray(q.wrong) ? q.wrong : [], fig: figureHtml(q.figure, q.figure_alt) };
             (CHECKS[cid] = CHECKS[cid] || []).push(rec);
             QIDX['diagnostic|' + q.id] = { src: CHECKSRC, loc: q.id, q: { s: rec.s, d: rec.d } };
-            HASCHECKS = true;
+            HASCHECKS = true; if (rec.set === 'm') HASMASTERY = true;
         });
     });
 })();
@@ -673,7 +687,7 @@ function paras(text) {
         if (!lines.length) return '';
         var verse = lines.length > 1 && lines.every(function(l) { return l.length <= 80 && !/^\s*(\u2022|\u00B7|-|\*|\$\$)/.test(l); });
         if (verse) return '<p class="verse">' + lines.map(function(l) { return '<span>' + mtext(l.trim()) + '</span>'; }).join('') + '</p>';
-        return lines.map(function(p) { return /^\s*Text [12]\s*$/.test(p) ? '<p class="tlabel"><strong>' + esc(p.trim()) + '</strong></p>' : '<p>' + mtext(p) + '</p>'; }).join('');
+        return lines.map(function(p) { return /^\s*Text [12]\s*$/.test(p) ? '<p class="textlabel"><strong>' + esc(p.trim()) + '</strong></p>' : '<p>' + mtext(p) + '</p>'; }).join('');
     }).join('');
 }
 function finishCheck() {
@@ -697,7 +711,7 @@ function renderCheck() {
     if (c.done) {
         var right = c.qs.filter(function(q, i) { return pickOk(q, c.picks[i]); }).length, skills = [];
         c.qs.forEach(function(q) { if (skills.indexOf(q.s) === -1) skills.push(q.s); });
-        h += '<div class="card"><h3>' + (c.kind === 'm' ? 'Mastery check' : 'Skill check') + ': ' + esc(con.l) + '</h3><p class="lead">You answered ' + right + ' of ' + c.qs.length + ' correctly. The tree has been updated with these answers. A check answer counts double a practice answer.</p>';
+        h += '<div class="card"><h3>' + (c.kind === 'm' ? 'Mastery check' : 'Skill check') + ': ' + esc(con.l) + '</h3><p class="lead">You answered ' + right + ' of ' + c.qs.length + ' correctly. ' + (HUB && HUB.ro ? 'These answers were not saved, so the student\'s tree is unchanged.' : 'The tree has been updated with these answers. A check answer counts double a practice answer.') + '</p>';
         skills.forEach(function(id) {
             var n = c.qs.filter(function(q) { return q.s === id; }).length, ok = c.qs.filter(function(q, i) { return q.s === id && pickOk(q, c.picks[i]); }).length;
             h += '<div class="row">' + dotHtml(id) + '<div><strong>' + esc(SK[id].n) + '</strong><div class="why">' + ok + ' of ' + n + ' correct on this check. ' + chipHtml(lv(id)) + (lv(id) !== c.before[id] ? ' (was ' + esc(LEVELS[c.before[id]].name) + ')' : '') + '</div></div></div>';
@@ -726,7 +740,7 @@ function renderCheck() {
         '</div></div><div class="links" style="margin-top:14px;">' + (c.i ? '<button class="btn ghost" data-cnav="prev">Previous</button>' : '') +
         '<button class="btn" data-cnav="' + (last ? 'finish' : 'next') + '"' + (pick ? '' : ' disabled') + '>' + (last ? 'Finish and see results' : 'Next') + '</button>' +
         '<button class="btn ghost" data-cnav="leave">' + (c.leaveAsk ? 'Select again to leave' : 'Leave the check') + '</button></div>' +
-        '<p class="note">' + (c.leaveAsk ? 'If you leave now, these answers are not saved and the questions can come up again.' : 'There is no time limit. Your answers are checked when you finish.') + '</p></div>';
+        '<p class="note">' + (c.leaveAsk ? 'If you leave now, these answers are not saved and the questions can come up again.' : 'There is no time limit. Your answers are checked when you finish.' + (HUB && HUB.ro ? ' In this view they are not saved.' : '')) + '</p></div>';
     return h;
 }
 function checkNav(what) {
@@ -752,6 +766,21 @@ function sheetLinks(s) {
 function jumpHtml(id) { var s = SK[id]; return s ? '<button class="jump" data-jump="' + esc(id) + '">' + dotHtml(id) + '<span>' + esc(s.n) + '</span></button>' : ''; }
 function nextStep(id) {
     var l = lv(id), list = state.by[id] || [], right = list.filter(function(a) { return a.ok; }).length;
+    if (HUB) {
+        var hasQ = (CHECKS[SK[id].c] || []).some(function(q) { return q.s === id; }), check = 'a skill check on this topic';
+        if (state.first[id]) return 'This is a first read from the SAT/PSAT Diagnostic, which has only a question or two on this skill. ' + (hasQ ? 'Take ' + check + ' and the level will firm up.' : 'Check questions for this skill are not written yet.');
+        if (!hasQ && !list.length) return 'No check questions are written for this skill yet, so it stays at Not tested for now.';
+        if (l === 0) return 'Take ' + check + ' and a level will appear here.';
+        if (l === 1) return 'Review the rule on the sheet below, then take ' + check + '. If a skill under "Builds on" is also marked Needs practice, start there.';
+        if (l === 2) {
+            if (list.length < 3) return 'Answer at least ' + plural(3 - list.length, 'more question', 'more questions') + ' on this skill in a skill check to move toward Proficient.';
+            if (right / list.length < 0.8) return 'To reach Proficient, about 4 of every 5 saved answers need to be correct.';
+            return 'To reach Proficient, get a medium or hard question on this skill correct in a skill check.';
+        }
+        if (l === 4) return state.due[id] ? 'It has been a while since you answered questions on this. A skill check now helps keep it.' : 'Mastered. Come back to it now and then to keep it.';
+        if (state.due[id]) return 'It has been more than ' + RULE.dueDays + ' days since you answered questions on this. A skill check now helps keep it.';
+        return HASMASTERY ? 'To reach Mastered, take the mastery check for this topic. It opens once every skill in the topic that has check questions is Proficient.' : 'Proficient is the highest level available for now. Mastered will come from mastery checks, which are not available yet.';
+    }
     if (state.first[id]) return 'This is a first read from the SAT/PSAT Diagnostic, which has only a question or two on this skill. ' + (QCOUNT[id] ? 'Practice it on the sheet below and the level will firm up.' : 'A sheet for this skill is not in the library yet.');
     if (!QCOUNT[id] && !list.length) return 'No practice questions are linked to this skill yet, so it stays at Not tested for now.';
     if (l === 0) return 'Answer a few questions on this skill and a level will appear here.';
@@ -782,7 +811,7 @@ function detailHtml(s) {
             var m = mistakeInfo(k); return '<li><strong>' + esc(m.l) + '</strong>' + (mk[k] > 1 ? ' (' + mk[k] + ' times)' : '') + (m.c ? ': ' + esc(m.c) : '') + '</li>';
         }).join('') + '</ul>';
     }
-    h += '<div class="lab">Where to learn and practice it</div>' + sheetLinks(s);
+    h += '<div class="lab">' + (HUB ? 'Where to learn it' : 'Where to learn and practice it') + '</div>' + sheetLinks(s) + (HUB && s.t.length ? '<p class="why">Practice on a library sheet is not read by the Study Hub. A skill check is what moves the level here.</p>' : '');
     if (s.need.length) h += '<div class="lab">Builds on</div><div class="links">' + s.need.map(jumpHtml).join('') + '</div>';
     var leads = LEADS[s.id] || [];
     if (leads.length) h += '<div class="lab">Leads to</div><div class="links">' + leads.slice(0, 12).map(jumpHtml).join('') + (leads.length > 12 ? '<span class="c-count">and ' + (leads.length - 12) + ' more</span>' : '') + '</div>';
@@ -1010,11 +1039,15 @@ function renderMistakes() {
 /* ---------- how this works ---------- */
 function renderHow() {
     var seen = 0; D.sources.forEach(function(s) { seen += Object.keys(s.q).length; });
-    return '<div class="card"><h3>Where the results come from</h3><ul class="plain">' +
+    return '<div class="card"><h3>Where the results come from</h3><ul class="plain">' + (HUB ?
+        '<li>In the Study Hub, results come from skill checks. Open a topic in the skill list, or select Check on the tree, and answer the questions. Each answer is matched to one skill and recorded with the date.</li>' +
+        '<li>That dated history is what the levels are worked out from. It is saved to ' + (HUB.ro ? 'the student\'s' : 'your') + ' Study Hub account, and ' + (HUB.ro ? 'their tutor can see it' : 'your tutor can see it') + '.</li>' +
+        '<li>The Study Hub cannot read answers saved on the free library sheets, because those stay in the browser where the sheet was used. To bring that practice in, open the Skill Tree in the free library, choose Save my progress to a file, then choose Load a progress file here.</li>' +
+        (HUB.ro ? '<li>This is a tutor\'s view. A check taken here is not saved, and the student\'s tree stays as it is.</li>' : '') + '</ul></div>' :
         '<li>Each SAT sheet in the library saves your answers in this browser. This page reads those saved answers and matches each question to one skill. It can read ' + seen + ' questions across ' + D.sources.length + ' sheets.</li>' +
         '<li>Each time you open this page, it records your new and changed answers with the date. That dated history is what the levels are worked out from. It stays here even if you choose "Start fresh" on a sheet.</li>' +
         '<li>Nothing is sent anywhere. Your answers and the history stay in this browser on this device.</li>' +
-        '<li>On Math and Algebra Foundations sheets, each checked answer counts. On Grammar and Reading sheets, the Practice Section counts for now. Lesson questions, quick checks and Exit Tickets on those sheets are not saved yet.</li></ul></div>' +
+        '<li>On Math and Algebra Foundations sheets, each checked answer counts. On Grammar and Reading sheets, the Practice Section counts for now. Lesson questions, quick checks and Exit Tickets on those sheets are not saved yet.</li></ul></div>') +
         '<div class="card gold"><h3>What the levels mean</h3><p class="lead">For each skill, the page takes your latest answer to each question and works out a score: the share of those answers that are correct, with some answers counting more than others.</p><ul class="plain">' +
         '<li>Recent answers count more. An answer counts half as much after ' + RULE.halfLife + ' days, and no less than a quarter after that.</li>' +
         '<li>A correct answer that fixes an earlier miss on the same question counts half.</li>' +
@@ -1024,11 +1057,11 @@ function renderHow() {
         '<li>' + chipHtml(3) + ' At least ' + RULE.minQuestions + ' questions answered, a score of 4 in 5 or more, and a medium or hard question correct where the sheets have one.</li>' +
         (HASCHECKS ? '<li>A skill check asks questions you have not seen before, and each of its answers counts double a practice answer. Open a topic in the skill list to find its check.</li>' : '') +
         '<li><span class="chip">Mastered</span> ' + (HASCHECKS ? 'Proficient, and at least 4 in 5 correct on a mastery check, a hard question included.' : 'Not available yet. It will come from mastery checks with questions you have not seen before.') + '</li>' +
-        (DIAG ? '<li><span class="chip first">First read</span> The only answer on this skill comes from the <a href="' + esc(DIAG.h) + '">SAT/PSAT Diagnostic</a>, taken in this browser. One question is a starting point, so the skill shows Needs practice or Developing until you practice it on a sheet. Questions left blank on the diagnostic are not counted.</li>' : '') +
+        (DIAG ? '<li><span class="chip first">First read</span> The only answer on this skill comes from the <a href="' + esc(DIAG.h) + '">SAT/PSAT Diagnostic</a>, ' + (HUB ? 'brought in with a progress file' : 'taken in this browser') + '. One question is a starting point, so the skill shows Needs practice or Developing until you ' + (HUB ? 'take a skill check on it' : 'practice it on a sheet') + '. Questions left blank on the diagnostic are not counted.</li>' : '') +
         '<li><span class="chip due">Due for review</span> A Proficient skill with no answer in the last ' + RULE.dueDays + ' days. The level stays; the mark is a reminder.</li>' +
         '<li><span class="chip flag">A miss points here</span> A miss on a later skill matched a mistake that often comes from this earlier skill.</li></ul>' +
-        '<p class="lead" style="margin-top:8px;">These levels describe your practice on these sheets. They are a guide for what to study next, not a score prediction.</p></div>' +
-        '<div class="card plain"><h3>How long the results stay</h3><p class="lead">Your history stays as long as you use the same browser on the same device and do not clear its site data. A private or incognito window does not keep it. To keep a copy or move to another device, choose Save my progress to a file at the top of the page, then Load a progress file on the other device.</p></div>' +
+        '<p class="lead" style="margin-top:8px;">These levels describe ' + (HUB ? 'the answers saved here' : 'your practice on these sheets') + '. They are a guide for what to study next, not a score prediction.</p></div>' +
+        '<div class="card plain"><h3>How long the results stay</h3><p class="lead">' + (HUB ? 'The history is saved to ' + (HUB.ro ? 'the student\'s' : 'your') + ' Study Hub account. It follows ' + (HUB.ro ? 'their' : 'your') + ' login, so it is the same on every device, and it does not depend on a browser\'s saved data. To keep a copy, choose Save my progress to a file at the top of the page.' : 'Your history stays as long as you use the same browser on the same device and do not clear its site data. A private or incognito window does not keep it. To keep a copy or move to another device, choose Save my progress to a file at the top of the page, then Load a progress file on the other device.') + '</p></div>' +
         '<div class="card plain"><h3>How skills connect</h3><p class="lead">Each skill lists the skills it builds on and the skills it leads to. When a skill is marked Needs practice, check its "Builds on" list: reviewing an earlier skill is often the quicker way forward.</p></div>';
 }
 

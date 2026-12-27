@@ -314,7 +314,7 @@ with sync_playwright() as pw:
           k.evaluate("[mistakeInfo('form.pack-only').l, mistakeInfo('form.pack-only').p, mistakeInfo('misread').l !== 'CHANGED', mistakeInfo('form.bad') === D.mistakes.form]") == ['A name from the pack', msk[0], True, True])
     check('checks: a paragraph that is only "Text 1" or "Text 2" shows as a bold label',
           k.evaluate("paras('Text 1\\n\\nFirst text here.\\n\\nText 2\\n\\nText 2 is longer, says the second.')") ==
-          '<p class="tlabel"><strong>Text 1</strong></p><p>First text here.</p><p class="tlabel"><strong>Text 2</strong></p><p>Text 2 is longer, says the second.</p>')
+          '<p class="textlabel"><strong>Text 1</strong></p><p>First text here.</p><p class="textlabel"><strong>Text 2</strong></p><p>Text 2 is longer, says the second.</p>')
     check('checks: the pack is read, questions outside the map are skipped', k.evaluate('[HASCHECKS, Object.keys(CHECKS).length, CHECKS[%s].length]' % json.dumps(cid)) == [True, 1, 20])
     k.evaluate("id => { state.tab = 'tree'; state.sec = D.skills.filter(s => s.c === id)[0].sec; state.open[id] = true; render(); }", cid)
     check('checks: an open topic offers a check', k.locator('[data-check]').count() == 1 and 'Check these skills' in k.inner_text('[data-check]'))
@@ -544,6 +544,38 @@ with sync_playwright() as pw:
         p2.click('[data-pick=D]'); p2.click('.btn[data-cnav=next], .btn[data-cnav=finish]')
     o = over2(); check('phone 320 px: the check results fit', o[0] <= 0 and not o[1] and p2.evaluate('state.check.done'), o)
     ph.close()
+
+    # 10b. Study Hub mode: wording for an account, and a tutor's view that saves nothing
+    STOREJS = "window.__mem = {}; window.LCC_SKILL_TREE_STORE = { read: function(k) { return window.__mem[k] || null; }, write: function(k, v) { if (v == null) delete window.__mem[k]; else window.__mem[k] = v; return true; } }; window.LCC_SKILL_TREE_CHECKS = %s;" % json.dumps(pack)
+    hb = ctx.new_page(); hb.on('pageerror', lambda e: errors.append('hub: %s' % e))
+    hb.add_init_script(STOREJS + "window.LCC_SKILL_TREE_HUB = { v: 1, name: 'Cici', readOnly: false };")
+    hb.goto(BASE + TREE + '?embed=1', wait_until='domcontentloaded')
+    lead = hb.inner_text('#summary')
+    check('hub: an empty tree points to skill checks and the account, not to sheets in this browser', 'Study Hub account' in lead and 'Check these skills' in lead and 'in this browser' not in lead and hb.locator('#upBtn').count() == 1, lead[:200])
+    hb.evaluate("state.tab = 'how'; render();"); how = hb.inner_text('#view')
+    check('hub: How this works says where the history is saved and who can see it', 'Nothing is sent anywhere' not in how and 'saved to your Study Hub account' in how and 'your tutor can see it' in how and 'follows your login' in how and 'same browser on the same device' not in how, how[:200])
+    hb.evaluate("id => { state.tab = 'tree'; state.sec = D.skills.filter(s => s.c === id)[0].sec; state.open[id] = true; state.openSkill = %s; render(); }" % json.dumps(msk[0]), cid)
+    det = hb.inner_text('#view')
+    check('hub: a skill\'s next step is a skill check', 'Take a skill check on this topic and a level will appear here.' in det, det[:300])
+    hb.click('[data-check]')
+    for i in range(hb.evaluate('state.check.qs.length')):
+        hb.click('[data-pick=B]'); hb.click('.btn[data-cnav=next], .btn[data-cnav=finish]')
+    saved = hb.evaluate('window.__mem[LOGKEY]')
+    check('hub: a finished check is written to the hub store and the summary speaks of the account', bool(saved) and 'The tree has been updated' in hb.inner_text('#view') and hb.evaluate("typeof recheck") == 'function')
+    hb.click('[data-cnav=close]')
+    check('hub: a filled tree keeps the account wording', 'in your Study Hub account' in hb.inner_text('#summary') and 'your SAT sheets saved in this browser' not in hb.inner_text('#summary'))
+    ro = ctx.new_page(); ro.on('pageerror', lambda e: errors.append('tutor: %s' % e))
+    ro.add_init_script(STOREJS + "window.__mem['lcc-skill-tree:events:v1'] = %s; window.LCC_SKILL_TREE_HUB = { v: 1, name: 'Cici', readOnly: true };" % json.dumps(saved))
+    ro.goto(BASE + TREE + '?embed=1', wait_until='domcontentloaded')
+    before = ro.evaluate("[window.__mem[LOGKEY], JSON.stringify(D.skills.map(s => lv(s.id)))]")
+    check('tutor view: names the student, offers no file load and no clear', 'Cici: skills at a glance' in ro.inner_text('#summary') and 'Nothing you do in this view is saved' in ro.inner_text('#summary') and ro.locator('#upBtn').count() == 0 and ro.locator('#clBtn').count() == 0 and ro.locator('#dlBtn').count() == 1)
+    ro.evaluate("id => { state.tab = 'tree'; state.sec = D.skills.filter(s => s.c === id)[0].sec; state.open[id] = true; render(); }", cid)
+    ro.click('[data-check]')
+    for i in range(ro.evaluate('state.check.qs.length')):
+        ro.click('[data-pick=A]'); ro.click('.btn[data-cnav=next], .btn[data-cnav=finish]')
+    after = ro.evaluate("[window.__mem[LOGKEY], JSON.stringify(D.skills.map(s => lv(s.id)))]")
+    check('tutor view: a check is not saved and the tree stays as it was', 'These answers were not saved' in ro.inner_text('#view') and before == after and before[0] == saved)
+    hb.close(); ro.close()
 
     # 11. every link the page can show points at a file in the library
     t = page_for(TREE)
