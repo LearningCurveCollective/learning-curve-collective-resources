@@ -256,6 +256,10 @@ q('R1.C', 340, 2, 460, 5, 460, 340, 5, 2, tank_m, 340, tank_m, 2, tank_b, tank_m
 ok((tank_m, tank_b) == (40, 260), 'Rule 1 C: V = 40t + 260')
 q('R1.D', 3, 58, 3, PL(9) - PL(6), PL(0))
 ok(PL(9) - PL(6) == 58 * 3 == 174, 'Rule 1 D: three more hours cost 174')
+q('R1.row7')                          # an equation from a word problem: words only
+gym_n = F(233 - 35, 22)
+q('R1.E', 35, 22, 233, 22, 35, 22, 233, 22, 233 - 35, gym_n); env('R1.E', n=gym_n)
+ok(gym_n == 9 and 35 + 22 * gym_n == 233, 'Rule 1 Example E: 35 + 22n = 233 gives n = 9')
 q('R1.note', 3, 1, 2)                 # Rule 3 of Linear Equations; Move 1 of SAT Desmos 2 (links name SAT Math sheets by topic, with no number)
 
 # ---- Rule 2: direct variation
@@ -469,11 +473,11 @@ grid(S[6]['micro'], F(f7(5) - f7(2), 5 - 2), 'step 7 quick check')
 ok((f7(5), f7(2)) == (40, 10) and F(40 - 10, 3) == 10, 'step 7 quick check: 40, 10 and a rate of 10')
 
 # =====================================================================================================
-# SKILL PRACTICE: 35 typed items
+# SKILL PRACTICE: 38 typed items
 # =====================================================================================================
 ok([sec['sec'] for sec in B.FLUENCY] == ['A. The slope and the intercept in a model', 'B. Direct variation', 'C. Inverse variation', 'D. Linear or exponential',
-    'E. Scatterplots and the line of best fit', 'F. The correlation coefficient and regression', 'G. A constant, and average rate of change'], 'skill practice: sections A to G, in the order of the rules')
-ok([len(sec['items']) for sec in B.FLUENCY] == [5, 5, 5, 5, 6, 4, 5], 'skill practice: 35 items')
+    'E. Scatterplots and the line of best fit', 'F. The correlation coefficient and regression', 'G. A constant, and average rate of change', 'H. Write and solve an equation from a word problem'], 'skill practice: sections A to G in the order of the rules, then H (Rule 1, added 2026-12-26)')
+ok([len(sec['items']) for sec in B.FLUENCY] == [5, 5, 5, 5, 6, 4, 5, 3], 'skill practice: 38 items')
 def item(uid, qnums, expnums, answer, **letters):
     L, j = uid[1], int(uid[2:])
     q(uid + '.q', *qnums); q(uid + '.exp', *expnums)
@@ -547,6 +551,14 @@ hg = lambda t_: 80 - 5 * t_ ** 2
 item('KG4', [80, 5, 2, 0, 4], [4, hg(4), 0, hg(0), hg(4), hg(0), 4, 0, abs(F(hg(4) - hg(0), 4 - 0))], F(hg(4) - hg(0), 4 - 0), h=hg)
 kg5 = 40 - F(300, 12)
 item('KG5', [300, 12, 40], [300, 12, F(300, 12), F(300, 12), 40, kg5], kg5, k=kg5)
+# H. Write and solve an equation from a word problem (Rule 1; added 2026-12-26)
+kh1 = F(31 - 4, 3)
+item('KH1', [4, 3, 31], [4, 3, 31, 3, 31 - 4, kh1], kh1, d=kh1)
+kh2 = F(150 - 54, 12)
+item('KH2', [150, 12, 54], [150, 12, 54, 12, 150 - 54, kh2], kh2, w=kh2)
+kh3 = F(44 + 7, 3)
+item('KH3', [7, 44], [3, 7, 44, 3, 44 + 7, kh3], kh3, x=kh3)
+ok((kh1, kh2, kh3) == (9, 8, 17), 'section H: 9 miles, 8 weeks, the number 17')
 ok((kg1, kg2, F(49 - 9, 4), F(hg(4) - hg(0), 4), kg5) == (7, 5, 10, -20, 15), 'skill practice G: 7, 5, 10, -20 and 15')
 N_TYPED_SKILL = sum(len(sec['items']) for sec in B.FLUENCY)
 
@@ -786,13 +798,13 @@ q('X3.exp', D('1.6'), 5, 9, p3, p3, 20)
 ok(p3 == 17, 'exit 3: the line predicts 17')
 
 # ---- the page copy
-q('page.toolbar', 3, 4, D('0.75'))
+q('page.toolbar', 3, 4, D('0.75'), 1)
 q('page.tab4', 1)
 q('page.tab5')
 ok(B.TAB4_INTRO.startswith('Twelve SAT-style questions') and len(G) == 12 and 'Two include a graph, and two include a table.' in B.TAB4_INTRO and sum(1 for it in G if it.get('fig')) == 2 and sum(1 for it in G if '<table' in it['stem']) == 2, 'tab 4 intro: twelve questions, two with a graph and two with a table')
 ok(B.TAB5_INTRO.startswith('These seven questions') and len(Cq) == 7 and 'the two marked <em>extra</em>' in B.TAB5_INTRO and sum(1 for it in Cq if not it['ess']) == 2, 'tab 5 intro: seven questions, two marked extra')
 ok('The first question blends a percent comparison into a scatterplot' in B.TAB5_INTRO and 'percent blend' in Cq[0]['diff'], 'tab 5 intro names the blend in question 1')
-ok('Sections A to E use the starred rules, and sections F and G cover the unstarred ones' in B.TAB3_TOOLBAR and [sec['sec'][0] for sec in B.FLUENCY] == list('ABCDEFG'), 'tab 3 toolbar: sections A to E starred, F and G unstarred')
+ok('Sections A to E use the starred rules, and sections F and G cover the unstarred ones' in B.TAB3_TOOLBAR and [sec['sec'][0] for sec in B.FLUENCY] == list('ABCDEFGH') and 'Section H returns to Rule 1: writing an equation from a word problem.' in B.TAB3_TOOLBAR, 'tab 3 toolbar: sections A to E starred, F and G unstarred, H back to Rule 1')
 ok('Rules 1 to 4 cover four kinds of model' in UNITS['intro'] and 'Rule 5 covers scatterplots' in UNITS['intro'] and 'Rules 6 and 7 add the correlation coefficient' in UNITS['intro'], 'intro: the rules are described in their order')
 
 # ---- figure alt text
@@ -1085,7 +1097,7 @@ ok(PAGE.count('class="dz-badge"') == 5 + 1 and B.DZ_BADGE_CSS in PAGE, 'the buil
 for url, label in ((B.LINEAR_URL, 'Linear Equations &#8594;'), (B.RATIOS_URL, 'Ratios, Rates and Proportions &#8594;'), (B.EXPO_URL, 'Exponents and Exponential Models &#8594;'), (B.DESMOS1_URL, 'SAT Desmos 1: Core Moves &#8594;')):
     page_has('<a href="' + url + '" ' + B.A_STYLE + '>' + label + '</a>', 'the exit tab links to ' + label[:-8])
 n_graded = len(S) + N_TYPED_SKILL + len(G) + len(Cq) + sum(len(it.get('extras', [])) for it in Cq) + len(X)
-ok(n_graded == 7 + 35 + 12 + 7 + 6 + 3 == 70, 'every graded item is recomputed above: 70 in all')
+ok(n_graded == 7 + 38 + 12 + 7 + 6 + 3 == 73, 'every graded item is recomputed above: 73 in all')
 
 # =====================================================================================================
 # Layer 3: fingerprints of every piece of text, every answer key and every figure
@@ -1158,32 +1170,35 @@ FINGERPRINTS = {
     'KG1.q': '71aa8fd7ac', 'KG2.exp': '37504e7e0c', 'KG2.key': '74308b159a', 'KG2.q': '689fa58479',
     'KG3.exp': '85c2b9fdf8', 'KG3.key': '75e1c05361', 'KG3.q': '0170b70428', 'KG4.exp': 'c62498298f',
     'KG4.key': '141cba69b6', 'KG4.q': '54a1c9baed', 'KG5.exp': 'e674086425', 'KG5.key': 'cf691217d3',
-    'KG5.q': 'a364df5385', 'M1': '8375c22b08', 'M10': 'f8b61dbdde', 'M2': 'bc1bc4efc0',
-    'M3': 'a34156275c', 'M4': '8d122a69f2', 'M5': '5321969699', 'M6': '4159a6dcdc',
-    'M7': '00210558a8', 'M8': '823d3f715b', 'M9': '98a01bd76b', 'P1.key': '63f5dfdd76',
-    'P1.opt0': '4e3166c2a9', 'P1.opt1': 'fb822f0388', 'P1.opt2': '64bda84c94', 'P1.opt3': '0b947fc098',
-    'P1.sol': '13b7beec40', 'P1.stem': 'a0be712cea', 'P1.trap': 'bf14f43c43', 'P10.key': '8270ff5a90',
-    'P10.label': '105e66635c', 'P10.sol': '04aaea72c7', 'P10.stem': '156b88b677', 'P10.trap': 'f07a13b882',
-    'P11.key': 'da95cd3eb0', 'P11.opt0': '43e977c0b2', 'P11.opt1': '25e4e74019', 'P11.opt2': 'dedf65fb47',
-    'P11.opt3': 'c11a931895', 'P11.sol': 'f73905c21a', 'P11.stem': '72a9578d4d', 'P11.trap': 'da10e7bf1b',
-    'P12.key': 'caf001f295', 'P12.label': 'fd6a9a2c6a', 'P12.sol': 'd595dfefba', 'P12.stem': '69c7dd25c0',
-    'P12.trap': 'b9b5e19618', 'P2.key': 'aaa5851b22', 'P2.label': '32a5a247b9', 'P2.sol': '79ea7d8a05',
-    'P2.stem': 'c7b0238207', 'P2.trap': 'f735e9312e', 'P3.key': '7cc96c8871', 'P3.opt0': '79069377f9',
-    'P3.opt1': '601a7806cb', 'P3.opt2': '287cf19c4f', 'P3.opt3': 'c687871357', 'P3.sol': '2595e440ca',
-    'P3.stem': '57e6e04fca', 'P3.trap': '08c587f679', 'P4.key': 'dd19e9eeb7', 'P4.opt0': 'a2e161fba4',
-    'P4.opt1': 'f78b5de982', 'P4.opt2': '2b500435ee', 'P4.opt3': '954ccdbcc1', 'P4.sol': '217e5f71ac',
-    'P4.stem': '9b10e553ec', 'P4.trap': '2102510e38', 'P5.key': '14dce882be', 'P5.label': '2377461fb8',
-    'P5.sol': '6fc8f3dd82', 'P5.stem': 'c518040a08', 'P5.trap': 'a437bf83f8', 'P6.key': 'ecb89a814e',
-    'P6.opt0': 'e91abf2210', 'P6.opt1': '9bb3ba025c', 'P6.opt2': '8841562a8b', 'P6.opt3': '0dddd94ef8',
-    'P6.sol': '69a4fd1d87', 'P6.stem': '7ed7e9a776', 'P6.trap': '702a47b3f8', 'P7.key': '0f9725fe58',
-    'P7.label': '39b5aed38b', 'P7.sol': '2de41bc280', 'P7.stem': '309254c0c1', 'P7.trap': '4c0ab4253c',
-    'P8.key': 'c9dfa596e8', 'P8.opt0': 'a3a65ec059', 'P8.opt1': '0b44f0d4de', 'P8.opt2': 'c39404dcf1',
-    'P8.opt3': '75a6896a76', 'P8.sol': 'caee542f2d', 'P8.stem': '8e16f72181', 'P8.trap': '090fb5675b',
-    'P9.key': 'd8469c4f1b', 'P9.label': 'a85c47633c', 'P9.sol': 'cd71a2877d', 'P9.stem': 'd92ef23f42',
-    'P9.trap': '9d735d4d2e', 'R1.A': 'da622f1a72', 'R1.B': 'f0d9a9e9a7', 'R1.C': '3b28bd71b7',
-    'R1.D': '42f1818e5d', 'R1.badges': '1f26c98cfe', 'R1.lead': 'e60fce530f', 'R1.name': '14f065c23d',
-    'R1.note': 'f0f66f5b84', 'R1.row1': '76e568d7c4', 'R1.row2': '6a71f29d6e', 'R1.row3': '2cb406d1e3',
-    'R1.row4': 'a8e272ae7f', 'R1.row5': '910fc8a966', 'R1.row6': '4301fef3a7', 'R2.A': '4ac91c5db3',
+    'KG5.q': 'a364df5385', 'KH.sec': '670a6705b1', 'KH1.exp': '377328266b', 'KH1.key': 'efd0f1eebc',
+    'KH1.q': 'e4edb379c8', 'KH2.exp': '2c218b6c7b', 'KH2.key': '9599c9bf66', 'KH2.q': '825ad829ad',
+    'KH3.exp': '6b8b813f9b', 'KH3.key': 'a8a990e5e4', 'KH3.q': '60ada8e44b', 'M1': '8375c22b08',
+    'M10': 'f8b61dbdde', 'M2': 'bc1bc4efc0', 'M3': 'a34156275c', 'M4': '8d122a69f2',
+    'M5': '5321969699', 'M6': '4159a6dcdc', 'M7': '00210558a8', 'M8': '823d3f715b',
+    'M9': '98a01bd76b', 'P1.key': '63f5dfdd76', 'P1.opt0': '4e3166c2a9', 'P1.opt1': 'fb822f0388',
+    'P1.opt2': '64bda84c94', 'P1.opt3': '0b947fc098', 'P1.sol': '13b7beec40', 'P1.stem': 'a0be712cea',
+    'P1.trap': 'bf14f43c43', 'P10.key': '8270ff5a90', 'P10.label': '105e66635c', 'P10.sol': '04aaea72c7',
+    'P10.stem': '156b88b677', 'P10.trap': 'f07a13b882', 'P11.key': 'da95cd3eb0', 'P11.opt0': '43e977c0b2',
+    'P11.opt1': '25e4e74019', 'P11.opt2': 'dedf65fb47', 'P11.opt3': 'c11a931895', 'P11.sol': 'f73905c21a',
+    'P11.stem': '72a9578d4d', 'P11.trap': 'da10e7bf1b', 'P12.key': 'caf001f295', 'P12.label': 'fd6a9a2c6a',
+    'P12.sol': 'd595dfefba', 'P12.stem': '69c7dd25c0', 'P12.trap': 'b9b5e19618', 'P2.key': 'aaa5851b22',
+    'P2.label': '32a5a247b9', 'P2.sol': '79ea7d8a05', 'P2.stem': 'c7b0238207', 'P2.trap': 'f735e9312e',
+    'P3.key': '7cc96c8871', 'P3.opt0': '79069377f9', 'P3.opt1': '601a7806cb', 'P3.opt2': '287cf19c4f',
+    'P3.opt3': 'c687871357', 'P3.sol': '2595e440ca', 'P3.stem': '57e6e04fca', 'P3.trap': '08c587f679',
+    'P4.key': 'dd19e9eeb7', 'P4.opt0': 'a2e161fba4', 'P4.opt1': 'f78b5de982', 'P4.opt2': '2b500435ee',
+    'P4.opt3': '954ccdbcc1', 'P4.sol': '217e5f71ac', 'P4.stem': '9b10e553ec', 'P4.trap': '2102510e38',
+    'P5.key': '14dce882be', 'P5.label': '2377461fb8', 'P5.sol': '6fc8f3dd82', 'P5.stem': 'c518040a08',
+    'P5.trap': 'a437bf83f8', 'P6.key': 'ecb89a814e', 'P6.opt0': 'e91abf2210', 'P6.opt1': '9bb3ba025c',
+    'P6.opt2': '8841562a8b', 'P6.opt3': '0dddd94ef8', 'P6.sol': '69a4fd1d87', 'P6.stem': '7ed7e9a776',
+    'P6.trap': '702a47b3f8', 'P7.key': '0f9725fe58', 'P7.label': '39b5aed38b', 'P7.sol': '2de41bc280',
+    'P7.stem': '309254c0c1', 'P7.trap': '4c0ab4253c', 'P8.key': 'c9dfa596e8', 'P8.opt0': 'a3a65ec059',
+    'P8.opt1': '0b44f0d4de', 'P8.opt2': 'c39404dcf1', 'P8.opt3': '75a6896a76', 'P8.sol': 'caee542f2d',
+    'P8.stem': '8e16f72181', 'P8.trap': '090fb5675b', 'P9.key': 'd8469c4f1b', 'P9.label': 'a85c47633c',
+    'P9.sol': 'cd71a2877d', 'P9.stem': 'd92ef23f42', 'P9.trap': '9d735d4d2e', 'R1.A': 'da622f1a72',
+    'R1.B': 'f0d9a9e9a7', 'R1.C': '3b28bd71b7', 'R1.D': '42f1818e5d', 'R1.E': '27171e87c1',
+    'R1.badges': '1f26c98cfe', 'R1.lead': 'e60fce530f', 'R1.name': '14f065c23d', 'R1.note': 'f0f66f5b84',
+    'R1.row1': '76e568d7c4', 'R1.row2': '6a71f29d6e', 'R1.row3': '2cb406d1e3', 'R1.row4': 'a8e272ae7f',
+    'R1.row5': '910fc8a966', 'R1.row6': '4301fef3a7', 'R1.row7': 'c941260c40', 'R2.A': '4ac91c5db3',
     'R2.B': 'c5e7613a1a', 'R2.C': '628f628c13', 'R2.D': 'bb272c8b80', 'R2.E': '38d3963c44',
     'R2.cap1': '659b8f6d81', 'R2.cap2': '409e5524bc', 'R2.cap3': '2ee22d0a1f', 'R2.lead': 'd6a35db2fb',
     'R2.name': '6a15f8ff8d', 'R2.note': 'adf9ddbd01', 'R2.row1': '5ed8786bc3', 'R2.row2': 'd88e31a7e7',
@@ -1237,8 +1252,8 @@ FINGERPRINTS = {
     'fig.r_square.draw': 'bf0acbc3d3', 'fig.rc_neg.alt': 'be828af580', 'fig.rc_neg.draw': 'cabf5f439c', 'fig.rc_none.alt': '0ce74cdc36',
     'fig.rc_none.draw': '099fd5ecf9', 'fig.rc_pos.alt': 'ca5b3be25f', 'fig.rc_pos.draw': '68b907dc01', 'fig.s5.alt': '5cb817b922',
     'fig.s5.draw': '77b9988443', 'intro': '4dd92a626d', 'legend': 'e338968db4', 'page.tab2': 'e8abfd22f2',
-    'page.tab4': '5f35a4cd67', 'page.tab5': 'ab9ea6bb63', 'page.takeaway': 'e0e093dfcb', 'page.toolbar': 'c8193cd1e7',
-    'rules.html': 'dabc95b15a',
+    'page.tab4': '5f35a4cd67', 'page.tab5': 'ab9ea6bb63', 'page.takeaway': 'e0e093dfcb', 'page.toolbar': '08cb73e118',
+    'rules.html': 'e7701b136b',
 }
 #@@END@@
 if os.environ.get('VERIFY_NO_FINGERPRINTS') != '1':

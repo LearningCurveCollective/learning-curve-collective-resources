@@ -133,3 +133,13 @@ SKILL.md   The skill file updated on 2026-11-12: adds the three Desmos sheets to
 To move everything in, one Terminal line:
 
 cd ~/Desktop/learning-curve-collective-resources && mv _build/skill-update-sat-math-topic-sheet/SKILL.md .claude/skills/sat-math-topic-sheet/SKILL.md && mv _build/skill-update-sat-math-topic-sheet/scripts/* .claude/skills/sat-math-topic-sheet/scripts/
+
+2026-12-26: three skills the skills map listed with no sheet were added to sheets that already exist (Torin: "a line or two in
+some sheet somewhere"). build_modeling.py: Rule 1 gained the row "an equation from a word problem" and Example E, and Skill
+Practice gained section H (3 questions); verify_modeling.py now runs 2,139 checks. build_triangles.py: a short unstarred Rule 8,
+Congruent triangles, and Skill Practice section E (4 questions); verify_triangles.py now runs 110 checks, and the new ones read
+the builder. build_trigonometry.py: Rule 2 gained the row "to find an angle" and Example E (inverse sine), and Skill Practice
+gained section F (3 questions); verify_trigonometry.py now runs 1,108 checks and evaluates inverse ratios. Each new section
+sits at the end of its Skill Practice list, so saved answers keep their places. series_links.py lists Rule 8 of Triangles, and
+verify_series_links.py expects 142 rule anchors. Triangles is the shell of the ACT Math sheets: its tab 2 intro sentence was
+left as it was, because the ACT builders carry it over, and all 13 ACT Math sheets rebuild to the same bytes.

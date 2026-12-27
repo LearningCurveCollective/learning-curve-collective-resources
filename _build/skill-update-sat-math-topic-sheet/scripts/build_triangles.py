@@ -100,7 +100,7 @@ def figslot(name):
 
 # ---------------------------------------------------------------- TAB 1: RULES
 RULES = r'''
-<p class="ref-intro">Triangle questions on the SAT draw on a short list of facts: the angles that parallel lines make, the angles inside a triangle, the Pythagorean theorem, and the two special right triangles. Three less common ideas complete the list: which side lengths can form a triangle, how areas compare when triangles share a height, and what the altitude to the hypotenuse does. Most of these questions come with a figure, so mark what you know on the figure before you compute. As you practice, start by identifying the question type. Then decide which rule fits the figure, and check that your answer addresses what the question asks.</p>
+<p class="ref-intro">Triangle questions on the SAT draw on a short list of facts: the angles that parallel lines make, the angles inside a triangle, the Pythagorean theorem, and the two special right triangles. Four less common ideas complete the list: which side lengths can form a triangle, how areas compare when triangles share a height, what the altitude to the hypotenuse does, and when two triangles are congruent. Most of these questions come with a figure, so mark what you know on the figure before you compute. As you practice, start by identifying the question type. Then decide which rule fits the figure, and check that your answer addresses what the question asks.</p>
 <div class="legend"><span><span class="star">&#9733;</span> <strong>Essential:</strong> the rules you will use most often. Start here.</span><span><strong>Unstarred:</strong> comes up less often. Come back to these after you feel comfortable with the starred rules.</span></div>
 ''' + rule(1, 'Parallel lines and a transversal', True, r'''
 <p class="ref-lead">When a line crosses two parallel lines at a slant, it forms eight angles but only two different measures. All the acute angles are equal, all the obtuse angles are equal, and one of each adds to $180^\circ$. Decide which kind of pair you have before you write an equation.</p>
@@ -189,7 +189,20 @@ rule(7, 'The altitude to the hypotenuse', False, r'''
 ''' + ex('A', r'The altitude splits the hypotenuse into pieces of $4$ and $9$: $h^2 = 36$, so $h = 6$.') +
     ex('B', r'Pieces of $2$ and $6$: the leg beside the $2$ has $a^2 = 2 \cdot 8 = 16$, so $a = 4$. The other leg has $b^2 = 6 \cdot 8 = 48$, so $b = 4\sqrt{3}$.') +
     ex('C', r'Legs $14$ and $48$: the hypotenuse is $50$, and the altitude to it is $\dfrac{14 \cdot 48}{50} = 13.44$.') +
-    note(r'If you forget one of these, the Pythagorean theorem still works in each of the three right triangles. These relationships are a shorter path to the same result. Similar triangles have their own sheet, which covers the scale factor and how lengths and areas grow: <a href="' + SIM_URL + r'" ' + A_STYLE + r'>Similar Figures &#8594;</a>')) + r'''
+    note(r'If you forget one of these, the Pythagorean theorem still works in each of the three right triangles. These relationships are a shorter path to the same result. Similar triangles have their own sheet, which covers the scale factor and how lengths and areas grow: <a href="' + SIM_URL + r'" ' + A_STYLE + r'>Similar Figures &#8594;</a>')) + \
+rule(8, 'Congruent triangles', False, r'''
+<p class="ref-lead">Congruent triangles have the same shape and the same size. Each side and each angle of one triangle equals the matching side or angle of the other. You do not need all six pairs to show that two triangles are congruent: three pairs are enough when they are the right three.</p>
+<div class="fbox">
+''' + frow('SSS', r'three pairs of equal sides') +
+      frow('SAS', r'two pairs of equal sides, and the angles between those sides are equal') +
+      frow('ASA or AAS', r'two pairs of equal angles and one pair of equal matching sides') +
+      frow('HL', r'in two right triangles, equal hypotenuses and one pair of equal legs') +
+      frow('not enough', r'three pairs of equal angles, or two pairs of sides with an angle that is not between them') +
+      frow('matching parts', r'read the statement in order. In “triangle $ABC$ is congruent to triangle $DEF$”, $\overline{AB}$ matches $\overline{DE}$ and angle $C$ matches angle $F$. Matching parts are equal') + r'''</div>
+''' + ex('A', r'In triangles $ABC$ and $DEF$, $AB = DE$, $AC = DF$, and angles $A$ and $D$ both measure $52^\circ$. Angle $A$ is between $\overline{AB}$ and $\overline{AC}$, and angle $D$ is between $\overline{DE}$ and $\overline{DF}$. That is SAS, so the triangles are congruent.') +
+    ex('B', r'Triangle $JKL$ is congruent to triangle $PQR$, with $JK = 9$, $KL = 14$ and angle $L$ measuring $38^\circ$. Matching parts are equal, so $PQ = 9$, $QR = 14$ and angle $R$ measures $38^\circ$.') +
+    ex('C', r'Two triangles each have angles of $40^\circ$, $60^\circ$ and $80^\circ$. That is not enough to call them congruent, because one triangle could have sides twice as long as the other. The triangles are similar.') +
+    note(r'A question may ask which extra fact would show that two triangles are congruent. List the equal pairs you already have. Then look for the pair that completes one of the tests above.')) + r'''
 <hr class="ref-divider"><div class="ref-h">Common mistakes and what to check</div>
 <p>These are common setup and interpretation mistakes. Review them so you know what to check when an answer seems off.</p>
 ''' + mistake(1, 'using a parallel-line pair when the lines are not parallel', r'Corresponding and alternate interior angles are equal only when the two lines are parallel. Look for $\ell \parallel m$ in the question before you set two angles equal.') + \
@@ -312,6 +325,12 @@ FLUENCY = [
    {"mc": True, "q": r"In triangle $ABC$, the measures of angles $A$, $B$ and $C$ are $48^\circ$, $61^\circ$ and $71^\circ$. Which side is the longest?", "opts": [r"$\overline{AB}$", r"$\overline{BC}$", r"$\overline{AC}$", "It cannot be determined."], "correct": 0, "exp": r"The longest side is across from the largest angle. Angle $C$ is the largest, and the side across from $C$ is $\overline{AB}$."},
    {"q": r"Point $D$ lies on side $\overline{QR}$ of triangle $PQR$, and $QD : DR = 2 : 7$. If the area of triangle $PQD$ is $8$, the area of triangle $PQR$ is", "accept": ["36"], "exp": r"The triangles share the height from $P$, so the areas follow the bases. Two parts are $8$, so one part is $4$, and the whole triangle is $9$ parts: $36$."},
    {"q": r"The altitude to the hypotenuse of a right triangle divides the hypotenuse into segments of lengths $5$ and $20$. The length of the altitude is", "accept": ["10"], "exp": r"$h^2 = 5 \cdot 20 = 100$, so $h = 10$."},
+ ]},
+ {"sec": "E. Congruent triangles", "items": [
+   {"mc": True, "q": r"In triangles $ABC$ and $DEF$, $AB = DE$ and $BC = EF$. Which additional fact is enough to show that the triangles are congruent?", "opts": [r"Angle $A$ and angle $D$ have the same measure.", r"Angle $B$ and angle $E$ have the same measure.", r"Angle $C$ and angle $F$ have the same measure.", "No additional fact is needed."], "correct": 1, "exp": r"Angle $B$ is between $\overline{AB}$ and $\overline{BC}$, and angle $E$ is between $\overline{DE}$ and $\overline{EF}$. Two pairs of sides and the angles between them make SAS."},
+   {"mc": True, "q": r"Two triangles have three pairs of equal angles and no other information is given. Which statement is true?", "opts": ["The triangles are congruent.", "The triangles are similar, and they may or may not be congruent.", "The triangles have equal areas.", "The triangles are right triangles."], "correct": 1, "exp": r"Equal angles give the same shape, so the triangles are similar. Without a pair of equal matching sides, they can be different sizes."},
+   {"q": r"Triangle $GHJ$ is congruent to triangle $MNP$, with $GH = 11$, $HJ = 16$ and $GJ = 19$. The length of $\overline{NP}$ is", "accept": ["16"], "exp": r"Read the statement in order: $H$ matches $N$ and $J$ matches $P$, so $\overline{NP}$ matches $\overline{HJ}$. Matching sides are equal."},
+   {"q": r"Triangle $RST$ is congruent to triangle $XYZ$. Angle $R$ measures $64^\circ$ and angle $S$ measures $73^\circ$. The measure, in degrees, of angle $Z$ is", "accept": ["43", "43°"], "exp": r"Angle $Z$ matches angle $T$, and angle $T$ measures $180 - 64 - 73 = 43$ degrees."},
  ]},
 ]
 
@@ -959,6 +978,14 @@ TAGS = {
             'D': ('concept', 'The angles decide it: the longest side faces the largest angle.')}),
     'F15': 'triangles-shared-height',
     'F16': 'right-triangle-altitude',
+    'F17': ('congruent-criteria', {'A': ('concept', 'Chose an angle that is not between the two equal sides. Two sides and an angle elsewhere do not make a test.'),
+            'C': ('concept', 'Chose an angle that is not between the two equal sides. Two sides and an angle elsewhere do not make a test.'),
+            'D': ('concept', 'Took two pairs of equal sides as enough. A third pair is needed.')}),
+    'F18': ('congruent-criteria', {'A': ('concept', 'Took three pairs of equal angles as a congruence test. Equal angles fix the shape, not the size.'),
+            'C': ('concept', 'Took equal angles as equal size. Similar triangles can have different areas.'),
+            'D': ('unclassified', 'Nothing in the question gives a right angle.')}),
+    'F19': 'congruent-matching-parts',
+    'F20': 'congruent-matching-parts',
     'P1': ('parallel-lines-angle-pairs', {'A': ('formula', 'Used 90 where 180 belongs: 124 - 90.'),
             'C': ('unclassified', 'No one slip clearly gives 66.'),
             'D': ('formula.same-side-angles-equal', 'Set the two angles equal. They are not a matching pair: they add to 180.')}),

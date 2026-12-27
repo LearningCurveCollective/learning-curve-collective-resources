@@ -143,9 +143,9 @@ for f in (D1, D2):
 for name, anchor in L.STRATEGIES.values():
     ok(IDS[L.STRATEGY_SHEET].count(anchor) == 1 and '"name": "%s", "id": "%s"' % (name, anchor) in PAGE[L.STRATEGY_SHEET], "the strategies sheet has the anchor #%s for '%s'" % (anchor, name))
 ok(L.HASH_JS in PAGE[L.STRATEGY_SHEET], 'the strategies sheet and the other sheets scroll to an anchor with the same script')
-ok(n_rule_ids == 141, 'the 21 topic sheets carry 141 rule anchors (found %d)' % n_rule_ids)
+ok(n_rule_ids == 142, 'the 21 topic sheets carry 142 rule anchors (found %d)' % n_rule_ids)
 ok(n_move_ids == 18, 'SAT Desmos 1 and 2 carry 18 move anchors (found %d)' % n_move_ids)
-ok(sum(len([k for k in r if k.isdigit()]) for r in L.RULES.values()) == 141 and all(L.RULES[f] == PRINTED_RULES[f] for f in TOPICS), 'RULES lists every rule as its sheet prints it')
+ok(sum(len([k for k in r if k.isdigit()]) for r in L.RULES.values()) == 142 and all(L.RULES[f] == PRINTED_RULES[f] for f in TOPICS), 'RULES lists every rule as its sheet prints it')
 ok(all(L.MOVES['d' + f[len('SAT-Desmos-')]] == PRINTED_MOVES[f] for f in (D1, D2)), 'MOVES lists every move as its sheet prints it')
 
 # ---- 4: every link that opens at an anchor finds it

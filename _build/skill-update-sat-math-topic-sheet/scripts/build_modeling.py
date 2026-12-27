@@ -212,11 +212,13 @@ RULES = ''.join([
               frow('a negative slope', r'$y$ goes down as $x$ goes up: $A = 1{,}350 - 45t$ loses $45$ for each increase of $1$ in $t$'),
               frow('a change of more than $1$', r'multiply: when $x$ goes up by $n$, $y$ changes by $m \cdot n$. The intercept is not part of a change'),
               frow('a point on the model', r'$C(6) = 393$ &nbsp;means&nbsp; when $h$ is $6$, the cost is $393$'),
-              frow('a model from two data points', r'slope $= \dfrac{\text{change in } y}{\text{change in } x}$, then substitute one point to find $b$')) +
+              frow('a model from two data points', r'slope $= \dfrac{\text{change in } y}{\text{change in } x}$, then substitute one point to find $b$'),
+              frow('an equation from a word problem', r'choose a letter for the unknown. Then write: starting amount, plus the rate times the unknown, equals the total')) +
          ex('A', r'A plumber’s charge for a job that takes $h$ hours is $C = 58h + 45$ dollars. The $45$ is a flat fee, charged even when $h = 0$. The $58$ is the charge per hour.') +
          ex('B', r'A hot-air balloon’s altitude $t$ minutes after it starts to descend is $A = 1{,}350 - 45t$ meters. It starts at $1{,}350$ meters and descends $45$ meters per minute. It lands when $1{,}350 - 45t = 0$, which is at $t = 30$.') +
          ex('C', r'A tank holds $340$ liters after $2$ minutes of filling and $460$ liters after $5$ minutes. At a constant rate, the slope is $\dfrac{460 - 340}{5 - 2} = 40$ liters per minute. Then $340 = 40(2) + b$ gives $b = 260$, the amount in the tank at the start. The model is $V = 40t + 260$.') +
          ex('D', r'In the plumber model, a job that runs $3$ hours longer costs $58 \cdot 3 = 174$ dollars more. The $45$ does not change.') +
+         ex('E', r'A gym charges a sign-up fee of $35$ dollars and $22$ dollars per month. A member has paid $233$ dollars in all. Let $n$ be the number of months. The fee is the starting amount and $22$ is the rate, so $35 + 22n = 233$. Then $22n = 198$ and $n = 9$ months.') +
          note(r'Rule 3 of ' + LINEAR_LINK + r' introduces slope as a rate of change. This rule applies it to models with units. Desmos route: a tilde can find the slope and the intercept from two data points, as Move 1 of ' + DESMOS2_LINK + r' shows. With two points, the slope formula is usually just as quick.'),
          badges=dbadge(*MOVE_POINTS)),
     rule(2, 'Direct variation: $y = kx$', True,
@@ -442,6 +444,11 @@ FLUENCY = [
    {"q": r"For $h(t) = 80 - 5t^2$, the average rate of change from $t = 0$ to $t = 4$ is", "accept": ["-20"], "exp": r"$h(4) = 0$ and $h(0) = 80$, so the rate is $\dfrac{0 - 80}{4 - 0} = -20$."},
    {"q": r"$C(x) = \dfrac{300}{x} + k$ and $C(12) = 40$. Then $k =$", "accept": ["15"], "exp": r"$300 \div 12 = 25$, so $25 + k = 40$ and $k = 15$."},
  ]},
+ {"sec": "H. Write and solve an equation from a word problem", "items": [
+   {"q": r"A taxi ride costs a flat fee of $4$ dollars plus $3$ dollars per mile. A ride that costs $31$ dollars is how many miles long?", "accept": ["9"], "exp": r"Let $d$ be the number of miles: $4 + 3d = 31$. Then $3d = 27$ and $d = 9$."},
+   {"q": r"A gift card starts with $150$ dollars, and $12$ dollars is spent from it each week. After how many weeks does the card have $54$ dollars left?", "accept": ["8"], "exp": r"Let $w$ be the number of weeks: $150 - 12w = 54$. Then $12w = 96$ and $w = 8$."},
+   {"q": r"Three times a number, decreased by $7$, equals $44$. The number is", "accept": ["17"], "exp": r"Let $x$ be the number: $3x - 7 = 44$. Then $3x = 51$ and $x = 17$."},
+ ]},
 ]
 
 # ---------------------------------------------------------------- TAB 4: SAT-STYLE PRACTICE (the GAUNTLET array)
@@ -652,7 +659,7 @@ TAB2_INTRO = (r'The main idea behind these rules: <strong>a model describes how 
               r'A linear model keeps the rate. A direct variation keeps the ratio. An inverse variation keeps the product. An exponential model keeps the factor. '
               r'Each question asks you to notice which kind of model you have, what its numbers mean, and what it predicts.')
 TAB3_TOOLBAR = ('There is no time limit here. You can enter fractions as 3/4 or 0.75; both are accepted. Negative answers need the minus sign. '
-                'Sections A to E use the starred rules, and sections F and G cover the unstarred ones. Once you feel comfortable, try responding without pausing for long.')
+                'Sections A to E use the starred rules, and sections F and G cover the unstarred ones. Section H returns to Rule 1: writing an equation from a word problem. Once you feel comfortable, try responding without pausing for long.')
 TAB4_INTRO = (r'Twelve SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). '
               r'They move from easier questions through medium to medium-hard at the end. Two include a graph, and two include a table. '
               r'A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. '
@@ -939,6 +946,9 @@ TAGS = {
     'F33': 'average-rate-of-change',
     'F34': 'average-rate-of-change',
     'F35': 'linear-model-find-constant',
+    'F36': 'linear-equation-from-words',
+    'F37': 'linear-equation-from-words',
+    'F38': 'linear-equation-from-words',
     'P1': ('linear-model-interpret-slope', {'A': ('setup.rate-and-start-swapped', 'Described the 250, the amount at t = 0, where 18 multiplies t.'),
             'B': ('concept.input-output-swapped', 'Read 18 as a number of weeks, an input, where it is dollars added each week.'),
             'D': ('misread.amount-for-change', 'Read 18 as a time and gave a total amount, where 18 is the change each week.')}),

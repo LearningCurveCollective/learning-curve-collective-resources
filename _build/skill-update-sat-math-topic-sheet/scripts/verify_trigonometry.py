@@ -36,8 +36,8 @@ def toks(text):
     """The numbers a piece of text prints, in order. Step labels, squares and degree marks are not numbers of the question."""
     t = re.sub(r'<strong>Step \d+', '', text)
     t = re.sub(r'<[^>]+>|&#?\w+;', ' ', t)
-    t = re.sub(r'Rule \d+|Example [A-D]|Move \d+|Desmos \d|Math \d+B?', '', t)
-    t = t.replace('^2', '').replace('^\\circ', '')
+    t = re.sub(r'Rule \d+|Example [A-E]|Move \d+|Desmos \d|Math \d+B?', '', t)
+    t = t.replace('^2', '').replace('^\\circ', '').replace('^{-1}', '')          # the -1 of an inverse ratio is a name, not a number
     return NUM.findall(t)
 
 def pin(text, numbers, what):
@@ -51,7 +51,7 @@ def says(text, piece, what, times=1):
     ok(text.count(piece) == times, what + ': the text says ' + piece)
 
 DEG = math.pi / 180
-NS = {'sin': math.sin, 'cos': math.cos, 'tan': math.tan, 'sqrt': math.sqrt, 'pi': math.pi, 'DEG': DEG,
+NS = {'sin': math.sin, 'cos': math.cos, 'tan': math.tan, 'asin': math.asin, 'acos': math.acos, 'atan': math.atan, 'sqrt': math.sqrt, 'pi': math.pi, 'DEG': DEG,
       'SQsin': lambda t: math.sin(t) ** 2, 'SQcos': lambda t: math.cos(t) ** 2, 'SQtan': lambda t: math.tan(t) ** 2}
 
 def to_py(s):
@@ -65,6 +65,7 @@ def to_py(s):
         if s2 == s: break
         s = s2
     s = s.replace('^\\circ', '*DEG')
+    s = re.sub(r'\\(sin|cos|tan)\^\{-1\}', r'a\1', s)                # an inverse ratio gives an angle, in radians here
     s = re.sub(r'\\(sin|cos|tan)\^2', r'SQ\1', s)
     s = re.sub(r'\\(sin|cos|tan)', r'\1', s)
     s = re.sub(r'\b(SQsin|SQcos|SQtan|sin|cos|tan)\(([^()]*)\)\*DEG', r'\1((\2)*DEG)', s)   # sin(4x - 10) degrees: the degree mark belongs to the angle
@@ -145,7 +146,7 @@ def leg(c, a):
     b = sp.sqrt(c * c - a * a); assert b.is_Integer, (c, a); return int(b)
 
 S, FL, G, C, X = B.STEPS, B.FLUENCY, B.GAUNTLET, B.CHALLENGE, B.EXIT
-ok((len(S), [len(s['items']) for s in FL], len(G), len(C), len(X)) == (7, [6, 6, 6, 6, 6], 10, 6, 3), 'the counts of steps and questions')
+ok((len(S), [len(s['items']) for s in FL], len(G), len(C), len(X)) == (7, [6, 6, 6, 6, 6, 3], 10, 6, 3), 'the counts of steps and questions')
 
 # ============================================================================================ TAB 1: RULES
 cards = re.split(r'<div class="ref-rule(?= ess">|">)', B.RULES)
@@ -155,7 +156,7 @@ ok(len(cards) == 7, 'seven rules')
 ok([c.startswith(' ess">') for c in cards] == [True] * 5 + [False] * 2, 'rules 1 to 5 are starred, 6 and 7 are not')
 for n, c in enumerate(cards, 1): says(c, 'Rule %d</span>' % n, 'rule %d is numbered in order' % n)
 def exs(card):
-    return dict(re.findall(r'<span class="exlab">Example ([A-D])</span>(.*?)</div>', card, flags=re.S))
+    return dict(re.findall(r'<span class="exlab">Example ([A-E])</span>(.*?)</div>', card, flags=re.S))
 within(re.search(r'<p class="ref-intro">(.*?)</p>', intro, flags=re.S).group(1), [], 'rules intro')
 
 # Rule 1
@@ -177,8 +178,11 @@ pin(E['A'], [40, 0.35, 40, 0.35, 14], 'R2 A'); ok(40 * F('0.35') == 14, 'R2 A')
 pin(E['B'], [18, 0.3, 18, 0.3, 18, 0.3, 60], 'R2 B'); ok(18 / F('0.3') == 60, 'R2 B')
 pin(E['C'], [14, 2.5, 14, 2.5, 35], 'R2 C'); ok(14 * F('2.5') == 35, 'R2 C')
 pin(E['D'], [20, 37, 20, 37, 12.04, 20, 37], 'R2 D'); ok(round(20 * math.sin(37 * DEG), 2) == 12.04, 'R2 D: 20 sin 37 degrees is about 12.04')
+pin(E['E'], [13, 26, 13, 26, 0.5, 0.5, 30, 0.5, 30, 0.5], 'R2 E'); ok(F(13, 26) == F('0.5') and abs(math.asin(13 / 26) / DEG - 30) < 1e-9, 'R2 E: 13/26 is 0.5, and the angle whose sine is 0.5 is 30 degrees')
+says(E['E'], r'so $A = \sin^{-1}(0.5) = 30^\circ$', 'R2 E inverse sine'); says(E['E'], 'you can type arcsin(0.5)', 'R2 E Desmos entry'); equations(E['E'], 'R2 E', need=1)
 for k in 'ABC': equations(E[k], 'R2 ' + k, need=1)
-within(cards[1], [40, 0.35, 14, 18, 0.3, 60, 2.5, 35, 20, 37, 12.04, 12, 2, 8], 'rule 2')
+within(cards[1], [40, 0.35, 14, 18, 0.3, 60, 2.5, 35, 20, 37, 12.04, 12, 2, 8, 13, 26, 0.5, 30], 'rule 2')
+says(cards[1], r'work backward from the ratio: $A = \sin^{-1}(\text{ratio})$. Read $\sin^{-1}$ as “the angle whose sine is”. $\cos^{-1}$ and $\tan^{-1}$ work the same way', 'R2 row: to find an angle')
 for piece in (r'$\text{opposite} = \text{hypotenuse} \cdot \sin A$', r'$\text{adjacent} = \text{hypotenuse} \cdot \cos A$',
               r'$\text{hypotenuse} = \dfrac{\text{opposite}}{\sin A}$', r'$\text{opposite} = \text{adjacent} \cdot \tan A$', r'$12 \tan(35^\circ)$'):
     says(cards[1], piece, 'R2 formula rows')
@@ -331,7 +335,7 @@ item('S7 micro', s['micro']['q'], [3, 2], [s['micro']['exp']], [270, 0, 1]); gri
 ok(abs(math.cos(270 * DEG)) < 1e-12 and F(3, 2) * 180 == 270, 'S7 micro: 270 degrees')
 
 # ---- skill practice
-ok([sec['sec'] for sec in FL] == ['A. Name the ratio', 'B. Find a side', 'C. Complementary angles', 'D. Degrees and radians', 'E. The identity and the unit circle'], 'skill practice sections')
+ok([sec['sec'] for sec in FL] == ['A. Name the ratio', 'B. Find a side', 'C. Complementary angles', 'D. Degrees and radians', 'E. The identity and the unit circle', 'F. Find an angle'], 'skill practice sections')
 a = FL[0]['items']; ok(hyp(12, 35) == 37, 'A: 12, 35, 37 is a right triangle')
 for j, (true, d) in enumerate([(F(12, 37), [37]), (F(35, 37), []), (F(12, 35), [])]):
     item('A%d' % (j + 1), a[j]['q'], [12, 35, 37, 12], [a[j]['exp']], d); grid(a[j], true, 'A%d' % (j + 1))
@@ -377,6 +381,16 @@ says(e[3]['q'], 'Quadrant II,', 'E4'); pin(e[3]['q'] + e[3]['exp'], [], 'E4')
 item('E5', e[4]['q'], [], [e[4]['exp']], [180, 1, 0]); grid(e[4], int(sp.cos(sp.pi)), 'E5'); says(e[4]['q'], r'$\cos(\pi)$', 'E5'); says(e[4]['exp'], '$(-1, 0)$', 'E5 point')
 mc(e[5], [r'$-\dfrac{\sqrt{3}}{2}$', r'$-\dfrac{1}{2}$', r'$\dfrac{1}{2}$', r'$\dfrac{\sqrt{3}}{2}$'], [-sp.sqrt(3) / 2, -sp.Rational(1, 2), sp.Rational(1, 2), sp.sqrt(3) / 2], sp.sin(sp.rad(330)), 'E6')
 item('E6', e[5]['q'], [330], [e[5]['exp']], [30, 1, 2]); ok(360 - 330 == 30 and 270 < 330 < 360 and 'Quadrant IV,' in e[5]['exp'], 'E6')
+
+# F. Find an angle (Rule 2's inverse ratios; added 2026-12-26)
+f = FL[5]['items']
+ok(FL[5]['sec'] == 'F. Find an angle', 'section F title')
+_o, _h = 33, 65; _a = leg(_h, _o); _A = sp.asin(sp.Rational(_o, _h))
+mc(f[0], [r'$\sin^{-1}\left(\dfrac{33}{65}\right)$', r'$\cos^{-1}\left(\dfrac{33}{65}\right)$', r'$\tan^{-1}\left(\dfrac{33}{65}\right)$', r'$\sin\left(\dfrac{33}{65}\right)$'],
+   [float(sp.asin(sp.Rational(33, 65))), float(sp.acos(sp.Rational(33, 65))), float(sp.atan(sp.Rational(33, 65))), float(sp.sin(sp.Rational(33, 65)))], float(sp.atan2(_o, _a)), 'F1')
+item('F1', f[0]['q'], [33, 65], [f[0]['exp']], []); ok(_a == 56, 'F1: 33, 56, 65 is a right triangle'); says(f[0]['q'], 'the side opposite angle $A$ has length $33$ and the hypotenuse has length $65$', 'F1')
+item('F2', f[1]['q'], ['0.5'], [f[1]['exp']], [60, 1, 2], need=2); grid(f[1], sp.nsimplify(sp.acos(sp.Rational(1, 2)) * 180 / sp.pi), 'F2'); says(f[1]['q'], r'$\cos(x^\circ) = 0.5$', 'F2'); says(f[1]['exp'], r'so $\cos^{-1}(0.5) = 60^\circ$', 'F2 inverse cosine')
+item('F3', f[2]['q'], [17], [f[2]['exp']], [1, 45], need=1); grid(f[2], sp.nsimplify(sp.atan(sp.Rational(17, 17)) * 180 / sp.pi), 'F3'); says(f[2]['q'], 'The two legs of a right triangle each have length $17$', 'F3'); says(f[2]['exp'], r'so $A = \tan^{-1}(1) = 45^\circ$', 'F3 inverse tangent')
 
 # ---- practice set
 ok([q['diff'] for q in G] == ['Easy'] * 3 + ['Medium'] * 4 + ['Medium-hard'] * 3 and all(q['ess'] for q in G), 'practice: difficulty order, all on starred rules')
@@ -483,7 +497,7 @@ for name, n_words in (('TAB2_IDEA', []), ('TOOLBAR', [7, 3, 2.333]), ('CHALLENGE
 within(B.GAUNTLET_INTRO, [1, 20, 37], 'GAUNTLET_INTRO')
 ok(B.GAUNTLET_INTRO.startswith('Ten SAT-style') and len(G) == 10 and 'three include a figure' in B.GAUNTLET_INTRO and sum(1 for q in G if q.get('fig')) == 3, 'practice intro: ten questions, three figures')
 ok('These six questions' in B.CHALLENGE_INTRO and len(C) == 6 and sum('geometry blend' in q['diff'] for q in C) == 1, 'challenge intro: six questions, one blend')
-ok('Sections A to D use the starred rules, and section E covers the unstarred ones' in B.TOOLBAR, 'skill practice toolbar names the sections')
+ok('Sections A to D use the starred rules, and section E covers the unstarred ones. Section F adds finding an angle from a ratio, which comes up less often.' in B.TOOLBAR and [s['sec'][0] for s in FL] == list('ABCDEF'), 'skill practice toolbar names the sections')
 # ============================================================================================ sentences that carry an answer or a given
 says(B.RULES, B.A_STYLE + '>Special Right Triangles</a>', 'the link names the Special Right Triangles sheet'); ok('SAT Math' not in B.RULES, 'the rules tab names no sheet by number')
 ok((B.NEXT_URL, B.NEXT_TITLE) == (B.SITE + 'test-prep/sat/SAT-Math-14-Area-and-Volume.html', 'Area and Volume') and B.SIM_URL == B.SITE + 'test-prep/sat/SAT-Math-4C-Similar-Figures.html', 'the next sheet in the work-through order, and the link back to Similar Figures')

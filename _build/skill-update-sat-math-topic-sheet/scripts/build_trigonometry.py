@@ -156,11 +156,13 @@ rule(2, 'Use a ratio to find a side', True, r'''
       frow('adjacent side', r'$\text{adjacent} = \text{hypotenuse} \cdot \cos A$') +
       frow('hypotenuse', r'$\text{hypotenuse} = \dfrac{\text{opposite}}{\sin A}$') +
       frow('from one leg to the other', r'$\text{opposite} = \text{adjacent} \cdot \tan A$') +
-      frow('check the size', r'the hypotenuse is the longest side. If a leg comes out longer than the hypotenuse, check whether you needed to multiply or divide') + r'''</div>
+      frow('check the size', r'the hypotenuse is the longest side. If a leg comes out longer than the hypotenuse, check whether you needed to multiply or divide') +
+      frow('to find an angle', r'work backward from the ratio: $A = \sin^{-1}(\text{ratio})$. Read $\sin^{-1}$ as “the angle whose sine is”. $\cos^{-1}$ and $\tan^{-1}$ work the same way') + r'''</div>
 ''' + ex('A', r'The hypotenuse is $40$ and $\sin A = 0.35$. The side opposite angle $A$ is $40 \cdot 0.35 = 14$.') +
     ex('B', r'The side opposite angle $A$ is $18$ and $\sin A = 0.3$. Write $\dfrac{18}{\text{hypotenuse}} = 0.3$. The hypotenuse is $\dfrac{18}{0.3} = 60$.') +
     ex('C', r'The side adjacent to angle $A$ is $14$ and $\tan A = 2.5$. The opposite side is $14 \cdot 2.5 = 35$.') +
     ex('D', r'The hypotenuse is $20$ and angle $A$ measures $37^\circ$. The side opposite angle $A$ is $20 \sin(37^\circ)$, which is about $12.04$. In Desmos, set the calculator to degrees before you type $20 \sin(37)$.') +
+    ex('E', r'The side opposite angle $A$ is $13$ and the hypotenuse is $26$. Then $\sin A = \dfrac{13}{26}$, which is $0.5$. The angle whose sine is $0.5$ is $30^\circ$, so $A = \sin^{-1}(0.5) = 30^\circ$. In Desmos, with the calculator set to degrees, you can type arcsin(0.5).') +
     note(r'When the choices are expressions such as $12 \tan(35^\circ)$, you do not need a decimal. Set up the ratio and match the form.'), DEGREE_BADGE) + \
 rule(3, 'Sine and cosine of complementary angles', True, r'''
 <p class="ref-lead">The two acute angles of a right triangle add to $90^\circ$. The side opposite one of them is the side adjacent to the other. So the sine of one acute angle equals the cosine of the other.</p>
@@ -341,6 +343,11 @@ FLUENCY = [
    {"q": r"The value of $\cos(\pi)$, with the angle in radians, is", "accept": ["-1"], "exp": r"$\pi$ radians is $180^\circ$, and the point on the unit circle is $(-1, 0)$. The cosine is the $x$-coordinate."},
    {"mc": True, "q": r"What is the value of $\sin 330^\circ$?", "opts": [r"$-\dfrac{\sqrt{3}}{2}$", r"$-\dfrac{1}{2}$", r"$\dfrac{1}{2}$", r"$\dfrac{\sqrt{3}}{2}$"], "correct": 1, "exp": r"$330^\circ$ is in Quadrant IV, $30^\circ$ from the positive $x$-axis. $\sin 30^\circ = \dfrac{1}{2}$, and $y$ is negative in Quadrant IV."},
  ]},
+ {"sec": "F. Find an angle", "items": [
+   {"mc": True, "q": r"In a right triangle, the side opposite angle $A$ has length $33$ and the hypotenuse has length $65$. Which expression gives the measure of angle $A$?", "opts": [r"$\sin^{-1}\left(\dfrac{33}{65}\right)$", r"$\cos^{-1}\left(\dfrac{33}{65}\right)$", r"$\tan^{-1}\left(\dfrac{33}{65}\right)$", r"$\sin\left(\dfrac{33}{65}\right)$"], "correct": 0, "exp": r"Opposite over hypotenuse is the sine of angle $A$. To go from the ratio back to the angle, use the inverse sine."},
+   {"q": r"For an acute angle that measures $x^\circ$, $\cos(x^\circ) = 0.5$. Then $x =$", "accept": ["60"], "exp": r"$\cos(60^\circ) = \dfrac{1}{2}$, so $\cos^{-1}(0.5) = 60^\circ$."},
+   {"q": r"The two legs of a right triangle each have length $17$. The measure, in degrees, of each acute angle is", "accept": ["45"], "exp": r"$\tan A = \dfrac{17}{17}$, which is $1$. The angle whose tangent is $1$ is $45^\circ$, so $A = \tan^{-1}(1) = 45^\circ$."},
+ ]},
 ]
 
 # ---------------------------------------------------------------- TAB 4: SAT-STYLE PRACTICE (the GAUNTLET array)
@@ -443,7 +450,7 @@ EXIT = [
 
 # ---------------------------------------------------------------- PAGE COPY (placed by build())
 TAB2_IDEA = r'The main idea behind these rules is simple: <strong>a trig ratio compares two sides of a right triangle, named from one acute angle.</strong> Each question asks you to find the angle, name the sides from it, and write the ratio that connects what you know to what you need.'
-TOOLBAR = 'There is no time limit here. You can enter fractions as 7/3 or 2.333; both are accepted. Sections A to D use the starred rules, and section E covers the unstarred ones. Once you feel comfortable, try responding without pausing for long.'
+TOOLBAR = 'There is no time limit here. You can enter fractions as 7/3 or 2.333; both are accepted. Sections A to D use the starred rules, and section E covers the unstarred ones. Section F adds finding an angle from a ratio, which comes up less often. Once you feel comfortable, try responding without pausing for long.'
 GAUNTLET_INTRO = r'Ten SAT-style questions in the two digital-test formats: four-choice multiple choice and student-produced response (type the number). They move from easier questions through medium to medium-hard at the end, and three include a figure. A <strong>&#9733; starred rule</strong> chip means the question uses one of the starred rules from tab 1. Before you compute, identify the question type: a ratio to read, a side to find, a sine equal to a cosine, or a change of units. Sketch a figure if none is provided. Desmos is available throughout the SAT Math section, so it is available here: the button in the corner opens it. It can evaluate a line such as $20\sin(37)$ once the calculator is set to degrees. Many of these questions give the ratio as a number, and for those a short equation may be quicker.'
 CHALLENGE_INTRO = r'These six questions build on the practice set, with medium-hard to hard examples similar to ones you may encounter later in a Math module. They ask you to combine rules: two triangles that share a side, a ratio with a scale factor, a triangle that has no right angle until you draw one. Work each one, then check it right away. Focus on understanding why each approach works, even when your first attempt needs adjusting. Questions marked <strong>&#9733; starred rule</strong> use the essential rules; the ones marked <em>extra</em> lean on the unstarred rules. One is tagged <em>geometry blend</em>: that pairing appears less often, so treat it as stretch practice.'
 TAKEAWAY_PROMPT = r'Write one sentence you can use the next time a trigonometry question shows up. Make it an if-then. (Shape: “When a question sets a sine equal to a cosine, I ______ before I solve.”)'
@@ -865,6 +872,11 @@ TAGS = {
     'F30': ('unit-circle-values', {'A': ('formula.special-triangle-sides-misplaced', 'Used √3/2, the cosine of 30°, for the sine.'),
             'C': (_PLUS, 'Missed that y is negative in Quadrant IV.'),
             'D': (_PLUS, 'Used the cosine of 30° and missed the negative sign.')}),
+    'F31': ('trig-find-angle', {'B': ('formula.trig-ratio-mixed-up', _RATIO + ' Opposite over hypotenuse is the sine.'),
+            'C': ('formula.trig-ratio-mixed-up', _RATIO + ' Tangent uses the two legs.'),
+            'D': ('concept', 'Took the sine of the ratio. The inverse sine turns a ratio into an angle.')}),
+    'F32': 'trig-find-angle',
+    'F33': 'trig-find-angle',
     'P1': ('trig-ratio-from-sides', {'A': ('concept.trig-sides-mislabeled', 'Named the sides from angle A and used the hypotenuse.'),
             'B': ('formula', 'Gave sin B. Tangent uses the two legs, not the hypotenuse.'),
             'C': ('concept.trig-sides-mislabeled', 'Gave tan A: named the sides from the other acute angle.')}),

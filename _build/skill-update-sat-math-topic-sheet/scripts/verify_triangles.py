@@ -103,4 +103,49 @@ ok(4 + 9 == 13 and R(78, 13) == 6 and 6*9 == 54 and 6*4 == 24 and 24 + 54 == 78,
 
 # ---------------- EXIT
 ok(180 - 75 == 105, 'X1'); ok(sqrt(12**2 + 16**2) == 20 and simplify(sqrt(16**2 - 12**2) - 4*sqrt(7)) == 0 and 12 + 16 == 28 and 144 + 256 == 400, 'X3')
+
+# ---------------- CONGRUENT TRIANGLES (Rule 8 and skill practice section E; added 2026-12-26)
+# Unlike the lines above, these checks read the builder: the matching parts are worked out from the order of the letters
+# in each congruence statement, and the text has to say the same.
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_triangles as B
+def match(t1, t2):
+    """Vertex of the first triangle -> its matching vertex in the second, from the order of the letters."""
+    return dict(zip(t1, t2))
+def side(m, s): return ''.join(m[c] for c in s)
+def between(s1, s2):
+    """The angle between two sides is at the vertex they share."""
+    c = set(s1) & set(s2); assert len(c) == 1, (s1, s2); return c.pop()
+r8 = B.RULES.split('Rule 8</span>')[1].split('<hr class="ref-divider">')[0]
+ok(B.RULES.count('Rule 8</span>') == 1 and '<span class="rname">Congruent triangles</span>' in r8 and '&#9733;Rule 8' not in B.RULES, 'Rule 8 is Congruent triangles, unstarred')
+for label in ('SSS', 'SAS', 'ASA or AAS', 'HL', 'not enough', 'matching parts'):
+    ok(r8.count('<div class="flabel">' + label + '</div>') == 1, 'R8 row: ' + label)
+m = match('ABC', 'DEF')
+ok(side(m, 'AB') == 'DE' and m['C'] == 'F' and r'$\overline{AB}$ matches $\overline{DE}$ and angle $C$ matches angle $F$' in r8, 'R8 matching parts row')
+ok('three pairs of equal angles, or two pairs of sides with an angle that is not between them' in r8, 'R8 row: what is not enough')
+ok(between('AB', 'AC') == 'A' and between(side(m, 'AB'), side(m, 'AC')) == 'D' and '$AB = DE$, $AC = DF$, and angles $A$ and $D$ both measure $52^\\circ$' in r8
+   and r'Angle $A$ is between $\overline{AB}$ and $\overline{AC}$, and angle $D$ is between $\overline{DE}$ and $\overline{DF}$. That is SAS' in r8, 'R8 A: the equal angles are between the equal sides')
+m = match('JKL', 'PQR')
+ok((side(m, 'JK'), side(m, 'KL'), m['L']) == ('PQ', 'QR', 'R') and 'with $JK = 9$, $KL = 14$ and angle $L$ measuring $38^\\circ$' in r8
+   and 'so $PQ = 9$, $QR = 14$ and angle $R$ measures $38^\\circ$' in r8, 'R8 B: matching parts')
+ok(40 + 60 + 80 == 180 and 'angles of $40^\\circ$, $60^\\circ$ and $80^\\circ$' in r8 and 'The triangles are similar.' in r8, 'R8 C: three angles of one triangle, similar only')
+ok(sorted(re.findall(r'\d+', re.sub(r'<[^>]+>|Rule 8|&#?\w+;', ' ', r8.replace('^\\circ', '')))) == sorted(['52', '9', '14', '38', '9', '14', '38', '40', '60', '80']), 'R8: no number beyond the ones checked')
+ok([s['sec'] for s in B.FLUENCY] == ['A. Angles', 'B. The Pythagorean theorem', 'C. Special right triangles', 'D. Less common rules', 'E. Congruent triangles']
+   and [len(s['items']) for s in B.FLUENCY] == [4, 4, 4, 4, 4], 'skill practice: five sections of four')
+e = B.FLUENCY[4]['items']
+m = match('ABC', 'DEF')
+v1, v2 = between('AB', 'BC'), between(side(m, 'AB'), side(m, 'BC'))
+want = 'Angle $%s$ and angle $%s$ have the same measure.' % (v1, v2)
+ok((v1, v2) == ('B', 'E') and '$AB = DE$ and $BC = EF$' in e[0]['q'] and e[0]['opts'].count(want) == 1 and e[0]['correct'] == e[0]['opts'].index(want) and len(set(e[0]['opts'])) == 4, 'E1: SAS needs the angles between the sides')
+ok(r'Angle $B$ is between $\overline{AB}$ and $\overline{BC}$, and angle $E$ is between $\overline{DE}$ and $\overline{EF}$.' in e[0]['exp'] and 'SAS' in e[0]['exp'], 'E1 explanation')
+ok(e[1]['opts'][e[1]['correct']] == 'The triangles are similar, and they may or may not be congruent.' and 'three pairs of equal angles' in e[1]['q'] and len(set(e[1]['opts'])) == 4, 'E2: equal angles give similar triangles')
+m = match('GHJ', 'MNP'); given = {'GH': 11, 'HJ': 16, 'GJ': 19}
+back = {side(m, k): v for k, v in given.items()}
+ok('Triangle $GHJ$ is congruent to triangle $MNP$, with $GH = 11$, $HJ = 16$ and $GJ = 19$' in e[2]['q'] and r'The length of $\overline{NP}$ is' in e[2]['q'] and e[2]['accept'] == [str(back['NP'])] == ['16']
+   and r'$\overline{NP}$ matches $\overline{HJ}$' in e[2]['exp'] and len(set(given.values())) == 3, 'E3: NP matches HJ')
+m = match('RST', 'XYZ'); back = {v: k for k, v in m.items()}
+ok(back['Z'] == 'T' and 'Triangle $RST$ is congruent to triangle $XYZ$. Angle $R$ measures $64^\\circ$ and angle $S$ measures $73^\\circ$.' in e[3]['q'] and 'of angle $Z$ is' in e[3]['q']
+   and e[3]['accept'] == [str(180 - 64 - 73), str(180 - 64 - 73) + '°'] and '$180 - 64 - 73 = 43$' in e[3]['exp'] and 'Angle $Z$ matches angle $T$' in e[3]['exp'], 'E4: angle Z matches angle T, 43 degrees')
+ok('Four less common ideas complete the list' in B.RULES and 'and when two triangles are congruent' in B.RULES, 'intro names the fourth less common idea')
 print(n, 'checks passed')
