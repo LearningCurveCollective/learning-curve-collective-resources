@@ -576,6 +576,27 @@ with sync_playwright() as pw:
     after = ro.evaluate("[window.__mem[LOGKEY], JSON.stringify(D.skills.map(s => lv(s.id)))]")
     check('tutor view: a check is not saved and the tree stays as it was', 'These answers were not saved' in ro.inner_text('#view') and before == after and before[0] == saved)
     hb.close(); ro.close()
+    # 10c. one section at a time, for a hub with a Math / Reading and Writing switch
+    sp = ctx.new_page(); sp.on('pageerror', lambda e: errors.append('split: %s' % e))
+    sp.add_init_script(STOREJS + "window.LCC_SKILL_TREE_HUB = { v: 1, name: 'Cici', readOnly: false, section: 'rw' };")
+    sp.goto(BASE + TREE + '?embed=1', wait_until='domcontentloaded')
+    secs = "Array.from(document.querySelectorAll('.tnode')).map(e => e.getAttribute('data-node')).filter(k => k.indexOf('sec:') === 0)"
+    nsk = sp.evaluate("[D.skills.filter(s => s.sec === 'rw').length, D.skills.filter(s => s.sec !== 'rw').length]")
+    rootlab = lambda: sp.evaluate("document.querySelector('.tnode[data-node=root]').getAttribute('aria-label')")
+    check('split: Reading and Writing shows only its branch on the tree, and the root counts only its skills', sp.evaluate(secs) == ['sec:rw'] and ('of %d skills' % nsk[0]) in rootlab(), (sp.evaluate(secs), rootlab()))
+    sp.evaluate("state.tab = 'tree'; render();")
+    check('split: the skill list shows Reading and Writing with no section buttons', sp.locator('[data-sec]').count() == 0 and sp.evaluate("state.sec") == 'rw' and sp.locator('.cb-title, .con').count() > 0)
+    sp.fill('#search', 'slope'); sp.wait_for_timeout(200)
+    check('split: search stays inside the section', sp.evaluate("Array.from(document.querySelectorAll('[data-skill]')).every(e => SK[e.getAttribute('data-skill')].sec === 'rw')"))
+    sp.evaluate("setSection('math'); state.tab = 'map'; render();")
+    check('split: Math shows Math and Foundations only', sp.evaluate(secs) == ['sec:math', 'sec:foundations'] and ('of %d skills' % nsk[1]) in rootlab(), (sp.evaluate(secs), rootlab()))
+    sp.evaluate("state.tab = 'tree'; state.search = ''; render();")
+    check('split: the Math skill list offers Math and Foundations', sp.evaluate("Array.from(document.querySelectorAll('[data-sec]')).map(e => e.getAttribute('data-sec'))") == ['math', 'foundations'] and sp.evaluate("state.sec") == 'math')
+    check('split: the summary counts only the section', ('of %d' % nsk[1]) in sp.inner_text('#summary'), sp.inner_text('#summary')[:300])
+    sp.evaluate("setHubSection(null); state.tab = 'map'; render();")
+    check('split: with no section set, every branch shows again', sp.evaluate(secs) == ['sec:math', 'sec:rw', 'sec:foundations'] and ('of %d skills' % sum(nsk)) in rootlab())
+    check('hub: an empty tree does not speak of sheets in its last tile', '0 sheets' not in sp.inner_text('#summary'))
+    sp.close()
 
     # 11. every link the page can show points at a file in the library
     t = page_for(TREE)

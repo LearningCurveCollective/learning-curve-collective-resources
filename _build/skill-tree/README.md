@@ -3,7 +3,7 @@
 `test-prep/sat/SAT-Skill-Tree.html` is written by `build_skill_tree.py`. Do not edit the page by hand.
 
     python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data      (from the library root)
-    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 150 checks)
+    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 158 checks)
 
 - `template.html` is the page (styles, wording, script). The builder drops the data and the logo into it.
 - `data/` is a copy of the diagnostic platform's `skill-map.json`, `mistakes.json` and `tags/` (the working copies
@@ -20,6 +20,9 @@
   script. The wording then speaks of skill checks and the student's Study Hub account instead of sheets and this browser.
   `readOnly: true` is a tutor's view: the page writes nothing, says a finished check was not saved, and hides Load a progress file
   and Clear my history. `recheck()` stays global for the hub to call after a sync. Without the setting the page is unchanged.
+- One section at a time: `section: 'math'` or `'rw'` in `LCC_SKILL_TREE_HUB`, and the global `setHubSection('math' | 'rw' | null)` when the hub's
+  switch moves. The summary, the drawn tree, the skill list, its search, What to work on next and Mistakes to check then show that section
+  only (Foundations go with Math). A running check is left alone and the section applies when it closes.
 - Levels: Not tested, Needs practice, Developing, Proficient. Mastered needs mastery-check events (kind 'm'), which only a hub can add.
 - History: the page keeps a dated event for each new or changed answer under the storage entry `lcc-skill-tree:events:v1`
   (`{v:1, last:{question: signature}, ev:[{t, q:'source|question', ok, mk, gp, k:'p'|'c'|'m'}]}`). Levels come from that history:

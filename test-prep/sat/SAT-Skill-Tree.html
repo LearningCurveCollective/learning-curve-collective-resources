@@ -404,7 +404,7 @@ function exampleEvents(now) {
 }
 
 /* ---------- levels ---------- */
-var state = { tab: 'map', grow: { root: true, 'sec:math': true, 'sec:rw': true, 'sec:foundations': true }, sec: 'math', open: {}, openSkill: null, search: '', example: false,
+var state = { tab: 'map', grow: { root: true, 'sec:math': true, 'sec:rw': true, 'sec:foundations': true }, sec: 'math', open: {}, openSkill: null, search: '', example: false, only: (window.LCC_SKILL_TREE_HUB && /^(math|rw)$/.test(window.LCC_SKILL_TREE_HUB.section)) ? window.LCC_SKILL_TREE_HUB.section : null,
     attempts: [], by: {}, lv: {}, due: {}, flag: {}, first: {}, last: {}, events: 0, sig: '', note: '', clearAsk: false, check: null };
 /* list: the latest answer to each question on one skill, each { ok, d, w: weight, k: source } */
 function levelOf(list, id) {
@@ -487,9 +487,10 @@ function whereText(sheets) {
     return (n || !extra.length ? [plural(n, 'sheet', 'sheets')] : []).concat(extra).join(' and ').replace(/^(.*) and (.*) and /, '$1, $2 and ');
 }
 function renderSummary() {
-    var ids = D.skills.map(function(s) { return s.id; }), t = tally(ids);
-    var sheets = {}; state.attempts.forEach(function(a) { sheets[a.src.src] = 1; });
-    var right = state.attempts.filter(function(a) { return a.ok; }).length;
+    var ids = D.skills.filter(function(s) { return allowed(s.sec); }).map(function(s) { return s.id; }), t = tally(ids);
+    var mine = state.only ? state.attempts.filter(function(a) { return SK[a.s] && allowed(SK[a.s].sec); }) : state.attempts;
+    var sheets = {}; mine.forEach(function(a) { sheets[a.src.src] = 1; });
+    var right = mine.filter(function(a) { return a.ok; }).length;
     var h = '<h2>' + (HUB && HUB.ro && HUB.name ? esc(HUB.name) + ': skills at a glance' : 'Your skills at a glance') + '</h2>';
     if (HUB && !state.example) {
         if (HUB.ro) h += '<p class="lead">' + (state.attempts.length ? 'This is the student\'s tree as saved to their Study Hub account: the dated history of their skill check answers, and of any progress file they loaded, grouped by skill.' : 'No answers are saved to this student\'s Study Hub account yet. The tree fills in as they take skill checks.') + ' You can try a skill check from here. Nothing you do in this view is saved, so the student\'s tree stays as it is.</p>';
@@ -505,7 +506,7 @@ function renderSummary() {
         '<div class="sum-box"><b>' + (t[3] + t[4]) + '</b><span>Proficient' + (t[4] ? ', ' + t[4] + ' of them Mastered' : '') + '</span></div>' +
         '<div class="sum-box"><b>' + t[2] + '</b><span>Developing</span></div>' +
         '<div class="sum-box"><b>' + t[1] + '</b><span>Needs practice</span></div>' +
-        '<div class="sum-box"><b>' + state.attempts.length + '</b><span>questions answered, ' + right + ' correct, on ' + whereText(sheets) + '</span></div></div>';
+        '<div class="sum-box"><b>' + mine.length + '</b><span>questions answered' + (HUB && !mine.length ? '' : ', ' + right + ' correct, on ' + whereText(sheets)) + '</span></div></div>';
     h += barHtml(t);
     h += '<div class="legend">' + [3, 2, 1, 0].map(function(l) { return '<span><span class="dot ' + (l ? 'l' + l : '') + '"></span> ' + LEVELS[l].name + '</span>'; }).join('') +
         '<span><span class="dot none"></span> No linked questions yet</span></div>';
@@ -827,12 +828,13 @@ function renderTree() {
     var h = '<input class="search" id="search" type="search" placeholder="Search skills, for example: slope" value="' + esc(state.search) + '" aria-label="Search skills">';
     var term = state.search.trim().toLowerCase();
     if (term) {
-        var hits = D.skills.filter(function(s) { return s.n.toLowerCase().indexOf(term) !== -1; });
+        var hits = D.skills.filter(function(s) { return allowed(s.sec) && s.n.toLowerCase().indexOf(term) !== -1; });
         h += '<div class="card plain"><h3>' + plural(hits.length, 'skill matches', 'skills match') + '</h3><div class="skills" style="padding-left:0;">' + hits.slice(0, 60).map(skillRow).join('') + '</div>' +
             (hits.length > 60 ? '<p class="empty">Showing the first 60. Add a word to narrow the search.</p>' : '') + '</div>';
         return h;
     }
-    h += '<div class="pills">' + SECTIONS.map(function(x) { return '<button class="pill' + (state.sec === x[0] ? ' on' : '') + '" data-sec="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var secs = SECTIONS.filter(function(x) { return allowed(x[0]); });
+    if (secs.length > 1) h += '<div class="pills">' + secs.map(function(x) { return '<button class="pill' + (state.sec === x[0] ? ' on' : '') + '" data-sec="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (state.sec === 'foundations') h += '<p class="lead">Foundations are the earlier algebra and arithmetic skills that SAT questions rely on. When an SAT skill is marked Needs practice, its "Builds on" list often points here.</p>';
     h += '<p class="lead">&#9733; marks a skill that is tested often. Select a topic to see its skills, then a skill to see the details.</p>';
     var inSec = D.skills.filter(function(s) { return s.sec === state.sec; }), domOrder = [], byDom = {};
@@ -861,6 +863,20 @@ function renderTree() {
     return h;
 }
 
+/* One section at a time. A hub with a Math / Reading and Writing switch sets section: 'math' or 'rw' in LCC_SKILL_TREE_HUB and
+   calls setSection('math'), setSection('rw') or setSection(null) when the switch moves. The summary, the drawn tree, the skill list, its
+   search, What to work on next and Mistakes to check then show that section only. A check that is running is left alone
+   and the section applies when it closes. setHubSection is the same function under the hub's name. Foundations are earlier math skills, so they go with Math.
+   Without a section set, everything shows. */
+function setHubSection(sec) { setSection(sec); }
+function allowed(sec) { return !state.only || (state.only === 'rw' ? sec === 'rw' : sec !== 'rw'); }
+function setSection(sec) {
+    state.only = sec === 'math' || sec === 'rw' ? sec : null;
+    if (!allowed(state.sec)) state.sec = state.only === 'rw' ? 'rw' : 'math';
+    if (state.openSkill && SK[state.openSkill] && !allowed(SK[state.openSkill].sec)) state.openSkill = null;
+    if (!state.check) render();
+}
+if (state.only === 'rw') state.sec = 'rw';
 /* ---------- the drawn tree ---------- */
 var TREE = (function() {
     var root = { key: 'root', label: 'SAT', kids: [], ids: [], depth: 0 }, by = {};
@@ -901,7 +917,11 @@ function renderMap() {
         var row = { n: n, depth: depth, x: x, y: y + h / 2, r: r, h: h, lw: lw, chk: chk, parent: parent, open: !!state.grow[n.key] && !n.concept };
         rows.push(row); y += h;
         if (row.open) n.kids.forEach(function(k) { walk(k, depth + 1, row); });
-    })(TREE, 0, null);
+    })(state.only ? (function() {
+        var kids = TREE.kids.filter(function(k) { return allowed(k.key.slice(4)); }), ids = [];
+        kids.forEach(function(k) { ids = ids.concat(k.ids); });
+        return { key: 'root', label: TREE.label, kids: kids, ids: ids, depth: 0 };
+    })() : TREE, 0, null);
     var H = y + 8, links = '', nodes = '';
     rows.forEach(function(row) {
         var p = row.parent;
@@ -968,6 +988,7 @@ function renderNext() {
     var h = '', fix = [], grow = [], fresh = [], due = [], flagged = [];
     var tierRank = function(s) { return s.tier === 'C' ? 0 : s.tier === 'M' ? 1 : 2; };
     D.skills.forEach(function(s) {
+        if (!allowed(s.sec)) return;
         var l = lv(s.id);
         if (state.due[s.id]) due.push(s);
         if (state.flag[s.id] && l !== 1) flagged.push(s);
@@ -1021,7 +1042,7 @@ function mistakeInfo(id) { return D.mistakes[id] || D.mistakes[String(id).split(
 function renderMistakes() {
     var groups = {};
     state.attempts.forEach(function(a) {
-        if (!a.mk || a.mk === 'unclassified') return;
+        if (!a.mk || a.mk === 'unclassified' || !(SK[a.s] && allowed(SK[a.s].sec))) return;
         var g = groups[a.mk] = groups[a.mk] || { n: 0, skills: {} };
         g.n++; g.skills[a.s] = 1;
     });
@@ -1057,7 +1078,7 @@ function renderHow() {
         '<li>' + chipHtml(3) + ' At least ' + RULE.minQuestions + ' questions answered, a score of 4 in 5 or more, and a medium or hard question correct where the sheets have one.</li>' +
         (HASCHECKS ? '<li>A skill check asks questions you have not seen before, and each of its answers counts double a practice answer. Open a topic in the skill list to find its check.</li>' : '') +
         '<li><span class="chip">Mastered</span> ' + (HASCHECKS ? 'Proficient, and at least 4 in 5 correct on a mastery check, a hard question included.' : 'Not available yet. It will come from mastery checks with questions you have not seen before.') + '</li>' +
-        (DIAG ? '<li><span class="chip first">First read</span> The only answer on this skill comes from the <a href="' + esc(DIAG.h) + '">SAT/PSAT Diagnostic</a>, ' + (HUB ? 'brought in with a progress file' : 'taken in this browser') + '. One question is a starting point, so the skill shows Needs practice or Developing until you ' + (HUB ? 'take a skill check on it' : 'practice it on a sheet') + '. Questions left blank on the diagnostic are not counted.</li>' : '') +
+        (DIAG ? '<li><span class="chip first">First read</span> The only answer on this skill comes from the <a href="' + esc(DIAG.h) + '">SAT/PSAT Diagnostic</a>, ' + (HUB ? 'added to ' + (HUB.ro ? 'the student\'s' : 'your') + ' Study Hub account' : 'taken in this browser') + '. One question is a starting point, so the skill shows Needs practice or Developing until you ' + (HUB ? 'take a skill check on it' : 'practice it on a sheet') + '. Questions left blank on the diagnostic are not counted.</li>' : '') +
         '<li><span class="chip due">Due for review</span> A Proficient skill with no answer in the last ' + RULE.dueDays + ' days. The level stays; the mark is a reminder.</li>' +
         '<li><span class="chip flag">A miss points here</span> A miss on a later skill matched a mistake that often comes from this earlier skill.</li></ul>' +
         '<p class="lead" style="margin-top:8px;">These levels describe ' + (HUB ? 'the answers saved here' : 'your practice on these sheets') + '. They are a guide for what to study next, not a score prediction.</p></div>' +
