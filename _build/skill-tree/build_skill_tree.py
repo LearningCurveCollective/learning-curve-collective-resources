@@ -106,7 +106,9 @@ def math_source(tag, page, path):
     m = re.search(r"RK_RULE_KEY\s*=\s*'([^']+):rule'", page)
     if not m:
         die('%s: no storage key' % path)
-    return {'kit': 'math', 'key': m.group(1) + ':progress', 'q': out, 'seen': len(out), 'tagged': len(byid)}
+    # most sheets save under <sheet>:progress; a sheet whose saved answers changed shape once uses another ending (progress2)
+    k = re.search(r"RK_KEY\s*=\s*RK_RULE_KEY\.replace\(/:rule\$/,\s*'(:[A-Za-z0-9]+)'\)", page)
+    return {'kit': 'math', 'key': m.group(1) + (k.group(1) if k else ':progress'), 'q': out, 'seen': len(out), 'tagged': len(byid)}
 
 
 def verbal_source(tag, page, path):
@@ -223,6 +225,23 @@ def build(lib, platform):
         'skills': skills, 'sheets': sheets, 'mistakes': mistakes,
         'sources': [{k: s[k] for k in ('src', 'kit', 'key', 't', 'h', 'code', 'q')} for s in sources],
     }
+    # Groups: one more layer of branches on long branches of the tree (groups.json beside this script). Display only.
+    gpath = os.path.join(HERE, 'groups.json')
+    if os.path.exists(gpath):
+        groups, placed = {}, set()
+        for k, glist in json.load(open(gpath, encoding='utf-8'))['groups'].items():
+            if k not in smap['skills']:
+                die('groups.json: no College Board skill %s in the map' % k)
+            groups[k] = []
+            for g in glist:
+                for c in g['concepts']:
+                    if c not in smap['concepts'] or smap['concepts'][c]['skill'] != k:
+                        die('groups.json: topic %s is not on the branch %s' % (c, k))
+                    if c in placed:
+                        die('groups.json: topic %s is in two groups' % c)
+                    placed.add(c)
+                groups[k].append({'l': g['label'], 'c': g['concepts']})
+        data['groups'] = groups
     # The free SAT/PSAT Diagnostic: only the skill and difficulty of each question go into the page. Its choice tags would
     # give away the answer key the diagnostic hides, so they stay out (the page uses the right or wrong marks in the student's
     # own saved result). Tags live in PLATFORM/diagnostic-tags/, outside tags/.

@@ -67,6 +67,7 @@ a { color: #2C6E3F; }
 .dom-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin-bottom: 8px; }
 .dom-head small { color: var(--text-medium); font-size: 13px; }
 .cb { margin-top: 16px; }
+.grp-title { font-size: 13px; font-weight: 600; color: var(--brown-dark); margin: 10px 0 2px; }
 .cb-title { font-size: 12px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--green-medium); margin-bottom: 4px; }
 .concept { border-top: 1px solid var(--cream-dark); }
 .concept > button { width: 100%; background: none; border: 0; text-align: left; cursor: pointer; padding: 9px 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 15px; color: var(--text-dark); }
@@ -130,7 +131,7 @@ body.checking #summary, body.checking .tabs, body.checking #banner { display: no
 .tlabel b { font-weight: 600; }
 .tlabel.d0 b, .tlabel.d1 b { font-family: 'Switzer', 'Space Grotesk', sans-serif; font-size: 16px; color: var(--green-dark); }
 .tlabel.d2 b { color: var(--brown-dark); font-size: 15px; }
-.tlabel.d4 b { font-weight: 500; }
+.tlabel.d4 b, .tlabel.d5 b { font-weight: 500; }
 .tlabel small { font-size: 12px; color: var(--text-medium); white-space: nowrap; }
 ul.plain { margin: 6px 0 6px 20px; font-size: 14.5px; }
 ul.plain li { margin: 4px 0; }
@@ -851,7 +852,9 @@ function renderTree() {
         h += '<div class="card"><div class="dom-head"><h3>' + esc(D.domains[d].l) + '</h3><small>' + (ids.length - t[0]) + ' of ' + ids.length + ' skills practiced, ' + t[3] + ' Proficient</small></div>' + barHtml(t, 'thin');
         byDom[d].order.forEach(function(k) {
             h += '<div class="cb"><div class="cb-title">' + esc(D.cb[k].l) + '</div>';
-            byDom[d].cb[k].order.forEach(function(cid) {
+            groupedOrder(byDom[d].cb[k].order).forEach(function(item) {
+                var cid = item.c;
+                if (item.first) h += '<div class="grp-title">' + esc(item.g) + '</div>';
                 var list = byDom[d].cb[k].con[cid], open = !!state.open[cid], tt = tally(list.map(function(s) { return s.id; }));
                 h += '<div class="concept' + (open ? ' open' : '') + '" id="con-' + esc(cid) + '"><button data-concept="' + esc(cid) + '" aria-expanded="' + open + '"><span class="c-name">' + esc(D.concepts[cid].l) + '</span>' +
                     '<span class="c-dots">' + list.map(function(s) { return dotHtml(s.id); }).join('') + '</span><span class="c-count">' + (list.length - tt[0]) + ' of ' + list.length + '</span></button>' +
@@ -879,6 +882,22 @@ function setSection(sec) {
 }
 if (state.only === 'rw') state.sec = 'rw';
 /* ---------- the drawn tree ---------- */
+/* Groups: a long branch gets one more layer. D.groups = { cbId: [{ l: label, c: [topic ids] }] }. A topic in no group stays
+   directly on the branch. GRP maps a topic to its group. */
+var GRP = {};
+Object.keys(D.groups || {}).forEach(function(k) { D.groups[k].forEach(function(g, gi) { g.c.forEach(function(c, ci) { GRP[c] = { k: k, gi: gi, ci: ci, l: g.l }; }); }); });
+/* the topics of one branch in display order: [{ c: topic id, g: group label or '', first: starts its group }] */
+function groupedOrder(order) {
+    var out = [], done = {};
+    order.forEach(function(c) {
+        var g = GRP[c];
+        if (!g) { out.push({ c: c, g: '', first: false }); return; }
+        if (done[g.gi]) return;
+        done[g.gi] = 1;
+        D.groups[g.k][g.gi].c.filter(function(x) { return order.indexOf(x) !== -1; }).forEach(function(x, i) { out.push({ c: x, g: g.l, first: i === 0 }); });
+    });
+    return out;
+}
 var TREE = (function() {
     var root = { key: 'root', label: 'SAT', kids: [], ids: [], depth: 0 }, by = {};
     var child = function(parent, key, label) {
@@ -888,10 +907,12 @@ var TREE = (function() {
     SECTIONS.forEach(function(x) { child(root, 'sec:' + x[0], x[1]); });
     D.skills.forEach(function(s) {
         var c = D.concepts[s.c], k = D.cb[c.k], d = D.domains[k.d];
-        var a = by['sec:' + s.sec], b = child(a, 'dom:' + s.sec + ':' + k.d, d.l), e = child(b, 'cb:' + s.sec + ':' + c.k, k.s || k.l), f = child(e, 'con:' + s.sec + ':' + s.c, c.l);
-        f.concept = s.c; f.sec = s.sec;
-        [root, a, b, e, f].forEach(function(n) { n.ids.push(s.id); });
+        var a = by['sec:' + s.sec], b = child(a, 'dom:' + s.sec + ':' + k.d, d.l), e = child(b, 'cb:' + s.sec + ':' + c.k, k.s || k.l);
+        var gr = GRP[s.c], g = gr ? child(e, 'grp:' + s.sec + ':' + c.k + ':' + gr.gi, gr.l) : null, f = child(g || e, 'con:' + s.sec + ':' + s.c, c.l);
+        f.concept = s.c; f.sec = s.sec; if (gr) f.ci = gr.ci;
+        [root, a, b, e, f].concat(g ? [g] : []).forEach(function(n) { n.ids.push(s.id); });
     });
+    Object.keys(by).forEach(function(key) { if (key.indexOf('grp:') === 0) by[key].kids.sort(function(x, y) { return x.ci - y.ci; }); });
     /* a section with one topic, or a topic with one group, skips that level */
     (function squash(n) { n.kids.forEach(squash); if (n.kids.length === 1 && !n.kids[0].concept && n.kids[0].label === n.label) n.kids = n.kids[0].kids; })(root);
     return root;
@@ -909,10 +930,10 @@ function ringSvg(x, y, r, t, mark) {
 }
 function renderMap() {
     var W = Math.max(280, Math.floor(document.getElementById('view').clientWidth) - 16), narrow = W < 520;
-    var indent = narrow ? 20 : 38, R = [15, 13, 11, 9, 7], x0 = 20, rows = [], y = 8;
+    var indent = narrow ? 20 : 38, R = [15, 13, 11, 9, 9, 7], x0 = 20, rows = [], y = 8;
     (function walk(n, depth, parent) {
         var chk = n.concept && checkReady(n.concept) ? 64 : 0;
-        var r = R[depth], x = x0 + depth * indent, lw = W - (x + r + 9) - 2 - chk;
+        var r = n.concept ? 7 : R[depth], x = x0 + depth * indent, lw = W - (x + r + 9) - 2 - chk;
         var chars = Math.max(8, Math.floor((lw - (chk && narrow ? 0 : 66)) / (depth < 2 ? 9.4 : depth < 3 ? 8.8 : 8.2))), lines = Math.ceil(n.label.length / chars + 0.15);
         var h = Math.max(depth < 2 ? 40 : depth === 2 ? 36 : 30, lines * 18 + 10);
         var row = { n: n, depth: depth, x: x, y: y + h / 2, r: r, h: h, lw: lw, chk: chk, parent: parent, open: !!state.grow[n.key] && !n.concept };

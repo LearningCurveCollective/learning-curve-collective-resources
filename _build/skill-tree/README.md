@@ -3,7 +3,7 @@
 `test-prep/sat/SAT-Skill-Tree.html` is written by `build_skill_tree.py`. Do not edit the page by hand.
 
     python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data      (from the library root)
-    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 158 checks)
+    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 164 checks)
 
 - `template.html` is the page (styles, wording, script). The builder drops the data and the logo into it.
 - `data/` is a copy of the diagnostic platform's `skill-map.json`, `mistakes.json` and `tags/` (the working copies
@@ -16,6 +16,9 @@
 - A student hub can show the same page: add `?embed=1` to hide the header, and set
   `window.LCC_SKILL_TREE_STORE = { read: function(key) { ... } }` before the page's script to supply the saved
   answers from the hub's own record.
+- Groups: `groups.json` beside the builder gives a long branch one more layer (Form, Structure, and Sense; Boundaries; Nonlinear
+  Functions). It is display only: no skill, topic or question id changes, so saved history is untouched. The builder checks that
+  every topic named is on that branch and in one group only. A topic in no group stays directly on the branch.
 - Study Hub mode: the hub also sets `window.LCC_SKILL_TREE_HUB = { v: 1, name: 'First name', readOnly: false }` before the page's
   script. The wording then speaks of skill checks and the student's Study Hub account instead of sheets and this browser.
   `readOnly: true` is a tutor's view: the page writes nothing, says a finished check was not saved, and hides Load a progress file

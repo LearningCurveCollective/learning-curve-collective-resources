@@ -576,6 +576,25 @@ with sync_playwright() as pw:
     after = ro.evaluate("[window.__mem[LOGKEY], JSON.stringify(D.skills.map(s => lv(s.id)))]")
     check('tutor view: a check is not saved and the tree stays as it was', 'These answers were not saved' in ro.inner_text('#view') and before == after and before[0] == saved)
     hb.close(); ro.close()
+    # 10d. long branches have one more layer of groups
+    gp = page_for(TREE)
+    gk = gp.evaluate("""() => { state.tab = 'map'; (function all(n) { state.grow[n.key] = true; n.kids.forEach(all); })(TREE); render();
+        var find = function(key) { var f = null; (function w(n) { if (n.key === key) f = n; else n.kids.forEach(w); })(TREE); return f; };
+        var fs = find('cb:rw:form-structure-sense'), bd = find('cb:rw:boundaries'), nf = find('cb:math:nonlin-functions');
+        var lab = function(n) { return n.kids.map(function(k) { return k.label + (k.concept ? '' : ':' + k.kids.length); }); };
+        var leaves = 0; (function w(n) { if (n.concept) leaves++; n.kids.forEach(w); })(TREE);
+        return [lab(fs), lab(bd), lab(nf), leaves, Object.keys(D.concepts).filter(function(c) { return D.skills.some(function(s) { return s.c === c; }); }).length, TREE.ids.length, D.skills.length, fs.ids.length, fs.kids.reduce(function(a, k) { return a + k.ids.length; }, 0)]; }""")
+    check('groups: Form, Structure, and Sense has four groups after its first topic', gk[0] == ['Name the question type (every grammar question)', 'Verbs:3', 'Pronouns and Possessives:4', 'Sentence Structure:3', 'Word Forms and Choice:2'], gk[0])
+    check('groups: Boundaries and Nonlinear Functions are split too', gk[1] == ['Sentence or fragment (the test behind every boundary question)', 'Between Sentences:5', 'Inside a Sentence:6'] and gk[2] == ['Quadratics:3', 'Exponentials:3', 'Other Functions:5'], gk[1:3])
+    check('groups: every topic and skill is still on the tree once', gk[3] == gk[4] and gk[5] == gk[6] and gk[7] == gk[8], gk[3:])
+    clipg = gp.evaluate("Array.from(document.querySelectorAll('.tlabel')).filter(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map(e => e.textContent).slice(0, 5)")
+    check('groups: no label is cut off with every branch open', not clipg, clipg)
+    gp.evaluate("state.tab = 'tree'; state.sec = 'rw'; render();")
+    gt = gp.evaluate("Array.from(document.querySelectorAll('.grp-title')).map(e => e.textContent)")
+    check('groups: the skill list shows the group names', gt == ['Between Sentences', 'Inside a Sentence', 'Verbs', 'Pronouns and Possessives', 'Sentence Structure', 'Word Forms and Choice'], gt)
+    gp.evaluate("pickNode('con:rw:verb-tense')")
+    check('groups: a grouped topic still opens in the skill list', gp.evaluate("state.tab === 'tree' && !!state.open['verb-tense'] && !!document.getElementById('con-verb-tense')"))
+    gp.close()
     # 10c. one section at a time, for a hub with a Math / Reading and Writing switch
     sp = ctx.new_page(); sp.on('pageerror', lambda e: errors.append('split: %s' % e))
     sp.add_init_script(STOREJS + "window.LCC_SKILL_TREE_HUB = { v: 1, name: 'Cici', readOnly: false, section: 'rw' };")

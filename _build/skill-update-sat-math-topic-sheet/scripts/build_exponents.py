@@ -174,7 +174,7 @@ RULES = ''.join([
          ex('C', r'$p^{-2} = 3^{-4}$ with $p > 0$. Rewrite the right side with an exponent of $-2$: $3^{-4} = \left(3^2\right)^{-2} = 9^{-2}$, so $p = 9$.') +
          note(r'Adding powers and multiplying powers are different operations. $2^3 \cdot 2^3 = 2^6$, but $2^3 + 2^3 = 2 \cdot 2^3 = 2^4$.')),
     rule(5, 'Growth and decay factors', True,
-         lead(r'When a quantity changes by the same percent each period, it is multiplied by the same number each period. That number is the multiplier from the ' + PCT_LINK + r' sheet. In a model it is called the growth factor or the decay factor. Multiply by it once for each period, and the exponent counts the periods.') +
+         lead(r'When a quantity changes by the same percent each period, it is multiplied by the same number each period. That number is the multiplier from the ' + PCT_LINK + r' sheet. In a model it is called the growth factor or the decay factor. Multiply by it once for each period. In the models below, the exponent $t$ counts the periods.') +
          '<div class="fig-row">' + figslot('r_growth').strip() + figslot('r_decay').strip() + '</div>\n' +
          fbox(frow('growth', r'$P(t) = P_0(1 + r)^t$ &nbsp; the growth factor $1 + r$ is greater than $1$'),
               frow('decay', r'$P(t) = P_0(1 - r)^t$ &nbsp; the decay factor $1 - r$ is between $0$ and $1$'),
