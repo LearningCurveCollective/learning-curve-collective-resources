@@ -469,6 +469,7 @@ with sync_playwright() as pw:
     lv01 = dg.evaluate("ids => ids.map(i => [state.lv[i], !!state.first[i]])", [q0['skill'], q1['skill']])
     check('diagnostic: a miss shows Needs practice, a right answer Developing, both marked First read', lv01 == [[1, True], [2, True]] and dg.evaluate('Math.max.apply(null, Object.values(state.lv))') == 2, lv01)
     check('diagnostic: the summary and the skill explain the first read', 'first read from the SAT/PSAT Diagnostic' in dg.inner_text('#summary') and dg.evaluate("id => { goSkill(id); return document.querySelector('#sk-' + id + ' .detail').textContent; }", q1['skill']).count('SAT/PSAT Diagnostic') >= 2 and dg.locator('#sk-%s .chip.first' % q1['skill']).count() >= 1)
+    check('diagnostic: the summary names the diagnostic and does not call it a sheet', 'correct, on the diagnostic' in dg.inner_text('#summary'), dg.inner_text('#summary')[-200:])
     check('diagnostic: no name or email is copied into the history', 'Test Student' not in dg.evaluate('localStorage.getItem(LOGKEY)') and 'example.com' not in dg.evaluate('localStorage.getItem(LOGKEY)'))
     # practice on a sheet afterwards takes the First read mark off
     dg.evaluate("""id => { var q = Object.keys(QIDX).filter(k => QIDX[k].q.s === id && QIDX[k].src.kit)[0]; if (!q) return; var log = JSON.parse(localStorage.getItem(LOGKEY)); log.ev.push({ t: Date.now(), q: q, ok: 1, mk: '', gp: '', k: 'p' }); localStorage.setItem(LOGKEY, JSON.stringify(log)); window.dispatchEvent(new Event('focus')); }""", q1['skill'])

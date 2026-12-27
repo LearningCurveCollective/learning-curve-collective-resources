@@ -469,6 +469,12 @@ function scoreText(id) {
 }
 
 /* ---------- summary ---------- */
+function whereText(sheets) {
+    var names = Object.keys(sheets), extra = [], n = names.length;
+    if (DIAG && sheets[DIAG.src]) { extra.push('the diagnostic'); n--; }
+    if (sheets[CHECKSRC.src]) { extra.push('skill checks'); n--; }
+    return (n || !extra.length ? [plural(n, 'sheet', 'sheets')] : []).concat(extra).join(' and ').replace(/^(.*) and (.*) and /, '$1, $2 and ');
+}
 function renderSummary() {
     var ids = D.skills.map(function(s) { return s.id; }), t = tally(ids);
     var sheets = {}; state.attempts.forEach(function(a) { sheets[a.src.src] = 1; });
@@ -484,7 +490,7 @@ function renderSummary() {
         '<div class="sum-box"><b>' + (t[3] + t[4]) + '</b><span>Proficient' + (t[4] ? ', ' + t[4] + ' of them Mastered' : '') + '</span></div>' +
         '<div class="sum-box"><b>' + t[2] + '</b><span>Developing</span></div>' +
         '<div class="sum-box"><b>' + t[1] + '</b><span>Needs practice</span></div>' +
-        '<div class="sum-box"><b>' + state.attempts.length + '</b><span>questions answered, ' + right + ' correct, on ' + plural(Object.keys(sheets).length, 'sheet', 'sheets') + '</span></div></div>';
+        '<div class="sum-box"><b>' + state.attempts.length + '</b><span>questions answered, ' + right + ' correct, on ' + whereText(sheets) + '</span></div></div>';
     h += barHtml(t);
     h += '<div class="legend">' + [3, 2, 1, 0].map(function(l) { return '<span><span class="dot ' + (l ? 'l' + l : '') + '"></span> ' + LEVELS[l].name + '</span>'; }).join('') +
         '<span><span class="dot none"></span> No linked questions yet</span></div>';
@@ -736,7 +742,7 @@ function sheetLinks(s) {
 function jumpHtml(id) { var s = SK[id]; return s ? '<button class="jump" data-jump="' + esc(id) + '">' + dotHtml(id) + '<span>' + esc(s.n) + '</span></button>' : ''; }
 function nextStep(id) {
     var l = lv(id), list = state.by[id] || [], right = list.filter(function(a) { return a.ok; }).length;
-    if (state.first[id]) return 'This is a first read from the SAT/PSAT Diagnostic, which has one question on this skill. ' + (QCOUNT[id] ? 'Practice it on the sheet below and the level will firm up.' : 'A sheet for this skill is not in the library yet.');
+    if (state.first[id]) return 'This is a first read from the SAT/PSAT Diagnostic, which has only a question or two on this skill. ' + (QCOUNT[id] ? 'Practice it on the sheet below and the level will firm up.' : 'A sheet for this skill is not in the library yet.');
     if (!QCOUNT[id] && !list.length) return 'No practice questions are linked to this skill yet, so it stays at Not tested for now.';
     if (l === 0) return 'Answer a few questions on this skill and a level will appear here.';
     if (l === 1) return 'Review the rule on the sheet below, then try the questions again. If a skill under "Builds on" is also marked Needs practice, start there.';
