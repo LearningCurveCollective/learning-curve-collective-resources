@@ -3,7 +3,7 @@
 `test-prep/sat/SAT-Skill-Tree.html` is written by `build_skill_tree.py`. Do not edit the page by hand.
 
     python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data      (from the library root)
-    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 139 checks)
+    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 140 checks)
 
 - `template.html` is the page (styles, wording, script). The builder drops the data and the logo into it.
 - `data/` is a copy of the diagnostic platform's `skill-map.json`, `mistakes.json` and `tags/` (the working copies
@@ -49,3 +49,4 @@
 - `data/diagnostic-tags/sat-psat-diagnostic.json` here holds ONLY each question's skill and difficulty. Do not copy the full tag
   file into this repository: the mistake tags on the wrong choices show which choice is right, and the diagnostic hides its key.
   The builder stops if the page's TESTID does not match the tag file.
+- Text layout in a pack: an empty line separates paragraphs; lines starting with a bullet or `$$` are one paragraph each; two or more other lines of at most 80 characters are shown as verse (line breaks kept, hanging indent on a wrapped line).

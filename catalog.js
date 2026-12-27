@@ -6464,6 +6464,42 @@ window.OPEN_LEARNING_CATALOG = {
     "algebra-foundations--algebra-foundations-1-signed-numbers-and-order-of-operations",
     "algebra-foundations--algebra-foundations-3-expressions-evaluate-combine-distribute"
    ]
+  },
+  {
+   "id": "algebra-foundations--algebra-foundations-6-rearranging-formulas",
+   "path": "algebra-foundations/Algebra-Foundations-6-Rearranging-Formulas.html",
+   "title": "Algebra Foundations 6: Rearranging Formulas",
+   "description": "Solve a formula for one of its variables: in one move, in several moves, and when the variable sits in a fraction or a denominator. The formulas come from science, geometry and money, such as d = rt, y = mx + b and A = (1/2)bh. Each skill has a worked solution with one move per line, then 25 practice problems that check your answers, a mixed set, Find the Mistake, optional word problems, and an Exit Ticket.",
+   "subject": "algebra-foundations",
+   "topic": "Expressions and Equations",
+   "order": 6,
+   "levels": [
+    "Foundations",
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "algebra foundations",
+    "algebra 1",
+    "rearranging formulas",
+    "literal equations",
+    "solving for a variable",
+    "formulas",
+    "inverse operations",
+    "same operation on both sides",
+    "clearing fractions",
+    "variable in the denominator",
+    "slope-intercept form",
+    "physics formulas",
+    "chemistry formulas",
+    "find the mistake",
+    "word problems"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "algebra-foundations--algebra-foundations-3-expressions-evaluate-combine-distribute",
+    "algebra-foundations--algebra-foundations-4-one-and-two-step-equations"
+   ]
   }
  ],
  "content_types": [

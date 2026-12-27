@@ -16,6 +16,7 @@ this file says how the builder is laid out and how to start the next sheet.
 | `verify_frac.py` | The checker for a sheet on the fraction model (Sheet 2), with its own second model. |
 | `verify_expr.py` | The checker for a sheet on the expression model (Sheet 3), with its own readers and second models. |
 | `verify_first.py` | The checker for a sheet on the first-equations model (Sheet 4), with its own second model of the undo order. |
+| `verify_formula.py` | The checker for a sheet on the formula model (Sheet 6): its own reader of formulas and of typed answers, polynomial fractions with exact arithmetic, and a second model of the undo order with the named mistakes. |
 | `shell/base.css` | The look, shared by every sheet. |
 | `shell/core.js` | Exact fractions, the reader for typed answers, answer matching. |
 | `shell/linear.js` | The model for linear equations: reads a problem written as text, solves it one move per line, and works out the answer each named mistake produces. |
@@ -28,21 +29,25 @@ this file says how the builder is laid out and how to start the next sheet.
 | `shell/expr_gen.js` | The problem makers for the expression model (34 patterns). |
 | `shell/first.js` | The model for one- and two-step equations (Sheet 4): an equation to solve, a move to choose ('move: x - 6 = 10'), a move to do ('do: 5k + 10 = 45') and a value to check ('check: 3x - 5 = 13 ; x = 6'). It works with `linear.js`, which solves in the undo order for it. |
 | `shell/first_gen.js` | The problem makers for the first-equations model (36 patterns). |
+| `shell/formula.js` | The model for formulas (Sheet 6): a formula and the letter to solve it for ('y = mx + b ; x', 'A = (1/2)bh ; h', 'I = V/R ; R'). It takes the operations off the letter one move per line, works out the answer each named mistake gives, and reads a typed answer as a fraction of polynomials, so any equal form is right. |
+| `shell/formula_gen.js` | The problem makers for the formula model (24 patterns). Each has a list of real formulas of its shape and a maker of new ones with letters drawn at random. |
 | `shell/engine.js` | The page engine: chains, blanks, practice cards, Find the Mistake, Exit Ticket, Results, printing. It works with whichever model the sheet names (see "A sheet on another model"). |
 | `sheet-01/content.py`, `numberline.js`, `reviewed_text.txt` | Sheet 1: what it says and asks, its See It figure (a number line with a dot to move by button, tap or drag), and its text as last read. |
 | `sheet-02/content.py`, `bars.js`, `reviewed_text.txt` | Sheet 2: what it says and asks, its See It figure (two fraction bars to cut, with shaded pieces to drag from one bar to the other), and its text as last read. |
 | `sheet-03/content.py`, `tiles.js`, `reviewed_text.txt` | Sheet 3: what it says and asks, its See It figure (algebra tiles to drag onto two trays, with zero pairs), and its text as last read. |
 | `sheet-04/content.py`, `scale.js`, `reviewed_text.txt` | Sheet 4: what it says and asks, its See It figure (Sheet 5's balance scale, opened with one-pan equations), and its text as last read. |
+| `sheet-06/content.py`, `peel.js`, `peel.css`, `reviewed_text.txt` | Sheet 6: what it says and asks, its See It figure (layers around a variable, taken off by pressing or dragging an operation onto the formula) with the figure's own styles, and its text as last read. |
 | `sheet-05/content.py` | Everything Sheet 5 says and asks, and the tag table. |
 | `sheet-05/scale.js` | Sheet 5's See It figure: the balance scale, worked by button or by dragging (see "A See It figure a student can drag"). |
 | `sheet-05/reviewed_text.txt` | The page's text as it was last read in full. `verify.py --pin` rewrites it. |
 | `tools/` | `dump.js` (what the model says about every problem, for the checker), `smoke.js`, `draft_sets.js` (drafts practice sets from the makers), `show.js` (prints a problem's chain with every place a blank can sit, for writing Quick Checks). `dump_signed.js`, `draft_signed.js` and `show_signed.js` do the same for the signed-number model. `dump_frac.js`, `draft_frac.js` and `show_frac.js` do it for the fraction model. |
-| `tests/` | `t_sheet.py`, `t_signed.py`, `t_frac.py`, `t_expr.py` and `t_first.py` (browser tests, one per model), `plant.py`, `plant_signed.py`, `plant_frac.py`, `plant_expr.py` and `plant_first.py` (planted errors; `plant.py` is also the runner the others use), `wording_check.py`, `browser.py` (the browser set-up and the page-reading helper every test shares). Kept in the project files, not in the library. |
+| `tests/` | `t_sheet.py`, `t_signed.py`, `t_frac.py`, `t_expr.py`, `t_first.py` and `t_formula.py` (browser tests, one per model), `plant.py`, `plant_signed.py`, `plant_frac.py`, `plant_expr.py`, `plant_first.py` and `plant_formula.py` (planted errors; `plant.py` is also the runner the others use), `wording_check.py`, `browser.py` (the browser set-up and the page-reading helper every test shares). Kept in the project files, not in the library. |
 | `filing/file_sheet.py` | The catalog step for filing a sheet in the library. |
 | `filing/write_tags_signed.py` | Writes a signed-number sheet's tag file for the diagnostic platform (see "Tags"). |
 | `filing/write_tags_frac.py` | The same for a sheet on the fraction model. |
 | `filing/write_tags_expr.py` | The same for a sheet on the expression model. |
 | `filing/write_tags_first.py` | The same for a sheet on the first-equations model. Questions answered by pressing an answer are written as choice questions. |
+| `filing/write_tags_formula.py` | The same for a sheet on the formula model. An answer is written the way a student types it, such as (y - b)/m. |
 
 ## Commands
 
@@ -70,6 +75,10 @@ Sheet 3: `python3 tests/t_expr.py sheet-03` (about 7 minutes), `python3 tests/pl
 Sheet 4: `python3 tests/t_first.py sheet-04` (about 7 minutes), `python3 tests/plant_first.py sheet-04 --jobs 3`
 (about 35 minutes, 153 plants) and `python3 filing/write_tags_first.py sheet-04`. Its tools are
 `tools/dump_first.js`, `show_first.js` and `draft_first.js`.
+
+Sheet 6: `python3 tests/t_formula.py sheet-06` (about 6 minutes), `python3 tests/plant_formula.py sheet-06 --jobs 3`
+(about 40 minutes) and `python3 filing/write_tags_formula.py sheet-06`. Its tools are
+`tools/dump_formula.js`, `show_formula.js` (prints a chain and every place a blank can sit) and `draft_formula.js`.
 
 The checker needs Python 3 with sympy, and Node (set `AF_NODE` if `node` is not on the path). The browser
 test needs Chrome, Python playwright and a local copy of MathJax 3 (`npm install mathjax@3`, then set
@@ -162,6 +171,12 @@ to the pattern:
   a drag the phone takes back (`pointercancel`) changes nothing; nothing can be picked up after the sum.
 - A bar holds 24 pieces at most, so a cut that would make more is turned off, and the test walks to that limit.
 
+The click after a drag. A browser may send a click when a drag ends on the thing that was dragged. Sheet 6's
+figure tells that click apart by what came before it, not by a timer: the end of a drag sets a mark, the next
+press clears it, and a choice from the keyboard (a click with `detail` 0) is never taken for it. A mark cleared
+by `setTimeout(0)` was still set 17 ms later when a key press arrived right after a finger drag, because the
+browser ran the key press before the timer, and the choice was dropped.
+
 ## A sheet on another model
 
 Sheet 1's problems are expressions to work out, not equations to solve, so it has a model of its own
@@ -231,6 +246,33 @@ Sheet 4's model (`shell/first.js`, `AF.first`) wraps `linear.js` and added these
 - After an Exit Ticket, two missed skills of one tab give one review button for that tab.
 - `verify.py` has the scale check as `check_scale(dump, P, ...)`, which `verify_first.py` also calls, since this
   sheet's See It figure is Sheet 5's scale with one-pan equations.
+
+Sheet 6's model (`shell/formula.js`, `AF.formula`) added these; the other sheets are unchanged by them:
+
+- An answer is a formula, not a number. The model reads a typed answer as a fraction of polynomials and compares
+  values, so `(y - b)/m`, `y/m - b/m` and `m = ...` typed in front all count. Its reader takes the signs of a
+  phone keyboard (a long minus, a times sign, a division sign, a raised 2), a decimal, `pi`, and a lower-case
+  letter for a capital when the formula has only one of the two.
+- `readAnswer` can return `{ say, then }`: a note to show in place of a grade, and the reading to grade if the
+  same entry is checked again. Sheet 6 uses it for `y - b/m` typed where `(y - b)/m` is the answer: the first
+  check explains the parentheses, the second grades the entry as typed. The engine keeps the entry it gave the
+  note for on the card (`card.__said`), grades a restored answer as it reads (`readGraded`), and on the Exit
+  Ticket shows the note under its own card and counts the problem as open.
+- `wide`: the width of an answer box in pixels, for answers that are formulas (170 here).
+- `blankInWork`: the blanks of this model are the moves themselves, so a blank sits where its term first
+  appears. When an item shows the line of work above a result, the blank is in the line of work of its own
+  step and the result repeats the entry. A line further down repeats it too and never takes the blank.
+- A blank's copies follow the piece's `uid`. Two pieces may share a `uid` only when they are the same term: the
+  checker fails a line where a piece carries the `uid` of a piece with another value (see "Lessons from Sheet 6").
+- `TXT.unreadableNum`: the note for an opening question, which asks for a number, when the model's own
+  `unreadable` note is about formulas. `TXT.wordOff`: the note for a missed word problem with no named mistake,
+  for a sheet whose stories show their formula.
+- `SHEET['figure_css']`: a See It figure drawn with boxes brings its own style file, which `build.py` adds to
+  the page's styles.
+- `freshFrom(q, seen)` in the engine passes over the card's own problem and the problems a set already shows,
+  so "Try a similar one", More Practice and a new Exit Ticket do not repeat a problem. This matters for a model
+  whose makers draw from short lists of real formulas, and it holds for every sheet.
+- The mistake key `notAlone` is graded by rule, not by value: any answer that still holds the variable.
 
 A formula keeps the mark that follows it. A line can break between a typeset formula and a comma or a period,
 which leaves the mark alone at the start of the next line. The engine puts each formula and the mark after it
@@ -360,6 +402,73 @@ rule that the name beside a word problem's answer box is the quantity its "Let" 
 a closing sentence says "no ..." for a story no number fits and "every ..." or "all ..." for one every
 number fits.
 
+For Sheet 6 the four are `verify.py` (which runs `verify_formula.py`), the wording check, `tests/t_formula.py`
+and `tests/plant_formula.py` (168 wrong changes). What `verify_formula.py` adds:
+
+- Its own exact arithmetic for expressions in several letters (a polynomial over a polynomial) and its own way
+  to solve a formula for a letter. Each line has to be the line before it with the move named in its label
+  done to both sides, and the same check runs on each line with its blanks filled in.
+- A piece that carries the `uid` of another piece has to be the same term.
+- A line made by multiplying both sides by $-1$, or by rewriting a negative denominator, does not start a sum
+  with a negative term when a positive term of that sum could stand first. The rule belongs to those two
+  moves: `-r + x = T - z` after a subtraction is the natural line and passes.
+- A problem counts toward a skill by what it asks (`skill_of`): one move, several moves, or the variable in a
+  fraction. This holds for the printed sets and for the fresh problems of every pattern.
+- Typed forms of each answer are sent to the page's reader and grader: a times sign, a raised dot, a division
+  sign, a decimal in place of a fraction (`0.5(a + b)`), the answer of each named mistake, an entry that still
+  holds the variable, a fraction without its parentheses, and entries that cannot be read.
+- A word problem's first hint names its moves ("Subtract ... from both sides", "Undo the addition first").
+  They have to be moves of the page's chain, in its order, starting with the first.
+- The sentences under See It that say what the second and the third formula show have to be true of the
+  formulas in those places.
+- Each what-to-check line of the tag table is its own sentence and holds the words that name its mistake
+  (`CHECK_WORDS`).
+- A skill that an opening question takes from an earlier sheet is looked up in that sheet's own `content.py`
+  when its folder is in the builder.
+
+What `tests/t_formula.py` adds: it states the Exit Ticket bar, the sentence that goes with it and the earlier
+sheet of each opening question itself, and it reads the place of a plus sign from the printed term, so a
+change to the page's own data in one of those places fails. It replaces the maker with a list of its own
+(`stub_maker`) to offer "Try a similar one", More Practice and a new Exit Ticket the problems already shown,
+which have to be passed over. In See It it nudges an operation and lets go on the shelf (not a choice), checks
+that a held operation is drawn at the pointer, or above a fingertip, and makes a keyboard choice right after a
+finger drag.
+
+Results for Sheet 6 (2026-12-26, filed about 7:12 PM Pacific): the checker passes (163 printed problems read line by
+line, 428 lines; 871 wrong answers of named mistakes; 322 places a blank can sit, 58 used; 5 Find the Mistake
+items; 960 fresh problems in full and 36,000 more by answer, from 24 patterns; 16,208 typed entries graded;
+154 questions tagged; 6 word problems tied to their formulas; 68 formulas read; the layers of See It walked
+through 10 states and 24 operations); the wording check has 5 lines to reread, each kept on purpose, and no em
+dash; the browser test passes 17,097 checks at six widths; all 168 planted errors are caught (127 by the
+checker, 41 by the browser test). The first run of 172 plants caught 154. Seven of the 18 that slipped were
+not mistakes a student would see (the letters of a product in another order, for one) and were replaced or
+dropped. Eleven new checks close the rest; they are in the two lists above. The browser test found three
+defects in the page before the planted round: a "-2" copied onto two lines by a shared `uid`, "Try a similar
+one" and More Practice giving a formula the student had already seen, and a keyboard choice in See It dropped
+when it came right after a finger drag. Sheets 1 to 5 were rebuilt on the shared files this sheet changed
+(`engine.js`, `build.py`, `series.py`): each checker passes and each browser test passes (7,918, 10,490,
+13,978, 7,620 and 8,249 checks). One check of Sheet 3's test compared the answer of a new problem by the order
+of its terms and failed on $-9 + 9y$, the order the lesson teaches for $-(9 - 9y)$; it now compares the value.
+Their planted errors are all caught again (123, 180, 221, 153 and 180). Four plants of Sheets 3, 4 and 5 named
+engine text that this sheet changed, and were given the new text first (`--apply` shows such plants).
+
+Lessons from Sheet 6:
+- Fill the blanks in before checking a line. The checker read each line as the model printed it, and a line
+  with a blank showed a copied "-2" only once the blank's entry was written into every piece with its `uid`.
+  Two pieces share a `uid` only when they are the same term.
+- A timer is not a way to tell the click that follows a drag from a click of its own. The figure cleared its
+  mark in a `setTimeout`, and a key press 17 ms after a finger drag arrived first and was dropped. Now a new
+  press clears the mark, and a keyboard click (its `detail` is 0) is never taken for the drag's click.
+- A maker that draws from short lists repeats itself. "Try a similar one" could give the card's own formula
+  again when its pattern has only a few real formulas. The engine now passes over what is already shown, and
+  the test hands the maker's place to a list of its own, so the check does not depend on chance.
+- A check that fails in some runs and passes in others can be a defect in the page. The dropped key press
+  showed at three widths in one run and at none in the next. Run the step again with its events written out
+  before calling it noise.
+- Two guards that back each other up are one plant. Taking one away changes nothing a student sees.
+- A writing rule belongs to the move it is about. "A positive term stands first" is right after multiplying by
+  $-1$ and is not a rule for every line.
+
 Results for Sheet 4 (2026-12-26, filed 2:15 PM Pacific): the checker passes (201 printed problems read line by
 line against a second model: 112 equations, 30 moves to choose, 15 moves to do and 44 values to check; 61
 blanks and 281 entries graded; 1,440 fresh problems in full and 72,000 more by answer, from 36 patterns; 60
@@ -480,7 +589,10 @@ state it expects. Read the catalog again right before, compare the two files, th
 After that, in the library: `_build/build_pages.py`, `_build/build_search_index.py`, `_build/check_catalog.py`
 and `_build/add_library_links.py --check` (the page already carries its library links). To check a filed
 sheet, copy this folder to a scratch place, run `build.py` and `verify.py` there, and compare the page it
-builds with the filed one, byte for byte.
+builds with the filed one, byte for byte. If `verify.py` stops there with a `PermissionError` on
+`/tmp/af-verify-data-N.json`, run it again: the checker names its scratch file by process number, and a file
+with that number left by another session cannot be written over. (To do with the next change to the
+checkers: take the name from `tempfile` and delete the file afterwards.)
 
 The subject's blurb ends with "Sheets are added as they are finished." Take that sentence out of `series.py`
 and the catalog when Sheet 21 is filed.

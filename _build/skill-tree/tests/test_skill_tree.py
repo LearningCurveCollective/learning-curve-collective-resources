@@ -318,6 +318,12 @@ with sync_playwright() as pw:
     check('checks: the question shows as plain text and the tabs are hidden', '<b>not bold</b>' in k.inner_text('.cq-text') and not k.is_visible('.tabs') and k.locator('.cq-text b').count() == 0)
     um = k.evaluate("[document.querySelectorAll('.cq-text u').length, document.querySelectorAll('.cq-text em').length, document.querySelector('.cq-text u').textContent.indexOf('This sentence is underlined'), getComputedStyle(document.querySelector('.cq-text u')).textDecorationLine]")
     check('checks: an underlined sentence and a title show as marks, a lone tag stays as typed', um == [1, 1, 0, 'underline'] and k.evaluate("mtext('An open <u> alone, and </em> first <em>')") == 'An open &lt;u&gt; alone, and &lt;/em&gt; first &lt;em&gt;', um)
+    vs = k.evaluate("""() => { var d = document.createElement('div'); d.className = 'cq-text'; d.style.width = '150px';
+        d.innerHTML = paras('Intro line that is prose.\\n\\nFirst line of the poem here\\nA second line that will wrap at this width\\n\\nNext stanza line one\\nNext stanza line two\\n\\n\u2022 note one\\n\u2022 note two\\n\\nSolve:\\n$$x = 1$$');
+        document.querySelector('.cq').appendChild(d);
+        var v = d.querySelectorAll('p.verse'), sp = v[0].querySelectorAll('span'), r = [d.querySelectorAll('p').length, v.length, sp.length, sp[1].getClientRects().length ? getComputedStyle(sp[1]).textIndent : '', sp[1].offsetHeight > sp[0].offsetHeight, d.scrollWidth <= d.clientWidth];
+        d.remove(); return r; }""")
+    check('checks: a poem keeps its lines and stanzas, notes and equations stay one paragraph a line', vs[:3] == [7, 2, 2] and vs[3].startswith('-') and vs[4] and vs[5], vs)
     check('checks: Next waits for an answer', k.locator('[data-cnav=next]').is_disabled())
     for i in range(nq):
         k.click('[data-pick=%s]' % ('A' if i == 0 else 'B'))

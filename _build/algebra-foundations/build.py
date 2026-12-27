@@ -301,10 +301,13 @@ def build(sheet_dir):
     if C.SHEET.get('figure'):
         js.append(read(sheet_dir, C.SHEET['figure']))
     js.append(read(shell, 'engine.js'))
+    css = read(shell, 'base.css').strip()
+    if C.SHEET.get('figure_css'):                                  # a figure drawn with boxes brings its own styles
+        css += '\n' + read(sheet_dir, C.SHEET['figure_css']).strip()
     panes = [tab_why(C), tab_see(C)] + [tab_skill(ln) for ln in C.LEARN] + [tab_practice(C, data), tab_rest(C)]
     page = PAGE % {
         'title': series.full_title(n), 'description': C.SHEET['description'],
-        'css': read(shell, 'base.css').strip(), 'logo': read(shell, 'logo-base64.txt').strip(),
+        'css': css, 'logo': read(shell, 'logo-base64.txt').strip(),
         'series': series.SERIES, 'unit': series.unit_name(series.SHEETS[n][0]),
         'tabs': tab_buttons(C), 'panes': '\n\n'.join(panes),
         'data': json.dumps(data, ensure_ascii=True, separators=(',', ':')).replace('</', '<\\/'),

@@ -1723,6 +1723,8 @@ var rng = AF.rng((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
 
 /* what a typed answer says: a model may read answers its own way (a sheet of whole numbers does not read an expression) */
 function readTyped(text, v, prob) { return L.readAnswer ? L.readAnswer(text, prob) : AF.readLin(text, v); }
+/* an answer that was graded is read as it was typed: a reader's note with a reading behind it (say, then) is for the first try */
+function readGraded(text, v, prob) { var t = readTyped(text, v, prob); return t && t.say && t.then ? t.then : t; }
 /* the problem in one line of text, where no prompt stands over it; a model may add what its prompt would have said */
 function stemOf(prob) { return L.stemHtml ? L.stemHtml(prob) : M(L.stem(prob)); }
 function startOf(prob) { return L.startLabel ? L.startLabel(prob) : (prob.kind === 'expr' ? TXT.startExpr : TXT.startEq); }
@@ -1880,7 +1882,8 @@ function cardHtml(q, badge, mode, opt) {
     if (pk) pk.options.forEach(function (o) { h += '<button class="af-btn alt" data-act="' + o.key + '">' + o.label + '</button>'; });
     else if (word) h += '<label for="' + id + '">' + esc(q.label) + ':</label>';        /* a word problem asks for a quantity by name */
     else if (prob && !expr) h += '<label for="' + id + '">' + M(L.label ? L.label(prob) : prob.v + ' =') + '</label>';
-    if (!pk) h += '<input class="af-in" id="' + id + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"' + (expr ? ' style="width:150px"' : '') + '>';
+    var wide = expr ? 150 : (prob && L.wide) || 0;      /* a model whose answers are formulas asks for a wider box */
+    if (!pk) h += '<input class="af-in" id="' + id + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"' + (wide ? ' style="width:' + wide + 'px"' : '') + '>';
     if (!pk && (!opt || !opt.noCheck)) h += '<button class="af-btn" data-act="check">' + TXT.check + '</button>';
     if (!pk && mode === 'sol') h += '<span class="af-or">' + TXT.or + '</span><button class="af-btn alt" data-act="none">' + TXT.none + '</button><button class="af-btn alt" data-act="all">' + TXT.all + '</button>';
     h += '</div><div class="af-fb"></div><div class="af-row" hidden><button class="af-btn quiet" data-act="steps">' + TXT.showSteps + '</button>';
@@ -1911,8 +1914,13 @@ function readCard(card, q, act) {
     if (act !== 'check') return { given: { kind: act } };              /* a button that is an answer: its name is the answer */
     var prob = q.kind === 'num' ? null : L.make(q.src), text = $('.af-in', card).value;
     var typed = readTyped(text, prob ? prob.v : 'x', prob);
+    if (typed && typed.say) {                                           /* a model's reader may ask for the entry again, in its own words */
+        if (typed.then && card.__said === q.src + '|' + text.trim()) typed = typed.then;  /* the same entry, checked again, is graded as it reads */
+        else { card.__said = q.src + '|' + text.trim(); return { say: typed.say }; }
+    }
     if (prob && prob.kind === 'expr') return typed ? { given: { kind: 'expr', typed: typed, text: text } } : { say: TXT.unreadableExpr };
-    if (!typed || typed.hasVar) return { say: TXT.unreadable };
+    /* an opening question asks for a number; a model whose own answers are not numbers words that note apart (unreadableNum) */
+    if (!typed || typed.hasVar) return { say: q.kind === 'num' && TXT.unreadableNum ? TXT.unreadableNum : TXT.unreadable };
     return { given: { kind: 'one', typed: typed, text: text } };
 }
 function showCardResult(card, q, given, r) {
@@ -1945,10 +1953,20 @@ function restoreCard(card, q) {
     if (!rec || !rec.g) return;
     var prob = q.kind === 'num' ? null : L.make(q.src);
     var given = { kind: rec.g.kind, text: rec.g.text };
-    if (rec.g.text != null) given.typed = readTyped(rec.g.text, prob ? prob.v : 'x', prob);
+    if (rec.g.text != null) given.typed = readGraded(rec.g.text, prob ? prob.v : 'x', prob);
     showCardResult(card, q, given, gradeCard(q, given));
 }
-function freshFrom(q) { return { id: null, src: G.fresh(q.pat, rng), pat: q.pat, skill: q.skill, fresh: true }; }
+/* a new problem like q.  It is not q's own problem over again, and not one of `seen` (the problems already on the list it joins) */
+function freshFrom(q, seen) {
+    function bare(t) { return String(t).replace(/\s+/g, ''); }
+    var src, i;
+    for (i = 0; i < 40; i++) {
+        src = G.fresh(q.pat, rng);
+        if (bare(src) !== bare(q.src) && !(seen && seen.indexOf(bare(src)) !== -1)) break;
+    }
+    if (seen) seen.push(bare(src));
+    return { id: null, src: src, pat: q.pat, skill: q.skill, fresh: true };
+}
 /* one listener for every card in a list */
 function wireCards(root, find, mode) {
     root.addEventListener('click', function (e) {
@@ -2008,16 +2026,28 @@ function plusMark(k) { return '<span class="af-plus" data-plus="' + k + '" aria-
 function blankInput(k) { return '<input class="af-in bl" data-k="' + k + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Missing term">'; }
 function itemHtml(item, num) {
     var prob = L.make(item.src), res = L.solve(prob), where = {}, echo = {}, echoes = 0, h, body = '';
+    var madeAt = {};
     item.blanks.forEach(function (b, k) {
         if (b === 'concl') return;
         where[b[0] + '|' + b[1] + '|' + b[2]] = k;
         var p = res.steps[b[0]].res[b[1]][b[2]];
-        if (p && p.uid != null) echo[p.uid] = k;
+        if (p && p.uid != null) { echo[p.uid] = k; madeAt[p.uid] = b[0]; }
     });
-    /* what stands in a place of a line: a blank, a copy of an earlier blank, or nothing special */
-    function places(row, i) {
+    /* A model whose blanks are the moves themselves (L.blankInWork) has a move typed where it is first written: in the
+       line of work above the result of its own step, when the item shows that line.  The result then repeats it.
+       A line of work further down repeats it too: the blank stays on the line where the term first appears. */
+    var first = {};
+    if (L.blankInWork && item.work) res.steps.forEach(function (st, i) {
+        if (st.work) ['L', 'R'].forEach(function (side) {
+            st.work[side].forEach(function (p, idx) { if (p.uid != null && echo[p.uid] != null && madeAt[p.uid] === i && first[p.uid] == null) first[p.uid] = i + '|' + side + '|' + idx; });
+        });
+    });
+    /* what stands in a place of a line: a blank, a copy of an earlier blank, or nothing special (wi: the step of a line of work) */
+    function places(row, i, wi) {
         return function (side, idx) {
             var k = i == null ? null : where[i + '|' + side + '|' + idx], p = row[side][idx], mid = p.s != null && idx > 0;
+            if (wi != null && p.uid != null && first[p.uid] === wi + '|' + side + '|' + idx) return (mid ? plusMark(echo[p.uid]) : '') + blankInput(echo[p.uid]);
+            if (k != null && first[p.uid] != null) k = null;                /* typed in the line of work above: repeated here */
             if (k != null) return (mid ? plusMark(k) : '') + blankInput(k);
             if (p.uid == null || echo[p.uid] == null) return null;
             echoes++;
@@ -2035,7 +2065,7 @@ function itemHtml(item, num) {
     var top = '<div class="ch-lab">' + startOf(prob) + '</div>' + rowHtml(res.start, '', null, true);
     res.steps.forEach(function (st, i) {
         body += '<div class="ch-lab"><span class="ch-n">' + (i + 1) + '</span>' + (item.mode === 'quick' ? st.goal : (st.fade || st.move)) + '</div>';
-        if (item.work && st.work) body += rowHtml(st.work, 'ch-w', places(st.work, null));
+        if (item.work && st.work) body += rowHtml(st.work, 'ch-w', places(st.work, null, i));
         body += rowHtml(st.res, '', places(st.res, i));
     });
     h = '<div class="af-item" data-qid="' + item.id + '"><div class="af-qhead"><div class="af-num">' + num + '</div><div class="af-qbody">';
@@ -2163,8 +2193,9 @@ function showSet(key) {
         wireCards(box, function (c) { return c.__q; }, set.mode);
         $('[data-more]', box).addEventListener('click', function () {
             var list = $('.af-morelist', box), pats = set.items.map(function (q) { return q; }), k;
+            var seen = $all('.af-card', box).map(function (c) { return c.__q ? String(c.__q.src).replace(/\s+/g, '') : ''; });      /* what the set shows already */
             for (k = 0; k < 5; k++) {
-                var q = freshFrom(pats[rng.int(0, pats.length - 1)]), n = make(cardHtml(q, TXT.newBadge, set.mode, { noSimilar: true }));
+                var q = freshFrom(pats[rng.int(0, pats.length - 1)], seen), n = make(cardHtml(q, TXT.newBadge, set.mode, { noSimilar: true }));
                 n.__q = q; list.appendChild(n); typeset(n);
             }
         });
@@ -2273,9 +2304,10 @@ function exitScore(pane, restoring) {
     var cards = $all('#af-exit .af-card', pane), open = [], given = [], out = $('#af-exit-out', pane);
     cards.forEach(function (c, i) {
         var q = c.__q, g;
-        if (restoring) { var rec = S.a[q.id]; g = { given: { kind: rec.g.kind, text: rec.g.text } }; if (rec.g.text != null) g.given.typed = readTyped(rec.g.text, L.make(q.src).v, L.make(q.src)); }
+        if (restoring) { var rec = S.a[q.id]; g = { given: { kind: rec.g.kind, text: rec.g.text } }; if (rec.g.text != null) g.given.typed = readGraded(rec.g.text, L.make(q.src).v, L.make(q.src)); }
         else g = exitGiven(c, q);
         if (g.open || g.say) open.push(i + 1);
+        if (!restoring) fb($('.af-fb', c), 'note', g.say || '');           /* an entry that cannot be read gets its note under its own card */
         given.push(g.given);
     });
     if (open.length) { fb($('.af-fb', out), 'note', TXT.exitOpen(open)); return; }
@@ -2314,7 +2346,7 @@ BUILD.exit = function (pane) {
     pane.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('button') : null; if (!b || b.disabled) return;
         if (b.id === 'af-exit-go') exitScore(pane, false);
-        else if (b.id === 'af-exit-new') { exitRender(pane, D.exit.map(freshFrom), false); window.scrollTo(0, 0); }
+        else if (b.id === 'af-exit-new') { exitRender(pane, D.exit.map(function (q) { return freshFrom(q); }), false); window.scrollTo(0, 0); }
         else if (b.classList.contains('alt') && b.closest('#af-exit')) {
             var card = b.closest('.af-card'), was = b.classList.contains('on');
             $all('.af-btn.alt', card).forEach(function (x) { x.classList.remove('on'); });

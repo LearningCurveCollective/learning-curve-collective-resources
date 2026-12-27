@@ -27,7 +27,7 @@ SHEETS = {
     3: ('B', 'Expressions: Evaluate, Combine, Distribute', True),
     4: ('B', 'One- and Two-Step Equations', True),
     5: ('B', 'Multi-Step Equations', True),
-    6: ('B', 'Rearranging Formulas', False),
+    6: ('B', 'Rearranging Formulas', True),
     7: ('B', 'Inequalities and Absolute Value', False),
     8: ('C', 'Slope and Graphing Lines', False),
     9: ('C', 'Writing Equations of Lines', False),

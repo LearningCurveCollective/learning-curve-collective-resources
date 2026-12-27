@@ -96,6 +96,7 @@ a { color: #2C6E3F; }
 .cq-fig { margin: 12px auto 0; } .cq-fig svg { display: block; width: 100%; height: auto; }
 .cq-typed { display: grid; gap: 6px; font-weight: 600; font-size: 14.5px; } .cq-typed input { font: inherit; font-size: 17px; padding: 9px 12px; border: 1.5px solid var(--green-dark); border-radius: 8px; width: 100%; max-width: 220px; } .cq-typed small { font-weight: 400; color: var(--text-medium); font-size: 13px; }
 .nw { white-space: nowrap; }
+.verse span { display: block; padding-left: 1.4em; text-indent: -1.4em; }
 .cq u { text-decoration: underline solid 1.5px; text-underline-offset: 3px; text-decoration-color: var(--green-dark); }
 .cq-choices { display: grid; gap: 8px; }
 .cq-choice { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; background: white; border: 1.5px solid var(--cream-dark); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 15px; color: var(--text-dark); cursor: pointer; overflow-wrap: anywhere; }
@@ -647,7 +648,18 @@ function checkOffer(cid) {
     var n = Math.min(pool.list.length, Math.max(8, Math.min(12, Object.keys(pool.list.reduce(function(o, q) { o[q.s] = 1; return o; }, {})).length)));
     return '<div class="checkrow"><button class="btn" data-check="' + esc(cid) + '">' + (pool.kind === 'm' ? 'Take the mastery check' : 'Check these skills') + '</button><span>' + n + ' questions you have not seen before. Your answers are checked at the end.</span></div>';
 }
-function paras(text) { return String(text).split(/\n+/).filter(function(p) { return p.trim(); }).map(function(p) { return '<p>' + mtext(p) + '</p>'; }).join(''); }
+/* Text blocks: an empty line separates paragraphs. Inside a block, lines that are notes (a bullet) or display equations ($$)
+   are one paragraph each. Two or more short lines without those are verse: one block, a break after each line, and a hanging
+   indent where a line wraps. */
+function paras(text) {
+    return String(text).split(/\n[ \t]*\n/).map(function(block) {
+        var lines = block.split(/\n/).filter(function(p) { return p.trim(); });
+        if (!lines.length) return '';
+        var verse = lines.length > 1 && lines.every(function(l) { return l.length <= 80 && !/^\s*(\u2022|\u00B7|-|\*|\$\$)/.test(l); });
+        if (verse) return '<p class="verse">' + lines.map(function(l) { return '<span>' + mtext(l.trim()) + '</span>'; }).join('') + '</p>';
+        return lines.map(function(p) { return '<p>' + mtext(p) + '</p>'; }).join('');
+    }).join('');
+}
 function finishCheck() {
     var c = state.check, log = loadLog(), now = Date.now();
     log.seen = log.seen || {};
