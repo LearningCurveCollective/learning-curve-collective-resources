@@ -510,8 +510,9 @@ function renderSummary() {
     h += barHtml(t);
     h += '<div class="legend">' + [3, 2, 1, 0].map(function(l) { return '<span><span class="dot ' + (l ? 'l' + l : '') + '"></span> ' + LEVELS[l].name + '</span>'; }).join('') +
         '<span><span class="dot none"></span> No linked questions yet</span></div>';
-    var nDue = Object.keys(state.due).length, nFlag = Object.keys(state.flag).length;
-    var nFirst = Object.keys(state.first).length;
+    var inView = function(o) { return Object.keys(o).filter(function(id) { return SK[id] && allowed(SK[id].sec); }).length; };
+    var nDue = inView(state.due), nFlag = inView(state.flag);
+    var nFirst = inView(state.first);
     if (nFirst) h += '<p class="note">' + plural(nFirst, 'skill shows', 'skills show') + ' a first read from the SAT/PSAT Diagnostic. ' + (HUB ? 'A skill check firms up those levels.' : 'Practice on the sheets firms up those levels.') + '</p>';
     if (nDue || nFlag) h += '<p class="note">' + (nDue ? plural(nDue, 'skill is', 'skills are') + ' due for review. ' : '') + (nFlag ? plural(nFlag, 'earlier skill is', 'earlier skills are') + ' pointed to by a miss. ' : '') + 'Both are listed under What to work on next.</p>';
     h += '<div class="links" style="margin-top:14px;"><button class="btn ghost" id="exBtn">' + (state.example ? 'Back to my own answers' : 'Show an example') + '</button>' +
