@@ -304,11 +304,17 @@ with sync_playwright() as pw:
     for n in range(6):
         pq.append(dict(pq[n], id='tm%02d' % n, set='mastery', difficulty='hard'))
     pq.append(dict(pq[0], id='bad1', skill='no-such-skill'))
-    pack = {'v': 1, 'concepts': {cid: {'questions': pq}, 'no-such-concept': {'questions': pq}}}
+    pack = {'v': 1, 'concepts': {cid: {'questions': pq}, 'no-such-concept': {'questions': pq}},
+            'mistakes': {'form.pack-only': {'l': 'A name from the pack', 'c': 'Check it.', 'p': msk[0]}, 'misread': {'l': 'CHANGED'}, 'form.bad': {'c': 'no label'}}}
     k = ctx.new_page()
     k.on('pageerror', lambda e: errors.append('check: %s' % e))
     k.add_init_script("window.__mem = {}; window.LCC_SKILL_TREE_STORE = { read: function(k) { return window.__mem[k] || null; }, write: function(k, v) { if (v == null) delete window.__mem[k]; else window.__mem[k] = v; return true; } }; window.LCC_SKILL_TREE_CHECKS = %s;" % json.dumps(pack))
     k.goto(BASE + TREE, wait_until='domcontentloaded')
+    check('checks: a mistake named only in the pack shows its name and its skill, and the page keeps its own names',
+          k.evaluate("[mistakeInfo('form.pack-only').l, mistakeInfo('form.pack-only').p, mistakeInfo('misread').l !== 'CHANGED', mistakeInfo('form.bad') === D.mistakes.form]") == ['A name from the pack', msk[0], True, True])
+    check('checks: a paragraph that is only "Text 1" or "Text 2" shows as a bold label',
+          k.evaluate("paras('Text 1\\n\\nFirst text here.\\n\\nText 2\\n\\nText 2 is longer, says the second.')") ==
+          '<p class="tlabel"><strong>Text 1</strong></p><p>First text here.</p><p class="tlabel"><strong>Text 2</strong></p><p>Text 2 is longer, says the second.</p>')
     check('checks: the pack is read, questions outside the map are skipped', k.evaluate('[HASCHECKS, Object.keys(CHECKS).length, CHECKS[%s].length]' % json.dumps(cid)) == [True, 1, 20])
     k.evaluate("id => { state.tab = 'tree'; state.sec = D.skills.filter(s => s.c === id)[0].sec; state.open[id] = true; render(); }", cid)
     check('checks: an open topic offers a check', k.locator('[data-check]').count() == 1 and 'Check these skills' in k.inner_text('[data-check]'))

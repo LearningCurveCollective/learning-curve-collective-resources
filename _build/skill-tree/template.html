@@ -97,6 +97,7 @@ a { color: #2C6E3F; }
 .cq-typed { display: grid; gap: 6px; font-weight: 600; font-size: 14.5px; } .cq-typed input { font: inherit; font-size: 17px; padding: 9px 12px; border: 1.5px solid var(--green-dark); border-radius: 8px; width: 100%; max-width: 220px; } .cq-typed small { font-weight: 400; color: var(--text-medium); font-size: 13px; }
 .nw { white-space: nowrap; }
 .verse span { display: block; padding-left: 1.4em; text-indent: -1.4em; }
+.tlabel { margin-bottom: 0.15em; }
 .cq u { text-decoration: underline solid 1.5px; text-underline-offset: 3px; text-decoration-color: var(--green-dark); }
 .cq-choices { display: grid; gap: 8px; }
 .cq-choice { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; background: white; border: 1.5px solid var(--cream-dark); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 15px; color: var(--text-dark); cursor: pointer; overflow-wrap: anywhere; }
@@ -573,6 +574,15 @@ var CHECKSRC = { src: 'diagnostic', t: 'Skill checks', h: '' }, CHECKS = {}, HAS
 (function() {
     var pack = window.LCC_SKILL_TREE_CHECKS, dnum = { easy: 0, medium: 1, hard: 2 };
     if (!pack || typeof pack.concepts !== 'object' || !pack.concepts) return;
+    /* A pack may name mistakes that no sheet uses yet: mistakes: { id: { l: label, c: what to check, p: skill it points to } }.
+       They are added to the page's list; an id the page already has keeps the page's wording. */
+    if (pack.mistakes && typeof pack.mistakes === 'object') Object.keys(pack.mistakes).forEach(function(id) {
+        var m = pack.mistakes[id];
+        if (D.mistakes[id] || !m || typeof m.l !== 'string' || !m.l) return;
+        var rec = { l: m.l, c: typeof m.c === 'string' ? m.c : '' };
+        if (SK[m.p]) rec.p = m.p;
+        D.mistakes[id] = rec;
+    });
     Object.keys(pack.concepts).forEach(function(cid) {
         var list = (pack.concepts[cid] && pack.concepts[cid].questions) || [];
         if (!D.concepts[cid] || !Array.isArray(list)) return;
@@ -663,7 +673,7 @@ function paras(text) {
         if (!lines.length) return '';
         var verse = lines.length > 1 && lines.every(function(l) { return l.length <= 80 && !/^\s*(\u2022|\u00B7|-|\*|\$\$)/.test(l); });
         if (verse) return '<p class="verse">' + lines.map(function(l) { return '<span>' + mtext(l.trim()) + '</span>'; }).join('') + '</p>';
-        return lines.map(function(p) { return '<p>' + mtext(p) + '</p>'; }).join('');
+        return lines.map(function(p) { return /^\s*Text [12]\s*$/.test(p) ? '<p class="tlabel"><strong>' + esc(p.trim()) + '</strong></p>' : '<p>' + mtext(p) + '</p>'; }).join('');
     }).join('');
 }
 function finishCheck() {
