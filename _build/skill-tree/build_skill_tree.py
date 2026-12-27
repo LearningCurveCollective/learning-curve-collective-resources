@@ -223,6 +223,28 @@ def build(lib, platform):
         'skills': skills, 'sheets': sheets, 'mistakes': mistakes,
         'sources': [{k: s[k] for k in ('src', 'kit', 'key', 't', 'h', 'code', 'q')} for s in sources],
     }
+    # The free SAT/PSAT Diagnostic: only the skill and difficulty of each question go into the page. Its choice tags would
+    # give away the answer key the diagnostic hides, so they stay out (the page uses the right or wrong marks in the student's
+    # own saved result). Tags live in PLATFORM/diagnostic-tags/, outside tags/.
+    dpath = os.path.join(platform, 'diagnostic-tags', 'sat-psat-diagnostic.json')
+    if os.path.exists(dpath):
+        dt = json.load(open(dpath, encoding='utf-8'))
+        dpage = os.path.join(lib, dt['file'])
+        if not os.path.exists(dpage):
+            problems.append('%s: diagnostic page not in the library, left out' % dt['file'])
+        else:
+            m = re.search(r'const TESTID="([^"]+)"', open(dpage, encoding='utf-8').read())
+            if not m or m.group(1) not in dt['title']:
+                die('%s: the page\'s TESTID does not match the tag file (%s)' % (dt['file'], dt['title']))
+            known = {x['id'] for x in skills}
+            dq = {}
+            for q in dt['questions']:
+                loc = q['id'].split(':', 1)[1]                      # rw-01 .. rw-29, math-01 .. math-21
+                if q['skill'] not in known:
+                    die('%s: skill %s is not in the skill map' % (q['id'], q['skill']))
+                dq[loc] = {'s': q['skill'], 'd': {'easy': 0, 'medium': 1, 'hard': 2}.get(q.get('difficulty'), 1)}
+            data['diag'] = {'src': dt['source'], 'key': 'lcc-last-submission-' + m.group(1), 't': 'SAT/PSAT Diagnostic',
+                            'h': os.path.relpath(dpage, os.path.join(lib, 'test-prep', 'sat')).replace(os.sep, '/'), 'q': dq}
     stats = {'sheets': len(sources), 'tagged': sum(s['tagged'] for s in sources), 'seen': sum(s['seen'] for s in sources),
              'skills': len(skills), 'skills_seen': len({r['s'] for s in sources for r in s['q'].values()}),
              'per_sheet': [(s['src'], s['kit'], s['seen'], s['tagged']) for s in sources], 'problems': problems}

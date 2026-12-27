@@ -438,6 +438,40 @@ with sync_playwright() as pw:
     check('math: a pack without math, and the public page, load no MathJax', not any('mathjax' in u for u in got[n_before:]) and f2.evaluate('MATH.want') is False)
     fc.close()
 
+    # 8f. the free SAT/PSAT Diagnostic: a made-up saved result gives a first read
+    dtags = json.load(open(os.path.join(PLAT, 'diagnostic-tags', 'sat-psat-diagnostic.json'), encoding='utf-8'))
+    pagetxt = open(os.path.join(LIB, 'test-prep/sat', TREE.split('/')[-1]) if False else os.path.join(LIB, TREE), encoding='utf-8').read()
+    dblob = json.loads(re.search(r'^var D = (.*);$', pagetxt, re.M).group(1))['diag']
+    check('diagnostic: the page holds each question\'s skill and no answer key or choice tags', len(dblob['q']) == 50 and all(set(v) == {'s', 'd'} for v in dblob['q'].values()) and not any(q['id'] in pagetxt for q in dtags['questions']) and 'word.fits-topic-not-clue' not in json.dumps(dblob), list(dblob['q'].items())[:1])
+    made_ans = []
+    for i, q in enumerate(dtags['questions']):
+        sec, num = q['id'].split(':')[1].split('-')
+        given = '' if i in (3, 30) else ('A' if q.get('format', 'choice') == 'choice' else '12')
+        made_ans.append({'q': ('RW ' if sec == 'rw' else 'Math ') + str(int(num)), 'skill': 'topic', 'given': given, 'correct': '1' if i % 3 else '0', 'sec': 40})
+    sub = {'test': 'made-up', 'student': 'Test Student', 'email': 'student@example.com', 'submitted': '2026-12-20T18:00:00.000Z', 'answers': made_ans}
+    dg = ctx.new_page(); dg.on('pageerror', lambda e: errors.append('diag: %s' % e))
+    dg.goto(BASE + TREE, wait_until='domcontentloaded')
+    dg.evaluate("s => { localStorage.clear(); localStorage.setItem(DIAG.key, s); }", json.dumps(sub))
+    dg.reload(wait_until='domcontentloaded')
+    ev = dg.evaluate("JSON.parse(localStorage.getItem(LOGKEY)).ev")
+    check('diagnostic: 48 answered questions become first-read events dated when the test was taken, blanks are left out', len(ev) == 48 and all(e['k'] == 'd' and e['mk'] == '' and e['t'] == 1797789600000 for e in ev), (len(ev), ev[:1]))
+    cnt = {}
+    for q in dtags['questions']:
+        cnt[q['skill']] = cnt.get(q['skill'], 0) + 1
+    uniq = [(i, q) for i, q in enumerate(dtags['questions']) if cnt[q['skill']] == 1 and i not in (3, 30)]
+    q0 = next(q for i, q in uniq if i % 3 == 0); q1 = next(q for i, q in uniq if i % 3)
+    lv01 = dg.evaluate("ids => ids.map(i => [state.lv[i], !!state.first[i]])", [q0['skill'], q1['skill']])
+    check('diagnostic: a miss shows Needs practice, a right answer Developing, both marked First read', lv01 == [[1, True], [2, True]] and dg.evaluate('Math.max.apply(null, Object.values(state.lv))') == 2, lv01)
+    check('diagnostic: the summary and the skill explain the first read', 'first read from the SAT/PSAT Diagnostic' in dg.inner_text('#summary') and dg.evaluate("id => { goSkill(id); return document.querySelector('#sk-' + id + ' .detail').textContent; }", q1['skill']).count('SAT/PSAT Diagnostic') >= 2 and dg.locator('#sk-%s .chip.first' % q1['skill']).count() >= 1)
+    check('diagnostic: no name or email is copied into the history', 'Test Student' not in dg.evaluate('localStorage.getItem(LOGKEY)') and 'example.com' not in dg.evaluate('localStorage.getItem(LOGKEY)'))
+    # practice on a sheet afterwards takes the First read mark off
+    dg.evaluate("""id => { var q = Object.keys(QIDX).filter(k => QIDX[k].q.s === id && QIDX[k].src.kit)[0]; if (!q) return; var log = JSON.parse(localStorage.getItem(LOGKEY)); log.ev.push({ t: Date.now(), q: q, ok: 1, mk: '', gp: '', k: 'p' }); localStorage.setItem(LOGKEY, JSON.stringify(log)); window.dispatchEvent(new Event('focus')); }""", q1['skill'])
+    check('diagnostic: practice on a sheet removes the First read mark', dg.evaluate("id => !state.first[id] || !Object.keys(QIDX).some(k => QIDX[k].q.s === id && QIDX[k].src.kit)", q1['skill']))
+    dg.set_viewport_size({'width': 320, 'height': 640}); dg.evaluate("render()")
+    od = dg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    check('diagnostic: the skill list with First read marks fits a 320 px phone', od <= 0, od)
+    dg.evaluate("localStorage.clear()"); dg.close()
+
     # 9. hub hooks: another store, and the embedded view
     h = ctx.new_page()
     h.add_init_script("window.LCC_SKILL_TREE_STORE = { read: function(k) { return k === 'lcc-rk:sat-grammar-1-transitions:progress' ? JSON.stringify({v: 1, t: 1, s: {ans: {1: 0, 2: 1, 3: 2, 4: 3}}}) : null; } };")

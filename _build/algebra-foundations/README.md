@@ -15,6 +15,7 @@ this file says how the builder is laid out and how to start the next sheet.
 | `verify_signed.py` | The checker for a sheet on the signed-number model (Sheet 1), with its own second model. |
 | `verify_frac.py` | The checker for a sheet on the fraction model (Sheet 2), with its own second model. |
 | `verify_expr.py` | The checker for a sheet on the expression model (Sheet 3), with its own readers and second models. |
+| `verify_first.py` | The checker for a sheet on the first-equations model (Sheet 4), with its own second model of the undo order. |
 | `shell/base.css` | The look, shared by every sheet. |
 | `shell/core.js` | Exact fractions, the reader for typed answers, answer matching. |
 | `shell/linear.js` | The model for linear equations: reads a problem written as text, solves it one move per line, and works out the answer each named mistake produces. |
@@ -25,19 +26,23 @@ this file says how the builder is laid out and how to start the next sheet.
 | `shell/frac_gen.js` | The problem makers for the fraction model (38 patterns). |
 | `shell/expr.js` | The model for expressions: a value to find ('3x^2 - 2x + 1 ; x = -2'), an expression to simplify ('2(x + 3) - 4(x - 1)'), a part to name ('coef(x, 3x^2 - 5x + 7)'). It works with `signed.js`, which does the arithmetic after a substitution. |
 | `shell/expr_gen.js` | The problem makers for the expression model (34 patterns). |
+| `shell/first.js` | The model for one- and two-step equations (Sheet 4): an equation to solve, a move to choose ('move: x - 6 = 10'), a move to do ('do: 5k + 10 = 45') and a value to check ('check: 3x - 5 = 13 ; x = 6'). It works with `linear.js`, which solves in the undo order for it. |
+| `shell/first_gen.js` | The problem makers for the first-equations model (36 patterns). |
 | `shell/engine.js` | The page engine: chains, blanks, practice cards, Find the Mistake, Exit Ticket, Results, printing. It works with whichever model the sheet names (see "A sheet on another model"). |
 | `sheet-01/content.py`, `numberline.js`, `reviewed_text.txt` | Sheet 1: what it says and asks, its See It figure (a number line with a dot to move by button, tap or drag), and its text as last read. |
 | `sheet-02/content.py`, `bars.js`, `reviewed_text.txt` | Sheet 2: what it says and asks, its See It figure (two fraction bars to cut, with shaded pieces to drag from one bar to the other), and its text as last read. |
 | `sheet-03/content.py`, `tiles.js`, `reviewed_text.txt` | Sheet 3: what it says and asks, its See It figure (algebra tiles to drag onto two trays, with zero pairs), and its text as last read. |
+| `sheet-04/content.py`, `scale.js`, `reviewed_text.txt` | Sheet 4: what it says and asks, its See It figure (Sheet 5's balance scale, opened with one-pan equations), and its text as last read. |
 | `sheet-05/content.py` | Everything Sheet 5 says and asks, and the tag table. |
 | `sheet-05/scale.js` | Sheet 5's See It figure: the balance scale, worked by button or by dragging (see "A See It figure a student can drag"). |
 | `sheet-05/reviewed_text.txt` | The page's text as it was last read in full. `verify.py --pin` rewrites it. |
 | `tools/` | `dump.js` (what the model says about every problem, for the checker), `smoke.js`, `draft_sets.js` (drafts practice sets from the makers), `show.js` (prints a problem's chain with every place a blank can sit, for writing Quick Checks). `dump_signed.js`, `draft_signed.js` and `show_signed.js` do the same for the signed-number model. `dump_frac.js`, `draft_frac.js` and `show_frac.js` do it for the fraction model. |
-| `tests/` | `t_sheet.py`, `t_signed.py` and `t_frac.py` (browser tests), `plant.py`, `plant_signed.py` and `plant_frac.py` (planted errors; `plant.py` is also the runner the other two use), `wording_check.py`, `browser.py` (the browser set-up and the page-reading helper both tests share). Kept in the project files, not in the library. |
+| `tests/` | `t_sheet.py`, `t_signed.py`, `t_frac.py`, `t_expr.py` and `t_first.py` (browser tests, one per model), `plant.py`, `plant_signed.py`, `plant_frac.py`, `plant_expr.py` and `plant_first.py` (planted errors; `plant.py` is also the runner the others use), `wording_check.py`, `browser.py` (the browser set-up and the page-reading helper every test shares). Kept in the project files, not in the library. |
 | `filing/file_sheet.py` | The catalog step for filing a sheet in the library. |
 | `filing/write_tags_signed.py` | Writes a signed-number sheet's tag file for the diagnostic platform (see "Tags"). |
 | `filing/write_tags_frac.py` | The same for a sheet on the fraction model. |
 | `filing/write_tags_expr.py` | The same for a sheet on the expression model. |
+| `filing/write_tags_first.py` | The same for a sheet on the first-equations model. Questions answered by pressing an answer are written as choice questions. |
 
 ## Commands
 
@@ -61,6 +66,10 @@ before the long run.
 Sheet 3: `python3 tests/t_expr.py sheet-03` (about 7 minutes), `python3 tests/plant_expr.py sheet-03 --jobs 3`
 (about 75 minutes, 219 plants) and `python3 filing/write_tags_expr.py sheet-03`. Its tools are
 `tools/dump_expr.js`, `show_expr.js` and `draft_expr.js`.
+
+Sheet 4: `python3 tests/t_first.py sheet-04` (about 7 minutes), `python3 tests/plant_first.py sheet-04 --jobs 3`
+(about 35 minutes, 153 plants) and `python3 filing/write_tags_first.py sheet-04`. Its tools are
+`tools/dump_first.js`, `show_first.js` and `draft_first.js`.
 
 The checker needs Python 3 with sympy, and Node (set `AF_NODE` if `node` is not on the path). The browser
 test needs Chrome, Python playwright and a local copy of MathJax 3 (`npm install mathjax@3`, then set
@@ -203,6 +212,31 @@ Sheet 3's model (`shell/expr.js`, `AF.expr`) added these, and the other sheets a
 - An answer that is equal to the right one and still has like terms to combine ("3x + 2x") is graded as not
   finished, with its own mistake tag, so the feedback says to combine.
 
+Sheet 4's model (`shell/first.js`, `AF.first`) wraps `linear.js` and added these; the other sheets are unchanged by them:
+
+- `linear.js` solves in the undo order when a problem is made with `make(src, { undo: true })`: the number that
+  is added or subtracted is removed first, then the number that multiplies or divides, one move per line
+  (`solveUndo`, `UNDO_KEYS`, `GOAL_UNDO`). A negative side after a multiplier is written in parentheses.
+- A problem has one of four forms: an equation to solve (`3x + 5 = 20`), a move to choose (`move: x - 6 = 10`),
+  a move to do (`do: 5k + 10 = 45`, the answer is the other side after the move) and a value to check
+  (`check: 3x - 5 = 13 ; x = 6`).
+- `picks(prob)`: the answers a card or an item offers in place of a box to type in, as `{ ask, first, options }`.
+  A card with answers to choose has no box and no Check button; pressing an answer answers the card. On an
+  item of a faded example or a Quick Check the answers stand right under the first line when `first` is set
+  (a move to choose), and under the last line otherwise (a yes or a no after a check). On the Exit Ticket a
+  chosen answer can be taken back by pressing it again.
+- `itemPrompt(prob, item)`: the line over an item, when the shared one does not fit.
+- `colorTypes`: the kinds of step whose line of arithmetic is in color (this sheet colors a multiplication too).
+- `TXT` can reword the printed worksheet's instructions (`L_printOne`, `L_printWord`).
+- After an Exit Ticket, two missed skills of one tab give one review button for that tab.
+- `verify.py` has the scale check as `check_scale(dump, P, ...)`, which `verify_first.py` also calls, since this
+  sheet's See It figure is Sheet 5's scale with one-pan equations.
+
+A formula keeps the mark that follows it. A line can break between a typeset formula and a comma or a period,
+which leaves the mark alone at the start of the next line. The engine puts each formula and the mark after it
+(or the opening parenthesis in front of it) in one `af-nb` span as soon as the formula is typeset (`glue`), and
+the browser tests fail on a formula that is followed by a bare mark.
+
 `content.py` can also set `TEXT` (lines of the shared tabs this sheet words its own way), `SHEET['exit_mode']`
 (`'one'`: every Exit Ticket answer is a number), `NEW_MISTAKES` and `NEW_MISTAKE_TEXT` (mistake ids the shared
 list does not have yet, and how the tag file proposes them), and `SIGN_RULES` (see "The checks").
@@ -326,12 +360,38 @@ rule that the name beside a word problem's answer box is the quantity its "Let" 
 a closing sentence says "no ..." for a story no number fits and "every ..." or "all ..." for one every
 number fits.
 
+Results for Sheet 4 (2026-12-26, filed 2:15 PM Pacific): the checker passes (201 printed problems read line by
+line against a second model: 112 equations, 30 moves to choose, 15 moves to do and 44 values to check; 61
+blanks and 281 entries graded; 1,440 fresh problems in full and 72,000 more by answer, from 36 patterns; 60
+typed readings and 56 matches; 191 questions tagged; 8 word problems tied to their equations; 106 formulas
+read; the scale walked by button and by drag, 56 drags); the wording check has 7 lines to reread, each kept on
+purpose, and no em dash; the browser test passes 7,620 checks at six widths; all 153 planted errors are caught
+(103 by the checker, 50 by the browser test). The first run of 150 plants missed 3 and caught 1 only through
+the pinned text. One of the rules that came out of it: the first faded example of a tab shows the line of
+arithmetic above each result. Sheets 1, 2, 3 and 5 were rebuilt on the shared files this sheet changed
+(`engine.js`, `base.css`, `linear.js`, `verify.py`, `series.py`): each checker passes, each browser test
+passes (7,918, 10,490, 13,978 and 8,249 checks), and their planted errors are all caught again (123, 180, 221
+and 180; each list has two new plants, for a mark parted from the formula in front of it).
+
+Lessons from Sheet 4:
+- Look at the built page yourself at a wide and a narrow width before trusting the tests.
+- A test that takes what it expects from the page's own data cannot see a typo in that data. A second source
+  (the checker's own model, or the source text) has to state it.
+- A plant that changes nothing a student sees is not a plant, and it can still read as caught. Sheet 3's "a
+  formula pattern gives a value that is not a whole number" took away a pattern's own test for a half, but the
+  model refuses a fraction that does not come out even, so 20,000 new problems came out the same. It was
+  counted as caught once, when a browser check failed for another reason while three plants ran at a time, and
+  as missed in the rerun on Sheet 4's shared files. The plant now takes away both protections, and the checker
+  catches it. When a plant is caught by one browser line only, run it again (`--redo NAME`) before believing it,
+  and compare a sample of the page's output with and without the plant.
+
 Results for Sheet 3 (2026-12-26, Pacific): the checker passes (202 printed problems and 464 lines read back and
 compared with a second model, 717 chains with one named mistake, 1,288 typed answers graded as expected, 115
 blanks and 34 places that repeat a blank as the student's own entry, 34 patterns of fresh problems, 191
 questions tagged, 8 word problems tied to their problems, 210 formulas read, 10 sign rules tried on many
 numbers, the tiles walked with 394 moves replayed on a second model); the browser test passes at six widths;
-all 219 planted errors are caught (141 by the checker, 77 by the browser test, 1 by the build). Sheets 1, 2 and
+all 219 planted errors are caught (141 by the checker, 77 by the browser test, 1 by the build; one of the 77
+was a false catch, see the lessons from Sheet 4). Sheets 1, 2 and
 5 were rebuilt on the shared files this sheet changed (`engine.js`, `base.css`, `build.py`): each checker
 passes, each browser test passes, and their planted errors are all caught again (121, 178 and 178).
 

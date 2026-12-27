@@ -85,7 +85,7 @@ a { color: #2C6E3F; }
 .s-meta { font-size: 12.5px; color: var(--text-medium); white-space: nowrap; flex-shrink: 0; text-align: right; }
 .chip { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--cream-dark); color: var(--text-medium); white-space: nowrap; }
 .chip.l1 { background: #F6DDD5; color: #8A2F17; } .chip.l2 { background: var(--gold-pale); color: #7A4A12; } .chip.l3 { background: #D8EBDD; color: #1F5A32; }
-.chip.l4 { background: var(--green-dark); color: white; } .chip.due { background: #E3E9F5; color: #2B4A80; } .chip.flag { background: #F1E3F3; color: #6A2C73; }
+.chip.l4 { background: var(--green-dark); color: white; } .chip.due { background: #E3E9F5; color: #2B4A80; } .chip.flag { background: #F1E3F3; color: #6A2C73; } .chip.first { background: #EFE7D6; color: #6B4E16; }
 .star { color: #8B6914; font-size: 12px; }
 .checkrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0 10px 22px; font-size: 13.5px; color: var(--text-medium); }
 .cq { margin-top: 14px; } .cq.done { border-top: 1px solid var(--cream-dark); padding-top: 12px; }
@@ -191,7 +191,7 @@ var STORE = window.LCC_SKILL_TREE_STORE || {
 };
 var LOGKEY = 'lcc-skill-tree:events:v1', DAY = 86400000;
 /* first settings of the level rule: see the How this works tab */
-var RULE = { weight: { p: 1, c: 2, m: 2 }, corrected: 0.5, halfLife: 45, floor: 0.25, minQuestions: 3, proficient: 0.8, needs: 0.5, dueDays: 30 };
+var RULE = { weight: { p: 1, c: 2, m: 2, d: 1 }, corrected: 0.5, halfLife: 45, floor: 0.25, minQuestions: 3, proficient: 0.8, needs: 0.5, dueDays: 30 };
 
 var LEVELS = [
     { name: 'Not tested', meaning: 'No saved answers on this skill yet.' },
@@ -301,6 +301,25 @@ function readSource(src) {
    gp: earlier skill the miss points to, k: 'p' practice, 'c' check, 'm' mastery check }. */
 var QIDX = {};
 D.sources.forEach(function(src) { Object.keys(src.q).forEach(function(loc) { QIDX[src.src + '|' + loc] = { src: src, loc: loc, q: src.q[loc] }; }); });
+/* The free SAT/PSAT Diagnostic saves its result in this browser. The tree reads the right or wrong mark of each question as a
+   first read (kind 'd'). The page holds only the skill of each diagnostic question, never the answer key. */
+var DIAG = D.diag || null;
+if (DIAG) Object.keys(DIAG.q).forEach(function(loc) { QIDX[DIAG.src + '|' + loc] = { src: DIAG, loc: loc, q: DIAG.q[loc] }; });
+function readDiagnostic() {
+    var out = [], o = null;
+    if (!DIAG) return out;
+    try { o = JSON.parse(STORE.read(DIAG.key)); } catch (e) {}
+    if (!o || !Array.isArray(o.answers)) return out;
+    var t = Date.parse(o.submitted); if (!isFinite(t)) t = null;
+    o.answers.forEach(function(a) {
+        var m = a && /^(RW|Math) (\d+)$/.exec(String(a.q)); if (!m) return;
+        var loc = (m[1] === 'RW' ? 'rw-' : 'math-') + (m[2].length < 2 ? '0' : '') + m[2];
+        if (!DIAG.q[loc] || a.given == null || String(a.given).trim() === '') return;       /* a blank is not counted as a miss */
+        var ok = String(a.correct) === '1' || a.correct === true;
+        out.push({ q: DIAG.src + '|' + loc, ok: ok, mk: '', gp: '', t: t, sig: (ok ? '1:' : '0:') + String(a.given), k: 'd' });
+    });
+    return out;
+}
 var memoryLog = null;
 function loadLog() {
     if (memoryLog) return memoryLog;
@@ -318,20 +337,20 @@ function saveLog(log) {
 }
 function syncLog(now) {
     var log = loadLog(), seen = {}, changed = false;
-    D.sources.forEach(function(src) {
-        readSource(src).forEach(function(a) {
-            seen[a.q] = 1;
-            if (log.last[a.q] === a.sig) return;
-            var first = log.last[a.q] == null;
-            log.ev.push({ t: first && a.t && a.t <= now ? a.t : now, q: a.q, ok: a.ok ? 1 : 0, mk: a.mk || '', gp: a.gp || '', k: 'p' });
-            log.last[a.q] = a.sig; changed = true;
-        });
-    });
+    var take = function(a) {
+        seen[a.q] = 1;
+        if (log.last[a.q] === a.sig) return;
+        var first = log.last[a.q] == null;
+        log.ev.push({ t: (first || a.k === 'd') && a.t && a.t <= now ? a.t : now, q: a.q, ok: a.ok ? 1 : 0, mk: a.mk || '', gp: a.gp || '', k: a.k || 'p' });
+        log.last[a.q] = a.sig; changed = true;
+    };
+    D.sources.forEach(function(src) { readSource(src).forEach(take); });
+    readDiagnostic().forEach(take);
     Object.keys(log.last).forEach(function(q) { if (!seen[q]) { delete log.last[q]; changed = true; } });   /* the sheet was cleared: its history stays */
     if (changed) { log.ev.sort(function(a, b) { return a.t - b.t; }); saveLog(log); }
     return log;
 }
-function validEvent(e) { return !!(e && typeof e.t === 'number' && isFinite(e.t) && typeof e.q === 'string' && (QIDX[e.q] || (e.k !== 'p' && SK[e.s])) && (e.k === 'p' || e.k === 'c' || e.k === 'm')); }
+function validEvent(e) { return !!(e && typeof e.t === 'number' && isFinite(e.t) && typeof e.q === 'string' && (QIDX[e.q] || (e.k !== 'p' && SK[e.s])) && (e.k === 'p' || e.k === 'c' || e.k === 'm' || e.k === 'd')); }
 function mergeEvents(list) {
     var log = loadLog(), have = {}, added = 0;
     log.ev.forEach(function(e) { have[e.t + '|' + e.q + '|' + e.ok + '|' + e.k] = 1; });
@@ -374,7 +393,7 @@ function exampleEvents(now) {
 
 /* ---------- levels ---------- */
 var state = { tab: 'map', grow: { root: true, 'sec:math': true, 'sec:rw': true, 'sec:foundations': true }, sec: 'math', open: {}, openSkill: null, search: '', example: false,
-    attempts: [], by: {}, lv: {}, due: {}, flag: {}, last: {}, events: 0, sig: '', note: '', clearAsk: false, check: null };
+    attempts: [], by: {}, lv: {}, due: {}, flag: {}, first: {}, last: {}, events: 0, sig: '', note: '', clearAsk: false, check: null };
 /* list: the latest answer to each question on one skill, each { ok, d, w: weight, k: source } */
 function levelOf(list, id) {
     var n = list.length, total = 0, right = 0, hardRight = false, mN = 0, mRight = 0, mHard = false;
@@ -387,6 +406,7 @@ function levelOf(list, id) {
     });
     var score = total ? right / total : 0;
     if (score < RULE.needs) return 1;
+    if (list.every(function(a) { return a.k === 'd'; })) return 2;        /* the diagnostic alone is a first read, never more than Developing */
     if (!(n >= RULE.minQuestions && score >= RULE.proficient && (hardRight || !HASMED[id]))) return 2;
     return mN >= 3 && mRight / mN >= RULE.proficient && mHard ? 4 : 3;
 }
@@ -410,13 +430,14 @@ function tallySkills(events, now) {
 }
 function refresh() {
     var now = Date.now(), events = state.example ? exampleEvents(now) : syncLog(now).ev;
-    state.events = events.length; state.by = tallySkills(events, now); state.attempts = []; state.lv = {}; state.due = {}; state.flag = {}; state.last = {};
+    state.events = events.length; state.by = tallySkills(events, now); state.attempts = []; state.lv = {}; state.due = {}; state.flag = {}; state.first = {}; state.last = {};
     D.skills.forEach(function(s) {
         var list = state.by[s.id] || [];
         state.attempts = state.attempts.concat(list);
         state.lv[s.id] = levelOf(list, s.id);
         if (list.length) state.last[s.id] = Math.max.apply(null, list.map(function(a) { return a.t; }));
         if (state.lv[s.id] >= 3 && now - state.last[s.id] > RULE.dueDays * DAY) state.due[s.id] = true;
+        if (list.length && list.every(function(a) { return a.k === 'd'; })) state.first[s.id] = true;
     });
     state.attempts.forEach(function(a) { if (a.gp && SK[a.gp] && a.gp !== a.s) { var f = state.flag[a.gp] = state.flag[a.gp] || []; if (f.indexOf(a.s) === -1) f.push(a.s); } });
     Object.keys(state.flag).forEach(function(id) { if (state.lv[id] >= 3) delete state.flag[id]; });
@@ -436,7 +457,7 @@ function dotHtml(id) {
     return '<span class="dot ' + (l ? 'l' + l : (QCOUNT[id] ? '' : 'none')) + '" title="' + (l || QCOUNT[id] ? LEVELS[l].name : 'No linked questions yet') + '"></span>';
 }
 function markHtml(id) {
-    return (state.due[id] ? ' <span class="chip due">Due for review</span>' : '') + (state.flag[id] ? ' <span class="chip flag">A miss points here</span>' : '');
+    return (state.first[id] ? ' <span class="chip first">First read</span>' : '') + (state.due[id] ? ' <span class="chip due">Due for review</span>' : '') + (state.flag[id] ? ' <span class="chip flag">A miss points here</span>' : '');
 }
 function dateText(t) { try { return new Date(t).toLocaleDateString([], { dateStyle: 'medium' }); } catch (e) { return new Date(t).toDateString(); } }
 function chipHtml(l) { return '<span class="chip l' + l + '">' + LEVELS[l].name + '</span>'; }
@@ -467,6 +488,8 @@ function renderSummary() {
     h += '<div class="legend">' + [3, 2, 1, 0].map(function(l) { return '<span><span class="dot ' + (l ? 'l' + l : '') + '"></span> ' + LEVELS[l].name + '</span>'; }).join('') +
         '<span><span class="dot none"></span> No linked questions yet</span></div>';
     var nDue = Object.keys(state.due).length, nFlag = Object.keys(state.flag).length;
+    var nFirst = Object.keys(state.first).length;
+    if (nFirst) h += '<p class="note">' + plural(nFirst, 'skill shows', 'skills show') + ' a first read from the SAT/PSAT Diagnostic. Practice on the sheets firms up those levels.</p>';
     if (nDue || nFlag) h += '<p class="note">' + (nDue ? plural(nDue, 'skill is', 'skills are') + ' due for review. ' : '') + (nFlag ? plural(nFlag, 'earlier skill is', 'earlier skills are') + ' pointed to by a miss. ' : '') + 'Both are listed under What to work on next.</p>';
     h += '<div class="links" style="margin-top:14px;"><button class="btn ghost" id="exBtn">' + (state.example ? 'Back to my own answers' : 'Show an example') + '</button>' +
         (state.example ? '' : (state.events ? '<button class="btn ghost" id="dlBtn">Save my progress to a file</button>' : '') +
@@ -701,7 +724,8 @@ function sheetLinks(s) {
 function jumpHtml(id) { var s = SK[id]; return s ? '<button class="jump" data-jump="' + esc(id) + '">' + dotHtml(id) + '<span>' + esc(s.n) + '</span></button>' : ''; }
 function nextStep(id) {
     var l = lv(id), list = state.by[id] || [], right = list.filter(function(a) { return a.ok; }).length;
-    if (!QCOUNT[id]) return 'No practice questions are linked to this skill yet, so it stays at Not tested for now.';
+    if (state.first[id]) return 'This is a first read from the SAT/PSAT Diagnostic, which has one question on this skill. ' + (QCOUNT[id] ? 'Practice it on the sheet below and the level will firm up.' : 'A sheet for this skill is not in the library yet.');
+    if (!QCOUNT[id] && !list.length) return 'No practice questions are linked to this skill yet, so it stays at Not tested for now.';
     if (l === 0) return 'Answer a few questions on this skill and a level will appear here.';
     if (l === 1) return 'Review the rule on the sheet below, then try the questions again. If a skill under "Builds on" is also marked Needs practice, start there.';
     if (l === 2) {
@@ -972,6 +996,7 @@ function renderHow() {
         '<li>' + chipHtml(3) + ' At least ' + RULE.minQuestions + ' questions answered, a score of 4 in 5 or more, and a medium or hard question correct where the sheets have one.</li>' +
         (HASCHECKS ? '<li>A skill check asks questions you have not seen before, and each of its answers counts double a practice answer. Open a topic in the skill list to find its check.</li>' : '') +
         '<li><span class="chip">Mastered</span> ' + (HASCHECKS ? 'Proficient, and at least 4 in 5 correct on a mastery check, a hard question included.' : 'Not available yet. It will come from mastery checks with questions you have not seen before.') + '</li>' +
+        (DIAG ? '<li><span class="chip first">First read</span> The only answer on this skill comes from the <a href="' + esc(DIAG.h) + '">SAT/PSAT Diagnostic</a>, taken in this browser. One question is a starting point, so the skill shows Needs practice or Developing until you practice it on a sheet. Questions left blank on the diagnostic are not counted.</li>' : '') +
         '<li><span class="chip due">Due for review</span> A Proficient skill with no answer in the last ' + RULE.dueDays + ' days. The level stays; the mark is a reminder.</li>' +
         '<li><span class="chip flag">A miss points here</span> A miss on a later skill matched a mistake that often comes from this earlier skill.</li></ul>' +
         '<p class="lead" style="margin-top:8px;">These levels describe your practice on these sheets. They are a guide for what to study next, not a score prediction.</p></div>' +

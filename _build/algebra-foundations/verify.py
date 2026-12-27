@@ -963,6 +963,10 @@ def page_text(page):
             s = a or b
             if re.search(r'[A-Za-z0-9]', s):                 # every piece of text in the scripts, short ones too
                 lines.add('SCRIPT  ' + s)
+    # a backslash in front of a quotation mark is left over from the way a line was typed, and the page would show it
+    for l in sorted(lines):
+        if not l.startswith('SCRIPT') and re.search(r'''\\['"\u2019]''', l):
+            fail('a backslash shows in front of a quotation mark: %s' % l[:160])
     return lines
 
 
@@ -1105,6 +1109,110 @@ def check_next(C):
     n = C.SHEET['number']
     if n < max(series.SHEETS) and C.SHEET.get('next') != n + 1:
         fail('the sheet after Sheet %d is Sheet %d, and this sheet names Sheet %s as the next one' % (n, n + 1, C.SHEET.get('next')))
+
+
+def check_scale(dump, P, min_drags=12, min_pairs=2, min_refused=3):
+    """The See It scale: every preset is walked to its end by button and by drag, and every state is weighed here."""
+    for pre in dump['figure']['presets']:
+        stem = read(P['see-%d' % (dump['figure']['presets'].index(pre) + 1)]['stem'])
+        v = sorted(names(stem[1]) | names(stem[2]))[0]
+        truth = solve(stem, v)
+        if truth != ('one', Fr(pre['val'])) or ev(stem[1], {v: truth[1]}) != pre['total']:
+            fail('See It %s: the bag should hold %s' % (pre['src'], truth))
+        last, level_before, n_drags, n_pairs, n_refused, n_full = None, None, 0, 0, 0, 0
+        for t in pre['trail']:
+            eq = read(t['eq'])
+            weigh = lambda pan: pan['x'] * pre['val'] + pan['u']
+            level = weigh(t['L']) == weigh(t['R'])
+            pans = (t['L']['x'], t['L']['u'], t['R']['x'], t['R']['u'])
+            if min(pans) < 0:
+                fail('See It %s: a pan holds a negative amount after "%s"' % (pre['src'], t['act']))
+            for name in ('L', 'R'):             # a pan is 208 units wide; a bag takes 34 and a column of two blocks takes 18
+                if t[name]['x'] * 34 + ((t[name]['u'] + 1) // 2) * 18 > 208:
+                    fail('See It %s: the %s pan holds more than fits on it after "%s"' % (pre['src'], 'left' if name == 'L' else 'right', t['act']))
+            if t['act'].startswith('drop:'):
+                # a drag changes one pan; a line can only balance again when both pans got the same change
+                _, item, src_pan, dst_pan = t['act'].split(':')
+                n_drags += 1
+                was = (last['L']['x'], last['L']['u'], last['R']['x'], last['R']['u'])
+                grew = len(t.get('log') or []) - len(last.get('log') or [])
+                # the pans a drag may change are the ones it names, by one of the thing that was dragged
+                idx = 0 if item == 'bag' else 1
+                want_change = {'L': [0, 0], 'R': [0, 0]}
+                if src_pan in want_change:
+                    want_change[src_pan][idx] -= 1
+                if dst_pan in want_change:
+                    want_change[dst_pan][idx] += 1
+                got_change = {'L': [pans[0] - was[0], pans[1] - was[1]], 'R': [pans[2] - was[2], pans[3] - was[3]]}
+                if pans != was and got_change != want_change:
+                    fail('See It %s: the drag "%s" changed something other than the %s it moved (%s)' % (pre['src'], t['act'], item, got_change))
+                if re.fullmatch(r'The (left|right) pan has no room for another (bag|block)\.', t['msg']):
+                    n_full += 1
+                if pans == was:
+                    n_refused += 1
+                    why = t['msg'].startswith('The pans do not balance yet. ') or re.search(r' pan has no room for another (bag|block)\.$', t['msg']) or t['msg'].startswith('This equation is solved.')
+                    if grew or not why or (t['msg'].startswith('This equation is solved.') != bool(last['solved'])):
+                        fail('See It %s: a drag that was turned away should say why and write nothing (%s: "%s")' % (pre['src'], t['act'], t['msg']))
+                elif level:
+                    dl = (pans[0] - level_before[0], pans[1] - level_before[1])
+                    dr = (pans[2] - level_before[2], pans[3] - level_before[3])
+                    if dl != dr:
+                        fail('See It %s: the pans balance after "%s", but the two pans did not get the same change' % (pre['src'], t['act']))
+                    elif dl != (0, 0):
+                        n_pairs += 1
+                        words = t['log'][-1] if grew == 1 else ''
+                        verb = 'Subtract' if sum(dl) < 0 else 'Add'
+                        amount = v if dl[0] else '1'
+                        if abs(sum(dl)) != 1 or not words.startswith('%s $%s$ %s both sides: $' % (verb, amount, 'from' if verb == 'Subtract' else 'to')):
+                            fail('See It %s: the written step for "%s" should start "%s $%s$ ..." (it reads "%s")' % (pre['src'], t['act'], verb, amount, words))
+                    elif grew:
+                        fail('See It %s: a step was written for a drag that was put back (%s)' % (pre['src'], t['act']))
+                elif sum(abs(a - b) for a, b in zip(pans, was)) not in (1, 2):
+                    fail('See It %s: one drag moved more than one thing (%s)' % (pre['src'], t['act']))
+            if level:
+                level_before = pans
+            if lin(eq[1], v) != (t['L']['x'], t['L']['u']) or lin(eq[2], v) != (t['R']['x'], t['R']['u']):
+                fail('See It %s: the line under the scale is not what is on the pans (%s)' % (pre['src'], t['eq']))
+            if (eq[0] == 'eq') != level or (t['tilt'] == 0) != level or (t['tilt'] < 0) != (weigh(t['L']) < weigh(t['R'])):
+                fail('See It %s: the scale tips the wrong way after "%s"' % (pre['src'], t['act']))
+            if level and solve(('eq', eq[1], eq[2]), v) != truth:
+                fail('See It %s: a balanced line has another solution (%s)' % (pre['src'], t['eq']))
+            if t.get('log') and (t['act'] in ('bag', 'block', 'split') or (t['act'].startswith('drop:') and level and len(t['log']) > len(last.get('log') or []))):
+                logged = read(re.findall(r'\$(.+?)\$', t['log'][-1])[-1])
+                if lin(logged[1], v) != lin(eq[1], v) or lin(logged[2], v) != lin(eq[2], v):
+                    fail('See It %s: the written step does not match the pans' % pre['src'])
+            last = t
+        ends = [t for t in pre['trail'] if not t['act'].startswith('drop:')]
+        if not ends[-1]['solved'] or ('$%s = %d$' % (v, pre['val'])) not in ends[-1]['msg'] or ('$%d$.' % pre['total']) not in ends[-1]['msg']:
+            fail('See It %s: the closing message is off: %s' % (pre['src'], ends[-1]['msg']))
+        if not last['solved'] or (last['act'].startswith('drop:') and (last['L'], last['R']) != (ends[-1]['L'], ends[-1]['R'])):
+            fail('See It %s: a drag changed the pans after the equation was solved' % pre['src'])
+        if n_drags < min_drags or n_pairs < min_pairs or n_refused < min_refused:
+            fail('See It %s: the walk should drag at least %d times, with %d finished pairs and %d drags turned away (now %d, %d, %d)' % (pre['src'], min_drags, min_pairs, min_refused, n_drags, n_pairs, n_refused))
+        if n_full != 1:
+            fail('See It %s: the walk should fill a pan and have the next bag turned away, once (now %d times)' % (pre['src'], n_full))
+    # the sentences the figure composes, compared whole, with one block and with several
+    want_says = {
+        'solved1': 'One bag holds 1 block, so $x = 1$. In the equation you started with, both sides come to $5$.',
+        'solved3': 'One bag holds 3 blocks, so $n = 3$. In the equation you started with, both sides come to $11$.',
+        'split1': 'The 2 bags balance 2 blocks, so one bag balances 1 block.',
+        'split3': 'The 2 bags balance 6 blocks, so one bag balances 3 blocks.',
+        'offYes': 'A bag came off the left pan only, so the pans no longer balance. Take a bag off the right pan too, or undo the move.',
+        'offNo': 'A block came off the right pan only, so the pans no longer balance. The left pan has no block to take off, so undo the move.',
+        'onYes': 'A block went on the right pan only, so the pans no longer balance. Put a block on the left pan too, or undo the move.',
+        'onNo': 'A bag went on the left pan only, so the pans no longer balance. The right pan has no room for another bag, so undo the move.',
+        'across': 'A block moved from the left pan to the right pan. One pan lost a block and the other gained one, so the pans no longer balance. Undo the move to go on.',
+        'bothOff': 'One bag came off each pan, so the pans balance again.',
+        'bothOn': 'One block went on each pan, so the pans balance again.',
+        'wait': 'The pans do not balance yet. Take a bag off the right pan too, or undo the move.',
+        'full': 'The right pan has no room for another bag.',
+        'done': 'This equation is solved. Choose Start over or another equation to go on.',
+    }
+    for key, text in sorted(want_says.items()):
+        if dump['figure'].get('says', {}).get(key) != text:
+            fail('See It says "%s", expected "%s"' % (dump['figure'].get('says', {}).get(key), text))
+    print('See It: %d equations walked to the end by button and by drag (%d drags), tipping and undo included' % (
+        len(dump['figure']['presets']), sum(1 for pre in dump['figure']['presets'] for t in pre['trail'] if t['act'].startswith('drop:'))))
 
 
 def main():
@@ -1403,106 +1511,7 @@ def main():
 
     # ---- the See It figure
     if dump['figure']:
-        for pre in dump['figure']['presets']:
-            stem = read(P['see-%d' % (dump['figure']['presets'].index(pre) + 1)]['stem'])
-            v = sorted(names(stem[1]) | names(stem[2]))[0]
-            truth = solve(stem, v)
-            if truth != ('one', Fr(pre['val'])) or ev(stem[1], {v: truth[1]}) != pre['total']:
-                fail('See It %s: the bag should hold %s' % (pre['src'], truth))
-            last, level_before, n_drags, n_pairs, n_refused, n_full = None, None, 0, 0, 0, 0
-            for t in pre['trail']:
-                eq = read(t['eq'])
-                weigh = lambda pan: pan['x'] * pre['val'] + pan['u']
-                level = weigh(t['L']) == weigh(t['R'])
-                pans = (t['L']['x'], t['L']['u'], t['R']['x'], t['R']['u'])
-                if min(pans) < 0:
-                    fail('See It %s: a pan holds a negative amount after "%s"' % (pre['src'], t['act']))
-                for name in ('L', 'R'):             # a pan is 208 units wide; a bag takes 34 and a column of two blocks takes 18
-                    if t[name]['x'] * 34 + ((t[name]['u'] + 1) // 2) * 18 > 208:
-                        fail('See It %s: the %s pan holds more than fits on it after "%s"' % (pre['src'], 'left' if name == 'L' else 'right', t['act']))
-                if t['act'].startswith('drop:'):
-                    # a drag changes one pan; a line can only balance again when both pans got the same change
-                    _, item, src_pan, dst_pan = t['act'].split(':')
-                    n_drags += 1
-                    was = (last['L']['x'], last['L']['u'], last['R']['x'], last['R']['u'])
-                    grew = len(t.get('log') or []) - len(last.get('log') or [])
-                    # the pans a drag may change are the ones it names, by one of the thing that was dragged
-                    idx = 0 if item == 'bag' else 1
-                    want_change = {'L': [0, 0], 'R': [0, 0]}
-                    if src_pan in want_change:
-                        want_change[src_pan][idx] -= 1
-                    if dst_pan in want_change:
-                        want_change[dst_pan][idx] += 1
-                    got_change = {'L': [pans[0] - was[0], pans[1] - was[1]], 'R': [pans[2] - was[2], pans[3] - was[3]]}
-                    if pans != was and got_change != want_change:
-                        fail('See It %s: the drag "%s" changed something other than the %s it moved (%s)' % (pre['src'], t['act'], item, got_change))
-                    if re.fullmatch(r'The (left|right) pan has no room for another (bag|block)\.', t['msg']):
-                        n_full += 1
-                    if pans == was:
-                        n_refused += 1
-                        why = t['msg'].startswith('The pans do not balance yet. ') or re.search(r' pan has no room for another (bag|block)\.$', t['msg']) or t['msg'].startswith('This equation is solved.')
-                        if grew or not why or (t['msg'].startswith('This equation is solved.') != bool(last['solved'])):
-                            fail('See It %s: a drag that was turned away should say why and write nothing (%s: "%s")' % (pre['src'], t['act'], t['msg']))
-                    elif level:
-                        dl = (pans[0] - level_before[0], pans[1] - level_before[1])
-                        dr = (pans[2] - level_before[2], pans[3] - level_before[3])
-                        if dl != dr:
-                            fail('See It %s: the pans balance after "%s", but the two pans did not get the same change' % (pre['src'], t['act']))
-                        elif dl != (0, 0):
-                            n_pairs += 1
-                            words = t['log'][-1] if grew == 1 else ''
-                            verb = 'Subtract' if sum(dl) < 0 else 'Add'
-                            amount = v if dl[0] else '1'
-                            if abs(sum(dl)) != 1 or not words.startswith('%s $%s$ %s both sides: $' % (verb, amount, 'from' if verb == 'Subtract' else 'to')):
-                                fail('See It %s: the written step for "%s" should start "%s $%s$ ..." (it reads "%s")' % (pre['src'], t['act'], verb, amount, words))
-                        elif grew:
-                            fail('See It %s: a step was written for a drag that was put back (%s)' % (pre['src'], t['act']))
-                    elif sum(abs(a - b) for a, b in zip(pans, was)) not in (1, 2):
-                        fail('See It %s: one drag moved more than one thing (%s)' % (pre['src'], t['act']))
-                if level:
-                    level_before = pans
-                if lin(eq[1], v) != (t['L']['x'], t['L']['u']) or lin(eq[2], v) != (t['R']['x'], t['R']['u']):
-                    fail('See It %s: the line under the scale is not what is on the pans (%s)' % (pre['src'], t['eq']))
-                if (eq[0] == 'eq') != level or (t['tilt'] == 0) != level or (t['tilt'] < 0) != (weigh(t['L']) < weigh(t['R'])):
-                    fail('See It %s: the scale tips the wrong way after "%s"' % (pre['src'], t['act']))
-                if level and solve(('eq', eq[1], eq[2]), v) != truth:
-                    fail('See It %s: a balanced line has another solution (%s)' % (pre['src'], t['eq']))
-                if t.get('log') and (t['act'] in ('bag', 'block', 'split') or (t['act'].startswith('drop:') and level and len(t['log']) > len(last.get('log') or []))):
-                    logged = read(re.findall(r'\$(.+?)\$', t['log'][-1])[-1])
-                    if lin(logged[1], v) != lin(eq[1], v) or lin(logged[2], v) != lin(eq[2], v):
-                        fail('See It %s: the written step does not match the pans' % pre['src'])
-                last = t
-            ends = [t for t in pre['trail'] if not t['act'].startswith('drop:')]
-            if not ends[-1]['solved'] or ('$%s = %d$' % (v, pre['val'])) not in ends[-1]['msg'] or ('$%d$.' % pre['total']) not in ends[-1]['msg']:
-                fail('See It %s: the closing message is off: %s' % (pre['src'], ends[-1]['msg']))
-            if not last['solved'] or (last['act'].startswith('drop:') and (last['L'], last['R']) != (ends[-1]['L'], ends[-1]['R'])):
-                fail('See It %s: a drag changed the pans after the equation was solved' % pre['src'])
-            if n_drags < 12 or n_pairs < 2 or n_refused < 3:
-                fail('See It %s: the walk should drag at least 12 times, with 2 finished pairs and 3 drags turned away (now %d, %d, %d)' % (pre['src'], n_drags, n_pairs, n_refused))
-            if n_full != 1:
-                fail('See It %s: the walk should fill a pan and have the next bag turned away, once (now %d times)' % (pre['src'], n_full))
-        # the sentences the figure composes, compared whole, with one block and with several
-        want_says = {
-            'solved1': 'One bag holds 1 block, so $x = 1$. In the equation you started with, both sides come to $5$.',
-            'solved3': 'One bag holds 3 blocks, so $n = 3$. In the equation you started with, both sides come to $11$.',
-            'split1': 'The 2 bags balance 2 blocks, so one bag balances 1 block.',
-            'split3': 'The 2 bags balance 6 blocks, so one bag balances 3 blocks.',
-            'offYes': 'A bag came off the left pan only, so the pans no longer balance. Take a bag off the right pan too, or undo the move.',
-            'offNo': 'A block came off the right pan only, so the pans no longer balance. The left pan has no block to take off, so undo the move.',
-            'onYes': 'A block went on the right pan only, so the pans no longer balance. Put a block on the left pan too, or undo the move.',
-            'onNo': 'A bag went on the left pan only, so the pans no longer balance. The right pan has no room for another bag, so undo the move.',
-            'across': 'A block moved from the left pan to the right pan. One pan lost a block and the other gained one, so the pans no longer balance. Undo the move to go on.',
-            'bothOff': 'One bag came off each pan, so the pans balance again.',
-            'bothOn': 'One block went on each pan, so the pans balance again.',
-            'wait': 'The pans do not balance yet. Take a bag off the right pan too, or undo the move.',
-            'full': 'The right pan has no room for another bag.',
-            'done': 'This equation is solved. Choose Start over or another equation to go on.',
-        }
-        for key, text in sorted(want_says.items()):
-            if dump['figure'].get('says', {}).get(key) != text:
-                fail('See It says "%s", expected "%s"' % (dump['figure'].get('says', {}).get(key), text))
-        print('See It: %d equations walked to the end by button and by drag (%d drags), tipping and undo included' % (
-            len(dump['figure']['presets']), sum(1 for pre in dump['figure']['presets'] for t in pre['trail'] if t['act'].startswith('drop:'))))
+        check_scale(dump, P)
 
     # ---- the text: nothing changed since it was read
     lines = page_text(page)

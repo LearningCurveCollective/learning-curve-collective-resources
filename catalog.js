@@ -6304,7 +6304,11 @@ window.OPEN_LEARNING_CATALOG = {
     "word problems"
    ],
    "content": "theory+practice",
-   "builds_on": []
+   "builds_on": [
+    "algebra-foundations--algebra-foundations-2-fraction-operations",
+    "algebra-foundations--algebra-foundations-3-expressions-evaluate-combine-distribute",
+    "algebra-foundations--algebra-foundations-4-one-and-two-step-equations"
+   ]
   },
   {
    "id": "algebra-foundations--algebra-foundations-1-signed-numbers-and-order-of-operations",
@@ -6424,6 +6428,41 @@ window.OPEN_LEARNING_CATALOG = {
    "content": "theory+practice",
    "builds_on": [
     "algebra-foundations--algebra-foundations-1-signed-numbers-and-order-of-operations"
+   ]
+  },
+  {
+   "id": "algebra-foundations--algebra-foundations-4-one-and-two-step-equations",
+   "path": "algebra-foundations/Algebra-Foundations-4-One-and-Two-Step-Equations.html",
+   "title": "Algebra Foundations 4: One- and Two-Step Equations",
+   "description": "Solve one-step and two-step equations by undoing one operation at a time, with the same move on both sides: choose the inverse operation, solve one-step equations, solve two-step equations, and check an answer by substituting it. Each skill has a worked solution with one move per line, then 25 practice problems that check your answers, a mixed set, Find the Mistake, optional word problems, and an Exit Ticket.",
+   "subject": "algebra-foundations",
+   "topic": "Expressions and Equations",
+   "order": 4,
+   "levels": [
+    "Foundations",
+    "High School"
+   ],
+   "format": "Interactive worksheet",
+   "tags": [
+    "algebra foundations",
+    "algebra 1",
+    "pre-algebra",
+    "one-step equations",
+    "two-step equations",
+    "solving equations",
+    "inverse operations",
+    "balance scale",
+    "same operation on both sides",
+    "negative coefficient",
+    "checking a solution",
+    "substitution",
+    "find the mistake",
+    "word problems"
+   ],
+   "content": "theory+practice",
+   "builds_on": [
+    "algebra-foundations--algebra-foundations-1-signed-numbers-and-order-of-operations",
+    "algebra-foundations--algebra-foundations-3-expressions-evaluate-combine-distribute"
    ]
   }
  ],

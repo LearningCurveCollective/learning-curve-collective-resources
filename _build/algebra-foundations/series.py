@@ -25,7 +25,7 @@ SHEETS = {
     1: ('A', 'Signed Numbers and Order of Operations', True),
     2: ('A', 'Fraction Operations', True),
     3: ('B', 'Expressions: Evaluate, Combine, Distribute', True),
-    4: ('B', 'One- and Two-Step Equations', False),
+    4: ('B', 'One- and Two-Step Equations', True),
     5: ('B', 'Multi-Step Equations', True),
     6: ('B', 'Rearranging Formulas', False),
     7: ('B', 'Inequalities and Absolute Value', False),

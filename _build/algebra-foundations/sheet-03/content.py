@@ -112,38 +112,11 @@ MISTAKES = {
 
 # The mistake ids above that are not in the shared list yet.  The sheet's tag file proposes them (new_mistakes),
 # and the diagnostic thread merges them; take an id out of this list once it is in mistakes.json.
-NEW_MISTAKES = ['signs.term-moved-without-its-sign', 'concept.letter-alone-not-counted-as-one', 'concept.number-next-to-letter-not-multiplied',
-                'misread.value-for-another-letter', 'signs.opposite-of-negative-value', 'misread.number-from-another-term']
+NEW_MISTAKES = []         # the six this sheet proposed were merged into mistakes.json on 2026-12-26
 
 # How the tag file proposes each of them to the shared list: id: (label, what happened, the skill it points to).
 # The "Check ..." line is the one in the table above.
-NEW_MISTAKE_TEXT = {
-    'signs.term-moved-without-its-sign': (
-        'Moved or read a term without its sign',
-        'A term was moved, regrouped or named and the minus sign in front of it was left behind, so 7 - 2x + 6 became 2x + 7 + 6, '
-        'or the coefficient of x in 7 - 2x was given as 2.',
-        'term-keeps-its-sign'),
-    'concept.letter-alone-not-counted-as-one': (
-        'Did not count a letter alone as one',
-        'A letter with no number in front was counted as none of that letter, so 4x + x came out as 4x, or its coefficient was named as 0.',
-        'coefficient-of-one'),
-    'concept.number-next-to-letter-not-multiplied': (
-        'Did not multiply a number next to a letter',
-        'A number written next to a letter was joined to the value as digits or added to it, so 3x at x = 4 came out as 34 or 7.',
-        'algebra-notation-read'),
-    'misread.value-for-another-letter': (
-        'Put a value in for another letter',
-        'A value was substituted for a different letter than the one it was given for.',
-        'substitute-into-formula'),
-    'signs.opposite-of-negative-value': (
-        'Opposite of a negative value left negative',
-        'A minus sign in front of a letter was dropped when the value of the letter was negative, so -x at x = -3 came out as -3.',
-        'opposite-of-a-number'),
-    'misread.number-from-another-term': (
-        'Read the number from another term',
-        'The coefficient or the constant was read from a different term of the expression.',
-        'terms-coefficients-constants'),
-}
+NEW_MISTAKE_TEXT = {}
 
 # Which skill a problem pattern practices (patterns are named in shell/expr_gen.js; the first two letters decide).
 PATTERN_SKILL = {'nr': 'notation', 'se': 'subst', 'sn': 'subneg', 'sf': 'formula', 'tc': 'parts', 'co': 'coefone', 'li': 'like',

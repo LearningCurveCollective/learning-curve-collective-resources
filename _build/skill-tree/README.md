@@ -3,7 +3,7 @@
 `test-prep/sat/SAT-Skill-Tree.html` is written by `build_skill_tree.py`. Do not edit the page by hand.
 
     python3 _build/skill-tree/build_skill_tree.py . --platform _build/skill-tree/data      (from the library root)
-    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 132 checks)
+    python3 _build/skill-tree/tests/test_skill_tree.py . _build/skill-tree/data            (browser test, 139 checks)
 
 - `template.html` is the page (styles, wording, script). The builder drops the data and the logo into it.
 - `data/` is a copy of the diagnostic platform's `skill-map.json`, `mistakes.json` and `tags/` (the working copies
@@ -41,3 +41,11 @@
   a line break inside a choice's text stacks two lines; a typed question has no `choices` and instead
   `accept: ['3/2', '1.5']` and optional `wrong: [{value, mistake, note, gap}]`, matched the way the math sheets match typed answers.
 - `<u>...</u>` and `<em>...</em>` in question text, stems, choices, why and notes are kept as marks when they come in complete pairs; all other markup shows as typed.
+
+## The free SAT/PSAT Diagnostic
+- The tree reads the result the diagnostic saves in the browser (`lcc-last-submission-<TESTID>`) and records each answered
+  question as a first-read event (kind 'd', dated when the test was taken; blanks are skipped). A skill whose only answers are
+  from the diagnostic shows a "First read" mark and never more than Developing.
+- `data/diagnostic-tags/sat-psat-diagnostic.json` here holds ONLY each question's skill and difficulty. Do not copy the full tag
+  file into this repository: the mistake tags on the wrong choices show which choice is right, and the diagnostic hides its key.
+  The builder stops if the page's TESTID does not match the tag file.

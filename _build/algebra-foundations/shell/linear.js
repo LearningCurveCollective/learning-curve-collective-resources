@@ -8,7 +8,12 @@
      x/2 + x/3 = 5           2x/3 + 1 = 5           2/3 x + 1 = 1/2 x + 4   (x + 1)/3 = 5
      x/2 - (x - 1)/3 = 2     2(x + 1)/3 = 4         0.5x + 1.2 = 2.7        0.2(x + 3) = 1.4
      x/4 = 3/8               4/x = 2/5              (x + 1)/3 = (x - 2)/2   6/(x + 1) = 3/2
-     -2(x - 4)               (no equals sign: an expression to distribute and combine) */
+     -2(x - 4)               (no equals sign: an expression to distribute and combine)
+
+   The undo order.  A problem made with make(src, { undo: true }) is solved the way a first equation is taught:
+   one side is a number, and on the other side the last thing done to the variable is undone first, so
+   x/3 - 2 = 4 adds 2 and then multiplies by 3, and 3(x + 2) = 15 divides by 3 before anything else.
+   An equation that does not have that shape is solved in the usual order. */
 (function (root) {
 'use strict';
 var AF = root.AF;
@@ -120,7 +125,12 @@ function parseChunk(tk, pos, s, st, nested) {
     throw new Error('cannot read "' + t + '"');
 }
 /* make('5x + 3 = 2x + 18') gives an equation; make('-2(x - 4)') gives an expression to simplify */
-function make(src) {
+function make(src, opt) {
+    var prob = read(src);
+    if (opt && opt.undo) prob.undo = true;
+    return prob;
+}
+function read(src) {
     var tk = tokens(src), st = { v: null };
     var l = parseSide(tk, 0, st, false);
     if (!l.chunks.length) throw new Error('nothing to read in: ' + src);
@@ -265,6 +275,8 @@ var GOAL = {
     combine: 'Combine like terms.', 'var': 'Get the variable terms on one side.', 'const': 'Get the numbers on the other side.',
     div: 'Divide by the number in front of the variable.', flip: 'Write the variable on the left.'
 };
+/* the undo order names what is undone, and leaves the move to the student */
+var GOAL_UNDO = { 'const': 'Undo the addition or subtraction.', div: 'Undo the multiplication.', mul: 'Undo the division.', flip: GOAL.flip };
 
 /* ---------- solving, one move per line ----------
    solve(prob) gives { start, steps, concl, check, sites, injectedAt }.
@@ -290,6 +302,98 @@ function solve(prob, inj) {
     function sides() { return isEq ? [L, R] : [L]; }
     function setSides(arr) { L = arr[0]; if (isEq) R = arr[1]; }
     var start = row(L, R);
+    function finish() {
+        var check = null;
+        if (concl.kind === 'one' && injectedAt == null) {
+            var lv = evalSide(prob.L, concl.value), rv = evalSide(prob.R, concl.value);
+            var asDec = anyDec && F.ends(lv) && F.ends(rv);          /* a problem written in decimals is checked in decimals */
+            var show = function (a) { return asDec ? decTex(a) : signedTex(a); };
+            check = { x: concl.value, left: lv, right: rv,
+                line: 'Check: substitute ' + math(v + ' = ' + signedTex(concl.value)) + ' into the original equation. The left side is ' + math(show(lv))
+                    + ' and the right side is ' + math(show(rv)) + ', so the answer checks.' };
+        }
+        return { start: start, steps: steps, concl: concl, check: check, sites: sites, injectedAt: injectedAt };
+    }
+
+    /* ---------- the undo order ---------- */
+    function undoSide(sd) {                 /* a side in the undo shape: one piece that holds the variable, and at most one number beside it */
+        var vi = -1, ki = -1, ok = sd.length > 0;
+        sd.forEach(function (ch, i) {
+            var holds = ch.t === 'T' ? ch.v : true;
+            if (ch.t === 'Q' || isDec(ch)) ok = false;
+            if ((ch.t === 'P' || ch.t === 'G') && !undoSide(ch.inner)) ok = false;
+            if (ch.t === 'P' && ch.m.d !== 1) ok = false;
+            if (holds) { if (vi >= 0) ok = false; vi = i; } else { if (ki >= 0) ok = false; ki = i; }
+        });
+        return ok && vi >= 0 ? { vi: vi, ki: ki } : null;
+    }
+    function numberSide(sd) { return sd.length === 1 && sd[0].t === 'T' && !sd[0].v && !isDec(sd[0]); }
+    function solveUndo(vs) {
+        var V = vs === 'L' ? L : R, N = (vs === 'L' ? R : L)[0].c, guard = 0;
+        function set(nv, nn) { V = nv; N = nn; if (vs === 'L') { L = V; R = [T(N, false)]; } else { R = V; L = [T(N, false)]; } }
+        function both(a, b) { return vs === 'L' ? { L: a, R: b } : { L: b, R: a }; }
+        function numPiece() { return pieces([T(N, false)], v); }
+        /* a multiplier in front of a side; a negative number or term goes in parentheses: 4 times (-7), not -4 times 7 */
+        function times(d, ps) {
+            return ps.map(function (p) {
+                if (p.s < 0 && ps.length === 1) return { s: 1, pre: d + ' \\cdot{}', tex: p.tex.indexOf('\\dfrac') === -1 ? '(-' + p.tex + ')' : '\\left(-' + p.tex + '\\right)' };
+                return { s: p.s, pre: d + ' \\cdot{}', tex: p.tex };
+            });
+        }
+        function over(pTex) { return both([{ s: 1, tex: '\\dfrac{' + sideTex(V, v) + '}{' + hl(pTex) + '}' }], [{ s: 1, tex: '\\dfrac{' + signedTex(N) + '}{' + hl(pTex) + '}' }]); }
+        while (guard++ < 12) {
+            var sh = undoSide(V), ch = V[sh.vi], q, c, d, work, text, nn, so, os, od, md, ok2, nl, iv;
+            if (sh.ki >= 0) {
+                /* a number is added to the piece with the variable, or subtracted from it: that was done last, so it is undone first */
+                q = V[sh.ki].c;
+                c = ch.t === 'T' ? ch.c : null;
+                so = hit('sameOp'); os = hit('oneSide');
+                od = c && !(c.n === 1 && c.d === 1) && (c.d === 1 || Math.abs(c.n) === 1) && hit('order');
+                if (od) {
+                    /* the multiplying or dividing is undone first, on the variable term and the other side only: the number is left out of the move */
+                    work = c.d === 1 ? over(signedTex(c)) : both(times(c.d, pieces(V, v)), times(c.d, numPiece()));
+                    text = c.d === 1 ? 'Divide both sides by ' + math(signedTex(c)) + '.' : 'Multiply both sides by ' + math(String(c.d)) + '.';
+                    set(V.map(function (x, i) { return i === sh.vi ? T(c.d === 1 ? F(1) : F(c.n), true) : cloneChunk(x); }), c.d === 1 ? F.div(N, c) : F.mul(N, F(c.d)));
+                    push(c.d === 1 ? 'div' : 'mul', text, GOAL_UNDO[c.d === 1 ? 'div' : 'mul'], work, c.d === 1 ? { p: c } : { k: c.d });
+                    continue;
+                }
+                work = both(pieces(V, v).concat([opPiece(F.neg(q), false)]), numPiece().concat([opPiece(F.neg(q), false)]));
+                text = F.sign(q) > 0 ? 'Subtract ' + math(mag(T(q, false), v)) + ' from both sides.' : 'Add ' + math(mag(T(q, false), v)) + ' to both sides.';
+                nn = so ? F.add(N, q) : os ? N : F.sub(N, q);
+                set(V.filter(function (x, i) { return i !== sh.ki; }).map(cloneChunk), nn);
+                push('const', text, GOAL_UNDO['const'], work, { op: F.neg(q), opVar: false });
+                continue;
+            }
+            if (ch.t === 'T' && ch.c.n === 1 && ch.c.d === 1) break;
+            if (ch.t === 'G' || (ch.t === 'T' && ch.c.d !== 1)) {
+                /* the piece is divided by a number: multiply both sides by it */
+                d = ch.t === 'G' ? ch.d : ch.c.d;
+                md = hit('mulDiv'); os = hit('oneSide');
+                work = both(times(d, pieces(V, v)), times(d, numPiece()));
+                nn = md ? F.div(N, F(d)) : os ? N : F.mul(N, F(d));
+                if (ch.t === 'T') set([T(F(ch.c.n), true)], nn);
+                else set(ch.s * ch.m === 1 ? cloneSide(ch.inner) : [P(F(ch.s * ch.m), cloneSide(ch.inner))], nn);
+                push('mul', 'Multiply both sides by ' + math(String(d)) + '.', GOAL_UNDO.mul, work, { k: d });
+                continue;
+            }
+            /* the piece is multiplied by a number: divide both sides by it */
+            c = ch.t === 'T' ? ch.c : ch.m;
+            md = hit('mulDiv'); nl = F.sign(c) < 0 && hit('negLost'); ok2 = hit('otherKind');
+            iv = ch.t === 'T' && N.n !== 0 && hit('mulDiv'); os = hit('oneSide');        /* the second way to get this step backwards: the division upside down */
+            work = over(signedTex(c));
+            nn = md ? F.mul(N, c) : nl ? F.div(N, F.abs(c)) : ok2 ? F.sub(N, c) : iv ? F.div(c, N) : os ? N : F.div(N, c);
+            set(ch.t === 'T' ? [T(F(1), true)] : cloneSide(ch.inner), nn);
+            push('div', 'Divide both sides by ' + math(signedTex(c)) + '.', GOAL_UNDO.div, work, { p: c });
+        }
+        if (vs === 'R') { var t2 = L; L = R; R = t2; push('flip', 'Write the equation with the variable on the left.', GOAL_UNDO.flip, null); }
+        concl = { kind: 'one', value: N };
+        return finish();
+    }
+    function opPiece(c, isV) { return { s: F.sign(c), tex: mag(T(c, isV), v), hl: true }; }
+    if (prob.undo && isEq) {
+        if (numberSide(R) && undoSide(L)) return solveUndo('L');
+        if (numberSide(L) && undoSide(R)) return solveUndo('R');
+    }
 
     /* a proportion: one fraction equal to one fraction */
     var qAny = sides().some(function (sd) { return sd.some(function (ch) { return ch.t === 'Q'; }); });
@@ -402,7 +506,6 @@ function solve(prob, inj) {
         return { start: start, steps: steps, concl: concl, check: null, sites: sites, injectedAt: injectedAt };
     }
 
-    function opPiece(c, isV) { return { s: F.sign(c), tex: mag(T(c, isV), v), hl: true }; }
     function removeFromBoth(c, isV, type, own, wrongOther) {
         /* add the opposite of the term c (variable term when isV) to both sides; own names the side that holds the term */
         var op = F.neg(c);
@@ -462,16 +565,7 @@ function solve(prob, inj) {
             concl = { kind: 'one', value: konst(R) };
         }
     }
-    var check = null;
-    if (concl.kind === 'one' && injectedAt == null) {
-        var lv = evalSide(prob.L, concl.value), rv = evalSide(prob.R, concl.value);
-        var asDec = anyDec && F.ends(lv) && F.ends(rv);          /* a problem written in decimals is checked in decimals */
-        var show = function (a) { return asDec ? decTex(a) : signedTex(a); };
-        check = { x: concl.value, left: lv, right: rv,
-            line: 'Check: substitute ' + math(v + ' = ' + signedTex(concl.value)) + ' into the original equation. The left side is ' + math(show(lv))
-                + ' and the right side is ' + math(show(rv)) + ', so the answer checks.' };
-    }
-    return { start: start, steps: steps, concl: concl, check: check, sites: sites, injectedAt: injectedAt };
+    return finish();
 }
 function countFr(prob) {
     var n = 0;
@@ -481,6 +575,8 @@ function countFr(prob) {
 
 /* ---------- the wrong answers that named mistakes produce ---------- */
 var VALUE_KEYS = ['negDist', 'firstOnly', 'skipTerm', 'straight', 'sameOp', 'inverted'];
+var UNDO_KEYS = ['sameOp', 'order', 'mulDiv', 'negLost', 'otherKind', 'oneSide'];      /* the mistakes of the undo order */
+function keysOf(prob) { return prob.undo ? UNDO_KEYS : VALUE_KEYS; }
 function sameAns(a, b) {
     if (a.kind !== b.kind) return false;
     if (a.kind === 'one') return F.eq(a.value, b.value);
@@ -495,7 +591,7 @@ function mistakes(prob) {
         if (out.some(function (o) { return sameAns(o.ans, ans); })) return;
         out.push({ key: key, at: at, ans: { kind: ans.kind, value: ans.value } });
     }
-    VALUE_KEYS.forEach(function (key) {
+    keysOf(prob).forEach(function (key) {
         var n = base.sites[key] || 0, ats = [], i;
         for (i = 0; i < n; i++) ats.push(i);
         if (n > 1) ats.push('all');
@@ -572,7 +668,7 @@ function blank(prob, stepIndex, side, idx) {
         if (wrong.some(function (w) { return F.eq(w.value.c, val.c) && F.eq(w.value.k, val.k); })) return;
         wrong.push({ key: key, value: val });
     }
-    VALUE_KEYS.forEach(function (key) {
+    keysOf(prob).forEach(function (key) {
         var r;
         try { r = solve(prob, { key: key, step: stepIndex }); } catch (e) { return; }
         if (r.injectedAt !== stepIndex || !r.steps[stepIndex]) return;
@@ -601,6 +697,6 @@ function shape(prob) {
 }
 
 AF.linear = { make: make, stem: stem, solve: solve, mistakes: mistakes, grade: grade, blank: blank, gradeBlank: gradeBlank, shape: shape, answerTex: answerTex,
-    sideTex: sideTex, piecesTex: piecesTex, HL: HL, GOAL: GOAL, VALUE_KEYS: VALUE_KEYS };
+    sideTex: sideTex, piecesTex: piecesTex, HL: HL, GOAL: GOAL, GOAL_UNDO: GOAL_UNDO, VALUE_KEYS: VALUE_KEYS, UNDO_KEYS: UNDO_KEYS, keysOf: keysOf, signedTex: signedTex };
 if (typeof module !== 'undefined' && module.exports) module.exports = AF;
 })(typeof window !== 'undefined' ? window : globalThis);
