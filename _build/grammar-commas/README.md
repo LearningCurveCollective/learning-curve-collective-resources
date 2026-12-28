@@ -24,7 +24,8 @@ Builds the SAT comma sheets, SAT Grammar 6: Apostrophes, SAT Grammar 7 (the mixe
 - `engine_subj.js`, `extra_subj.css`: the additions Grammar 8 uses on top of the kit: the tap-the-subject item (the tap-to-lift item's markup and saved state with its own painting, so the report, autosave and Reset work unchanged), the subject, verb and skipped-piece marks in examples, and the timeline figure. The helpers that write them (`subj`, `timeline`, `S`, `V`, `X`) are in `content_verbs.py`. Other builds do not load them.
 - `engine_pron.js`, `extra_pron.css`: the additions Grammar 9 uses on top of the kit: the tap-the-noun item (the tap-to-lift item's markup and saved state with its own painting, like Grammar 8's tap-the-subject item) and the noun and pronoun marks in examples. The helpers that write them (`noun`, `demo`, `N`, `P`) are in `content_pronouns.py`, which also borrows `chips`, `two`, `small` and `steps3` from `content_verbs.py`.
 - `engine_mod.js`, `extra_mod.css`: the additions Grammar 10 uses on top of the kit: the tap item for describing phrases and lists (the tap-to-lift item's markup and saved state with its own painting, like the tap items of Grammar 8 and 9; a gold opening phrase or a plain lead-in is fixed text, and the other pieces are buttons), the marks for a describing piece and the noun it describes, the stacked-list figure, and answer choices printed one per line. The helpers that write them (`M`, `D`, `opts`, `stack`, `tap`) are in `content_modifiers.py`, which also borrows `chips`, `two`, `small` and `steps3` from `content_verbs.py`.
-- `kit_ext.js`: adds Skill Practice, the Exit Ticket and the takeaway to the results kit (autosave and report).
+- `kit_ext.js`: adds lesson questions, Skill Practice, the Exit Ticket and the takeaway to the results kit (autosave and report). See "What a sheet saves".
+- `page_save.js`, `apply_page_save.py`: the same saving for the two hand-built sheets, SAT Grammar 1 and 2. `test_save_all.py`: the browser test of everything a sheet saves, for all 18 tagged verbal sheets.
 - `build_sheet.py`: assembles a sheet on the Grammar 2 shell and applies the results kit. `build_commas1.py` is the original Commas 1 builder; it produces the same file as `build_sheet.py content_commas1`.
 - `test_any.py`: browser checks for any sheet built with the kit that has nine or more tabs (counts are read from the page and the items file), including My Answers at phone widths once the practice section is scored. `test_sheet.py` is the original, longer Commas 1 test; it still expects the first version's counts (ten place-the-commas items, 24 skill items), so six of its checks fail on the current Grammar 3, which has twelve and 26. Run `test_any.py` for Grammar 3. Both need Python Playwright and Chrome; the Chrome path is set near the top of `main`.
 - `test_phone.py`: phone-width check for any sheet on the shell (`test_any.py` and `test_review.py` measure only My Answers at phone widths, so run this one too), and the browser check for SAT Grammar 2 and ACT Grammar 2: every tab at 480, 390, 360 and 320px, before and after the practice section is scored, plus the My Answers rows. `--planted` undoes each of Grammar 2's three phone fixes in a copy of the page (in a temporary folder outside the library) and confirms that the check fails.
@@ -101,6 +102,58 @@ Then rebuild every sheet on the shell (Grammar 3 to 11 here, and the sheets in `
 `verify_review1.py` holds an answer key typed separately from the content file and compares it with the items file and with the built page. `test_review.py` is `test_any.py` set for this sheet's 8 tabs and 4 exit questions. Grammar 7 uses only the quick-choice item (`engine_choose.js`).
 
 The page checks in `verify_apostrophes.py` need `beautifulsoup4`. After a wording change that adds a word with an apostrophe, read the word and add it to `apostrophes_reviewed_words.txt`.
+
+## What a sheet saves
+
+Every tagged SAT verbal sheet (SAT Grammar 1 to 11 and SAT Reading 3 to 9) saves every answer a student gives, in the browser, under one entry per sheet. The Skill Tree page and the Study Hub read this entry, so its key and its shape are a promise: add to it, never rename or reshape what is there.
+
+```
+localStorage['lcc-rk:<file name in lower case, without .html>:progress'] =
+  { v: 1, t: <time saved>, name: <student's name, if typed>, s: {
+      ans: { "3": 1, ... },            Practice Section: question number to the choice picked (0 is A)
+      flags, struck, submitted, elapsed, started,
+      sv: 2,                           this entry was written by a sheet that saves every answer
+      rule: "...",                     the takeaway typed on the Exit Ticket
+      sk: { "<id>": { d, f, t, p, sh, c, fp, w, own, on } } } }
+```
+
+`v` stays 1: the results kit ignores an entry with any other value. One `sk` record per question outside the Practice Section:
+
+| Field | Meaning |
+|---|---|
+| `d` | `'1'` once the question is finished (answered, or the answer was shown) |
+| `f` | `'1'` when the first try was right, `'0'` when it was not. A lesson question or an Exit Ticket question has it from the first pick. A quick item that allows more tries has `''` until it is finished |
+| `t` | number of tries |
+| `p` | the last pick: the number of the choice, counted from 0 in page order |
+| `fp` | the first pick, counted the same way. Saved since `sv` 2. Left out when it is not known, and on a place-the-commas item, which has marks and no pick (`f` and `t` say how its first check went) |
+| `w` | reading lesson questions only: the numbers of the choices that missed, as digits (`'02'`) |
+| `own` | the sentence or word typed before the choices were shown (`''` when none was typed) |
+| `sh`, `c`, `on` | the answer was shown, the item was checked, and the marks of a tap or place item |
+
+| Id | Question | Tag file id |
+|---|---|---|
+| `lq7` | the 7th lesson question on the page, counted in page order | `lesson-07` |
+| `tiG1`, `skA1` ... | a quick item, under the id it has on the page | the same id |
+| `exit2` | the 2nd Exit Ticket question | `exit-02` |
+| `lqp2`, `lqf2` | SAT Grammar 1: the 2nd predict-first question and its first step (Same, So or Switch) | none |
+| `tw3` | SAT Grammar 1 and 2: the 3rd twins drill (no pick is kept) | none |
+| `sp5`, `spb5` | SAT Grammar 2: the 5th sentence of the sentence-or-fragment sprint (pick 0 is Sentence, 1 is Fragment) and the 5th item of the marks sprint | `drill-05`, none |
+
+How to read a record: a question was answered when `d` is `'1'` or `t` is above 0; the first try was right when `f` is `'1'`; the first pick is `fp`. An entry saved before `sv` 2 has no lesson questions, and its Exit Ticket records have an empty `f`: there the first try was right when `p` equals the answer. In such an entry the first pick is known only when the item had one try so far, takes one pick only, or was right the first time (`fp` is `p`). A sheet opened with such an entry fills those in and leaves the rest as it was; an item that had been tried more than once never gets a first pick, because the one that was first is not known.
+
+A missing record does not prove a question was never answered. A browser that still holds a copy of a sheet from before `sv` 2 saves the entry again without the lesson questions and first picks, so a reader that keeps its own copy of the answers (the Study Hub does) should keep a lesson record it has when a later entry lacks it.
+
+A record the sheet cannot read (a pick that is not one of the choices, a value of the wrong kind) is left out when the sheet opens, and the records after it still come back.
+
+Words a student types (the takeaway, the sentence in the own-words box, the word typed before a predict-first question) are text, never markup. On the page they are escaped. In the results for a tutor, the sentence and the word are escaped and put in a `mathjax_ignore` span, because that report prints an explanation as markup and reads dollar signs as math. On a pair item, pick 1 is "A pair" and 0 is "Not a pair"; on the apostrophe tree, the pick is the path, 0 to 3.
+
+Lesson-question ids are given when the page loads (`lqIds` in `engine.js`), not written into the page, so the Nth lesson question is always `lq<N>`. Adding a lesson question in the middle of a sheet moves the ids after it, just as it moves the tag file's `lesson-NN`: on the sheet, a student's saved picks for the later lesson questions then show on the question before or after, so add a lesson question at the end of a sheet's lesson questions where the teaching allows it, and say so when one is added in the middle. The Study Hub keys a saved answer by the question's words, so a moved question drops its old answer there.
+
+The results for a tutor (`rkgData().sections`, and the data kept in the downloaded report) list the lesson questions as one more section, after the sections that were there before: Skill Practice, Practice section, Exit Ticket, then Lesson questions. On SAT Grammar 1 and 2 the Practice section stays first, followed by Lesson questions, Twins drills and the two sprints. A lesson question's row shows the choice picked first. Anything that reads the sections by position still finds the old ones where they were; read a section by its `key` (`skill`, `practice`, `exit`, `lesson`, `twins`, `sprint`, `sprintb`) all the same.
+
+SAT Grammar 1 and 2 have no builder. `page_save.js` is the script that makes them save their lesson questions, twins drills and sprints, and `apply_page_save.py PAGE...` puts it into the page as its last script (`--check` says whether a page holds the current copy, `--strip` takes it out). After a change to `page_save.js`, run `apply_page_save.py` on both pages. The page's first `<script>` stays where it is, so the sheets built on the Grammar 2 shell do not change.
+
+`test_save_all.py ../../test-prep/sat` drives every tagged verbal sheet in Chrome: it answers lesson questions, quick items, the Exit Ticket, the practice and the sprints, checks what is saved, closes and opens the sheet, checks the results for a tutor, and opens the sheet with an entry in the older form. With `--old FOLDER` (the same sheets from before a change) it also checks that nothing a student sees changed and that entries move both ways between the two versions. `--planted` breaks the saving code in a copy, one way at a time, and checks that the test notices. Run it after any change to `engine.js`, `kit_ext.js`, `page_save.js`, the reading kit's `engine_read.js` or `kit_ext_read.js`, or the results kit.
 
 ## Notes
 - The shell is read from the live Grammar 2 file each time, so a change to Grammar 2's stylesheet, header or footer carries into the next build.

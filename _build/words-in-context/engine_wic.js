@@ -2,7 +2,7 @@
 /* Tap the clue (class cluq). Same saved state as the other tap items: pick, tries, done, first. */
 function clueTap(el){
   var box = el.closest('.cluq'); if (box.dataset.done === '1') return;
-  box.dataset.pick = skList(box, '.clue-seg').indexOf(el); box.dataset.tries = (+box.dataset.tries || 0) + 1;
+  box.dataset.pick = skList(box, '.clue-seg').indexOf(el); box.dataset.tries = (+box.dataset.tries || 0) + 1; skFirst(box);
   if (+box.dataset.pick === +box.dataset.ans) { box.dataset.done = '1'; box.dataset.first = (+box.dataset.tries === 1) ? '1' : '0'; }
   cluePaint(box); skTally(); skSave();
 }

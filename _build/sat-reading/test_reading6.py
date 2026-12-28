@@ -271,7 +271,7 @@ def run(path, items, root=None, quiet=False, stop=False):
         ok('<body class="mathjax_ignore tex2jax_ignore">' in rep, 'results report: its body is marked for a math renderer to skip')
         ok(any(t.count('$') >= 2 for t in money) and all(esc(t) in rep for t in money), 'results report: every line with a dollar amount is in it as written (%d lines, %d with two amounts)' % (len(money), sum(t.count('$') >= 2 for t in money)))
         data = re.search(r'<script type="application/json" id="lcc-results">(.*?)</script>', rep, re.S)
-        ok(bool(data) and len(json.loads(data.group(1))['sections']) == 3, 'results report: the data for import is still in it')
+        ok(bool(data) and len(json.loads(data.group(1))['sections']) == 4, 'results report: the data for import is still in it')
 
 
         # ---- saved work survives a reload, and the labels are not doubled

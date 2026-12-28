@@ -75,7 +75,13 @@ author's and stays. Informational texts and all questions are original.
   sets `CSS = PAIR_CSS`. Reading 3 to 7 build to the same pages as before that change.
 - `engine_read.js`, `extra_read.css`: the reading interactions and their styles (lesson questions that allow another
   try, the own-words box, reasons for every choice after scoring, the count of labels on My Answers).
-- `kit_ext_read.js`: adds the skill id and, on a miss, the mistake id and label to the results for a tutor.
+- `kit_ext_read.js`: adds the skill id and, on a miss, the mistake id and label to the results for a tutor, for
+  the practice questions and for the lesson questions (there the miss is the choice picked first).
+- What a sheet saves: every lesson question is saved with the Skill Practice items, as `lq<N>` for the Nth lesson
+  question on the page (the tag file's `lesson-NN`): the first pick, the last pick, the tries, the choices that
+  missed and the sentence typed in the own-words box. The whole format, and the test that guards it
+  (`test_save_all.py`), are in `../grammar-commas/README.md` under "What a sheet saves". Run that test after a change
+  to `engine_read.js` or `kit_ext_read.js`.
 - `report_plain_read.js`: writes the results report for a tutor without the math renderer. The build adds it only
   to a sheet that has a dollar sign in its tabs or its Skill Practice items (Reading 5, 6 and 8 so far); see
   "Dollar signs and the results report" in the Notes.

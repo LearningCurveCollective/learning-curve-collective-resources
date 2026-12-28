@@ -979,14 +979,27 @@ function switchTab(name, btn) {
 }
 function toggleExample(btn) { var body = btn.nextElementSibling; body.classList.toggle('open'); btn.classList.toggle('open'); }
 function toggleSolution(btn) { toggleExample(btn); }
+/* A lesson question shows the answer after any pick, so the first pick is the one that counts. Its state sits on the
+   question (data-pick the last pick, data-fp the first pick, data-first 1 when the first pick was the answer, data-tries,
+   data-done) and is saved with the Skill Practice items. lqPaint draws a question from that state. */
 function pickChoice(li) {
   var lq = li.closest('.lq'); if (!lq || !lq.dataset.ans) return;
-  var items = Array.from(lq.querySelectorAll('.lq-c')); var ans = parseInt(lq.dataset.ans);
-  items.forEach(function(x){ x.classList.remove('right','wrong'); });
-  var idx = items.indexOf(li); var fb = lq.querySelector('.lq-fb');
-  if (idx === ans) { li.classList.add('right'); fb.className = 'lq-fb ok'; fb.textContent = 'Correct.'; }
-  else { li.classList.add('wrong'); items[ans].classList.add('right'); fb.className = 'lq-fb bad'; fb.textContent = 'Not quite: the answer is ' + items[ans].querySelector('.ltr').textContent.replace('.', '') + '.'; }
+  lq.dataset.pick = Array.from(lq.querySelectorAll('.lq-c')).indexOf(li); lq.dataset.tries = (+lq.dataset.tries || 0) + 1; lq.dataset.done = '1';
+  if (lq.dataset.fp === undefined) { lq.dataset.fp = lq.dataset.pick; lq.dataset.first = (+lq.dataset.pick === parseInt(lq.dataset.ans)) ? '1' : '0'; }
+  lqPaint(lq); skSave();
 }
+function lqPaint(lq) {
+  var items = Array.from(lq.querySelectorAll('.lq-c')), ans = parseInt(lq.dataset.ans), fb = lq.querySelector('.lq-fb');
+  items.forEach(function(x){ x.classList.remove('right','wrong'); });
+  if (lq.dataset.pick === undefined || lq.dataset.pick === '') { fb.className = 'lq-fb'; fb.textContent = ''; return; }
+  var idx = +lq.dataset.pick; if (!items[idx] || !items[ans]) { fb.className = 'lq-fb'; fb.textContent = ''; return; }      /* a saved pick that is not one of the choices */
+  if (idx === ans) { items[idx].classList.add('right'); fb.className = 'lq-fb ok'; fb.textContent = 'Correct.'; }
+  else { items[idx].classList.add('wrong'); items[ans].classList.add('right'); fb.className = 'lq-fb bad'; fb.textContent = 'Not quite: the answer is ' + items[ans].querySelector('.ltr').textContent.replace('.', '') + '.'; }
+}
+/* Lesson questions take their ids from their order on the page: lq1, lq2, ... (a sheet's tag file calls them lesson-01,
+   lesson-02, ...). The Exit Ticket questions keep the ids they are built with (exit1, ...). */
+function lqIds(){ var n = 0; Array.from(document.querySelectorAll('.lq[data-ans]')).forEach(function(b){ if (b.classList.contains('exitq')) return; n++; if (!b.id) b.id = 'lq' + n; }); }
+lqIds(); document.addEventListener('DOMContentLoaded', lqIds);
 renderTimer();
 
 /* ════════════ TOOLS: highlight / cross-out ════════════ */
@@ -1064,6 +1077,9 @@ function skSave(){ if (typeof rkgSave === 'function') rkgSave(); }
 function skCap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 function skEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function skList(box, sel){ return Array.prototype.slice.call(box.querySelectorAll(sel)); }
+/* data-fp keeps the first pick of an item; data-pick moves on with every later try. An empty data-fp means the first
+   pick is not known (an item tried more than once before first picks were kept), so a later pick is not taken for it. */
+function skFirst(box){ if (box.dataset.fp === undefined) box.dataset.fp = box.dataset.pick; }
 function skKey(e, el){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }
 var OKM = ' <span class="vm vm-ok">&#10003;</span>', BADM = ' <span class="vm vm-bad">&#10007;</span>';
 
@@ -1074,7 +1090,7 @@ function demoTap(el){ var box = el.closest('.liftdemo'); var out = el.classList.
 function liftTap(el){
   var box = el.closest('.lift');
   if (box.dataset.done === '1') { box.dataset.peek = skList(box, '.lift-seg').indexOf(el); liftPaint(box); return; }
-  box.dataset.pick = skList(box, '.lift-seg').indexOf(el); box.dataset.tries = (+box.dataset.tries || 0) + 1;
+  box.dataset.pick = skList(box, '.lift-seg').indexOf(el); box.dataset.tries = (+box.dataset.tries || 0) + 1; skFirst(box);
   if (+box.dataset.pick === +box.dataset.extra) { box.dataset.done = '1'; box.dataset.first = (+box.dataset.tries === 1) ? '1' : '0'; }
   liftPaint(box); skTally(); skSave();
 }
@@ -1121,7 +1137,7 @@ function placePaint(box){
 }
 
 /* Pair or not a pair */
-function pairPick(btn, v){ var box = btn.closest('.pairq'); if (box.dataset.done === '1') return; box.dataset.pick = v; box.dataset.done = '1'; box.dataset.tries = '1'; box.dataset.first = ((v === 1) === (box.dataset.pair === '1')) ? '1' : '0'; pairPaint(box); skTally(); skSave(); }
+function pairPick(btn, v){ var box = btn.closest('.pairq'); if (box.dataset.done === '1') return; box.dataset.pick = v; skFirst(box); box.dataset.done = '1'; box.dataset.tries = '1'; box.dataset.first = ((v === 1) === (box.dataset.pair === '1')) ? '1' : '0'; pairPaint(box); skTally(); skSave(); }
 function pairPaint(box){
   var done = box.dataset.done === '1', btns = skList(box, '.pair-btn'), left = box.querySelector('.lift-left'), fb = box.querySelector('.sk-fb');
   btns.forEach(function(b){ b.classList.remove('right','wrong'); b.disabled = done; }); box.classList.toggle('done', done);
@@ -1133,7 +1149,7 @@ function pairPaint(box){
 }
 
 /* Jump the gap */
-function jumpPick(btn){ var box = btn.closest('.jumpq'); if (box.dataset.done === '1') return; box.dataset.pick = skList(box, '.jump-opt').indexOf(btn); box.dataset.done = '1'; box.dataset.tries = '1'; box.dataset.first = (+box.dataset.pick === +box.dataset.ans) ? '1' : '0'; jumpPaint(box); skTally(); skSave(); }
+function jumpPick(btn){ var box = btn.closest('.jumpq'); if (box.dataset.done === '1') return; box.dataset.pick = skList(box, '.jump-opt').indexOf(btn); skFirst(box); box.dataset.done = '1'; box.dataset.tries = '1'; box.dataset.first = (+box.dataset.pick === +box.dataset.ans) ? '1' : '0'; jumpPaint(box); skTally(); skSave(); }
 function jumpPaint(box){
   var done = box.dataset.done === '1', opts = skList(box, '.jump-opt'), fb = box.querySelector('.sk-fb');
   opts.forEach(function(b){ b.classList.remove('right','wrong'); b.disabled = done; }); box.classList.toggle('done', done);
@@ -1145,8 +1161,8 @@ function jumpPaint(box){
   fb.innerHTML = ok ? '<strong>Correct.</strong> Jump the gap: <em>' + read(ans) + '</em>'
     : '<strong>Not quite.</strong> Jump the gap and read it: <em>' + read(pick) + '</em> The words on each side of the gap do not connect. The sentence needs <strong>' + opts[ans].innerHTML + '</strong>: <em>' + read(ans) + '</em>';
 }
-function skPaint(box){ if (box.classList.contains('lift')) liftPaint(box); else if (box.classList.contains('place')) placePaint(box); else if (box.classList.contains('pairq')) pairPaint(box); else if (box.classList.contains('jumpq')) jumpPaint(box); else if (box.classList.contains('exitq')) exitPaint(box); }
-function skClear(box){ ['pick','tries','done','first','shown','checked'].forEach(function(k){ delete box.dataset[k]; }); skList(box, '.gap').forEach(function(g){ g.classList.remove('on'); }); skPaint(box); }
+function skPaint(box){ if (box.classList.contains('lift')) liftPaint(box); else if (box.classList.contains('place')) placePaint(box); else if (box.classList.contains('pairq')) pairPaint(box); else if (box.classList.contains('jumpq')) jumpPaint(box); else if (box.classList.contains('exitq')) exitPaint(box); else if (box.classList.contains('lq')) lqPaint(box); }
+function skClear(box){ ['pick','fp','tries','done','first','shown','checked'].forEach(function(k){ delete box.dataset[k]; }); skList(box, '.gap').forEach(function(g){ g.classList.remove('on'); }); skPaint(box); }
 function skTally(){
   var all = skList(document, '#tab-skill .sk'); if (!all.length) return;
   var n = function(list, key){ return list.filter(function(b){ return b.dataset[key] === '1'; }).length; };
@@ -1157,7 +1173,8 @@ function skTally(){
 function skReset(){ if (!confirm('Clear your Skill Practice answers and start those four sets again?')) return; skList(document, '#tab-skill .sk').forEach(skClear); skTally(); skSave(); }
 
 /* ════════════ Exit Ticket ════════════ */
-function exitPick(li){ var lq = li.closest('.exitq'); if (lq.dataset.done === '1') return; lq.dataset.pick = skList(lq, '.lq-c').indexOf(li); lq.dataset.done = '1'; exitPaint(lq); skSave(); }
+/* The first pick is the only pick: it is saved as the pick, the first pick, one try, and right or not (data-first). */
+function exitPick(li){ var lq = li.closest('.exitq'); if (lq.dataset.done === '1') return; lq.dataset.pick = skList(lq, '.lq-c').indexOf(li); skFirst(lq); lq.dataset.done = '1'; lq.dataset.tries = '1'; lq.dataset.first = (+lq.dataset.pick === +lq.dataset.ans) ? '1' : '0'; exitPaint(lq); skSave(); }
 function exitPaint(lq){
   var items = skList(lq, '.lq-c'), fb = lq.querySelector('.lq-fb'), done = lq.dataset.done === '1';
   items.forEach(function(x){ x.classList.remove('right','wrong'); }); lq.classList.toggle('locked', done);
@@ -1387,18 +1404,29 @@ function rkgBoot() { rkgLoad(); rkgMountChrome(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(rkgBoot, 0); }); else setTimeout(rkgBoot, 0);
 /* rkg:js:end */</script>
 <script>
-/* Comma series: adds Skill Practice, the Exit Ticket and the takeaway to the results kit (autosave + report). */
+/* Comma series: adds the lesson questions, Skill Practice, the Exit Ticket and the takeaway to the results kit (autosave + report).
+
+   What a sheet saves (one entry in the browser's storage, under RK_CFG.key; README, "What a sheet saves"):
+     s.ans[n]     Practice Section question n: the number of the choice picked, from 0.
+     s.sk[id]     every other question, under the id of its element on the page: lq3 the third lesson question, tiG1 or skA1
+                  a quick item, exit2 the second Exit Ticket question. d '1' once it is finished, t the number of tries,
+                  f '1' when the first try was right, p the last pick and fp the first pick (numbers from 0, in page order),
+                  on the commas placed, sh '1' when the answer was shown, c '1' when Check was pressed,
+                  w the choices that missed and own the sentence typed first (lesson questions of the reading series).
+     s.sv         2 from the version that saves the lesson questions. Entries saved before it stay readable. */
 (function(){
   function ext(){
     if (typeof RK_ADAPTER === 'undefined' || RK_ADAPTER.__commas) return; RK_ADAPTER.__commas = true;
     var snap0 = RK_ADAPTER.snapshot, rest0 = RK_ADAPTER.restore, col0 = RK_ADAPTER.collect;
     RK_ADAPTER.snapshot = function(){
-      var s = snap0(); s.sk = {};
-      skList(document, '.sk[id], .exitq[id]').forEach(function(b){
-        var on = b.classList.contains('place') ? placeOn(b) : null;
-        if (!b.dataset.tries && b.dataset.done !== '1' && !(on && on.length)) return;
+      var s = snap0(); s.sv = 2; s.sk = {};
+      skList(document, '.sk[id], .lq[id]').forEach(function(b){
+        var on = b.classList.contains('place') ? placeOn(b) : null, typed = b.classList.contains('sumq') ? b.dataset.typed : undefined;      /* the sentence typed first, on a reading question that asks for one */
+        if (!b.dataset.tries && b.dataset.done !== '1' && !(on && on.length) && typed === undefined) return;
         var o = { d: b.dataset.done || '', f: b.dataset.first === undefined ? '' : b.dataset.first, t: b.dataset.tries || '', p: b.dataset.pick === undefined ? '' : b.dataset.pick, sh: b.dataset.shown || '', c: b.dataset.checked || '' };
-        if (on) o.on = on; s.sk[b.id] = o;
+        if (on) o.on = on;
+        if (b.dataset.fp !== undefined && b.dataset.fp !== '') o.fp = b.dataset.fp; if (b.classList.contains('rlq') && b.dataset.miss) o.w = b.dataset.miss; if (typed !== undefined) o.own = typed;
+        s.sk[b.id] = o;
       });
       var r = document.getElementById('ruleBox'); s.rule = r ? r.value : '';
       return s;
@@ -1407,16 +1435,39 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       rest0(s);
       try { if (!s.submitted && s.ans && Object.keys(s.ans).length) { var tp = document.getElementById('tab-practice'); if (tp && !document.getElementById('restoredNote')) { var d = document.createElement('div'); d.id = 'restoredNote'; d.className = 'idea-box'; d.innerHTML = '<strong>Your earlier answers were restored.</strong> This browser saved the answers you picked last time. To start over, press <button class="btn btn-ghost" style="padding:2px 10px;font-size:13px;" onclick="rkgReset()">Start fresh</button>'; tp.insertBefore(d, tp.children[1] || null); } } } catch (e) {}
       Object.keys(s.sk || {}).forEach(function(id){
-        var b = document.getElementById(id), o = s.sk[id]; if (!b) return;
+        var b = document.getElementById(id), o = s.sk[id]; if (!b || !o || typeof o !== 'object') return;
+        /* one record at a time: a record this sheet cannot read is left out, and the records after it still come back */
+        try {
+        var has = function(v){ return v !== undefined && v !== null && v !== ''; }, lq = b.classList.contains('lq'), nch = lq ? skList(b, '.lq-c').length : 0;
+        var choice = function(v){ return !lq || (/^\d+$/.test(String(v)) && +v < nch); };      /* on a lesson or Exit Ticket question a pick is the number of a choice */
+        if (has(o.p) && !choice(o.p)) return;
         if (o.d) b.dataset.done = o.d; if (o.f !== '') b.dataset.first = o.f; if (o.t) b.dataset.tries = o.t; if (o.p !== '') b.dataset.pick = o.p; if (o.sh) b.dataset.shown = o.sh; if (o.c) b.dataset.checked = o.c;
-        if (o.on) skList(b, '.gap').forEach(function(g){ g.classList.toggle('on', o.on.indexOf(+g.dataset.k) >= 0); });
+        if (has(o.fp) && choice(o.fp)) b.dataset.fp = o.fp;
+        /* an answer saved before first picks were kept: the pick saved is the first pick when there was one try so far, when the item takes one pick only, or when the first try was right */
+        else if (has(o.p) && (+o.t === 1 || (o.d === '1' && (b.classList.contains('exitq') || b.classList.contains('jumpq') || b.classList.contains('pairq') || o.f === '1')))) b.dataset.fp = o.p;
+        /* tried more than once before first picks were kept: the first pick is not known, and a later pick must not be taken for it */
+        else if (+o.t > 1) b.dataset.fp = '';
+        if (b.classList.contains('exitq') && o.d === '1' && o.p !== '' && o.f === '') { b.dataset.first = (+o.p === +b.dataset.ans) ? '1' : '0'; b.dataset.tries = '1'; }
+        if (o.w && b.classList.contains('rlq')) b.dataset.miss = o.w; if (o.own !== undefined && b.classList.contains('sumq')) b.dataset.typed = o.own;
+        if (o.on && o.on.indexOf) skList(b, '.gap').forEach(function(g){ g.classList.toggle('on', o.on.indexOf(+g.dataset.k) >= 0); });
         skPaint(b);
+        } catch (e) { try { skClear(b); } catch (e2) {} }
       });
       var r = document.getElementById('ruleBox'); if (r && s.rule) r.value = s.rule;
       skTally();
     };
     RK_ADAPTER.collect = function(){
       var c = col0(), items = [], att = 0, cor = 0;
+      /* lesson questions: the first pick is the answer that counts */
+      var litems = [], latt = 0, lcor = 0;
+      skList(document, '.lq[id]').forEach(function(lq){
+        if (lq.classList.contains('exitq')) return;
+        var ch = skList(lq, '.lq-c').map(function(x){ return x.textContent.replace(/\s+/g, ' ').trim(); });
+        var tried = +lq.dataset.tries > 0, ok = lq.dataset.first === '1', fp = lq.dataset.fp; if (tried) latt++; if (ok) lcor++;
+        var q = skList(lq, '.txt, .lq-stem').map(function(e){ return e.textContent.replace(/\s+/g, ' ').trim(); }).join(' ');
+        litems.push({ n: litems.length + 1, label: 'L' + lq.id.slice(2), tag: 'Lesson question', q: q, yours: tried && fp !== undefined && fp !== '' && ch[+fp] ? ch[+fp] : '', correct: ch[+lq.dataset.ans] || '', ok: ok, answered: tried, note: '' });
+      });
+      var lesson = { key: 'lesson', title: 'Lesson questions', total: litems.length, attempted: latt, correct: lcor, finished: latt === litems.length, time: 0, items: litems };
       Object.keys(SKQ).forEach(function(id, n){
         var b = document.getElementById(id), m = SKQ[id]; if (!b) return;
         var done = b.dataset.done === '1', first = b.dataset.first === '1'; if (done) att++; if (first) cor++;
@@ -1437,7 +1488,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         eitems.push({ n: n + 1, label: 'E' + (n + 1), tag: 'Exit Ticket', q: txt ? txt.textContent.trim() : '', yours: done ? ch[pick] : '', correct: ch[ans], ok: ok, answered: done, note: lq.dataset.why || '' });
       });
       var exit = { key: 'exit', title: 'Exit Ticket', total: eitems.length, attempted: eatt, correct: ecor, finished: eatt === eitems.length, time: 0, items: eitems };
-      c.sections = [skill].concat(c.sections || []).concat([exit]);
+      /* the lesson questions go last: the three sections that were there before keep their places for anything that reads them by position */
+      c.sections = [skill].concat(c.sections || []).concat([exit]).concat(litems.length ? [lesson] : []);
       var r = document.getElementById('ruleBox'); if (r && r.value.trim()) c.takeaway = r.value.trim();
       return c;
     };

@@ -145,7 +145,7 @@ async def main():
         ok('%d/%d' % (first, nsk) in stats and '%d/%d' % (NQ - 2, NQ) in stats and '2/3' in stats, 'kit stats ' + stats)
         await pg.fill('#rkgName', 'Test Student')
         data = await pg.evaluate("() => { var d = rkgData(); return { titles: d.sections.map(s => s.title), take: d.takeaway, sheet: d.sheet, sum: rkgSummary(d), items: d.sections[0].items.map(i => [i.label, i.tag, i.yours, i.correct, i.ok]), err: d.error || '' }; }")
-        ok(data['titles'] == ['Skill Practice', 'Practice section', 'Exit Ticket'] and not data['err'], 'report sections ' + str(data['titles']) + data['err'])
+        ok(data['titles'] == ['Skill Practice', 'Practice section', 'Exit Ticket', 'Lesson questions'] and not data['err'], 'report sections ' + str(data['titles']) + data['err'])
         ok(data['take'].startswith('If I can') and data['sheet'] == title, 'takeaway and sheet title: ' + data['sheet'])
         ok(len(data['items']) == nsk and all(i[1] and i[2] and i[3] for i in data['items']), 'every skill item reports a type, an answer and a key')
         async with pg.expect_download() as dl:

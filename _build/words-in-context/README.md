@@ -40,7 +40,12 @@ with its key, clue and plain word; git ignores it). Then check it:
     python3 ../grammar-commas/wording_check.py ../../test-prep/sat/SAT-Words-in-Context-Strategy.html
     python3 test_wic.py ../../test-prep/sat/SAT-Words-in-Context-Strategy.html wic_strategy_items.json
     python3 planted_browser.py ../../test-prep/sat/SAT-Words-in-Context-Strategy.html wic_strategy_items.json
+    python3 ../grammar-commas/test_save_all.py ../../test-prep/sat --only Words-in-Context-Strategy
     python3 ../add_library_links.py --check
+
+The sheet saves every answer the way the grammar sheets do, lesson questions and first picks included, because it
+shares their script (`../grammar-commas/README.md`, "What a sheet saves"). `engine_wic.js` keeps the first pick of a
+find-the-clue item. The sheet has no tag file, so `test_save_all.py` runs everything on it except the tag checks.
 
 ## Notes
 - The shell, the shared script and the shared styles are read from the comma kit and the live Grammar 2 file each

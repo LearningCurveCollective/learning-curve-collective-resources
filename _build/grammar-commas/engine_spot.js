@@ -1,7 +1,7 @@
 /* Commas 3: find the comma that has no job (class spotq). Same saved state as the tap-to-lift item. */
 function spotTap(b){
   var box = b.closest('.spotq'); if (box.dataset.done === '1') return;
-  box.dataset.pick = skList(box, '.spot-c').indexOf(b); box.dataset.tries = (+box.dataset.tries || 0) + 1;
+  box.dataset.pick = skList(box, '.spot-c').indexOf(b); box.dataset.tries = (+box.dataset.tries || 0) + 1; skFirst(box);
   if (+box.dataset.pick === +box.dataset.ans) { box.dataset.done = '1'; box.dataset.first = (+box.dataset.tries === 1) ? '1' : '0'; }
   spotPaint(box); skTally(); skSave();
 }

@@ -278,7 +278,7 @@ def run(path, items, root=None, quiet=False, stop=False):
         ok([x['skill'] for x in sk_col] == [V.QUICK[k][1] for k in sorted(V.QUICK) if k.startswith('sk')], 'results: each Skill Practice item carries its skill id')
         rep = pg.evaluate("() => rkgReportHtml(rkgData())")
         data = re.search(r'<script type="application/json" id="lcc-results">(.*?)</script>', rep, re.S)
-        ok(bool(data) and len(json.loads(data.group(1))['sections']) == 3, 'results report: the data for import is in it')
+        ok(bool(data) and len(json.loads(data.group(1))['sections']) == 4, 'results report: the data for import is in it')
         ok('$' not in re.sub(r'<script.*?</script>|<style.*?</style>', '', rep, flags=re.S), 'results report: no dollar sign in what it prints, so nothing is read as a formula')
 
         # ---- saved work survives a reload, and the labels are not doubled

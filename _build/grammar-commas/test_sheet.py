@@ -143,7 +143,7 @@ async def main():
         ok('10/24' in stats and '18/20' in stats and '2/3' in stats, 'kit stats ' + stats)
         await pg.fill('#rkgName', 'Test Student')
         data = await pg.evaluate("() => { var d = rkgData(); return { titles: d.sections.map(s => [s.title, s.correct, s.total, s.attempted, s.finished]), take: d.takeaway, sheet: d.sheet, sum: rkgSummary(d), first: d.sections[0].items[0], ex: d.sections[2].items[1] }; }")
-        ok([t[0] for t in data['titles']] == ['Skill Practice', 'Practice section', 'Exit Ticket'], 'report sections ' + str(data['titles']))
+        ok([t[0] for t in data['titles']] == ['Skill Practice', 'Practice section', 'Exit Ticket', 'Lesson questions'], 'report sections ' + str(data['titles']))
         ok(data['take'].startswith('If a piece lifts out') and data['sheet'] == 'SAT Grammar 3: Commas 1, Extra Information', 'takeaway and sheet title')
         ok(data['first']['label'] == 'A1' and data['first']['correct'].startswith('Venus, the second planet'), 'skill item in report ' + str(data['first']))
         ok(data['ex']['ok'] is False and data['ex']['yours'] and data['ex']['correct'], 'exit item in report')

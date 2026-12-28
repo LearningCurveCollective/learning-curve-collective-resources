@@ -25,7 +25,7 @@ function treePick(btn){
   var v = +btn.dataset.v;
   if (btn.dataset.s === '1') { box.dataset.s1 = v; delete box.dataset.pick; treePaint(box); return; }
   var s1 = treeS1(box); if (s1 === null) return;
-  box.dataset.pick = s1 * 2 + v; delete box.dataset.s1; box.dataset.tries = (+box.dataset.tries || 0) + 1;
+  box.dataset.pick = s1 * 2 + v; delete box.dataset.s1; box.dataset.tries = (+box.dataset.tries || 0) + 1; skFirst(box);
   if (+box.dataset.pick === +box.dataset.ans) { box.dataset.done = '1'; box.dataset.first = (+box.dataset.tries === 1) ? '1' : '0'; }
   treePaint(box); skTally(); skSave();
 }
