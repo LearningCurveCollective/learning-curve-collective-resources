@@ -122,8 +122,25 @@ with sync_playwright() as pw:
             g.evaluate("([n, v]) => { var r = document.querySelector('input[name=q' + n + '][value=\"' + v + '\"]'); r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true})); if (typeof onAnswer === 'function') onAnswer(); rkgSaveNow(); }", [n, v])
         saved = g.evaluate('JSON.parse(localStorage.getItem(RK_CFG.key)).s.ans')
         check('%s: the sheet saved three picks' % tagname, saved == {'1': picks[0], '2': picks[1], '3': picks[2]}, saved)
+        # outside the Practice Section: lesson question 1 right, lesson question 2 missed, the first Exit Ticket question right
+        lq = g.evaluate("""() => { var L = (r, s) => Array.prototype.slice.call(r.querySelectorAll(s));
+            var own = b => L(b, '.lq-c').filter(x => x.closest('.lq') === b), out = {};
+            ['lq1', 'lq2', 'exit1'].forEach(function(id, i) { var b = document.getElementById(id), ans = parseInt(b.dataset.ans), ch = own(b), pick = i === 1 ? (ans + 1) % ch.length : ans; ch[pick].click(); out[id] = [ans, pick]; });
+            return out; }""")
+        g.wait_for_timeout(900)
+        g.evaluate('rkgSaveNow()')
+        sk = g.evaluate('JSON.parse(localStorage.getItem(RK_CFG.key)).s.sk')
+        check('%s: the sheet saved the lesson and Exit Ticket answers with the first try' % tagname, [sk.get(k, {}).get('f') for k in ('lq1', 'lq2', 'exit1')] == ['1', '0', '1'] and sk['lq2'].get('fp') == str(lq['lq2'][1]), {k: sk.get(k) for k in ('lq1', 'lq2', 'exit1')})
         g.close()
         t = page_for(TREE)
+        src = tg['practice-01']['id'].split(':')[0] if 'id' in tg['practice-01'] else tagname
+        got = t.evaluate("src => { var o = {}; state.attempts.forEach(a => { if (a.src.src === src && !/^\\d+$/.test(String(a.loc))) o[a.loc] = [a.ok, a.mk, a.s]; }); return o; }", src)
+        miss = tg['lesson-02'].get('choices') or {}
+        mkey = ('ABCDEFGH'[lq['lq2'][1]] if not all(k.isdigit() for k in miss) else str(lq['lq2'][1] + 1))
+        mwant = miss.get(mkey); mwant = mwant if isinstance(mwant, str) or mwant is None else mwant.get('mistake')
+        check('%s: the tree reads lesson question 1 as right, 2 as a miss with its mistake, and the Exit Ticket' % tagname,
+              set(got) == {'lq1', 'lq2', 'exit1'} and got['lq1'][0] is True and got['lq2'][0] is False and got['exit1'][0] is True and got['lq2'][1] == (mwant or '') and
+              [got['lq1'][2], got['lq2'][2], got['exit1'][2]] == [tg['lesson-01']['skill'], tg['lesson-02']['skill'], tg['exit-01']['skill']], (got, mwant))
         e2 = {}
         for n, v in enumerate(picks, 1):
             q = tg['practice-%02d' % n]
@@ -200,10 +217,10 @@ with sync_playwright() as pw:
         t.click('.tab[data-tab=%s]' % tab)
         check('example: tab %s has rows' % tab, t.locator('#view .row').count() >= 5)
     t.click('#exBtn')
-    check('back to own answers', t.evaluate('state.attempts.length') == total_math + 6 + 2 and t.inner_text('#banner') == '', t.evaluate('state.attempts.length'))
+    check('back to own answers', t.evaluate('state.attempts.length') == total_math + 12 + 2 and t.inner_text('#banner') == '', t.evaluate('state.attempts.length'))
 
     # 8. the dated history: a sheet cleared by "Start fresh" keeps its answers here
-    n_all = total_math + 8
+    n_all = total_math + 14          # 3 practice, 2 lesson and 1 Exit Ticket answer on each of two verbal sheets, 2 on Algebra Foundations
     log = t.evaluate("JSON.parse(localStorage.getItem(LOGKEY))")
     check('history: one dated event for each saved answer', log['v'] == 1 and len(log['ev']) == n_all and all(e['k'] == 'p' and e['t'] > 1e12 for e in log['ev']), len(log['ev']))
     t.evaluate("localStorage.removeItem('sat-polynomials-sheet:progress')")

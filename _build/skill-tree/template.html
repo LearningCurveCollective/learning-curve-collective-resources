@@ -301,6 +301,21 @@ function readSource(src) {
         each(o.cx, function(k, st) { if (st.checked) add('cx:' + k, st.ok, st.pick); });
     } else if (src.kit === 'verbal') {
         each(o.s && o.s.ans, function(n, v) { var q = src.q[n]; if (q) add(n, v === q.c, v); });
+        /* lesson questions, quick items, Exit Ticket questions and sprint sentences: one record each in s.sk. The first try
+           is the one that counts: f is '1' when it was right and '0' when it was not. A record with neither (the answer was
+           only shown, or a quick item is not finished) is left out. An entry from before sheets saved every answer has an
+           empty f on its Exit Ticket records: there a finished question was right when the pick equals the answer. */
+        each(o.s && o.s.sk, function(id, r) {
+            var q = src.q[id];
+            if (!q || typeof r !== 'object' || !(r.d === '1' || Number(r.t) > 0)) return;
+            var num = function(v) { return v != null && v !== '' && isFinite(Number(v)) ? Number(v) : null; };
+            var fp = num(r.fp), p = num(r.p), ok;
+            if (r.f === '1') ok = true;
+            else if (r.f === '0') ok = false;
+            else if (!(o.s.sv >= 2) && r.d === '1' && !r.sh && q.c != null && p != null && /^exit\d+$/.test(id)) { ok = p === q.c; fp = ok ? p : null; }
+            else return;
+            add(id, ok, ok ? (q.c != null ? q.c : fp) : (fp != null && fp !== q.c ? fp : null));
+        });
     } else if (src.kit === 'af') {
         each(o.a, function(id, rec) { if (typeof rec === 'object') add(id, rec.ok, rec.g && rec.g.text != null ? String(rec.g.text) : null, rec.k && D.mistakes[rec.k] ? rec.k : ''); });
     }
@@ -1090,7 +1105,7 @@ function renderHow() {
         '<li>Each SAT sheet in the library saves your answers in this browser. This page reads those saved answers and matches each question to one skill. It can read ' + seen + ' questions across ' + D.sources.length + ' sheets.</li>' +
         '<li>Each time you open this page, it records your new and changed answers with the date. That dated history is what the levels are worked out from. It stays here even if you choose "Start fresh" on a sheet.</li>' +
         '<li>Nothing is sent anywhere. Your answers and the history stay in this browser on this device.</li>' +
-        '<li>On Math and Algebra Foundations sheets, each checked answer counts. On Grammar and Reading sheets, the Practice Section counts for now. Lesson questions, quick checks and Exit Tickets on those sheets are not saved yet.</li></ul></div>') +
+        '<li>On Math and Algebra Foundations sheets, each checked answer counts. On Grammar and Reading sheets, the lesson questions, the quick practice items, the Practice Section and the Exit Ticket count. Where a question allows more than one try, the first try is the one that counts.</li></ul></div>') +
         '<div class="card gold"><h3>What the levels mean</h3><p class="lead">For each skill, the page takes your latest answer to each question and works out a score: the share of those answers that are correct, with some answers counting more than others.</p><ul class="plain">' +
         '<li>Recent answers count more. An answer counts half as much after ' + RULE.halfLife + ' days, and no less than a quarter after that.</li>' +
         '<li>A correct answer that fixes an earlier miss on the same question counts half.</li>' +

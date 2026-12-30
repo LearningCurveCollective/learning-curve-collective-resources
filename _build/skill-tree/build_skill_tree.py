@@ -29,7 +29,7 @@ A sheet whose questions do not line up with its tag file stops the build with a 
 import glob, json, os, re, sys, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LETTERS = 'ABCDE'
+LETTERS = 'ABCDEFGH'
 DIFF = {'easy': 0, 'medium': 1, 'hard': 2}
 
 
@@ -123,6 +123,18 @@ def verbal_source(tag, page, path):
         if q is None:
             die('%s: Practice Section question %s has no tag' % (path, k['n']))
         out[str(k['n'])] = qrec(q, correct=k['ans'])
+    # Everything outside the Practice Section is saved in s.sk under the page's own id (see "What a sheet saves" in
+    # _build/grammar-commas/README.md): lq<N> is tag lesson-NN, exit<N> is exit-NN, sp<N> is drill-NN, and a quick item
+    # keeps its id (skA1, tiG1). The apostrophe tree's explorer items save no record, so they stay out.
+    names = {'lesson': 'lq', 'exit': 'exit', 'drill': 'sp'}
+    for tid, q in byid.items():
+        m = re.match(r'(practice|explorer|lesson|exit|drill)-(\d+)$', tid)
+        if m and m.group(1) in ('practice', 'explorer'):
+            continue
+        sid = names[m.group(1)] + str(int(m.group(2))) if m else tid
+        if not m and not re.search(r'\b' + re.escape(tid) + r'\b', page):
+            die('%s: tagged quick item %s is not on the page' % (path, tid))
+        out[sid] = qrec(q)
     return {'kit': 'verbal', 'key': json.loads(cfg.group(1))['key'], 'q': out, 'seen': len(out), 'tagged': len(byid)}
 
 
